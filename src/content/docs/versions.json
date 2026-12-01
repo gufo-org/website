@@ -1028,6 +1028,10 @@
             "slug": "models/qwen3-asr"
           },
           {
+            "title": "Qwen3-Reranker 0.6B",
+            "slug": "models/qwen3-reranker-0.6b"
+          },
+          {
             "title": "Qwen3-TTS 12Hz 1.7B",
             "slug": "models/qwen3-tts"
           },
