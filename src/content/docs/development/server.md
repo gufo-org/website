@@ -156,7 +156,7 @@ Request fields and limits are on the [MiniMax H3](/docs/development/models/minim
 | `gufo serve tts` | `POST /v1/audio/speech`, `GET /v1/audio/voices`, WebSocket `/v1/audio/speech/stream` | [Qwen3-TTS](/docs/development/models/qwen3-tts) |
 | `gufo serve image` | `POST /v1/images/generations`, `POST /v1/images/edits`, A1111 `/sdapi/v1/txt2img` and `/sdapi/v1/img2img` | [Qwen-Image-2.1](/docs/development/models/qwen-image-2.1) |
 | `gufo serve decision` | `POST /v1/systemone` | Defined by the model |
-| `gufo serve rerank` | `POST /v1/rerank`, `/v1/reranking`, `/rerank`, `/reranking`, `/v2/rerank` | [Reranking](https://github.com/gufo-org/gufo/blob/main/docs/internal/server.md#reranking); the model comes from an extension |
+| `gufo serve rerank` | `POST /v1/rerank`, `/v1/reranking`, `/rerank`, `/reranking`, `/v2/rerank` | [Qwen3-Reranker 0.6B](/docs/development/models/qwen3-reranker-0.6b) |
 
 ## Model names
 
