@@ -111,8 +111,9 @@ the same distribution.
 
 - `--speculative`: `off`, or the mode a model offers: `dflash2`
   ([Qwen3.8 27B](/docs/development/models/qwen3.8-27b),
+  [Qwen3.8 Flash-Next](/docs/development/models/qwen3.8-flash-next),
   [Inkling 2 Mini](/docs/development/models/inkling-2-mini)), `mtp`
-  ([Qwen3.8 Flash-Next](/docs/development/models/qwen3.8-flash-next)), `dspark`
+  ([Qwen3.8 Flash-Next](/docs/development/models/qwen3.8-flash-next); DFlash2 is faster), `dspark`
   ([DeepSeek V4 Flash](/docs/development/models/deepseek-v4-flash)).
 - `--dflash-model`, `--mtp-model`, `--dspark-model`: the draft file. Without
   `--speculative`, `--dspark-model` selects `dspark`, else `--dflash-model`
