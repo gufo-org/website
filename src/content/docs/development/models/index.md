@@ -22,6 +22,7 @@ to run the model and what speed to expect.
 | Qwen3-TTS 12Hz 1.7B | BF16 safetensors; text/reference audio to speech | [Voice modes](/docs/development/models/qwen3-tts) |
 | Qwen3.8 27B | Q4/Q8 GGUF; text/images | [Usage and modes](/docs/development/models/qwen3.8-27b) |
 | Qwen3.8 Flash-Next | Sharded Q4 GGUF; text/images | [Usage and modes](/docs/development/models/qwen3.8-flash-next) |
+| Qwen4 35B-A3B | Sharded Q4 GGUF; text/images | [Usage](/docs/development/models/qwen4-35b-a3b) |
 <!-- END GENERATED MODEL TABLE -->
 
 Install a model's weights with `gufo model install <id>`, as each page shows;

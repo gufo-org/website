@@ -1051,7 +1051,7 @@
     "version": "development",
     "ref": "main",
     "release": false,
-    "date": "2026-12-03",
+    "date": "2026-12-04",
     "nav": [
       {
         "group": "Get started",
@@ -1167,6 +1167,10 @@
           {
             "title": "Qwen3.8 Flash-Next",
             "slug": "models/qwen3.8-flash-next"
+          },
+          {
+            "title": "Qwen4 35B-A3B",
+            "slug": "models/qwen4-35b-a3b"
           }
         ]
       }
