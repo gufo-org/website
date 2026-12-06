@@ -12,6 +12,7 @@ to run the model and what speed to expect.
 | Model | Weights / supported inputs | Guide |
 | --- | --- | --- |
 | DeepSeek V4 Flash | Flash 0731 mixed IQ2/Q2/Q8 GGUF; text | [Usage and modes](/docs/development/models/deepseek-v4-flash) |
+| DeepSeek V4.1 Flash | Flash 1017 UD-IQ2_XXS GGUF, streamed experts; text and images | [Usage](/docs/development/models/deepseek-v4.1-flash) |
 | EmbeddingGemma 2 | BF16 safetensors; text/image to embeddings | [Usage](/docs/development/models/embeddinggemma-2) |
 | Inkling 2 Mini | Unsloth UD-Q4_K_XL GGUF; text/images | [Usage](/docs/development/models/inkling-2-mini) |
 | Loom packages | loom-fun packages: GGUF models on AMD Loom kernels | [Usage](/docs/development/models/loom) |
