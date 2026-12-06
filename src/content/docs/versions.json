@@ -1180,7 +1180,7 @@
     "version": "development",
     "ref": "main",
     "release": false,
-    "date": "2026-12-04",
+    "date": "2026-12-06",
     "nav": [
       {
         "group": "Get started",
@@ -1256,6 +1256,10 @@
           {
             "title": "DeepSeek V4 Flash",
             "slug": "models/deepseek-v4-flash"
+          },
+          {
+            "title": "DeepSeek V4.1 Flash",
+            "slug": "models/deepseek-v4.1-flash"
           },
           {
             "title": "EmbeddingGemma 2",
