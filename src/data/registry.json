@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "787c38208c05bb78eb7f8a88a9b3fdb9ce207ee2"
+    "revision": "c094921a8df3ccdfa94058425a6b29ae3f2b0163"
   },
   "gufo": [
     {
@@ -456,6 +456,42 @@
       ]
     },
     {
+      "name": "kolibri1",
+      "description": "Aleph Alpha Bienenelfe 1.1 / Kolibri 1.1 (75B-A3.44B hybrid SWA + 2-level sparse NoPE MoE, 256K) on Strix Halo: prompt-lookup drafting, tool calls, reasoning and continuation cache",
+      "homepage": "https://github.com/accemlcc/kolibri-gufo-extension",
+      "source": "https://github.com/accemlcc/kolibri-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@accemlcc"
+      ],
+      "releases": [
+        {
+          "version": "0.1.1",
+          "revision": "67d8f339c816ef95fb113be81662768cb40ff6bd",
+          "digest": "sha256:494e5dc675c3744ec7d132f19860800c78bfee8016981c1bc40410e1df7bf87c",
+          "apiVersion": ">= 0.3.29",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Aleph Alpha Kolibri 1.1 / Bienenelfe 1.1 (kolibri1) on gfx1151: 40 SWA (513-token ring, precomputed NeoX RoPE + fused QK, single-launch batched wraparound rollback) + 10 sparse global NoPE layers sharing 4 NVFP4-rounded KV stores with 2-level Lightning Indexer (coarse block-mean pool + deterministic 256-bin GPU radix top-2048 + sink/recent keys), 384-expert top-6 sigmoid MoE + shared expert, prompt-lookup speculative decode, tool calls, reasoning, and component-cache-v1 continuation. Verified with standalone gufo extension install on Gufo v0.40.0 (37f2000, API 0.3.67), ctest 2/2 passed, and 32K/128K needle-in-a-haystack retrieval."
+        }
+      ],
+      "providers": [
+        {
+          "id": "kolibri1",
+          "capability": "text",
+          "keys": [
+            "gguf:kolibri1"
+          ],
+          "modelIds": [
+            "Kolibri 1.1",
+            "Bienenelfe 1.1"
+          ]
+        }
+      ],
+      "options": []
+    },
+    {
       "name": "lfm3",
       "description": "LFM3 1.7B text, LFM3-VL 2B, LFM3-Audio 2B and d1-Omni 2B on Strix Halo",
       "homepage": "https://github.com/gufo-org/lfm3-gufo-extension",
@@ -567,6 +603,49 @@
         {
           "name": "--npu",
           "help": "Run the LFM3 backbone on the XDNA NPU (npu/README.md)"
+        }
+      ]
+    },
+    {
+      "name": "ling32air",
+      "description": "inclusionAI Ling-3.2-air (124B-A5.1B hybrid KDA + Gated MLA) on Strix Halo: native MTP (blk.42) drafting, ling3vl vision, tool calls and reasoning",
+      "homepage": "https://github.com/accemlcc/ling32-gufo-extension",
+      "source": "https://github.com/accemlcc/ling32-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@accemlcc"
+      ],
+      "releases": [
+        {
+          "version": "0.1.1",
+          "revision": "12c90e2cf648c111cd00c87668d083e6733e8311",
+          "digest": "sha256:9105f1351ef3af3570dc53796c271f950a31c5e57d9e14f8ef0346379c4c954f",
+          "apiVersion": ">= 0.3.29",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Ling-3.2-air (bailingmoe3) on gfx1151: hybrid KDA + Gated MLA with interleaved M-RoPE, FP16 WMMA Flash-MLA prefill across all 7 MLA + MTP blk.42 layers, KV-only MTP catch-up, zero-config 32K short-vocab MTP draft head with hysteresis fallback, adaptive confidence-gated MTP drafting (N=1..7), ling3vl vision with 3D M-RoPE, tool calls, reasoning, and KDA+MLA+MTP+Vision prefix cache continuation; includes serving/vision fixes (gufo_ext_cache link, unbounded image prompt counting, --speculative mtp gating). Verified with standalone gufo extension install on Gufo v0.40.0 (37f2000, API 0.3.67) and 71440da3 (API 0.3.29)."
+        }
+      ],
+      "providers": [
+        {
+          "id": "ling32air",
+          "capability": "text",
+          "keys": [
+            "gguf:bailingmoe3"
+          ],
+          "modelIds": [
+            "Ling 3.2 Air"
+          ],
+          "speculative": [
+            "mtp"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--mtp-drafts",
+          "help": "Most tokens embedded MTP (blk.42) drafts per step, 1 to 7 (default 3)"
         }
       ]
     },
