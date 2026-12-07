@@ -1254,10 +1254,6 @@
         "group": "Models",
         "items": [
           {
-            "title": "DeepSeek V4 Flash",
-            "slug": "models/deepseek-v4-flash"
-          },
-          {
             "title": "DeepSeek V4.1 Flash",
             "slug": "models/deepseek-v4.1-flash"
           },
