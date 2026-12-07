@@ -21,7 +21,7 @@ pages explain how to install it, run models, and extend it with your own.
 - [Cache](/docs/development/cache): how Gufo reuses work across requests, and how to size it.
 - [Troubleshooting](/docs/development/troubleshooting): diagnostics, logs and common failures.
 - [Benchmarks](/docs/development/benchmarks): how the published speeds are measured.
-- [Versions](/docs/development/versions): what a release promises and where it's published.
+- [Versions](/docs/development/versions): what a release promises, where it's published and how to follow releases.
 
 ## Extend it
 
