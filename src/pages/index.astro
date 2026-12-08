@@ -8,9 +8,11 @@ const doc = (slug: string) => docsUrl(latest.version, slug);
 const models = [
   { name: 'Qwen3.8 Flash-Next', role: 'Text and images', href: doc('models/qwen3.8-flash-next') },
   { name: 'Qwen3.8 27B', role: 'Text and images', href: doc('models/qwen3.8-27b') },
+  { name: 'Qwen4 35B-A3B', role: 'Text and images', href: doc('models/qwen4-35b-a3b') },
   { name: 'Inkling 2 Mini', role: 'Text and images', href: doc('models/inkling-2-mini') },
-  { name: 'DeepSeek V4 Flash', role: 'Text', href: doc('models/deepseek-v4-flash') },
+  { name: 'DeepSeek V4.1 Flash', role: 'Text and images', href: docsUrl('development', 'models/deepseek-v4.1-flash') },
   { name: 'EmbeddingGemma 2', role: 'Multimodal embeddings', href: doc('models/embeddinggemma-2'), npu: true },
+  { name: 'Qwen3-Reranker 0.6B', role: 'Search result reranking', href: doc('models/qwen3-reranker-0.6b') },
   { name: 'Qwen3-ASR 1.7B', role: 'Speech to text', href: doc('models/qwen3-asr'), npu: true },
   { name: 'Qwen3-TTS 1.7B', role: 'Speech and voice cloning', href: doc('models/qwen3-tts'), npu: true },
   { name: 'Qwen-Image-2.1 & Turbo', role: 'Image generation and editing', href: 'https://github.com/gufo-org/gufo/blob/main/docs/models/qwen-image-2.1.md' },
