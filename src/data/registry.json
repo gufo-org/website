@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "3e2c89be12e15b93ed58cfa4db5dd6c62e295184"
+    "revision": "29a590ebad83002316ed23f9d62616b8edc6176e"
   },
   "gufo": [
     {
@@ -942,9 +942,20 @@
       "source": "https://github.com/codibre/qwen38-flash-next-flavors-gufo-extension",
       "license": "MIT",
       "maintainers": [
-        "@codibre"
+        "@codibre",
+        "@Farenheith"
       ],
       "releases": [
+        {
+          "version": "0.3.0",
+          "revision": "db02fa22bef33c529d0026d0773de93cc83f42c7",
+          "digest": "sha256:473be948e283ea60c9a12e37c6b85f073c6b6aa89fac554263e06d9237ea4e24",
+          "apiVersion": ">= 0.3.76",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Host-module migration: flavor experts serve through the qwen38_flash_next shared runtime (depends: qwen38_flash_next, API >= 0.3.76) — the forked engine copy is dropped, catch-up passes serve the last row alone, and an env-gated GSQ_NAN probe ships for locating non-finite logits. Released now because the MTP+cache non-finite error that blocked flavor serving was fixed in gufo-org/gufo#1770 (keep expert counts fresh so routing-map blanking cannot overflow), which ships in gufo v0.41.0. Module build verified against Gufo 0988a930 (v0.41.0+1) on gfx1151 with ROCm core-10.1."
+        },
         {
           "version": "0.2.0",
           "revision": "c22d6ebeded7f34f5929503d54ba1d53b9867aad",
