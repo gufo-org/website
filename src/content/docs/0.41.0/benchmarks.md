@@ -24,7 +24,7 @@ of memory, and each one carries the date it was measured.
 
 Measurements go through the HTTP server, as a client would see them, and
 repeat the same workload on the reference project of each model: llama.cpp
-for the Qwen models and antirez/ds4 for DeepSeek. A comparison the reference
+for the Qwen, Inkling 2 Mini and DeepSeek models. A comparison the reference
 can't run is marked N/A; a cell still being measured is marked TODO.
 
 Speculative modes are faster on text that is easy to predict. The tables say
@@ -54,4 +54,4 @@ other GPU work, and let the machine cool between runs, because sustained load
 lowers its clock speeds. Run each case a few times and compare medians.
 
 The full method, the benchmark driver and the reference builds are in the
-[benchmark methodology](https://github.com/gufo-org/gufo/blob/v0.32.0/docs/internal/benchmarks.md).
+[benchmark methodology](https://github.com/gufo-org/gufo/blob/v0.41.0/docs/internal/benchmarks.md).

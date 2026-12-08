@@ -7,15 +7,15 @@ source: "docs/models/minimax-h3.md"
 MiniMax H3 generates short videos with sound from a text prompt. Gufo runs its
 text-to-video-and-audio path, FL2VA, from BF16 weights and writes an MP4.
 
-Starting from an image, first or last frames, reference videos (Ref2VA) and
-2K regeneration aren't supported.
+It can also start from a first frame, end on a last frame, or both. Image
+references, reference videos (Ref2VA) and 2K regeneration aren't supported.
 
 ## Files
 
 > **Warning:** You obtain the checkpoint and accept the MiniMax H3 Community
 > License Agreement yourself. Gufo ships no H3 weights or tokenizer, and never
 > downloads the model. See the
-> [third-party notices](https://github.com/gufo-org/gufo/blob/v0.32.0/THIRD_PARTY_NOTICES.md).
+> [third-party notices](https://github.com/gufo-org/gufo/blob/v0.41.0/THIRD_PARTY_NOTICES.md).
 
 | Item | Pinned identity |
 | --- | --- |
@@ -81,6 +81,20 @@ gufo serve --host 127.0.0.1 --port 8080 video \
 }
 ```
 
+## First and last frames
+
+Pass `--first-frame FILE`, `--last-frame FILE` or both to `gufo video`, or
+`first_frame` and `last_frame` to `POST /v1/videos` as multipart file parts or
+base64 `data:` URLs. The server never fetches remote URLs. PNG, JPEG and WebP
+work.
+
+The first frame (or a lone last frame) sets the video's aspect ratio, between
+1:4 and 4:1; the preset sets its size. A 1664 × 928 frame gives a 1376 × 768
+video with `exact-1344x768` and 672 × 384 with `exact`. A last frame next to a
+first one is cropped to fit. With `dev`, keyframes far from square are refused
+because the video would be too small. `fast` and `aggressive` follow the frames less
+closely than `exact`.
+
 ## Limits
 
 - `size` is `512x512` or `1344x768`, at 24 frames per second. `seconds` is 1,
@@ -93,7 +107,7 @@ gufo serve --host 127.0.0.1 --port 8080 video \
 - The server runs one video at a time and queues one more; further requests
   get HTTP 429.
 
-Video jobs run in the background. The [server guide](/docs/0.32.0/server#videos)
+Video jobs run in the background. The [server guide](/docs/0.41.0/server#videos)
 explains status, progress, downloads, cancellation and expiry.
 `DELETE /v1/videos/{id}` cancels a job at any stage and deletes its files.
 Saved job status keeps a hash of the prompt, never the prompt itself.
@@ -101,5 +115,5 @@ Saved job status keeps a hash of the prompt, never the prompt itself.
 ## Performance
 
 As of November 2026, complete-video timings are still being measured. See the
-[benchmarks and memory notes](https://github.com/gufo-org/gufo/blob/v0.32.0/docs/internal/models/minimax-h3/BENCHMARKS.md) and
-the [quality report](https://github.com/gufo-org/gufo/blob/v0.32.0/docs/internal/models/minimax-h3/QUALITY.md).
+[benchmarks and memory notes](https://github.com/gufo-org/gufo/blob/v0.41.0/docs/internal/models/minimax-h3/BENCHMARKS.md) and
+the [quality report](https://github.com/gufo-org/gufo/blob/v0.41.0/docs/internal/models/minimax-h3/QUALITY.md).
