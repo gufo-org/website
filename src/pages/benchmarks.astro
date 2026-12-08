@@ -6,7 +6,7 @@ import { benchmarks } from '../data/benchmarks';
 
 <Layout
   title="Benchmarks · Gufo"
-  description="Measured prefill, decode, concurrency, loading and memory results for Gufo on AMD Strix Halo, compared with llama.cpp and antirez/ds4."
+  description="Measured prefill, decode, concurrency, loading and memory results for Gufo on AMD Strix Halo, compared with llama.cpp."
 >
   <main id="main-content" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     <!-- Breadcrumbs -->
@@ -180,7 +180,7 @@ import { benchmarks } from '../data/benchmarks';
       tab.tabIndex = on ? 0 : -1;
     }
     for (const panel of panels) panel.hidden = panel.id !== `model-panel-${id}`;
-    // Keep the selection linkable, e.g. /benchmarks#deepseek-v4-flash.
+    // Keep the selection linkable, e.g. /benchmarks#qwen3.8-27b.
     if (fromHash() !== id) history.replaceState(null, '', `#${id}`);
     return true;
   }
@@ -208,7 +208,7 @@ import { benchmarks } from '../data/benchmarks';
     selectModel(tab.dataset.model!);
   });
 
-  // Links such as /benchmarks#deepseek-v4-flash open that model. No element carries
+  // Links such as /benchmarks#qwen3.8-27b open that model. No element carries
   // the model id, so the browser doesn't scroll; bring the panel into view ourselves.
   window.addEventListener('hashchange', () => {
     if (selectModel(fromHash())) document.getElementById(`model-panel-${fromHash()}`)!.scrollIntoView();

@@ -23,7 +23,7 @@ Gufo targets one machine only and supports only the best model in each class, so
 
 - [Documentation](https://gufo.blog/docs): install, models, command line, server API, cache, troubleshooting and extensions
 ${docs}
-- [Benchmarks](https://gufo.blog/benchmarks): measured prefill, decode and concurrency results for Qwen3.8 Flash-Next, Qwen3.8 27B and DeepSeek V4 Flash, compared with llama.cpp and antirez/ds4
+- [Benchmarks](https://gufo.blog/benchmarks): measured prefill, decode and concurrency results for Qwen3.8 Flash-Next and Qwen3.8 27B, compared with llama.cpp
 - [Extensions](https://gufo.blog/extensions): catalogue of core and community model extensions, with their capabilities, artifact keys, options and build commands
 
 ## Source

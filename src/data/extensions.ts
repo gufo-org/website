@@ -142,7 +142,6 @@ const core: Omit<Extension, 'worksWith'>[] = [
     repo: gufo,
     path: 'src/models/deepseek_v4_flash',
     docPath: 'docs/models/deepseek-v4-flash.md',
-    benchmarks: 'deepseek-v4-flash',
     license: 'MIT',
   },
   {
