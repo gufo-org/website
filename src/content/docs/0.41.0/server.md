@@ -29,7 +29,7 @@ print(reply.choices[0].message.content)
 
 Gufo ignores API keys. Supported fields behave as documented here; fields Gufo
 can't honor return 400 instead of being silently dropped. The
-[server reference](https://github.com/gufo-org/gufo/blob/v0.32.0/docs/internal/server.md) lists every field.
+[server reference](https://github.com/gufo-org/gufo/blob/v0.41.0/docs/internal/server.md) lists every field.
 
 ## Endpoints
 
@@ -59,7 +59,7 @@ repetition penalties.
 agent clients such as Codex send them. Responses stream as
 `chat.completion.chunk` events, and the last chunk carries llama.cpp-style
 `timings`: `prompt_n` tokens newly processed and `cache_n` tokens reused from
-the [cache](/docs/0.32.0/cache). Set `return_progress: true` to receive prefill progress
+the [cache](/docs/0.41.0/cache). Set `return_progress: true` to receive prefill progress
 while a long prompt is processed.
 
 ## Responses and Messages
@@ -87,13 +87,17 @@ itself:
 | Token budget | `reasoning_budget_tokens` | `reasoning_budget_tokens` | `thinking.budget_tokens` |
 
 Effort is one of `minimal`, `low`, `medium`, `high`, `xhigh` and `max`; it is an
-instruction to the model, not a limit. The budget forces the end of reasoning
+instruction to the model, not a limit. Some models can't switch thinking off
+(Inkling 2 Mini): for them, thinking off selects the lowest effort, and a short
+thought may still come back. The budget forces the end of reasoning
 after that many tokens; `--reasoning-budget` sets the server default.
 
 Reasoning comes back separately from the answer: as `reasoning_content` in
 Chat Completions, `reasoning` items in Responses and `thinking` blocks in
 Messages. Keep the effort the same across a conversation: it's part of the
-prompt, so changing it means processing the whole conversation again.
+prompt, so changing it means processing the whole conversation again. Models
+that think again after part of an answer return the thoughts and the answer
+text in order ([Inkling 2 Mini](/docs/0.41.0/models/inkling-2-mini#thinking)).
 
 ## Tools and structured output
 
@@ -116,7 +120,8 @@ cut the JSON short.
 Vision models accept images as `image_url` parts in Chat Completions,
 `input_image` in Responses and `image` blocks in Messages, also inside tool
 results. Send PNG, JPEG or WebP as a data URL or a public HTTPS URL; Gufo
-refuses private and loopback addresses.
+refuses private and loopback addresses. Arithmetic-coded and lossless JPEG
+files are rejected; see [image inputs](https://github.com/gufo-org/gufo/blob/v0.41.0/docs/internal/server.md).
 
 All images in a request share 20 MiB of encoded data and 15 seconds of
 downloading, and each can have up to 32 megapixels. There's no fixed number of
@@ -128,7 +133,7 @@ the model's page.
 
 `gufo serve embedding` answers `POST /v1/embeddings`, and llama.cpp's
 `POST /embeddings` for clients that use it. Inputs, limits and task prefixes
-are on the [EmbeddingGemma 2](/docs/0.32.0/models/embeddinggemma-2) page.
+are on the [EmbeddingGemma 2](/docs/0.41.0/models/embeddinggemma-2) page.
 
 ## Videos
 
@@ -141,16 +146,17 @@ Video generation is asynchronous, as in the OpenAI video API:
 4. `DELETE /v1/videos/{id}` cancels the job and deletes its files.
 
 Jobs and finished videos survive a server restart until `--ttl` expires them.
-Request fields and limits are on the [MiniMax H3](/docs/0.32.0/models/minimax-h3) page.
+Request fields and limits are on the [MiniMax H3](/docs/0.41.0/models/minimax-h3) page.
 
 ## Other model services
 
 | Command | Routes | Model page |
 | --- | --- | --- |
-| `gufo serve asr` | `POST /v1/audio/transcriptions`, WebSocket `/v1/realtime` | [Qwen3-ASR](/docs/0.32.0/models/qwen3-asr) |
-| `gufo serve tts` | `POST /v1/audio/speech`, `GET /v1/audio/voices`, WebSocket `/v1/audio/speech/stream` | [Qwen3-TTS](/docs/0.32.0/models/qwen3-tts) |
-| `gufo serve image` | `POST /v1/images/generations`, `POST /v1/images/edits` | [Qwen-Image-2.1](/docs/0.32.0/models/qwen-image-2.1) |
+| `gufo serve asr` | `POST /v1/audio/transcriptions`, WebSocket `/v1/realtime` | [Qwen3-ASR](/docs/0.41.0/models/qwen3-asr) |
+| `gufo serve tts` | `POST /v1/audio/speech`, `GET /v1/audio/voices`, WebSocket `/v1/audio/speech/stream` | [Qwen3-TTS](/docs/0.41.0/models/qwen3-tts) |
+| `gufo serve image` | `POST /v1/images/generations`, `POST /v1/images/edits`, A1111 `/sdapi/v1/txt2img` and `/sdapi/v1/img2img` | [Qwen-Image-2.1](/docs/0.41.0/models/qwen-image-2.1) |
 | `gufo serve decision` | `POST /v1/systemone` | Defined by the model |
+| `gufo serve rerank` | `POST /v1/rerank`, `/v1/reranking`, `/rerank`, `/reranking`, `/v2/rerank` | [Qwen3-Reranker 0.6B](/docs/0.41.0/models/qwen3-reranker-0.6b) |
 
 ## Model names
 
@@ -193,9 +199,21 @@ a hung GPU, which fails nothing, into the same exit.
 
 `/metrics` exports llama-server's Prometheus counters: tokens processed and
 generated, cached prompt tokens, speeds, queue depth and speculative
-acceptance. `/slots` shows what each session is doing, `/props` which model,
-build and settings are running, and `POST /apply-template` the prompt a chat
-request becomes. [Troubleshooting](/docs/0.32.0/troubleshooting) covers the logs.
+acceptance. `gufo_request_queue_seconds` and
+`gufo_time_to_first_token_seconds` are histograms that start when the HTTP
+handler hands the request to the backend. Queue time stops when a session
+admits the request, after state wait and cache restore, and equals `queue_ms`
+in the request log. Time to first token stops at the first generated token.
+Requests that end before admission or before a token are not observed, and
+buckets run from 1 ms to 1,200 s. `/slots` shows what each session is doing,
+`/props` which model, build and settings are running, and
+`POST /apply-template` the prompt a chat request becomes.
+See the [GPUStack Grafana setup](https://github.com/gufo-org/gufo/blob/v0.41.0/examples/gpustack/README.md) for model dashboards and [troubleshooting](/docs/0.41.0/troubleshooting) for logs.
+
+`gufo serve embedding`, `asr` and `rerank` answer `/metrics` with `gufo_embedding_*`,
+`gufo_asr_*` or `gufo_rerank_*` families instead of the llama-server ones: outcomes,
+latency, queue wait, requests in flight and work done. Only calls that reach the
+service count. [Internals](https://github.com/gufo-org/gufo/blob/v0.41.0/docs/internal/server.md) has all.
 
 ## llama-swap
 
@@ -225,5 +243,12 @@ because loading and reading the disk cache take a while.
 > front.
 
 Gufo never logs prompts or replies, and never runs tool calls, commands or
-generated code. Only the opt-in [`--trace`](/docs/0.32.0/troubleshooting#content-trace)
+generated code. Only the opt-in [`--trace`](/docs/0.41.0/troubleshooting#content-trace)
 file records content.
+
+Gufo keeps HTTP/1.1 connections open for sequential requests, so a reverse
+proxy can reuse upstream connections. An HTTP/1.0 request or `Connection: close`
+closes the connection after its response. An idle connection closes after 5
+seconds, after 100 requests, or earlier when a new client needs its slot, so a
+pooled client should retry a request that fails on a reused connection before
+any response arrives.
