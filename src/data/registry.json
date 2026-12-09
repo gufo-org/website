@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "a8f9d66bc4655813fea927f81269931e4a6609d9"
+    "revision": "92f07764aea232c4438a0eae03bf5a9c1ba59b94"
   },
   "gufo": [
     {
@@ -30,6 +30,50 @@
     }
   ],
   "extensions": [
+    {
+      "name": "cohere_transcribe",
+      "description": "Cohere Transcribe 2 (2B) speech recognition in 14 languages on the Strix Halo NPU",
+      "homepage": "https://github.com/mminggmmingg/cohere-transcribe-gufo-extension",
+      "source": "https://github.com/mminggmmingg/cohere-transcribe-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@mminggmmingg"
+      ],
+      "releases": [
+        {
+          "version": "0.1.1",
+          "revision": "2962a27b61bc5484703d51084a7e7cf10c52d68c",
+          "digest": "sha256:927291fd0ed70103f34284da70071e3154f21a63b0d2fd70a4f143bc8f1d127e",
+          "apiVersion": ">= 0.3.76",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Uploads through `gufo serve asr` and `gufo transcribe`; the encoder runs on the XDNA 2 NPU and the decoder on two CPU threads. `--clean` leaves out fillers. Built on Gufo 0.41.0."
+        }
+      ],
+      "providers": [
+        {
+          "id": "cohere-transcribe-2",
+          "capability": "asr",
+          "keys": [
+            "safetensors:cohere_asr_v2"
+          ],
+          "modelIds": [
+            "cohere-transcribe-2"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--clean",
+          "help": "Leave out fillers and repetitions (default: transcribe them)"
+        },
+        {
+          "name": "--cpu-threads",
+          "help": "CPU threads that work beside the NPU (default: 2)"
+        }
+      ]
+    },
     {
       "name": "deepseek41flash",
       "description": "DeepSeek V4.1 Flash on Strix Halo: DSpark drafting, vision, tool calls and SSD expert streaming",
