@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "d159e336ae269db4f4561ebe6f08fd1870aa2b91"
+    "revision": "ec2c6e02c45480a9a45ca8577de1a3332dc68709"
   },
   "gufo": [
     {
@@ -648,6 +648,48 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "krea2",
+      "description": "Krea 2 (Turbo & Raw) 16B DiT text-to-image and img2img on Strix Halo (gfx1151): BF16 & W8A8 INT8 WMMA kernels, native 4:1 GQA FlashAttention-2, zero-padding Qwen3-VL encoder, and PEFT/DoRA LoRAs",
+      "homepage": "https://github.com/accemlcc/krea2-gufo-extension",
+      "source": "https://github.com/accemlcc/krea2-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@accemlcc"
+      ],
+      "releases": [
+        {
+          "version": "0.1.0",
+          "revision": "94c1198ace09636ff323e2cdd14cac7c4a408a04",
+          "digest": "sha256:4aa57417bb18cbe3d078a0ed245ae036b3aee4afa3f4e2c3867a37733625fd38",
+          "apiVersion": ">= 0.3.73",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Krea 2 (Turbo & Raw) on gfx1151: custom BF16 and optional --krea2-quant int8 (W8A8, -11.3 GiB VRAM) RDNA 3.5 WMMA linear/SwiGLU kernels, native 4:1 GQA FlashAttention-2 with BF16 WMMA QK^T and P@V plus fused sigmoid gate (0 VGPR spills across all kernels), zero-padding Qwen3-VL text encoder with cached Krea2TextFusion + 3D RoPE, 16-ch AutoencoderKLQwenImage VAE decode/encode (img2img), and PEFT/DoRA LoRAs (incl. fused QKV/gate_up layouts). Verified vs PyTorch Diffusers (step-0 velocity cos=0.999889), ~31.4s warm 1024x1024 8-step BF16 (~1.9x faster than Unsloth Studio), non-square resolutions (832x1216, 1280x768, 512x640), img2img resize, CFG>1.0, bit-exact LoRA detach, INT8+LoRA, and standalone gufo extension install on Gufo main (c9edbdc, API 0.3.73)."
+        }
+      ],
+      "providers": [
+        {
+          "id": "krea2",
+          "capability": "image",
+          "keys": [
+            "safetensors:krea2",
+            "safetensors:Krea2Pipeline"
+          ],
+          "modelIds": [
+            "krea-2-turbo",
+            "krea-2-raw"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--krea2-quant",
+          "help": "DiT linear projection precision: bf16 (default) or int8 (W8A8 WMMA)"
+        }
+      ]
     },
     {
       "name": "lfm3",
