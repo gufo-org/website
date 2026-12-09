@@ -45,7 +45,7 @@ can't honor return 400 instead of being silently dropped. The
 | `GET /health`, `GET /ready` | Liveness and readiness. |
 | `GET /metrics`, `/slots`, `/props` | Prometheus metrics and llama-server status. |
 
-Each other modality has its own routes; see [other model services](#other-model-services).
+Other modalities have their own routes; see [other model services](#other-model-services).
 
 ## Chat Completions
 
@@ -141,12 +141,11 @@ Video generation is asynchronous, as in the OpenAI video API:
 
 1. `POST /v1/videos` creates a job and returns its `id`.
 2. `GET /v1/videos/{id}` reports its status and progress.
-3. `GET /v1/videos/{id}/content` downloads the MP4 once the job completes,
-   with HTTP range requests.
+3. `GET /v1/videos/{id}/content` downloads the finished MP4, with range requests.
 4. `DELETE /v1/videos/{id}` cancels the job and deletes its files.
 
-Jobs and finished videos survive a server restart until `--ttl` expires them.
-Request fields and limits are on the [MiniMax H3](/docs/development/models/minimax-h3) page.
+Jobs and finished videos survive a restart until `--ttl` expires them. Request
+fields and limits are on the [MiniMax H3](/docs/development/models/minimax-h3) page.
 
 ## Other model services
 
@@ -157,6 +156,13 @@ Request fields and limits are on the [MiniMax H3](/docs/development/models/minim
 | `gufo serve image` | `POST /v1/images/generations`, `POST /v1/images/edits`, A1111 `/sdapi/v1/txt2img` and `/sdapi/v1/img2img` | [Qwen-Image-2.1](/docs/development/models/qwen-image-2.1) |
 | `gufo serve decision` | `POST /v1/systemone` | Defined by the model |
 | `gufo serve rerank` | `POST /v1/rerank`, `/v1/reranking`, `/rerank`, `/reranking`, `/v2/rerank` | [Qwen3-Reranker 0.6B](/docs/development/models/qwen3-reranker-0.6b) |
+| `gufo serve audio-generation` | `POST /v1/audio/music`, `/v1/audio/sound-effects` | Experimental |
+| `gufo serve frame-postprocess` | `POST /v1/images/upscale`, `/v1/videos/upscale`, `/v1/videos/interpolate` | Experimental |
+| `gufo serve object-generation` | `POST /v1/3d/generations` | Experimental |
+
+**Experimental** routes serve extension models and may change in any release. All but image
+upscaling create [jobs](#videos) that a restart drops; `Prefer: wait` holds the request until the
+job ends. `GET /v1/models` lists the fields each model accepts, and any other field is 400 ([reference](https://github.com/gufo-org/gufo/blob/main/docs/internal/server.md#experimental-media-routes)).
 
 ## Model names
 
@@ -186,34 +192,29 @@ A stream that fails after it started ends with an error event instead.
 
 ## Health and restarts
 
-`/health` says the process is alive and `/ready` that the model can serve.
-Neither does GPU work when polled.
+`/health` says the process is alive and `/ready` that the model can serve; neither does GPU work.
 
 When the GPU driver resets, the process can't recover. Gufo answers 503
 `device_lost`, logs `event=device_lost`, and exits with status 75. Run it under
-a supervisor that restarts on failure, such as systemd's
-`Restart=on-failure` or a container restart policy. `--stall-timeout-ms` turns
-a hung GPU, which fails nothing, into the same exit.
+a supervisor that restarts on failure, such as systemd's `Restart=on-failure` or
+a container restart policy. `--stall-timeout-ms` turns a hung GPU, which fails
+nothing, into the same exit.
 
 ## Metrics
 
 `/metrics` exports llama-server's Prometheus counters: tokens processed and
 generated, cached prompt tokens, speeds, queue depth and speculative
 acceptance. `gufo_request_queue_seconds` and
-`gufo_time_to_first_token_seconds` are histograms that start when the HTTP
-handler hands the request to the backend. Queue time stops when a session
-admits the request, after state wait and cache restore, and equals `queue_ms`
-in the request log. Time to first token stops at the first generated token.
-Requests that end before admission or before a token are not observed, and
-buckets run from 1 ms to 1,200 s. `/slots` shows what each session is doing,
+`gufo_time_to_first_token_seconds` are histograms of the wait before a session
+admits a request, equal to `queue_ms` in the request log, and of the time to
+the first generated token. `/slots` shows what each session is doing,
 `/props` which model, build and settings are running, and
 `POST /apply-template` the prompt a chat request becomes.
 See the [GPUStack Grafana setup](https://github.com/gufo-org/gufo/blob/main/examples/gpustack/README.md) for model dashboards and [troubleshooting](/docs/development/troubleshooting) for logs.
 
 `gufo serve embedding`, `asr` and `rerank` answer `/metrics` with `gufo_embedding_*`,
-`gufo_asr_*` or `gufo_rerank_*` families instead of the llama-server ones: outcomes,
-latency, queue wait, requests in flight and work done. Only calls that reach the
-service count. [Internals](https://github.com/gufo-org/gufo/blob/main/docs/internal/server.md) has all.
+`gufo_asr_*` or `gufo_rerank_*` families instead: outcomes, latency, queue wait, requests
+in flight and work done of calls that reach the service ([internals](https://github.com/gufo-org/gufo/blob/main/docs/internal/server.md)).
 
 ## llama-swap
 
@@ -246,9 +247,8 @@ Gufo never logs prompts or replies, and never runs tool calls, commands or
 generated code. Only the opt-in [`--trace`](/docs/development/troubleshooting#content-trace)
 file records content.
 
-Gufo keeps HTTP/1.1 connections open for sequential requests, so a reverse
-proxy can reuse upstream connections. An HTTP/1.0 request or `Connection: close`
-closes the connection after its response. An idle connection closes after 5
-seconds, after 100 requests, or earlier when a new client needs its slot, so a
-pooled client should retry a request that fails on a reused connection before
-any response arrives.
+Gufo keeps HTTP/1.1 connections open for sequential requests, so a reverse proxy
+can reuse upstream connections. An HTTP/1.0 request or `Connection: close` closes
+the connection after its response. An idle connection closes after 5 seconds,
+after 100 requests, or earlier when a new client needs its slot, so a pooled client
+should retry a request that fails on a reused connection before any response arrives.
