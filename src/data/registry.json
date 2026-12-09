@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "413e7ca45042bf24b8a95ed878b52680bf0cd6a0"
+    "revision": "592f7c0f90afc467959e45b3e2e416b10a4c7d51"
   },
   "gufo": [
     {
@@ -556,6 +556,42 @@
           "help": "Most tokens DFly2 drafts per step, 1 to 7 (default 7)"
         }
       ]
+    },
+    {
+      "name": "hymemory",
+      "description": "Tencent Hy-Memory 30B-A3B on Strix Halo: original BF16 memory extraction and reconciliation",
+      "homepage": "https://github.com/mecattaf/hy-memory-gufo-extension",
+      "source": "https://github.com/mecattaf/hy-memory-gufo-extension",
+      "license": "Apache-2.0 AND BSD-3-Clause",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "releases": [
+        {
+          "version": "0.1.1",
+          "revision": "510621531346d37436ec277a2c2625134802a1cb",
+          "digest": "sha256:b2cd9a9040440d2400e6ef161ad37663ceed20ac31c1232a542084734144499e",
+          "apiVersion": ">= 0.3.65",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Original BF16 safetensors and FP32 routing on gfx1151. Cached attention follows the pinned Torch layout; numerical profile v2 excludes older frontiers. Native Gufo serial execution and component caching; qualified against Gufo 0.39.0 (API 0.3.65). Source and release evidence separate numerical fidelity, serving and memory quality. No NPU is required."
+        }
+      ],
+      "providers": [
+        {
+          "id": "hy-memory-30b-a3b",
+          "capability": "text",
+          "keys": [
+            "safetensors:hy_v3",
+            "safetensors:HYV3ForCausalLM"
+          ],
+          "modelIds": [
+            "hy-memory-30b-a3b"
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "kolibri1",
