@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "5c41ceb753b7292114c0bae50a606af999e2b314"
+    "revision": "c9fd7c57abee1b629fe5cbb3fa82a86b4cddd71f"
   },
   "gufo": [
     {
@@ -1364,6 +1364,54 @@
         {
           "name": "--kv-cache",
           "help": "Attention KV cache format: f16 (default) or q8_0, 8-bit with about half the KV memory"
+        }
+      ]
+    },
+    {
+      "name": "unlimited_svg",
+      "description": "Baidu Unlimited-SVG on Strix Halo: one image in, editable SVG out, original BF16 weights",
+      "homepage": "https://github.com/mecattaf/unlimited-svg-gufo-extension",
+      "source": "https://github.com/mecattaf/unlimited-svg-gufo-extension",
+      "license": "MIT AND BSD-3-Clause",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "releases": [
+        {
+          "version": "0.2.0",
+          "revision": "8770ca921f5744f0486aec249f1b583ea9cb4efd",
+          "digest": "sha256:717c6885aef3bab18e9d20d1bd029cbd8feaab6b1ffa7783f241faa03c251210",
+          "apiVersion": ">= 0.3.76",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "FP32 activations over the original BF16 weights by default (PyTorch's model.float()): on the makers' showcase +1.8 dB PSNR over the model card's BF16 run and token-identical to PyTorch FP32 on 8 short inputs; --svg-precision bf16 keeps 0.1.0's arithmetic. One image per request through gufo serve llm; temperature 0.5 by default; a stop-only loop guard is on. Known limit: a load from a cold page cache under heavy IO can hang (fix planned for 0.2.1). Qualified against Gufo 0.41.0 (API 0.3.76). No NPU is required."
+        }
+      ],
+      "providers": [
+        {
+          "id": "unlimited-svg",
+          "capability": "text",
+          "keys": [
+            "safetensors:UnlimitedSVGForCausalLM"
+          ],
+          "modelIds": [
+            "unlimited-svg"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--svg-canvas",
+          "help": "Canvas of the returned SVG: source (default) maps the drawing back to the input image's own size; model returns the model's 1024x1024 canvas unchanged"
+        },
+        {
+          "name": "--svg-precision",
+          "help": "Arithmetic of the activations: fp32 (default) computes them in FP32 from the BF16 weights, which draws best; bf16 is the model card's BF16 arithmetic, as in 0.1.0"
+        },
+        {
+          "name": "--svg-loop-guard",
+          "help": "on (default) or off: end a generation whose last 256 tokens repeat with a period of at most 8 tokens (checked every 16 tokens). It only stops; the reply then ends like any other, with finish_reason stop"
         }
       ]
     },
