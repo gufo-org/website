@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "f84304a65e0daa5c4fda146892929027a4989ffe"
+    "revision": "5c41ceb753b7292114c0bae50a606af999e2b314"
   },
   "gufo": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "version": "development",
-      "api": "0.3.81"
+      "api": "0.3.82"
     }
   ],
   "extensions": [
@@ -670,6 +670,16 @@
       ],
       "releases": [
         {
+          "version": "0.1.1",
+          "revision": "e2dd76d01abb7e67a3773ed4ff68959cb87f409f",
+          "digest": "sha256:282612bd5df9854a418e8e4a39b1aab78dd02d7e8b0d78a7bf43eb29ce22a68f",
+          "apiVersion": ">= 0.3.73",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Add ComfyUI-layout single-file DiT checkpoint and LoRA support (kernels and arithmetic unchanged): new --krea2-transformer <file-or-dir> CLI option to swap DiT weights while reusing the base Qwen3-VL text encoder, tokenizer and VAE; automatic ComfyUI-to-Diffusers tensor remapping (model.diffusion_model.*, diffusion_model.* and bare blocks.*, including flat [36864] scale_shift_table reshape) for both --krea2-transformer and transformer/ single-file checkpoints; ComfyUI LoRA module aliases across all 28 DiT blocks, txtfusion blocks, global layers and fused QKV/gate_up layouts. Verified live loading and inference with ComfyUI single-file DiT + ComfyUI/Diffusers PEFT LoRAs and standalone gufo extension install on Gufo main (c9edbdc, API 0.3.73)."
+        },
+        {
           "version": "0.1.0",
           "revision": "94c1198ace09636ff323e2cdd14cac7c4a408a04",
           "digest": "sha256:4aa57417bb18cbe3d078a0ed245ae036b3aee4afa3f4e2c3867a37733625fd38",
@@ -698,6 +708,10 @@
         {
           "name": "--krea2-quant",
           "help": "DiT linear projection precision: bf16 (default) or int8 (W8A8 WMMA)"
+        },
+        {
+          "name": "--krea2-transformer",
+          "help": "Optional single-file or directory DiT safetensors override (Diffusers or ComfyUI format)"
         }
       ]
     },
