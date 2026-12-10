@@ -13,6 +13,13 @@ const capsOf = (e: Extension) => [...new Set(e.providers.map((p) => p.capability
 const tierOrder = Object.keys(tiers) as Tier[];
 const platformName = (p: string) => (p === 'linux' ? 'Linux' : p === 'windows' ? 'Windows' : p);
 const unique = (values: string[]) => [...new Set(values)];
+// Model IDs an extension serves for one capability, and how many fit on a card.
+const modelsFor = (e: Extension, c: Capability) => unique(e.providers.filter((p) => p.capability === c).flatMap((p) => p.modelIds));
+const cardModels = 3;
+// Speculative decoding methods across an extension's providers, as manifests name them.
+const speculativeOf = (e: Extension) => unique(e.providers.flatMap((p) => p.speculative ?? []));
+const speculativeNames: Record<string, string> = { mtp: 'MTP', dflash: 'DFlash', dflash2: 'DFlash2', dspark: 'DSpark', dfly: 'DFly2' };
+const speculativeName = (s: string) => speculativeNames[s] ?? s;
 
 // Facets filter on the row attribute data-<name>, a '|'-separated list. Options
 // within a facet widen the match; facets narrow it.
@@ -201,15 +208,33 @@ cmake --build --preset release`;
                   </span>
                 </div>
                 <p class="text-sm text-ink-3 leading-relaxed line-clamp-2">{e.summary}</p>
-                <div class="mt-auto pt-1 flex flex-wrap gap-1.5">
-                  {caps.map((c) => (
-                    <span class="cap-pill" style={`--accent: ${capabilities[c].color}`}>{capabilities[c].label}</span>
-                  ))}
-                  {e.providers.some((p) => p.speculative) && <span class="cap-pill" style="--accent: var(--color-ink-3)">Speculative</span>}
-                  {e.worksWith.every((v) => v === 'development') && (
-                    <span class="cap-pill" style="--accent: var(--color-amber)">{e.worksWith.length ? 'Needs development Gufo' : 'No compatible Gufo'}</span>
-                  )}
-                </div>
+                <!-- One pill per model, under its capability's colour. -->
+                <ul class="mt-auto pt-1 flex flex-wrap gap-1.5" aria-label="Models">
+                  {caps.flatMap((c) => {
+                    const ids = modelsFor(e, c);
+                    const accent = `--accent: ${capabilities[c].color}`;
+                    const pills = ids.slice(0, cardModels).map((id) => (
+                      <li class="model-pill" style={accent} title={`${capabilities[c].label}: ${id}`}>
+                        <span class="tier-dot" aria-hidden="true"></span>
+                        <span class="shrink-0 font-semibold">{capabilities[c].label}</span>
+                        <span class="model-pill-ids">{id}</span>
+                      </li>
+                    ));
+                    return ids.length > cardModels
+                      ? [...pills, <li class="model-pill" style={accent} title={`${capabilities[c].label}: ${ids.slice(cardModels).join(', ')}`}>+{ids.length - cardModels} more</li>]
+                      : pills;
+                  })}
+                </ul>
+                {(speculativeOf(e).length > 0 || e.worksWith.every((v) => v === 'development')) && (
+                  <div class="flex flex-wrap gap-1.5">
+                    {speculativeOf(e).length > 0 && (
+                      <span class="cap-pill" style="--accent: var(--color-ink-3)">Speculative · {speculativeOf(e).map(speculativeName).join(', ')}</span>
+                    )}
+                    {e.worksWith.every((v) => v === 'development') && (
+                      <span class="cap-pill" style="--accent: var(--color-amber)">{e.worksWith.length ? 'Needs development Gufo' : 'No compatible Gufo'}</span>
+                    )}
+                  </div>
+                )}
               </a>
             );
           })}
@@ -271,7 +296,7 @@ cmake --build --preset release`;
                     <div class="flex flex-wrap gap-x-2 gap-y-0.5">
                       <code class="text-ink">{p.id}</code>
                       {e.providers.length > 1 && <span class="text-ink-4">{capabilities[p.capability].label.toLowerCase()}</span>}
-                      {p.speculative && <span class="text-ink-3">+ {p.speculative.join(', ')}</span>}
+                      {p.speculative && <span class="text-ink-3">+ {p.speculative.map(speculativeName).join(', ')}</span>}
                     </div>
                   ))}
                 </dd>
@@ -424,6 +449,27 @@ cmake --build --preset release`;
     border-radius: 9999px;
     background: var(--accent);
     flex-shrink: 0;
+  }
+  .model-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    max-width: 100%;
+    min-width: 0;
+    font-size: 11px;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    color: color-mix(in srgb, var(--accent) 80%, var(--color-ink));
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+  }
+  .model-pill-ids {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    padding-left: 0.375rem;
+    border-left: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    font-family: var(--font-mono);
   }
   .cap-pill {
     font-size: 11px;
