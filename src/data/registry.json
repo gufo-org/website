@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "a9aaa86fabd7f70e2367973542fa7c63c966b5c9"
+    "revision": "b8ade1a5a0b08fde6740a3851da120c12a5777e7"
   },
   "gufo": [
     {
@@ -400,6 +400,64 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "flux_klein",
+      "description": "FLUX.2 Klein (4B, 9B, 9B-KV, Base) and FLUX.3 Image Klein (5.6B flow_map & Base) text-to-image, img2img and multi-reference editing on Strix Halo (gfx1151): BF16 & W8A8 INT8 WMMA kernels, native reference KV caching, 32-ch AutoencoderKLFlux2 VAE, Qwen3/Qwen3-VL encoders, ComfyUI/BFL single-file DiT overrides, and PEFT/ComfyUI LoRAs",
+      "homepage": "https://github.com/accemlcc/flux-klein-gufo-extension",
+      "source": "https://github.com/accemlcc/flux-klein-gufo-extension",
+      "license": "MIT",
+      "maintainers": [
+        "@accemlcc"
+      ],
+      "releases": [
+        {
+          "version": "0.1.0",
+          "revision": "9a4aea23c4fb2aea24344dee3bf9affa72a1d458",
+          "digest": "sha256:30c82b47623ee2baf3cbca6d19a34f3c6933fbec06365658e7f1bc8bf395d3c4",
+          "apiVersion": ">= 0.3.73",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Unified FLUX.2 Klein (4B, 9B, 9B-KV, Base) and FLUX.3 Image Klein (5.6B distilled flow_map & Base) on gfx1151: custom BF16 and optional --flux-quant int8 (W8A8 WMMA, -3.5 to -8.3 GiB VRAM) RDNA 3.5 kernels, rectangular GQA/MHA FlashAttention-2 with BF16 WMMA QK^T and P@V, implicit-GEMM 3x3 VAE convolutions and 512-dim mid-block attention (0 VGPR spills across all 61 kernels), shared 32-ch AutoencoderKLFlux2 VAE, Qwen3-4B/8B and Qwen3-VL-4B text encoders, multi-reference /v1/images/edits (up to 10 references), native two-phase reference KV caching for FLUX.2-klein-9b-kv (--flux-kv-cache auto|on|off, 1.77x faster denoise on 2-ref edits), --flux-transformer single-file override with Diffusers and ComfyUI/BFL tensor remapping (incl. fused QKV splitting, adaLN_modulation half-swap, and repa_projectors skip), and Diffusers/ComfyUI PEFT/DoRA LoRAs. Verified vs PyTorch Diffusers (FLUX.3 text cos=0.999997, step-0 velocity cos=0.999818, final PNG PSNR 30.49 dB; FLUX.2-klein-4B text cos=0.999874, double.0 cos=0.999982, velocity cos=0.992889), warm 1024x1024 benchmarks (7.26s 4B / 13.53s 9B-KV / 22.50s 9B-KV 2-ref KV-on / 27.24s FLUX.3 16-step), bit-matched ComfyUI single-file overrides for both FLUX.2 and FLUX.3 (MAD 0.11-0.12/255), live HTTP endpoints, and standalone gufo extension install on Gufo main (API 0.3.73)."
+        }
+      ],
+      "providers": [
+        {
+          "id": "flux_klein",
+          "capability": "image",
+          "keys": [
+            "safetensors:flux_klein",
+            "safetensors:Flux2KleinPipeline",
+            "safetensors:Flux2KleinKVPipeline",
+            "safetensors:Flux3DistilledModularPipeline",
+            "safetensors:Flux3ModularPipeline"
+          ],
+          "modelIds": [
+            "flux-2-klein-4b",
+            "flux-2-klein-9b",
+            "flux-2-klein-9b-kv",
+            "flux-2-klein-base-4b",
+            "flux-2-klein-base-9b",
+            "flux-3-image-klein",
+            "flux-3-image-klein-base"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--flux-quant",
+          "help": "DiT linear projection precision: bf16 (default) or int8 (W8A8 WMMA)"
+        },
+        {
+          "name": "--flux-transformer",
+          "help": "Optional single-file or directory DiT safetensors override (Diffusers or ComfyUI format)"
+        },
+        {
+          "name": "--flux-kv-cache",
+          "help": "Reference-image KV cache mode for FLUX.2 Klein KV: auto (default), on, or off"
+        }
+      ]
     },
     {
       "name": "gemma4",
