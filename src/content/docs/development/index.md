@@ -10,7 +10,8 @@ pages explain how to install it, run models, and extend it with your own.
 
 ## Get started
 
-1. [Install](/docs/development/install): container, Debian package, Nix, source or Windows.
+1. [Install](/docs/development/install): container, Debian or Arch Linux package, Nix, source
+   or Windows.
 2. [Models](/docs/development/models): what each official model does, the files to
    download and the speed to expect.
 3. [Command line](/docs/development/cli): the `gufo` commands and their main options.
