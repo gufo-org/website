@@ -8,7 +8,7 @@
 //   their display titles live here.
 import registry from './registry.json';
 
-export type Capability = 'text' | 'embeddings' | 'asr' | 'tts' | 'image' | 'video' | 'decision';
+export type Capability = 'text' | 'embeddings' | 'rerank' | 'asr' | 'tts' | 'image' | 'video' | 'decision';
 
 export interface CapabilityInfo {
   label: string;
@@ -21,6 +21,7 @@ export interface CapabilityInfo {
 export const capabilities: Record<Capability, CapabilityInfo> = {
   text: { label: 'Text generation', command: 'llm', color: '#2f5d3a' },
   embeddings: { label: 'Embeddings', command: 'embedding', color: '#4f7fae' },
+  rerank: { label: 'Reranking', command: 'rerank', color: '#3d6f6a' },
   asr: { label: 'Speech recognition', command: 'asr', color: '#2e817c' },
   tts: { label: 'Speech synthesis', command: 'tts', color: '#80559e' },
   image: { label: 'Image generation', command: 'image', color: '#c06f12' },
@@ -64,8 +65,10 @@ export interface Release {
 }
 
 export interface Extension {
-  /** Manifest `name`; also the anchor on the catalogue page. */
+  /** Manifest `name`. */
   name: string;
+  /** Anchor and identity on the catalogue page: the name, unless a core extension already has it. */
+  key: string;
   title: string;
   tier: Tier;
   summary: string;
@@ -92,18 +95,32 @@ export interface Extension {
   releases?: Release[];
   /** Gufo versions (`gufoVersions`) that can run it. */
   worksWith: string[];
+  /** The model it serves; builds of one model share it. */
+  baseModel: string;
+  /** The extension it rebuilds the same model of, in another way. */
+  variantOf?: string;
+  /** Weight formats it serves. */
+  quantization: string[];
+  /** Speculative decoding methods, as manifests and the registry name them. */
+  drafting: string[];
+  /** Whether requests can include images. */
+  imageInput: boolean;
 }
 
 const gufo = 'gufo-org/gufo';
 
-const core: Omit<Extension, 'worksWith'>[] = [
+const core: Omit<Extension, 'worksWith' | 'key'>[] = [
   {
     name: 'qwen',
     title: 'Qwen3.8 27B',
     tier: 'core',
+    baseModel: 'Qwen3.8 27B',
+    quantization: ['UD-Q4_K_XL', 'UD-Q8_K_XL'],
+    drafting: ['dflash2'],
+    imageInput: true,
     summary: 'Dense text and images, with DFlash2 speculative decoding.',
     version: '0.1.0',
-    apiVersion: '>= 0.1.0',
+    apiVersion: '>= 0.3.0',
     platforms: ['linux', 'windows'],
     providers: [{ id: 'qwen27-q4', capability: 'text', keys: ['gguf:qwen27'], modelIds: ['qwen27'], speculative: ['dflash2'] }],
     options: ['--dflash-model'],
@@ -117,12 +134,16 @@ const core: Omit<Extension, 'worksWith'>[] = [
     name: 'qwen38_flash_next',
     title: 'Qwen3.8 Flash-Next',
     tier: 'core',
-    summary: 'Mixture-of-experts text and images, with an MTP draft head for speculative decoding.',
+    baseModel: 'Qwen3.8 Flash-Next',
+    quantization: ['UD-Q4_K_XL'],
+    drafting: ['mtp', 'dflash2'],
+    imageInput: true,
+    summary: 'Mixture-of-experts text and images, with DFlash2 or its own MTP head for speculative decoding.',
     version: '0.1.0',
-    apiVersion: '>= 0.1.0',
+    apiVersion: '>= 0.3.0',
     platforms: ['linux', 'windows'],
-    providers: [{ id: 'flash-next-q4', capability: 'text', keys: ['gguf:qwen4exp'], modelIds: ['flash-next-q4'], speculative: ['mtp'] }],
-    options: ['--mtp-model'],
+    providers: [{ id: 'flash-next-q4', capability: 'text', keys: ['gguf:qwen4exp'], modelIds: ['flash-next-q4'], speculative: ['mtp', 'dflash2'] }],
+    options: ['--mtp-model', '--dflash-model'],
     repo: gufo,
     path: 'src/models/qwen38_flash_next',
     docPath: 'docs/models/qwen3.8-flash-next.md',
@@ -130,27 +151,96 @@ const core: Omit<Extension, 'worksWith'>[] = [
     license: 'MIT',
   },
   {
-    name: 'deepseek_v4_flash',
-    title: 'DeepSeek V4 Flash',
+    name: 'qwen4_35b_a3b',
+    title: 'Qwen4 35B-A3B',
     tier: 'core',
-    summary: 'Mixture-of-experts text with compressed attention and DSpark speculative decoding.',
+    baseModel: 'Qwen4-35B-A3B',
+    quantization: ['UD-Q4_K_XL', 'UD-Q8_K_XL'],
+    drafting: ['dflash2', 'mtp'],
+    imageInput: true,
+    summary: 'Mixture-of-experts text and images in Q4 and Q8, with DFlash2 or MTP speculative decoding.',
     version: '0.1.0',
-    apiVersion: '>= 0.1.0',
+    apiVersion: '>= 0.3.0',
     platforms: ['linux', 'windows'],
-    providers: [{ id: 'deepseek4', capability: 'text', keys: ['gguf:deepseek4'], modelIds: ['deepseek4'], speculative: ['dspark'] }],
-    options: ['--dspark-model'],
+    providers: [
+      { id: 'qwen4-35b-a3b-q4', capability: 'text', keys: ['gguf:qwen4exp'], modelIds: ['qwen4-35b-a3b-q4'], speculative: ['dflash2', 'mtp'] },
+    ],
+    options: ['--dflash-model', '--mtp-model'],
     repo: gufo,
-    path: 'src/models/deepseek_v4_flash',
-    docPath: 'docs/models/deepseek-v4-flash.md',
+    path: 'src/models/qwen4_35b_a3b',
+    docPath: 'docs/models/qwen4-35b-a3b.md',
+    license: 'MIT',
+  },
+  {
+    name: 'inkling2',
+    title: 'Inkling 2 Mini',
+    tier: 'core',
+    baseModel: 'Inkling 2 Mini',
+    quantization: ['UD-Q4_K_XL'],
+    drafting: ['dflash2'],
+    imageInput: true,
+    summary: "Thinking Machines' 26B mixture-of-experts text and images, with DFlash2 speculative decoding.",
+    version: '0.1.0',
+    apiVersion: '>= 0.3.0',
+    platforms: ['linux', 'windows'],
+    providers: [
+      { id: 'inkling2', capability: 'text', keys: ['gguf:inkling2', 'gguf:inkling2_loop'], modelIds: ['inkling-2-mini'], speculative: ['dflash2'] },
+    ],
+    options: ['--dflash-model'],
+    repo: gufo,
+    path: 'src/models/inkling2',
+    docPath: 'docs/models/inkling-2-mini.md',
+    license: 'MIT',
+  },
+  {
+    name: 'deepseek41flash',
+    title: 'DeepSeek V4.1 Flash',
+    tier: 'core',
+    baseModel: 'DeepSeek V4.1 Flash',
+    quantization: ['UD-IQ2_XXS'],
+    drafting: ['dspark'],
+    imageInput: true,
+    summary: 'Mixture-of-experts text and images, streaming routed experts from the SSD, with DSpark speculative decoding.',
+    version: '0.7.0',
+    apiVersion: '>= 0.3.43',
+    platforms: ['linux', 'windows'],
+    providers: [{ id: 'deepseek41', capability: 'text', keys: ['gguf:deepseek41'], modelIds: ['deepseek41'], speculative: ['dspark'] }],
+    options: ['--dspark-model', '--stream-experts', '--expert-cache-bytes'],
+    repo: gufo,
+    path: 'src/models/deepseek41flash',
+    docPath: 'docs/models/deepseek-v4.1-flash.md',
+    license: 'MIT',
+  },
+  {
+    name: 'loom',
+    title: 'Loom packages',
+    tier: 'core',
+    baseModel: 'loom-fun packages',
+    quantization: ['Per package'],
+    drafting: [],
+    imageInput: false,
+    summary: "Any loom-fun text package on AMD's Loom kernels: Qwen3, Qwen3.5, Qwen3.8, gemma, gpt-oss, Llama 3.2 and more. Experimental.",
+    version: '0.3.6',
+    apiVersion: '>= 0.3.37',
+    platforms: ['linux', 'windows'],
+    providers: [{ id: 'loom-text', capability: 'text', keys: ['manifest:loom'], modelIds: [] }],
+    options: [],
+    repo: gufo,
+    path: 'src/models/loom',
+    docPath: 'docs/models/loom.md',
     license: 'MIT',
   },
   {
     name: 'embedding_gemma2',
     title: 'EmbeddingGemma 2',
     tier: 'core',
+    baseModel: 'EmbeddingGemma 2',
+    quantization: ['BF16'],
+    drafting: [],
+    imageInput: false,
     summary: 'Text embeddings, with its own batch scheduler.',
     version: '0.1.0',
-    apiVersion: '>= 0.1.0',
+    apiVersion: '>= 0.3.0',
     platforms: ['linux', 'windows'],
     providers: [
       {
@@ -160,21 +250,44 @@ const core: Omit<Extension, 'worksWith'>[] = [
         modelIds: ['embeddinggemma-2'],
       },
     ],
-    options: ['--default-prompt-name'],
+    options: ['--default-prompt-name', '--npu'],
     repo: gufo,
     path: 'src/models/embedding_gemma2',
+    license: 'MIT',
+  },
+  {
+    name: 'qwen3_reranker',
+    title: 'Qwen3-Reranker 0.6B',
+    tier: 'core',
+    baseModel: 'Qwen3-Reranker 0.6B',
+    quantization: ['BF16'],
+    drafting: [],
+    imageInput: false,
+    summary: 'Scores how well each document answers a query, to reorder search results before showing them or handing them to a language model.',
+    version: '0.1.0',
+    apiVersion: '>= 0.3.0',
+    platforms: ['linux', 'windows'],
+    providers: [{ id: 'qwen3-reranker', capability: 'rerank', keys: ['safetensors:qwen3_reranker'], modelIds: ['qwen3-reranker-0.6b'] }],
+    options: [],
+    repo: gufo,
+    path: 'src/models/qwen3_reranker',
+    docPath: 'docs/models/qwen3-reranker-0.6b.md',
     license: 'MIT',
   },
   {
     name: 'qwen3_asr',
     title: 'Qwen3-ASR 1.7B',
     tier: 'core',
+    baseModel: 'Qwen3-ASR 1.7B',
+    quantization: ['BF16'],
+    drafting: [],
+    imageInput: false,
     summary: 'Speech recognition for files and realtime streaming, 15.27× realtime.',
     version: '0.1.0',
-    apiVersion: '>= 0.1.0',
+    apiVersion: '>= 0.3.0',
     platforms: ['linux', 'windows'],
     providers: [{ id: 'qwen3-asr', capability: 'asr', keys: ['safetensors:qwen3_asr', 'safetensors:Qwen3ASRModel'], modelIds: ['qwen3-asr'] }],
-    options: [],
+    options: ['--npu'],
     repo: gufo,
     path: 'src/models/qwen3_asr',
     docPath: 'docs/models/qwen3-asr.md',
@@ -184,12 +297,16 @@ const core: Omit<Extension, 'worksWith'>[] = [
     name: 'qwen3_tts',
     title: 'Qwen3-TTS 12Hz 1.7B',
     tier: 'core',
+    baseModel: 'Qwen3-TTS 1.7B',
+    quantization: ['BF16'],
+    drafting: [],
+    imageInput: false,
     summary: 'Speech synthesis and voice cloning over WAV, PCM, SSE and WebSocket; 201 ms to first audio.',
     version: '0.1.0',
-    apiVersion: '>= 0.1.0',
+    apiVersion: '>= 0.3.0',
     platforms: ['linux', 'windows'],
     providers: [{ id: 'qwen3-tts', capability: 'tts', keys: ['safetensors:qwen3_tts', 'safetensors:Qwen3TTSModel'], modelIds: ['qwen3-tts'] }],
-    options: [],
+    options: ['--npu'],
     repo: gufo,
     path: 'src/models/qwen3_tts',
     docPath: 'docs/models/qwen3-tts.md',
@@ -199,9 +316,13 @@ const core: Omit<Extension, 'worksWith'>[] = [
     name: 'qwen_image_21',
     title: 'Qwen-Image-2.1',
     tier: 'core',
+    baseModel: 'Qwen-Image-2.1',
+    quantization: ['BF16'],
+    drafting: [],
+    imageInput: true,
     summary: 'Image generation and editing with reference images, including the Qwen Image 2.1 and the Turbo checkpoints.',
     version: '0.1.0',
-    apiVersion: '>= 0.1.0',
+    apiVersion: '>= 0.3.0',
     platforms: ['linux', 'windows'],
     providers: [
       {
@@ -221,9 +342,13 @@ const core: Omit<Extension, 'worksWith'>[] = [
     name: 'minimax_h3',
     title: 'MiniMax H3 FL2VA',
     tier: 'core',
+    baseModel: 'MiniMax H3',
+    quantization: ['BF16'],
+    drafting: [],
+    imageInput: false,
     summary: 'Text to video and audio, with exact, fast and aggressive denoiser modes. In progress.',
     version: '0.1.0',
-    apiVersion: '>= 0.1.0',
+    apiVersion: '>= 0.3.0',
     platforms: ['linux', 'windows'],
     providers: [{ id: 'minimax-h3', capability: 'video', keys: ['safetensors:minimax_h3', 'safetensors:MiniMaxH3Model'], modelIds: ['minimax-h3'] }],
     options: [],
@@ -258,10 +383,14 @@ function satisfies(api: string, requirement: string) {
 const worksWith = (requirements: string[]) =>
   gufoVersions.filter((g) => requirements.some((r) => satisfies(g.api, r))).map((g) => g.version);
 
+const coreNames = new Set(core.map((e) => e.name));
+
 const community: Extension[] = registry.extensions.map((r) => {
   const [latest] = r.releases;
   return {
     name: r.name,
+    // A community build can share its name with the core extension it rebuilds.
+    key: coreNames.has(r.name) ? `${r.name}-community` : r.name,
     title: communityTitles[r.name] ?? r.name,
     tier: 'community',
     summary: r.description,
@@ -276,10 +405,16 @@ const community: Extension[] = registry.extensions.map((r) => {
     maintainers: r.maintainers,
     releases: r.releases,
     worksWith: worksWith(r.releases.map((release) => release.apiVersion)),
+    baseModel: r.baseModel,
+    ...(r.variantOf ? { variantOf: r.variantOf } : {}),
+    quantization: r.quantization,
+    // The registry lists every manifest method (its CI checks), and ones without a provider.
+    drafting: [...new Set([...r.drafting, ...r.providers.flatMap((p) => ('speculative' in p ? (p.speculative ?? []) : []))])],
+    imageInput: r.imageInput,
   };
 });
 
 export const extensions: Extension[] = [
-  ...core.map((e) => ({ ...e, worksWith: gufoVersions.map((g) => g.version) })),
+  ...core.map((e) => ({ ...e, key: e.name, worksWith: gufoVersions.map((g) => g.version) })),
   ...community,
 ];
