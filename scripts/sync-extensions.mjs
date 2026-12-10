@@ -34,6 +34,7 @@ for (const name of ['registry', 'ref']) {
 const CAPABILITIES = {
   text_generation: 'text',
   embeddings: 'embeddings',
+  rerank: 'rerank',
   speech_recognition: 'asr',
   speech_synthesis: 'tts',
   image_generation: 'image',
@@ -72,11 +73,21 @@ try {
     if (manifest.name !== name || manifest.version !== latest.version) {
       throw new Error(`${name}: extension.json at ${latest.revision} is ${manifest.name} ${manifest.version}, not ${latest.version}`);
     }
+    // The registry requires these since its catalogue fields were added; an
+    // entry without them would leave the page unable to group or compare it.
+    for (const field of ['base_model', 'quantization', 'drafting', 'image_input']) {
+      if (!(field in entry)) throw new Error(`${name}: the registry entry has no ${field}`);
+    }
     extensions.push({
       name,
       description: entry.description,
       homepage: entry.homepage,
       source: entry.source,
+      baseModel: entry.base_model,
+      ...(entry.variant_of ? { variantOf: entry.variant_of } : {}),
+      quantization: entry.quantization,
+      drafting: entry.drafting,
+      imageInput: entry.image_input,
       license: entry.license,
       maintainers: entry.maintainers ?? [],
       releases: entry.releases.map((r) => ({

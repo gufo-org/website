@@ -35,6 +35,13 @@
       "description": "Cohere Transcribe 2 (2B) speech recognition in 14 languages on the Strix Halo NPU",
       "homepage": "https://github.com/mminggmmingg/cohere-transcribe-gufo-extension",
       "source": "https://github.com/mminggmmingg/cohere-transcribe-gufo-extension",
+      "baseModel": "Cohere Transcribe 2",
+      "quantization": [
+        "BF16",
+        "INT8"
+      ],
+      "drafting": [],
+      "imageInput": false,
       "license": "MIT",
       "maintainers": [
         "@mminggmmingg"
@@ -79,6 +86,18 @@
       "description": "DeepSeek V4.1 Flash on Strix Halo: DSpark drafting, vision, tool calls and SSD expert streaming",
       "homepage": "https://github.com/franzmoca/ds41-gufo-extension",
       "source": "https://github.com/franzmoca/ds41-gufo-extension",
+      "baseModel": "DeepSeek V4.1 Flash",
+      "variantOf": "deepseek41flash",
+      "quantization": [
+        "IQ1_M",
+        "UD-IQ1_M",
+        "UD-IQ1_S",
+        "UD-IQ2_XXS"
+      ],
+      "drafting": [
+        "dspark"
+      ],
+      "imageInput": true,
       "license": "MIT",
       "maintainers": [
         "@franzmoca"
@@ -171,6 +190,13 @@
       "description": "DiffusionGemma 26B-A4B block-diffusion text model on Strix Halo: batched denoising, continuation cache, tool calls and reasoning",
       "homepage": "https://github.com/gabrielperales/diffusiongemma-gufo-extension",
       "source": "https://github.com/gabrielperales/diffusiongemma-gufo-extension",
+      "baseModel": "DiffusionGemma 26B-A4B",
+      "quantization": [
+        "NVFP4",
+        "Q8_0"
+      ],
+      "drafting": [],
+      "imageInput": false,
       "license": "MIT",
       "maintainers": [
         "@gabrielperales"
@@ -210,6 +236,15 @@
       "description": "Qwen3.8 Flash-Next with Agention Gyro trellis (TQ2_T) routed experts on Strix Halo",
       "homepage": "https://github.com/smpurkis/gyro-gufo-extension",
       "source": "https://github.com/smpurkis/gyro-gufo-extension",
+      "baseModel": "Qwen3.8 Flash-Next",
+      "variantOf": "qwen38_flash_next",
+      "quantization": [
+        "TQ2_T"
+      ],
+      "drafting": [
+        "mtp"
+      ],
+      "imageInput": true,
       "license": "MIT",
       "maintainers": [
         "@smpurkis"
@@ -253,6 +288,15 @@
       "description": "Qwen3.8-Flash-Next UD-IQ4_XS (Unsloth Dynamic 3.1 and the 2026-10 export) on Strix Halo through Gufo's shared Flash-Next runtime, with MTP drafting and vision",
       "homepage": "https://github.com/storm1er/flash-next-iq-gufo-extension",
       "source": "https://github.com/storm1er/flash-next-iq-gufo-extension",
+      "baseModel": "Qwen3.8 Flash-Next",
+      "variantOf": "qwen38_flash_next",
+      "quantization": [
+        "UD-IQ4_XS"
+      ],
+      "drafting": [
+        "mtp"
+      ],
+      "imageInput": true,
       "license": "MIT",
       "maintainers": [
         "@storm1er"
@@ -311,6 +355,14 @@
       "description": "Flint 40B MoE text generation with optional DFlash2 speculative decoding",
       "homepage": "https://github.com/brunobarbosaux-ai/flint-gufo-extension",
       "source": "https://github.com/brunobarbosaux-ai/flint-gufo-extension",
+      "baseModel": "Flint 40B",
+      "quantization": [
+        "UD-Q4_K_XL"
+      ],
+      "drafting": [
+        "dflash2"
+      ],
+      "imageInput": false,
       "license": "MIT",
       "maintainers": [
         "@brunobarbosaux-ai"
@@ -406,6 +458,13 @@
       "description": "FLUX.2 Klein (4B, 9B, 9B-KV, Base) and FLUX.3 Image Klein (5.6B flow_map & Base) text-to-image, img2img and multi-reference editing on Strix Halo (gfx1151): BF16 & W8A8 INT8 WMMA kernels, native reference KV caching, 32-ch AutoencoderKLFlux2 VAE, Qwen3/Qwen3-VL encoders, ComfyUI/BFL single-file DiT overrides, and PEFT/ComfyUI LoRAs",
       "homepage": "https://github.com/accemlcc/flux-klein-gufo-extension",
       "source": "https://github.com/accemlcc/flux-klein-gufo-extension",
+      "baseModel": "FLUX.2 Klein",
+      "quantization": [
+        "BF16",
+        "INT8"
+      ],
+      "drafting": [],
+      "imageInput": true,
       "license": "MIT",
       "maintainers": [
         "@accemlcc"
@@ -464,6 +523,18 @@
       "description": "Gemma 4 31B, 31B QAT and 26B-A4B on Strix Halo: MTP drafting, vision, tool calls and reasoning",
       "homepage": "https://github.com/franzmoca/gemma4-gufo-extension",
       "source": "https://github.com/franzmoca/gemma4-gufo-extension",
+      "baseModel": "Gemma 4",
+      "quantization": [
+        "UD-Q4_K_XL",
+        "UD-Q6_K_XL",
+        "UD-Q8_K_XL",
+        "Q4_0"
+      ],
+      "drafting": [
+        "mtp",
+        "prompt-lookup"
+      ],
+      "imageInput": true,
       "license": "MIT",
       "maintainers": [
         "@franzmoca"
@@ -525,6 +596,14 @@
       "description": "IBM Granite Docling V2 2B with trained MTP and Granite Vision 5.0 4B, original BF16 image inference on Strix Halo",
       "homepage": "https://github.com/mecattaf/granite-gufo-extension",
       "source": "https://github.com/mecattaf/granite-gufo-extension",
+      "baseModel": "IBM Granite",
+      "quantization": [
+        "BF16"
+      ],
+      "drafting": [
+        "mtp"
+      ],
+      "imageInput": true,
       "license": "Apache-2.0 AND MIT AND BSD-3-Clause",
       "maintainers": [
         "@mecattaf"
@@ -593,6 +672,14 @@
       "description": "Tencent Hy4 Flash on Strix Halo: DFly2 drafting, vision, tool calls and reasoning",
       "homepage": "https://github.com/franzmoca/hy4-gufo-extension",
       "source": "https://github.com/franzmoca/hy4-gufo-extension",
+      "baseModel": "Hy4 Flash",
+      "quantization": [
+        "Q4_K_M"
+      ],
+      "drafting": [
+        "dfly"
+      ],
+      "imageInput": true,
       "license": "MIT",
       "maintainers": [
         "@franzmoca"
@@ -640,6 +727,12 @@
       "description": "Tencent Hy-Memory 30B-A3B on Strix Halo: original BF16 memory extraction and reconciliation",
       "homepage": "https://github.com/mecattaf/hy-memory-gufo-extension",
       "source": "https://github.com/mecattaf/hy-memory-gufo-extension",
+      "baseModel": "Hy-Memory 30B-A3B",
+      "quantization": [
+        "BF16"
+      ],
+      "drafting": [],
+      "imageInput": false,
       "license": "Apache-2.0 AND BSD-3-Clause",
       "maintainers": [
         "@mecattaf"
@@ -686,6 +779,14 @@
       "description": "Aleph Alpha Bienenelfe 1.1 / Kolibri 1.1 (75B-A3.44B hybrid SWA + 2-level sparse NoPE MoE, 256K) on Strix Halo: prompt-lookup drafting, tool calls, reasoning and continuation cache",
       "homepage": "https://github.com/accemlcc/kolibri-gufo-extension",
       "source": "https://github.com/accemlcc/kolibri-gufo-extension",
+      "baseModel": "Kolibri 1.1",
+      "quantization": [
+        "Q4_K_M"
+      ],
+      "drafting": [
+        "prompt-lookup"
+      ],
+      "imageInput": false,
       "license": "MIT",
       "maintainers": [
         "@accemlcc"
@@ -722,6 +823,13 @@
       "description": "Krea 2 (Turbo & Raw) 16B DiT text-to-image and img2img on Strix Halo (gfx1151): BF16 & W8A8 INT8 WMMA kernels, native 4:1 GQA FlashAttention-2, zero-padding Qwen3-VL encoder, and PEFT/DoRA LoRAs",
       "homepage": "https://github.com/accemlcc/krea2-gufo-extension",
       "source": "https://github.com/accemlcc/krea2-gufo-extension",
+      "baseModel": "Krea 2",
+      "quantization": [
+        "BF16",
+        "INT8"
+      ],
+      "drafting": [],
+      "imageInput": true,
       "license": "MIT",
       "maintainers": [
         "@accemlcc"
@@ -778,6 +886,13 @@
       "description": "LFM3 1.7B text, LFM3-VL 2B, LFM3-Audio 2B and d1-Omni 2B on Strix Halo",
       "homepage": "https://github.com/gufo-org/lfm3-gufo-extension",
       "source": "https://github.com/gufo-org/lfm3-gufo-extension",
+      "baseModel": "LFM3",
+      "quantization": [
+        "Q8_0",
+        "BF16"
+      ],
+      "drafting": [],
+      "imageInput": true,
       "license": "MIT",
       "maintainers": [
         "@fedeizzo"
@@ -893,6 +1008,15 @@
       "description": "inclusionAI Ling-3.2-air (124B-A5.1B hybrid KDA + Gated MLA) on Strix Halo: native MTP (blk.42) drafting, ling3vl vision, tool calls and reasoning",
       "homepage": "https://github.com/accemlcc/ling32-gufo-extension",
       "source": "https://github.com/accemlcc/ling32-gufo-extension",
+      "baseModel": "Ling-3.2-air",
+      "quantization": [
+        "Q4_K_M",
+        "Q5_K_M"
+      ],
+      "drafting": [
+        "mtp"
+      ],
+      "imageInput": true,
       "license": "MIT",
       "maintainers": [
         "@accemlcc"
@@ -936,6 +1060,14 @@
       "description": "NVIDIA Nemotron 3.5 Bolt 74B-A9B on Strix Halo: LiLiCorr drafting, image input and Gufo's continuation cache",
       "homepage": "https://github.com/gufo-extensions/nemotron",
       "source": "https://github.com/gufo-extensions/nemotron",
+      "baseModel": "Nemotron 3.5 Bolt 74B-A9B",
+      "quantization": [
+        "NVIDIA QAD (IQ2_XXS experts)"
+      ],
+      "drafting": [
+        "dflash2"
+      ],
+      "imageInput": true,
       "license": "MIT AND Apache-2.0 AND BSD-3-Clause AND LicenseRef-OpenMDW-1.1",
       "maintainers": [
         "@mduka"
@@ -984,6 +1116,12 @@
       "description": "NVIDIA Nemotron 3.5 ASR Streaming 0.6B on Strix Halo: speech recognition in 40 languages for uploads and live audio",
       "homepage": "https://github.com/gufo-extensions/nemotron_asr",
       "source": "https://github.com/gufo-extensions/nemotron_asr",
+      "baseModel": "Nemotron 3.5 ASR Streaming 0.6B",
+      "quantization": [
+        "FP32"
+      ],
+      "drafting": [],
+      "imageInput": false,
       "license": "MIT AND Apache-2.0 AND ISC",
       "maintainers": [
         "@mduka"
@@ -1045,6 +1183,12 @@
       "description": "k2-fsa OmniVoice on Strix Halo: multilingual zero-shot speech synthesis with voice design and voice cloning",
       "homepage": "https://github.com/gufo-extensions/omnivoice",
       "source": "https://github.com/gufo-extensions/omnivoice",
+      "baseModel": "OmniVoice",
+      "quantization": [
+        "FP32"
+      ],
+      "drafting": [],
+      "imageInput": false,
       "license": "MIT AND Apache-2.0 AND BSD-2-Clause",
       "maintainers": [
         "@mduka"
@@ -1100,6 +1244,12 @@
       "description": "Perplexity's pplx-decider-v1.3 (27B) and pplx-decider-flash-v1.3 decision models (yes/no, choice, score, locate; text and pictures) on Strix Halo",
       "homepage": "https://github.com/ConjunctionCreature/pplx-decider-gufo-extension",
       "source": "https://github.com/ConjunctionCreature/pplx-decider-gufo-extension",
+      "baseModel": "pplx-decider v1.3",
+      "quantization": [
+        "Q8_0"
+      ],
+      "drafting": [],
+      "imageInput": true,
       "license": "MIT",
       "maintainers": [
         "@TMcManus"
@@ -1145,6 +1295,12 @@
       "description": "Qwen3-Embedding-0.6B text embeddings on AMD Strix Halo, last-token pooling with L2 normalisation",
       "homepage": "https://github.com/twstagg/qwen3-embedding-gufo-extension",
       "source": "https://github.com/twstagg/qwen3-embedding-gufo-extension",
+      "baseModel": "Qwen3-Embedding 0.6B",
+      "quantization": [
+        "BF16"
+      ],
+      "drafting": [],
+      "imageInput": false,
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@twstagg"
@@ -1180,6 +1336,17 @@
       "description": "Qwen3.8 Flash-Next EXL3 4.05, 3.05 and 2.05 bpw checkpoints on Strix Halo with MTP speculative decoding",
       "homepage": "https://github.com/gufo-org/qwen38-flash-next-exl3-gufo-extension",
       "source": "https://github.com/gufo-org/qwen38-flash-next-exl3-gufo-extension",
+      "baseModel": "Qwen3.8 Flash-Next",
+      "variantOf": "qwen38_flash_next",
+      "quantization": [
+        "EXL3 4.05 bpw",
+        "EXL3 3.05 bpw",
+        "EXL3 2.05 bpw"
+      ],
+      "drafting": [
+        "mtp"
+      ],
+      "imageInput": true,
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@fedeizzo"
@@ -1267,6 +1434,19 @@
       "description": "Qwen3.8-Flash-Next (qwen4exp) containers on Strix Halo that gufo core rejects: pruned 256-expert coder builds and 512-expert requantizations, IQ1_M through Q5_1, with the per-layer n-gram table served from disk",
       "homepage": "https://github.com/codibre/qwen38-flash-next-flavors-gufo-extension",
       "source": "https://github.com/codibre/qwen38-flash-next-flavors-gufo-extension",
+      "baseModel": "Qwen3.8 Flash-Next",
+      "variantOf": "qwen38_flash_next",
+      "quantization": [
+        "IQ1_M",
+        "IQ3_S",
+        "IQ4_NL",
+        "Q4_K_M",
+        "Q5_1"
+      ],
+      "drafting": [
+        "mtp"
+      ],
+      "imageInput": false,
       "license": "MIT",
       "maintainers": [
         "@codibre",
@@ -1316,6 +1496,18 @@
       "description": "AtomicChat Qwen4-35B-A3B IQ ladder (Uncensored and base repo publish the same four rungs, container-identical; codebook experts bound as-stored) on the qwen4_35b_a3b host, with embedded-nextn MTP",
       "homepage": "https://github.com/codibre/qwen4moe_flavors_gufo_extension",
       "source": "https://github.com/codibre/qwen4moe_flavors_gufo_extension",
+      "baseModel": "Qwen4-35B-A3B",
+      "variantOf": "qwen4_35b_a3b",
+      "quantization": [
+        "AD-IQ4_XS",
+        "AD-IQ3_S",
+        "AD-IQ2_XS",
+        "AD-IQ2_XXS"
+      ],
+      "drafting": [
+        "mtp"
+      ],
+      "imageInput": false,
       "license": "MIT",
       "maintainers": [
         "@Farenheith"
@@ -1369,6 +1561,17 @@
       "description": "Qwen3.6-35B-A3B and Ornith 1.5 122B on Strix Halo with MTP and DFlash2 speculative decoding",
       "homepage": "https://github.com/slimsami/strycast-qwen35moe-gufo-extension",
       "source": "https://github.com/slimsami/strycast-qwen35moe-gufo-extension",
+      "baseModel": "Qwen3.6-35B-A3B",
+      "quantization": [
+        "UD-Q4_K_XL",
+        "Q4_K_M",
+        "Q8_0"
+      ],
+      "drafting": [
+        "dflash2",
+        "mtp"
+      ],
+      "imageInput": false,
       "license": "MIT",
       "maintainers": [
         "@slimsami"
@@ -1450,6 +1653,12 @@
       "description": "Baidu Unlimited-SVG on Strix Halo: one image in, editable SVG out, original BF16 weights",
       "homepage": "https://github.com/mecattaf/unlimited-svg-gufo-extension",
       "source": "https://github.com/mecattaf/unlimited-svg-gufo-extension",
+      "baseModel": "Unlimited-SVG",
+      "quantization": [
+        "BF16"
+      ],
+      "drafting": [],
+      "imageInput": true,
       "license": "MIT AND BSD-3-Clause",
       "maintainers": [
         "@mecattaf"
@@ -1498,6 +1707,12 @@
       "description": "Real-ESRGAN x2/x4 image upscaling (SRVGGNetCompact) on Strix Halo with HIP",
       "homepage": "https://github.com/D3rPapts/upscale-gufo-extension",
       "source": "https://github.com/D3rPapts/upscale-gufo-extension",
+      "baseModel": "Real-ESRGAN",
+      "quantization": [
+        "FP32"
+      ],
+      "drafting": [],
+      "imageInput": true,
       "license": "MIT",
       "maintainers": [
         "@D3rPapts"
@@ -1549,6 +1764,13 @@
       "description": "OpenBMB VoxCPM2 on Strix Halo: multilingual 48 kHz speech synthesis with voice design and voice cloning",
       "homepage": "https://github.com/gufo-extensions/voxcpm",
       "source": "https://github.com/gufo-extensions/voxcpm",
+      "baseModel": "VoxCPM2",
+      "quantization": [
+        "Q8_0",
+        "BF16"
+      ],
+      "drafting": [],
+      "imageInput": false,
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@mduka"

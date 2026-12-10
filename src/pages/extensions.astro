@@ -13,16 +13,49 @@ const capsOf = (e: Extension) => [...new Set(e.providers.map((p) => p.capability
 const tierOrder = Object.keys(tiers) as Tier[];
 const platformName = (p: string) => (p === 'linux' ? 'Linux' : p === 'windows' ? 'Windows' : p);
 const unique = (values: string[]) => [...new Set(values)];
+const byName = new Map(extensions.map((e) => [e.key, e]));
+
 // Model IDs an extension serves for one capability, and how many fit on a card.
 const modelsFor = (e: Extension, c: Capability) => unique(e.providers.filter((p) => p.capability === c).flatMap((p) => p.modelIds));
 const cardModels = 3;
-// Speculative decoding methods across an extension's providers, as manifests name them.
-const speculativeOf = (e: Extension) => unique(e.providers.flatMap((p) => p.speculative ?? []));
-const speculativeNames: Record<string, string> = { mtp: 'MTP', dflash: 'DFlash', dflash2: 'DFlash2', dspark: 'DSpark', dfly: 'DFly2' };
-const speculativeName = (s: string) => speculativeNames[s] ?? s;
 
-// Facets filter on the row attribute data-<name>, a '|'-separated list. Options
-// within a facet widen the match; facets narrow it.
+// Speculative decoding methods, as manifests and the registry name them.
+const draftingNames: Record<string, string> = {
+  mtp: 'MTP',
+  dflash: 'DFlash',
+  dflash2: 'DFlash2',
+  dspark: 'DSpark',
+  dfly: 'DFly2',
+  'prompt-lookup': 'Prompt lookup',
+};
+const draftingName = (s: string) => draftingNames[s] ?? s;
+const draftingText = (e: Extension) => e.drafting.map(draftingName).join(', ');
+
+// Capability tabs: a few broad groups over the capabilities.
+const tabs: { value: string; label: string; caps: Capability[] }[] = [
+  { value: 'text', label: 'Text', caps: ['text'] },
+  { value: 'speech', label: 'Speech', caps: ['asr', 'tts'] },
+  { value: 'visual', label: 'Image & video', caps: ['image', 'video'] },
+  { value: 'retrieval', label: 'Retrieval', caps: ['embeddings', 'rerank'] },
+  { value: 'decision', label: 'Decisions', caps: ['decision'] },
+];
+const tabsOf = (e: Extension) => tabs.filter((t) => t.caps.some((c) => capsOf(e).includes(c))).map((t) => t.value);
+
+// Whether the latest Gufo release runs it, for the status column and "Hide incompatible".
+const latestGufo = gufoVersions.find((g) => g.version !== 'development')?.version;
+const compatible = (e: Extension) => !latestGufo || e.worksWith.includes(latestGufo);
+const status = (e: Extension) => {
+  if (compatible(e)) return { label: 'Compatible', color: 'var(--color-forest)', title: latestGufo ? `Runs on Gufo v${latestGufo}` : '' };
+  const release = e.worksWith.find((v) => v !== 'development');
+  if (release) return { label: `Up to v${release}`, color: 'var(--color-ink-4)', title: `Newest Gufo release it runs on: v${release}` };
+  if (e.worksWith.length) return { label: 'Needs development', color: 'var(--color-amber)', title: 'Only runs on development Gufo' };
+  return { label: 'Incompatible', color: 'var(--color-amber)', title: 'No recent Gufo runs it' };
+};
+const worksWithText = (e: Extension) =>
+  e.worksWith.length ? e.worksWith.map((v) => (v === 'development' ? 'development' : `v${v}`)).join(', ') : 'None yet';
+
+// Filters behind the Filters button; each reads the row attribute data-<name>, a
+// '|'-separated list. Options within a facet widen the match; facets narrow it.
 interface FacetOption {
   value: string;
   label: string;
@@ -30,7 +63,6 @@ interface FacetOption {
 }
 const facetValues = {
   tier: (e: Extension) => [e.tier],
-  capability: (e: Extension) => capsOf(e),
   gufo: (e: Extension) => e.worksWith,
   platform: (e: Extension) => e.platforms,
   license: (e: Extension) => (e.license ? [e.license] : []),
@@ -41,11 +73,6 @@ const facets: { name: FacetName; legend: string; note?: string; options: FacetOp
     name: 'tier',
     legend: 'Source',
     options: tierOrder.map((t) => ({ value: t, label: tiers[t].label, color: tiers[t].color })),
-  },
-  {
-    name: 'capability',
-    legend: 'Capability',
-    options: capabilityOrder.map((c) => ({ value: c, label: capabilities[c].label, color: capabilities[c].color })),
   },
   {
     name: 'gufo',
@@ -69,8 +96,6 @@ const facets: { name: FacetName; legend: string; note?: string; options: FacetOp
   },
 ];
 const facetCount = (name: FacetName, value: string) => extensions.filter((e) => facetValues[name](e).includes(value)).length;
-const facetAttributes = (e: Extension) =>
-  Object.fromEntries(Object.entries(facetValues).map(([name, values]) => [`data-${name}`, values(e).join('|')]));
 
 const repoUrl = (e: Extension) => (/^https?:/.test(e.repo) ? e.repo : `${github}/${e.repo}`);
 const sourceUrl = (e: Extension) => `${repoUrl(e)}${e.path ? `/tree/main/${e.path}` : ''}`;
@@ -78,12 +103,105 @@ const owner = (e: Extension) => e.repo.split('/').slice(-2, -1)[0];
 const short = (revision: string) => revision.slice(0, 7);
 const serve = (e: Extension) => `gufo serve ${capabilities[e.providers[0].capability].command} --model /path/to/model`;
 
+// Every view's rows carry the same attributes, so filters, search and sorting
+// treat them alike.
+const searchText = (e: Extension) =>
+  [
+    e.title,
+    e.name,
+    e.repo,
+    e.summary,
+    e.baseModel,
+    tiers[e.tier].label,
+    ...(e.maintainers ?? []),
+    ...capsOf(e).map((c) => capabilities[c].label),
+    ...e.providers.flatMap((p) => [p.id, ...p.keys, ...p.modelIds]),
+    ...e.quantization,
+    ...e.drafting,
+    ...e.drafting.map(draftingName),
+    ...e.options,
+  ]
+    .join(' ')
+    .toLowerCase();
+const rowAttributes = (e: Extension, idx: number) => ({
+  'data-ext': e.key,
+  'data-tab': tabsOf(e).join('|'),
+  ...Object.fromEntries(Object.entries(facetValues).map(([name, values]) => [`data-${name}`, values(e).join('|')])),
+  'data-compatible': String(compatible(e)),
+  'data-search': searchText(e),
+  'data-title': e.title.toLowerCase(),
+  'data-index': idx,
+});
+const tabCount = (value: string) => extensions.filter((e) => tabsOf(e).includes(value)).length;
+
+// Model families: an extension and every variant of it. Variants point at the
+// build they rebuild; a variant of a variant joins its root's family.
+const rootOf = (e: Extension): Extension => {
+  const parent = e.variantOf ? byName.get(e.variantOf) : undefined;
+  return parent && parent !== e ? rootOf(parent) : e;
+};
+const families = [...new Set(extensions.map(rootOf))]
+  .map((root) => ({ root, builds: [root, ...extensions.filter((e) => e !== root && rootOf(e) === root)] }))
+  .sort((a, b) => b.builds.length - a.builds.length || a.root.baseModel.localeCompare(b.root.baseModel));
+const multiFamilies = families.filter((f) => f.builds.length > 1);
+const singleBuilds = families.filter((f) => f.builds.length === 1).map((f) => f.root);
+const siblingsOf = (e: Extension) => families.find((f) => f.builds.includes(e))!.builds.filter((b) => b !== e);
+const countLabel = (builds: Extension[]) => {
+  const core = builds.filter((b) => b.tier === 'core').length;
+  const community = builds.length - core;
+  return [core && `${core} core`, community && `${community} community ${community === 1 ? 'variant' : 'variants'}`].filter(Boolean).join(' · ');
+};
+
+// What a variant changes from its family's reference build.
+function difference(e: Extension, root: Extension) {
+  if (e === root) return 'Reference build';
+  const parts = [];
+  if (e.quantization.join() !== root.quantization.join()) parts.push(e.quantization.join(', '));
+  if (e.baseModel !== root.baseModel) parts.push(e.baseModel);
+  if (e.imageInput !== root.imageInput) parts.push(e.imageInput ? 'adds image input' : 'no image input');
+  if (e.drafting.join() !== root.drafting.join()) parts.push(e.drafting.length ? `${draftingText(e)} drafting` : 'no drafting');
+  return parts.join(' · ') || 'Same weights, another runtime';
+}
+
 // Core extensions are in every official build: show how to run one. Community
 // ones install by name from the registry first.
 const command = (e: Extension) =>
   e.tier === 'core'
     ? { label: 'Run', text: serve(e) }
     : { label: 'Install and run', text: `gufo extension install ${e.name}\n${serve(e)}` };
+
+// What the compare sheet shows for each extension, one value per attribute.
+const maxCompare = 4;
+const compareRows: [string, (e: Extension) => string][] = [
+  ['Source', (e) => tiers[e.tier].label + (e.tier === 'core' ? '' : ` · ${owner(e)}`)],
+  ['Version', (e) => e.version],
+  ['Base model', (e) => e.baseModel],
+  ['Variant of', (e) => (e.variantOf ? (byName.get(e.variantOf)?.name ?? e.variantOf) : '—')],
+  ['Quantization', (e) => e.quantization.join(', ')],
+  ['Drafting', (e) => draftingText(e) || '—'],
+  ['Image input', (e) => (e.imageInput ? 'Yes' : 'No')],
+  ...capabilityOrder.map((c): [string, (e: Extension) => string] => [capabilities[c].label, (e) => modelsFor(e, c).join(', ') || '—']),
+  ['Works with Gufo', (e) => (e.tier === 'core' ? 'Ships inside Gufo' : worksWithText(e))],
+  ['Extension API', (e) => e.apiVersion],
+  ['Platforms', (e) => e.platforms.map(platformName).join(', ')],
+  ['License', (e) => e.license ?? '—'],
+  ['Maintainers', (e) => (e.maintainers ?? []).join(', ') || '—'],
+  ['Options', (e) => e.options.join(', ') || '—'],
+];
+const compareData = {
+  max: maxCompare,
+  attributes: compareRows.map(([label]) => label),
+  extensions: Object.fromEntries(
+    extensions.map((e) => [
+      e.key,
+      {
+        baseModel: e.baseModel,
+        byline: `${e.tier === 'core' ? 'Core' : owner(e)} · v${e.version}`,
+        values: compareRows.map(([, value]) => value(e)),
+      },
+    ]),
+  ),
+};
 
 const moduleBuild = `gufo extension install ./my-extension
 gufo extension list`;
@@ -94,7 +212,7 @@ cmake --build --preset release`;
 
 <Layout
   title="Extensions · Gufo"
-  description="Catalogue of Gufo model extensions: core models shipped in every build and reviewed community extensions you install by name, with their capabilities, artifact keys and options."
+  description="Catalogue of Gufo model extensions: core models shipped in every build and reviewed community extensions you install by name, with their base models, quantizations, drafting and options."
 >
   <main id="main-content" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     <div class="flex items-center gap-2 text-xs text-ink-3">
@@ -107,151 +225,291 @@ cmake --build --preset release`;
       <h1 class="text-4xl sm:text-5xl text-ink">Extensions</h1>
       <p class="text-[15px] text-ink-2 leading-relaxed">
         Every model in Gufo is an extension. Core ones ship with Gufo; community ones live in their authors' repositories,
-        and a maintainer reviewed each listed release.
+        and a maintainer reviewed each listed release. Click a row for details, tick rows to compare.
         <a href={usage} class="text-ink underline decoration-line-strong hover:decoration-ink">Install one</a> or
         <a href={guide} class="text-ink underline decoration-line-strong hover:decoration-ink">write your own</a>.
       </p>
     </header>
 
-    <div class="grid grid-cols-1 lg:grid-cols-[13rem_minmax(0,1fr)] gap-4 lg:gap-8 items-start">
-      <!-- Facets: a sidebar on wide screens, a collapsible box above the list on narrow ones. -->
-      <aside class="lg:sticky lg:top-24 rounded-lg border border-line lg:border-0 bg-ivory" aria-label="Filters">
+    <!-- Capability tabs narrow every view. -->
+    <nav aria-label="Capability" class="cap-tabs flex gap-1 overflow-x-auto">
+      <button type="button" class="cap-tab" data-tab-value="" aria-pressed="true">
+        All <span class="tab-count">{extensions.length}</span>
+      </button>
+      {tabs.map((t) => (
+        <button type="button" class="cap-tab" data-tab-value={t.value} aria-pressed="false">
+          {t.label} <span class="tab-count">{tabCount(t.value)}</span>
+        </button>
+      ))}
+    </nav>
+
+    <div class="space-y-4">
+      <form class="sticky top-16 z-40 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 bg-ivory/95 backdrop-blur flex flex-wrap items-center gap-2" role="search" onsubmit="return false">
+        <label class="sr-only" for="catalog-search">Search extensions</label>
+        <div class="relative flex-1 min-w-[14rem]">
+          <svg class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke-width="1.75" /><path stroke-linecap="round" stroke-width="1.75" d="M20 20l-3.5-3.5" />
+          </svg>
+          <input
+            id="catalog-search"
+            type="search"
+            placeholder="Search name, model, quantization, author…"
+            autocomplete="off"
+            class="w-full h-10 pl-9 pr-3.5 rounded-md border border-line bg-ivory text-sm text-ink placeholder:text-ink-4 focus:outline-none focus:border-ink-3"
+          />
+        </div>
         <button
           type="button"
           id="facet-toggle"
           aria-expanded="false"
           aria-controls="facet-body"
-          class="lg:hidden w-full flex items-center justify-between px-4 h-11 text-sm text-ink"
+          class="h-10 px-3.5 flex items-center gap-2 rounded-md border border-line bg-ivory text-sm text-ink-2 hover:border-ink-3"
         >
-          <span class="font-semibold">Filters <span id="facet-active" class="ml-1 font-mono text-xs text-ink-3"></span></span>
+          <span>Filters <span class="text-ink-4">· Source, Gufo, platform, license</span> <span id="facet-active" class="font-mono text-xs text-ink"></span></span>
           <svg class="facet-chevron w-4 h-4 text-ink-3 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M6 9l6 6 6-6" />
           </svg>
         </button>
+        <label class="h-10 flex items-center gap-2 px-1 text-sm text-ink-2 cursor-pointer whitespace-nowrap">
+          <input type="checkbox" id="hide-incompatible" class="compare-check" checked />Hide incompatible
+        </label>
+        <fieldset class="view-toggle flex h-10 shrink-0 rounded-md p-0.5">
+          <legend class="sr-only">View</legend>
+          <label class="view-table-option"><input type="radio" name="catalog-view" value="table" class="sr-only" checked /><span>Table</span></label>
+          <label><input type="radio" name="catalog-view" value="family" class="sr-only" /><span>By model family</span></label>
+          <label><input type="radio" name="catalog-view" value="cards" class="sr-only" /><span>Cards</span></label>
+        </fieldset>
 
-        <div id="facet-body" class="hidden lg:block px-4 pb-4 lg:p-0 space-y-6">
-          {facets.map((f) => (
-            <fieldset class="space-y-1">
-              <legend class="facet-legend">{f.legend}</legend>
-              {f.options.map((o) => (
-                <label class="facet-option" style={`--accent: ${o.color ?? 'var(--color-ink-2)'}`}>
-                  <input type="checkbox" name={f.name} value={o.value} class="facet-check" />
-                  <span class="facet-box" aria-hidden="true"></span>
-                  <span class="flex-1">{o.label}</span>
-                  <span class="facet-count">{facetCount(f.name, o.value)}</span>
-                </label>
-              ))}
-              {f.note && <p class="pt-1 text-[11px] text-ink-4 leading-relaxed">{f.note}</p>}
-            </fieldset>
-          ))}
-
-          <button type="button" id="facet-clear" class="hidden text-xs text-ink-2 underline decoration-line-strong hover:decoration-ink">Clear filters</button>
+        <!-- The other facets, side by side, under the toolbar. -->
+        <div id="facet-body" hidden class="w-full rounded-lg border border-line bg-ivory p-4">
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-x-8 gap-y-5">
+            {facets.map((f) => (
+              <fieldset class="space-y-1 min-w-0">
+                <legend class="facet-legend">{f.legend}</legend>
+                {f.options.map((o) => (
+                  <label class="facet-option" style={`--accent: ${o.color ?? 'var(--color-ink-2)'}`}>
+                    <input type="checkbox" name={f.name} value={o.value} class="facet-check" />
+                    <span class="facet-box" aria-hidden="true"></span>
+                    <span class="flex-1 min-w-0">{o.label}</span>
+                    <span class="facet-count">{facetCount(f.name, o.value)}</span>
+                  </label>
+                ))}
+                {f.note && <p class="pt-1 text-[11px] text-ink-4 leading-relaxed">{f.note}</p>}
+              </fieldset>
+            ))}
+          </div>
+          <button type="button" id="facet-clear" class="hidden mt-4 text-xs text-ink-2 underline decoration-line-strong hover:decoration-ink">Clear filters</button>
         </div>
-      </aside>
+      </form>
 
-      <div class="min-w-0 space-y-4">
-        <form class="sticky top-16 z-40 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 bg-ivory/95 backdrop-blur flex gap-2" role="search" onsubmit="return false">
-          <label class="sr-only" for="catalog-search">Search extensions</label>
-          <input
-            id="catalog-search"
-            type="search"
-            placeholder="Search by name, artifact key, model ID, option or author"
-            autocomplete="off"
-            class="flex-1 min-w-0 h-10 px-3.5 rounded-md border border-line bg-ivory text-sm text-ink placeholder:text-ink-4 focus:outline-none focus:border-ink-3"
-          />
-          <label class="sr-only" for="catalog-sort">Sort extensions</label>
-          <select id="catalog-sort" class="select-control h-10 px-3 rounded-md border border-line bg-ivory text-sm text-ink-2 focus:outline-none focus:border-ink-3">
-            <option value="tier">By source</option>
-            <option value="name">A–Z</option>
-          </select>
-        </form>
+      <p id="catalog-count" class="text-xs text-ink-3 font-mono" aria-live="polite">{extensions.length} extensions</p>
 
-        <p id="catalog-count" class="text-xs text-ink-3 font-mono" aria-live="polite">{extensions.length} extensions</p>
-
-        <!-- Compact cards; clicking one opens its details in a side panel. -->
-        <div id="catalog" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {extensions.map((e, idx) => {
-            const caps = capsOf(e);
-            const text = [
-              e.title,
-              e.name,
-              e.repo,
-              e.summary,
-              tiers[e.tier].label,
-              ...(e.maintainers ?? []),
-              ...caps.map((c) => capabilities[c].label),
-              ...e.providers.flatMap((p) => [p.id, ...p.keys, ...p.modelIds, ...(p.speculative ?? [])]),
-              ...e.options,
-            ]
-              .join(' ')
-              .toLowerCase();
-            return (
-              <a
-                href={`#${e.name}`}
-                data-ext={e.name}
-                {...facetAttributes(e)}
-                data-search={text}
-                data-title={e.title.toLowerCase()}
-                data-index={idx}
-                style={`--accent: ${tiers[e.tier].color}`}
-                class="ext-row flex flex-col gap-2 p-4 rounded-lg border border-line bg-ivory transition-colors"
-              >
-                <div class="flex items-start justify-between gap-3">
-                  <div class="min-w-0">
-                    <h2 class="font-sans text-base font-semibold tracking-normal text-ink truncate">{e.title}</h2>
-                    <p class="text-[11px] font-mono text-ink-4 truncate">
-                      {e.name} · v{e.version}{e.tier !== 'core' && <> · {owner(e)}</>}
-                    </p>
-                  </div>
-                  <span class="tier-badge shrink-0">
-                    <span class="tier-dot" aria-hidden="true"></span>{tiers[e.tier].label}
-                  </span>
-                </div>
-                <p class="text-sm text-ink-3 leading-relaxed line-clamp-2">{e.summary}</p>
-                <!-- One pill per model, under its capability's colour. -->
-                <ul class="mt-auto pt-1 flex flex-wrap gap-1.5" aria-label="Models">
-                  {caps.flatMap((c) => {
-                    const ids = modelsFor(e, c);
-                    const accent = `--accent: ${capabilities[c].color}`;
-                    const pills = ids.slice(0, cardModels).map((id) => (
-                      <li class="model-pill" style={accent} title={`${capabilities[c].label}: ${id}`}>
-                        <span class="tier-dot" aria-hidden="true"></span>
-                        <span class="shrink-0 font-semibold">{capabilities[c].label}</span>
-                        <span class="model-pill-ids">{id}</span>
-                      </li>
-                    ));
-                    return ids.length > cardModels
-                      ? [...pills, <li class="model-pill" style={accent} title={`${capabilities[c].label}: ${ids.slice(cardModels).join(', ')}`}>+{ids.length - cardModels} more</li>]
-                      : pills;
-                  })}
-                </ul>
-                {(speculativeOf(e).length > 0 || e.worksWith.every((v) => v === 'development')) && (
-                  <div class="flex flex-wrap gap-1.5">
-                    {speculativeOf(e).length > 0 && (
-                      <span class="cap-pill" style="--accent: var(--color-ink-3)">Speculative · {speculativeOf(e).map(speculativeName).join(', ')}</span>
+      <!-- Table: one row per extension. -->
+      <div data-view="table" class="overflow-x-auto rounded-lg border border-line">
+        <table class="ext-table w-full text-sm">
+          <thead>
+            <tr>
+              <th scope="col" class="w-10"><span class="sr-only">Compare</span></th>
+              <th scope="col" id="sort-header" aria-sort="none">
+                <button type="button" id="sort-toggle" class="inline-flex items-center gap-1 uppercase tracking-[0.04em] hover:text-ink">
+                  Extension <span id="sort-arrow" aria-hidden="true"></span>
+                </button>
+              </th>
+              <th scope="col">Base model</th>
+              <th scope="col">Models</th>
+              <th scope="col">Highlights</th>
+              <th scope="col">Source</th>
+              <th scope="col">Version</th>
+              <th scope="col">Status</th>
+            </tr>
+          </thead>
+          <tbody data-list>
+            {extensions.map((e, idx) => {
+              const st = status(e);
+              return (
+                <tr {...rowAttributes(e, idx)} style={`--accent: ${tiers[e.tier].color}`} class="ext-item ext-trow">
+                  <td>
+                    <input type="checkbox" class="compare-check" value={e.key} aria-label={`Compare ${e.title}`} />
+                  </td>
+                  <th scope="row" class="min-w-[10rem]">
+                    <a href={`#${e.key}`} class="block font-semibold text-ink hover:underline">{e.title}</a>
+                    <span class="block text-[11px] font-mono font-normal text-ink-4">{e.name}</span>
+                  </th>
+                  <td class="min-w-[7rem]">
+                    <span class="block text-ink-2">{e.baseModel}</span>
+                    <span class="block mt-0.5 font-mono text-[11px] text-ink-4">{e.quantization.join(', ')}</span>
+                  </td>
+                  <td class="min-w-[10rem]">
+                    <ul class="space-y-1">
+                      {capsOf(e).map((c) => (
+                        <li class="flex items-start gap-1.5" style={`--accent: ${capabilities[c].color}`}>
+                          <span class="tier-dot mt-[0.4rem]" aria-hidden="true"></span>
+                          <span class="min-w-0">
+                            <span class="block text-[11px] font-semibold model-cap">{capabilities[c].label}</span>
+                            <span class="block font-mono text-xs text-ink-2 break-words">{modelsFor(e, c).join(', ')}</span>
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </td>
+                  <td class="min-w-[12rem] max-w-[18rem]">
+                    <p class="text-ink-3 leading-snug line-clamp-2">{e.summary}</p>
+                    {e.drafting.length > 0 && (
+                      <span class="cap-pill mt-1 inline-block" style="--accent: var(--color-ink-3)">Drafting · {draftingText(e)}</span>
                     )}
-                    {e.worksWith.every((v) => v === 'development') && (
-                      <span class="cap-pill" style="--accent: var(--color-amber)">{e.worksWith.length ? 'Needs development Gufo' : 'No compatible Gufo'}</span>
-                    )}
-                  </div>
-                )}
-              </a>
-            );
-          })}
-        </div>
-
-        <p id="catalog-empty" class="hidden py-12 text-center text-sm text-ink-3">
-          No extension matches.
-          <button type="button" id="catalog-reset" class="text-ink underline decoration-line-strong hover:decoration-ink">Reset filters</button>
-        </p>
-
-        <p class="pt-2 text-xs text-ink-3">
-          Community extensions come from the
-          <a href={registryRepo} target="_blank" rel="noopener noreferrer" class="text-ink-2 underline decoration-line-strong hover:text-ink hover:decoration-ink">extension registry</a>,
-          synced at
-          <a href={`${registryRepo}/tree/${registryRevision}`} target="_blank" rel="noopener noreferrer" class="font-mono text-ink-2 underline decoration-line-strong hover:text-ink hover:decoration-ink">{short(registryRevision)}</a>.
-        </p>
+                  </td>
+                  <td>
+                    <span class="tier-badge"><span class="tier-dot" aria-hidden="true"></span>{tiers[e.tier].label}</span>
+                    {e.tier !== 'core' && <span class="block mt-1 text-[11px] font-mono text-ink-4">{owner(e)}</span>}
+                  </td>
+                  <td class="font-mono text-xs text-ink-2 whitespace-nowrap">{e.version}</td>
+                  <td class="whitespace-nowrap">
+                    <span class="inline-flex items-center gap-1.5 text-xs text-ink-2" style={`--accent: ${st.color}`} title={st.title}>
+                      <span class="tier-dot" aria-hidden="true"></span>{st.label}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
+
+      <!-- By model family: each reference build with its variants, then models with one build. -->
+      <div data-view="family" hidden class="space-y-8">
+        {multiFamilies.map(({ root, builds }) => (
+          <section data-family class="space-y-3">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 class="text-2xl text-ink">
+                {root.baseModel}
+                <span class="ml-2 font-sans text-xs text-ink-3 tracking-normal">{countLabel(builds)}</span>
+              </h2>
+              <button type="button" class="family-compare text-sm font-semibold text-forest underline decoration-forest/40 hover:decoration-forest" data-names={builds.slice(0, maxCompare).map((b) => b.key).join(',')}>
+                Compare family →
+              </button>
+            </div>
+            <div class="overflow-x-auto rounded-lg border border-line">
+              <table class="ext-table w-full text-sm">
+                <thead>
+                  <tr>
+                    <th scope="col">Build</th>
+                    <th scope="col">What's different</th>
+                    <th scope="col">Notes</th>
+                    <th scope="col">Version</th>
+                    <th scope="col" class="w-20">Compare</th>
+                  </tr>
+                </thead>
+                <tbody data-list>
+                  {builds.map((e, i) => (
+                    <tr {...rowAttributes(e, extensions.indexOf(e))} style={`--accent: ${tiers[e.tier].color}`} class={`ext-item ext-trow ${i === 0 ? 'is-reference' : ''}`}>
+                      <th scope="row" class="min-w-[14rem]">
+                        <span class={`flex items-center gap-2 ${i > 0 ? 'pl-4' : ''}`}>
+                          {e.tier === 'core' && <span class="tier-badge"><span class="tier-dot" aria-hidden="true"></span>Core</span>}
+                          <span class="min-w-0">
+                            <a href={`#${e.key}`} class="block font-mono text-[13px] font-semibold text-ink hover:underline">{e.name}</a>
+                            {e.tier !== 'core' && <span class="block text-[11px] font-normal text-ink-4">{owner(e)}</span>}
+                          </span>
+                        </span>
+                      </th>
+                      <td class={i === 0 ? 'text-ink-3' : 'text-ink font-medium'}>{difference(e, root)}</td>
+                      <td class="text-ink-3 text-xs max-w-[22rem]">{i === 0 ? e.summary : e.drafting.length ? `Drafting: ${draftingText(e)}` : 'No drafting'}</td>
+                      <td class="font-mono text-xs text-ink-2 whitespace-nowrap">{e.version}</td>
+                      <td>
+                        <input type="checkbox" class="compare-check" value={e.key} aria-label={`Compare ${e.title}`} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        ))}
+
+        <section data-family class="space-y-3">
+          <h2 class="text-2xl text-ink">Single-build models</h2>
+          <div class="overflow-x-auto rounded-lg border border-line">
+            <table class="ext-table w-full text-sm">
+              <tbody data-list>
+                {singleBuilds.map((e) => (
+                  <tr {...rowAttributes(e, extensions.indexOf(e))} style={`--accent: ${tiers[e.tier].color}`} class="ext-item ext-trow">
+                    <th scope="row" class="min-w-[12rem]">
+                      <a href={`#${e.key}`} class="font-semibold text-ink hover:underline">{e.baseModel}</a>
+                    </th>
+                    <td class="font-mono text-xs text-ink-3">{e.name}</td>
+                    <td class="text-xs text-ink-3">{e.quantization.join(', ')}</td>
+                    <td>
+                      <span class="tier-badge"><span class="tier-dot" aria-hidden="true"></span>{tiers[e.tier].label}</span>
+                    </td>
+                    <td class="w-20">
+                      <input type="checkbox" class="compare-check" value={e.key} aria-label={`Compare ${e.title}`} />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Cards: compact, two per row. -->
+      <div data-view="cards" data-list hidden class="cards-view grid-cols-1 sm:grid-cols-2 gap-4">
+        {extensions.map((e, idx) => (
+          <a
+            href={`#${e.key}`}
+            {...rowAttributes(e, idx)}
+            style={`--accent: ${tiers[e.tier].color}`}
+            class="ext-item ext-row flex flex-col gap-2 p-4 rounded-lg border border-line bg-ivory transition-colors"
+          >
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0">
+                <h2 class="font-sans text-base font-semibold tracking-normal text-ink truncate">{e.title}</h2>
+                <p class="text-[11px] font-mono text-ink-4 truncate">
+                  {e.name} · v{e.version}{e.tier !== 'core' && <> · {owner(e)}</>}
+                </p>
+              </div>
+              <span class="tier-badge shrink-0">
+                <span class="tier-dot" aria-hidden="true"></span>{tiers[e.tier].label}
+              </span>
+            </div>
+            <p class="text-sm text-ink-3 leading-relaxed line-clamp-2">{e.summary}</p>
+            <!-- One pill per model, under its capability's colour. -->
+            <ul class="mt-auto pt-1 flex flex-wrap gap-1.5" aria-label="Models">
+              {capsOf(e).flatMap((c) => {
+                const ids = modelsFor(e, c);
+                const accent = `--accent: ${capabilities[c].color}`;
+                const pills = ids.slice(0, cardModels).map((id) => (
+                  <li class="model-pill" style={accent} title={`${capabilities[c].label}: ${id}`}>
+                    <span class="tier-dot" aria-hidden="true"></span>
+                    <span class="shrink-0 font-semibold">{capabilities[c].label}</span>
+                    <span class="model-pill-ids">{id}</span>
+                  </li>
+                ));
+                return ids.length > cardModels
+                  ? [...pills, <li class="model-pill" style={accent} title={`${capabilities[c].label}: ${ids.slice(cardModels).join(', ')}`}>+{ids.length - cardModels} more</li>]
+                  : pills;
+              })}
+            </ul>
+            {(e.drafting.length > 0 || !compatible(e)) && (
+              <div class="flex flex-wrap gap-1.5">
+                {e.drafting.length > 0 && <span class="cap-pill" style="--accent: var(--color-ink-3)">Drafting · {draftingText(e)}</span>}
+                {!compatible(e) && <span class="cap-pill" style="--accent: var(--color-amber)">{status(e).label}</span>}
+              </div>
+            )}
+          </a>
+        ))}
+      </div>
+
+      <p id="catalog-empty" class="hidden py-12 text-center text-sm text-ink-3">
+        No extension matches.
+        <button type="button" id="catalog-reset" class="text-ink underline decoration-line-strong hover:decoration-ink">Reset filters</button>
+      </p>
+
+      <p class="pt-2 text-xs text-ink-3">
+        Community extensions come from the
+        <a href={registryRepo} target="_blank" rel="noopener noreferrer" class="text-ink-2 underline decoration-line-strong hover:text-ink hover:decoration-ink">extension registry</a>,
+        synced at
+        <a href={`${registryRepo}/tree/${registryRevision}`} target="_blank" rel="noopener noreferrer" class="font-mono text-ink-2 underline decoration-line-strong hover:text-ink hover:decoration-ink">{short(registryRevision)}</a>.
+      </p>
     </div>
 
     <div>
@@ -259,8 +517,10 @@ cmake --build --preset release`;
         {extensions.map((e) => {
           const cmd = command(e);
           const caps = capsOf(e);
+          const siblings = siblingsOf(e);
+          const parent = e.variantOf ? byName.get(e.variantOf) : undefined;
           return (
-            <section data-detail={e.name} hidden style={`--accent: ${tiers[e.tier].color}`} class="detail-section p-5 space-y-4">
+            <section data-detail={e.key} hidden style={`--accent: ${tiers[e.tier].color}`} class="detail-section p-5 space-y-4">
               <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0">
                   <h2 class="text-2xl text-ink leading-tight">{e.title}</h2>
@@ -289,14 +549,73 @@ cmake --build --preset release`;
                 ))}
               </div>
 
-              <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs min-w-0">
+              <div class="code-block">
+                <div class="code-block-header"><span>{cmd.label}</span><span>sh</span></div>
+                <pre><code>{cmd.text}</code></pre>
+              </div>
+
+              <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
+                <div>
+                  <dt class="text-ink-4">Base model</dt>
+                  <dd class="text-ink">{e.baseModel}</dd>
+                </div>
+                <div>
+                  <dt class="text-ink-4">Variant of</dt>
+                  <dd class="text-ink">
+                    {parent ? <a href={`#${parent.key}`} class="font-mono text-forest hover:underline">{parent.name}</a> : '—'}
+                    {parent && <span class="text-ink-3"> ({tiers[parent.tier].label})</span>}
+                  </dd>
+                </div>
+                <div>
+                  <dt class="text-ink-4">Quantization</dt>
+                  <dd class="text-ink">{e.quantization.join(', ')}</dd>
+                </div>
+                <div>
+                  <dt class="text-ink-4">Drafting</dt>
+                  <dd class="text-ink">{draftingText(e) || '—'}</dd>
+                </div>
+                <div>
+                  <dt class="text-ink-4">Image input</dt>
+                  <dd class="text-ink">{e.imageInput ? 'Yes' : 'No'}</dd>
+                </div>
+                <div>
+                  <dt class="text-ink-4">Platform</dt>
+                  <dd class="text-ink">{e.platforms.map(platformName).join(', ')}</dd>
+                </div>
+                <div>
+                  <dt class="text-ink-4">Works with Gufo</dt>
+                  <dd class="text-ink">{e.tier === 'core' ? 'Ships inside Gufo' : worksWithText(e)}</dd>
+                </div>
+                <div>
+                  <dt class="text-ink-4">License</dt>
+                  <dd class="text-ink">{e.license ?? '—'}</dd>
+                </div>
+              </dl>
+
+              {siblings.length > 0 && (
+                <div class="space-y-1.5 border-t border-line pt-4">
+                  <h3 class="text-[11px] font-sans font-semibold tracking-normal text-ink-4 uppercase">Other {rootOf(e).baseModel} builds</h3>
+                  <ul class="space-y-1 text-xs">
+                    {siblings.map((s) => (
+                      <li>
+                        <a href={`#${s.key}`} class="font-mono text-forest hover:underline">{s.name}</a>
+                        <span class="text-ink-3"> · {difference(s, rootOf(e))}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <button type="button" class="family-compare pt-1 text-xs font-semibold text-forest underline decoration-forest/40 hover:decoration-forest" data-names={[e, ...siblings].slice(0, maxCompare).map((b) => b.key).join(',')}>
+                    Compare {Math.min(siblings.length + 1, maxCompare)} builds →
+                  </button>
+                </div>
+              )}
+
+              <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-xs min-w-0 border-t border-line pt-4">
                 <dt class="text-ink-4">{e.providers.length === 1 ? 'Provider' : 'Providers'}</dt>
                 <dd class="min-w-0 space-y-1">
                   {e.providers.map((p) => (
                     <div class="flex flex-wrap gap-x-2 gap-y-0.5">
                       <code class="text-ink">{p.id}</code>
                       {e.providers.length > 1 && <span class="text-ink-4">{capabilities[p.capability].label.toLowerCase()}</span>}
-                      {p.speculative && <span class="text-ink-3">+ {p.speculative.map(speculativeName).join(', ')}</span>}
                     </div>
                   ))}
                 </dd>
@@ -309,25 +628,7 @@ cmake --build --preset release`;
                   {[...new Set(e.providers.flatMap((p) => p.modelIds))].map((m) => <code class="text-ink-2 break-all">{m}</code>)}
                 </dd>
                 <dt class="text-ink-4">Requires</dt>
-                <dd class="text-ink-2">
-                  API <code>{e.apiVersion}</code><span class="mx-1.5 text-ink-4">·</span>{e.platforms.map(platformName).join(', ')}
-                </dd>
-                {e.tier === 'community' && (
-                  <>
-                    <dt class="text-ink-4">Works with</dt>
-                    <dd class="text-ink-2">
-                      {e.worksWith.length > 0
-                        ? e.worksWith.map((v) => (v === 'development' ? 'development' : `v${v}`)).join(', ')
-                        : 'No recent Gufo yet'}
-                    </dd>
-                  </>
-                )}
-                {e.license && (
-                  <>
-                    <dt class="text-ink-4">License</dt>
-                    <dd class="text-ink-2">{e.license}</dd>
-                  </>
-                )}
+                <dd class="text-ink-2">API <code>{e.apiVersion}</code></dd>
                 {e.maintainers && e.maintainers.length > 0 && (
                   <>
                     <dt class="text-ink-4">{e.maintainers.length === 1 ? 'Maintainer' : 'Maintainers'}</dt>
@@ -354,11 +655,6 @@ cmake --build --preset release`;
                 </div>
               )}
 
-              <div class="code-block">
-                <div class="code-block-header"><span>{cmd.label}</span><span>sh</span></div>
-                <pre><code>{cmd.text}</code></pre>
-              </div>
-
               {e.releases && (
                 <div class="space-y-2">
                   <h3 class="text-[11px] font-sans font-semibold tracking-normal text-ink-4 uppercase">Reviewed releases</h3>
@@ -380,20 +676,48 @@ cmake --build --preset release`;
                 </div>
               )}
 
-              <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                <a href={sourceUrl(e)} target="_blank" rel="noopener noreferrer" class="text-ink-2 hover:text-ink hover:underline">
-                  {e.tier === 'core' ? 'Source' : 'Repository'}
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <a href={sourceUrl(e)} target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-9 px-4 rounded-full bg-forest text-ivory text-sm font-semibold hover:bg-forest-dark">
+                  {e.tier === 'core' ? 'Open source' : 'Open repository'}
                 </a>
                 {e.tier === 'community' && (
-                  <a href={`${registryRepo}/blob/main/extensions/${e.name}.json`} target="_blank" rel="noopener noreferrer" class="text-ink-2 hover:text-ink hover:underline">Registry entry</a>
+                  <a href={`${registryRepo}/blob/main/extensions/${e.name}.json`} target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-9 px-4 rounded-full border border-line text-sm text-ink-2 hover:border-ink-3 hover:text-ink">Registry entry</a>
                 )}
-                {e.docPath && <a href={`/${e.docPath.replace(/\.md$/, '')}`} class="text-ink-2 hover:text-ink hover:underline">Guide</a>}
-                {e.benchmarks && <a href={`/benchmarks#${e.benchmarks}`} class="text-ink-2 hover:text-ink hover:underline">Benchmarks</a>}
+                {e.docPath && <a href={`/${e.docPath.replace(/\.md$/, '')}`} class="inline-flex items-center h-9 px-4 rounded-full border border-line text-sm text-ink-2 hover:border-ink-3 hover:text-ink">Guide</a>}
+                {e.benchmarks && <a href={`/benchmarks#${e.benchmarks}`} class="inline-flex items-center h-9 px-4 rounded-full border border-line text-sm text-ink-2 hover:border-ink-3 hover:text-ink">Benchmarks</a>}
               </div>
             </section>
           );
         })}
       </dialog>
+
+      <!-- Appears once rows are ticked. -->
+      <div id="compare-bar" hidden class="fixed inset-x-0 bottom-4 z-40 px-4 pointer-events-none">
+        <div class="pointer-events-auto mx-auto max-w-3xl flex flex-wrap items-center gap-3 rounded-lg border border-line bg-ivory/95 backdrop-blur px-4 py-2.5 shadow-[0_10px_30px_-15px_rgba(20,23,20,0.45)]">
+          <p class="flex-1 min-w-0 text-sm text-ink-2 truncate" aria-live="polite"><span id="compare-summary"></span></p>
+          <button type="button" id="compare-clear" class="text-xs text-ink-2 underline decoration-line-strong hover:decoration-ink">Clear</button>
+          <button type="button" id="compare-open" class="h-9 px-4 rounded-full bg-forest text-ivory text-sm font-semibold hover:bg-forest-dark disabled:opacity-50 disabled:cursor-not-allowed">Compare</button>
+        </div>
+      </div>
+
+      <dialog id="compare-panel" aria-labelledby="compare-title" class="side-sheet open:block w-full lg:w-[64rem] overflow-y-auto">
+        <div class="p-5 sm:p-8 space-y-6">
+          <button type="button" class="compare-close text-sm text-forest hover:underline">← Back to all extensions</button>
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <div class="space-y-1.5">
+              <h2 id="compare-title" class="text-4xl text-ink leading-tight">Compare extensions</h2>
+              <p id="compare-lede" class="text-[15px] text-ink-3"></p>
+            </div>
+            <label class="flex items-center gap-2 min-h-11 text-sm text-ink-2 cursor-pointer">
+              <input type="checkbox" id="compare-diff" class="compare-check" />Show differences only
+            </label>
+          </div>
+          <div class="overflow-x-auto rounded-lg border border-line">
+            <table id="compare-table" class="compare-table w-full text-sm"></table>
+          </div>
+        </div>
+      </dialog>
+      <script is:inline type="application/json" id="compare-data" set:html={JSON.stringify(compareData).replace(/</g, '\\u003c')} />
     </div>
 
     <!-- Writing one -->
@@ -442,6 +766,7 @@ cmake --build --preset release`;
     border-radius: 9999px;
     color: color-mix(in srgb, var(--accent) 80%, var(--color-ink));
     background: color-mix(in srgb, var(--accent) 12%, transparent);
+    white-space: nowrap;
   }
   .tier-dot {
     width: 0.4375rem;
@@ -471,6 +796,9 @@ cmake --build --preset release`;
     border-left: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
     font-family: var(--font-mono);
   }
+  .model-cap {
+    color: color-mix(in srgb, var(--accent) 80%, var(--color-ink));
+  }
   .cap-pill {
     font-size: 11px;
     padding: 0.125rem 0.5rem;
@@ -478,6 +806,49 @@ cmake --build --preset release`;
     color: color-mix(in srgb, var(--accent) 75%, var(--color-ink));
     background: color-mix(in srgb, var(--accent) 10%, var(--color-ivory));
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 18%, transparent);
+  }
+
+  /* Capability tabs. The baseline is an inset shadow so the active underline
+     sits inside the box and never triggers the overflow scrollbar. */
+  .cap-tabs {
+    box-shadow: inset 0 -1px 0 var(--color-line);
+    scrollbar-width: none;
+  }
+  .cap-tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .cap-tab {
+    position: relative;
+    flex-shrink: 0;
+    padding: 0.625rem 0.75rem;
+    font-size: 14px;
+    color: var(--color-ink-3);
+    white-space: nowrap;
+  }
+  .cap-tab:hover {
+    color: var(--color-ink);
+  }
+  .cap-tab[aria-pressed='true'] {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .cap-tab[aria-pressed='true']::after {
+    content: '';
+    position: absolute;
+    inset: auto 0.5rem 0;
+    height: 2px;
+    background: var(--color-ink);
+  }
+  .cap-tab:focus-visible {
+    outline: 2px solid var(--color-forest);
+    outline-offset: -2px;
+  }
+  .tab-count {
+    margin-left: 0.125rem;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--color-ink-4);
   }
 
   .facet-legend {
@@ -541,9 +912,127 @@ cmake --build --preset release`;
   .facet-option.is-empty {
     opacity: 0.45;
   }
-
+  #facet-toggle[aria-expanded='true'] {
+    border-color: var(--color-ink-3);
+    color: var(--color-ink);
+  }
   #facet-toggle[aria-expanded='true'] .facet-chevron {
     rotate: 180deg;
+  }
+
+  /* Table / family / cards switch; narrow screens have no table. */
+  .view-toggle {
+    background: var(--color-paper);
+  }
+  .view-toggle label {
+    display: flex;
+  }
+  @media (max-width: 639px) {
+    .view-toggle .view-table-option {
+      display: none;
+    }
+  }
+  .view-toggle span {
+    display: flex;
+    align-items: center;
+    padding: 0 0.75rem;
+    border-radius: 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .view-toggle input:checked + span {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(20, 23, 20, 0.08);
+  }
+  .view-toggle input:focus-visible + span {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 1px;
+  }
+  .cards-view:not([hidden]) {
+    display: grid;
+  }
+
+  .ext-table th,
+  .ext-table td,
+  :global(.compare-table th),
+  :global(.compare-table td) {
+    padding: 0.75rem 0.625rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--color-paper-2);
+  }
+  .ext-table thead th,
+  :global(.compare-table thead th) {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--color-ink-4);
+    background: var(--color-ivory);
+    white-space: nowrap;
+  }
+  .ext-table tbody tr:last-child > *,
+  :global(.compare-table tbody tr:last-child > *) {
+    border-bottom: 0;
+  }
+  .ext-trow {
+    cursor: pointer;
+    transition: background-color 0.15s;
+  }
+  .ext-trow:hover {
+    background: color-mix(in srgb, var(--accent) 5%, var(--color-ivory));
+  }
+  .ext-trow.is-reference {
+    background: var(--color-paper);
+  }
+  .ext-trow[aria-current='true'],
+  .ext-trow:has(.compare-check:checked) {
+    background: color-mix(in srgb, var(--accent) 10%, var(--color-ivory));
+  }
+  .ext-item[hidden],
+  [data-family][hidden] {
+    display: none;
+  }
+  .compare-check {
+    width: 1rem;
+    height: 1rem;
+    accent-color: var(--color-forest);
+    cursor: pointer;
+  }
+
+  :global(.compare-table thead th) {
+    vertical-align: top;
+  }
+  :global(.compare-table tbody th) {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-ink-2);
+    background: var(--color-paper);
+    white-space: nowrap;
+  }
+  :global(.compare-table td) {
+    color: var(--color-ink-2);
+    word-break: break-word;
+  }
+  :global(.compare-table td.is-diff) {
+    background: color-mix(in srgb, var(--color-amber) 14%, var(--color-ivory));
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  :global(.compare-table .differs) {
+    margin-left: 0.5rem;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: color-mix(in srgb, var(--color-amber) 70%, var(--color-ink));
+  }
+  :global(.compare-table.diff-only tr.is-same) {
+    display: none;
   }
 
   .ext-row {
@@ -560,10 +1049,6 @@ cmake --build --preset release`;
     .ext-row:hover {
       transform: none;
     }
-  }
-  /* `flex` on the rows would otherwise beat the hidden attribute. */
-  .ext-row[hidden] {
-    display: none;
   }
   .ext-row[aria-current='true'] {
     border-color: var(--accent);
@@ -602,68 +1087,95 @@ cmake --build --preset release`;
 </style>
 
 <script>
-  const catalog = document.getElementById('catalog')!;
-  const rows = [...catalog.querySelectorAll<HTMLAnchorElement>('.ext-row')];
+  // Every view lists the same extensions as .ext-item elements carrying
+  // data-ext and the filter attributes; one pass decides which match and hides
+  // the rest in all views at once.
+  const items = [...document.querySelectorAll<HTMLElement>('.ext-item')];
+  const names = [...new Set(items.map((i) => i.dataset.ext!))];
+  const sample = new Map(names.map((n) => [n, items.find((i) => i.dataset.ext === n)!]));
+  const familySections = [...document.querySelectorAll<HTMLElement>('[data-family]')];
+  const lists = [...document.querySelectorAll<HTMLElement>('[data-list]')];
   const details = [...document.querySelectorAll<HTMLElement>('[data-detail]')];
   const panel = document.getElementById('detail-panel') as HTMLDialogElement;
   const checks = [...document.querySelectorAll<HTMLInputElement>('.facet-check')];
+  const tabButtons = [...document.querySelectorAll<HTMLButtonElement>('.cap-tab')];
   const facetToggle = document.getElementById('facet-toggle')!;
   const facetBody = document.getElementById('facet-body')!;
   const facetActive = document.getElementById('facet-active')!;
   const facetClear = document.getElementById('facet-clear')!;
+  const hideIncompatible = document.getElementById('hide-incompatible') as HTMLInputElement;
   const search = document.getElementById('catalog-search') as HTMLInputElement;
-  const sort = document.getElementById('catalog-sort') as HTMLSelectElement;
+  const sortToggle = document.getElementById('sort-toggle')!;
+  const sortHeader = document.getElementById('sort-header')!;
+  const sortArrow = document.getElementById('sort-arrow')!;
   const count = document.getElementById('catalog-count')!;
   const empty = document.getElementById('catalog-empty')!;
+  const viewInputs = [...document.querySelectorAll<HTMLInputElement>('input[name="catalog-view"]')];
+  const views = [...document.querySelectorAll<HTMLElement>('[data-view]')];
 
-  // Each facet reads the row's data-<facet>, a '|'-separated list.
   const facets = [...new Set(checks.map((c) => c.name))];
-  type Facet = string;
+  let tab = '';
+  let sortByName = false;
 
-  const selected = (facet: Facet) => checks.filter((c) => c.name === facet && c.checked).map((c) => c.value);
-  const values = (row: HTMLElement, facet: Facet) => (row.dataset[facet] ?? '').split('|');
+  const selected = (facet: string) => checks.filter((c) => c.name === facet && c.checked).map((c) => c.value);
+  const values = (item: HTMLElement, facet: string) => (item.dataset[facet] ?? '').split('|');
 
-  // Options within a facet widen the match; facets narrow it.
-  function matches(row: HTMLElement, terms: string[], skip?: Facet) {
+  // Options within a facet widen the match; facets, the tab, the search and
+  // "Hide incompatible" narrow it. `skip` leaves one facet out, for its counts.
+  function matches(item: HTMLElement, terms: string[], skip?: string) {
+    if (skip !== 'tab' && tab && !values(item, 'tab').includes(tab)) return false;
+    if (hideIncompatible.checked && item.dataset.compatible !== 'true') return false;
     return (
       facets.every((f) => {
         if (f === skip) return true;
         const wanted = selected(f);
-        return wanted.length === 0 || wanted.some((v) => values(row, f).includes(v));
-      }) && terms.every((t) => row.dataset.search!.includes(t))
+        return wanted.length === 0 || wanted.some((v) => values(item, f).includes(v));
+      }) && terms.every((t) => item.dataset.search!.includes(t))
     );
   }
 
   function apply() {
     const terms = search.value.toLowerCase().split(/\s+/).filter(Boolean);
-    let shown = 0;
-    for (const row of rows) {
-      row.hidden = !matches(row, terms);
-      if (!row.hidden) shown++;
-    }
-    count.textContent = `${shown} ${shown === 1 ? 'extension' : 'extensions'}`;
-    empty.classList.toggle('hidden', shown > 0);
+    const shown = new Set(names.filter((n) => matches(sample.get(n)!, terms)));
+    items.forEach((i) => (i.hidden = !shown.has(i.dataset.ext!)));
+    familySections.forEach((s) => (s.hidden = !s.querySelector('.ext-item:not([hidden])')));
+    count.textContent = `${shown.size} ${shown.size === 1 ? 'extension' : 'extensions'}`;
+    empty.classList.toggle('hidden', shown.size > 0);
 
-    // Each option counts what checking it would show, given the other facets.
+    // Each option and tab counts what choosing it would show, given the rest.
     for (const check of checks) {
-      const facet = check.name;
-      const n = rows.filter((r) => matches(r, terms, facet) && values(r, facet).includes(check.value)).length;
+      const n = names.filter((x) => matches(sample.get(x)!, terms, check.name) && values(sample.get(x)!, check.name).includes(check.value)).length;
       const option = check.closest('.facet-option')!;
       option.querySelector('.facet-count')!.textContent = String(n);
       option.classList.toggle('is-empty', n === 0 && !check.checked);
     }
+    for (const button of tabButtons) {
+      const value = button.dataset.tabValue!;
+      const n = names.filter((x) => matches(sample.get(x)!, terms, 'tab') && (!value || values(sample.get(x)!, 'tab').includes(value))).length;
+      button.querySelector('.tab-count')!.textContent = String(n);
+    }
     const active = checks.filter((c) => c.checked).length;
-    facetActive.textContent = active ? String(active) : '';
+    facetActive.textContent = active ? `(${active})` : '';
     facetClear.classList.toggle('hidden', active === 0);
   }
 
+  // Source order (core first) or A–Z, in every list. A family keeps its
+  // reference build on top.
   function reorder() {
-    const index = (row: HTMLElement) => Number(row.dataset.index);
-    const sorted = [...rows].sort((a, b) =>
-      sort.value === 'name' ? a.dataset.title!.localeCompare(b.dataset.title!) : index(a) - index(b),
-    );
-    catalog.append(...sorted);
+    const index = (el: HTMLElement) => Number(el.dataset.index);
+    for (const list of lists) {
+      const children = [...list.querySelectorAll<HTMLElement>(':scope > .ext-item')];
+      const head = children[0]?.classList.contains('is-reference') ? children.shift()! : null;
+      children.sort((a, b) => (sortByName ? a.dataset.title!.localeCompare(b.dataset.title!) : index(a) - index(b)));
+      list.append(...(head ? [head] : []), ...children);
+    }
+    sortHeader.setAttribute('aria-sort', sortByName ? 'ascending' : 'none');
+    sortArrow.textContent = sortByName ? '↑' : '';
   }
+  sortToggle.addEventListener('click', () => {
+    sortByName = !sortByName;
+    reorder();
+  });
 
   function clearFacets() {
     checks.forEach((c) => (c.checked = false));
@@ -672,50 +1184,206 @@ cmake --build --preset release`;
 
   function reset() {
     search.value = '';
+    tab = '';
+    tabButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tabValue === '')));
+    hideIncompatible.checked = false;
     clearFacets();
   }
+
+  tabButtons.forEach((button) =>
+    button.addEventListener('click', () => {
+      tab = button.dataset.tabValue!;
+      tabButtons.forEach((b) => b.setAttribute('aria-pressed', String(b === button)));
+      apply();
+    }),
+  );
+
+  // Table, family or cards; the choice is remembered. Narrow screens get no table.
+  const viewKey = 'gufo-extensions-view';
+  const narrow = matchMedia('(max-width: 639px)');
+  function showView(wanted: string) {
+    const view = wanted === 'table' && narrow.matches ? 'cards' : wanted;
+    views.forEach((v) => (v.hidden = v.dataset.view !== view));
+    viewInputs.forEach((v) => (v.checked = v.value === view));
+  }
+  const storedView = () => localStorage.getItem(viewKey) ?? 'table';
+  viewInputs.forEach((v) =>
+    v.addEventListener('change', () => {
+      localStorage.setItem(viewKey, v.value);
+      showView(v.value);
+    }),
+  );
+  narrow.addEventListener('change', () => showView(storedView()));
+  showView(new URL(location.href).searchParams.get('view') ?? storedView());
 
   // Show one extension in the details sheet. The modal dialog handles focus,
   // Escape and the backdrop; the hash keeps the open extension linkable.
   function select(name: string) {
-    const row = rows.find((r) => r.dataset.ext === name);
-    if (!row) return;
-    if (row.hidden) reset();
-    rows.forEach((r) => r.setAttribute('aria-current', String(r === row)));
+    if (!sample.has(name)) return;
+    if (sample.get(name)!.hidden) reset();
+    items.forEach((i) => i.setAttribute('aria-current', String(i.dataset.ext === name)));
     details.forEach((d) => (d.hidden = d.dataset.detail !== name));
     if (!panel.open) panel.showModal();
     panel.scrollTop = 0;
   }
+  function open(name: string) {
+    history.replaceState(null, '', `${location.pathname}${location.search}#${name}`);
+    select(name);
+  }
 
-  rows.forEach((row) =>
-    row.addEventListener('click', (event) => {
+  // A row or card opens on a click anywhere but its compare checkbox.
+  items.forEach((item) =>
+    item.addEventListener('click', (event) => {
+      if ((event.target as HTMLElement).closest('.compare-check')) return;
       event.preventDefault();
-      history.replaceState(null, '', row.hash);
-      select(row.dataset.ext!);
+      open(item.dataset.ext!);
     }),
   );
   panel.addEventListener('click', (event) => {
     const target = event.target as HTMLElement;
     if (target === panel || target.closest('.detail-close')) panel.close();
+    // A link to another build switches the sheet to it.
+    const link = target.closest<HTMLAnchorElement>('a[href^="#"]');
+    if (link) {
+      event.preventDefault();
+      open(link.hash.slice(1));
+    }
   });
   panel.addEventListener('close', () => {
-    rows.forEach((r) => r.setAttribute('aria-current', 'false'));
+    items.forEach((i) => i.setAttribute('aria-current', 'false'));
     // Drop the hash so reopening the same extension still fires hashchange.
     history.replaceState(null, '', location.pathname + location.search);
   });
   window.addEventListener('hashchange', () => select(decodeURIComponent(location.hash.slice(1))));
 
   checks.forEach((c) => c.addEventListener('change', apply));
+  hideIncompatible.addEventListener('change', apply);
   facetClear.addEventListener('click', clearFacets);
   facetToggle.addEventListener('click', () => {
-    const open = facetToggle.getAttribute('aria-expanded') !== 'true';
-    facetToggle.setAttribute('aria-expanded', String(open));
-    facetBody.classList.toggle('hidden', !open);
+    const isOpen = facetToggle.getAttribute('aria-expanded') !== 'true';
+    facetToggle.setAttribute('aria-expanded', String(isOpen));
+    facetBody.hidden = !isOpen;
   });
   search.addEventListener('input', apply);
-  sort.addEventListener('change', reorder);
   document.getElementById('catalog-reset')?.addEventListener('click', reset);
 
-  // A link to one extension (/extensions#lfm3) opens its panel.
-  select(decodeURIComponent(location.hash.slice(1)));
+  // Compare: tick up to `max` extensions in any view, then see them side by
+  // side. The ticked names live in ?compare= so a comparison can be linked.
+  interface CompareData {
+    max: number;
+    attributes: string[];
+    extensions: Record<string, { baseModel: string; byline: string; values: string[] }>;
+  }
+  const data: CompareData = JSON.parse(document.getElementById('compare-data')!.textContent!);
+  const compareChecks = [...document.querySelectorAll<HTMLInputElement>('.ext-item .compare-check')];
+  const bar = document.getElementById('compare-bar')!;
+  const summary = document.getElementById('compare-summary')!;
+  const openButton = document.getElementById('compare-open') as HTMLButtonElement;
+  const comparePanel = document.getElementById('compare-panel') as HTMLDialogElement;
+  const compareTable = document.getElementById('compare-table') as HTMLTableElement;
+  const compareTitle = document.getElementById('compare-title')!;
+  const compareLede = document.getElementById('compare-lede')!;
+  const diffOnly = document.getElementById('compare-diff') as HTMLInputElement;
+  let ticked: string[] = [];
+
+  function setTicked(list: string[]) {
+    ticked = [...new Set(list)].filter((n) => n in data.extensions).slice(0, data.max);
+    compareChecks.forEach((c) => (c.checked = ticked.includes(c.value)));
+    const full = ticked.length >= data.max;
+    compareChecks.forEach((c) => (c.disabled = full && !c.checked));
+    bar.hidden = ticked.length === 0;
+    summary.textContent = `${ticked.length} selected · ${ticked.join(', ')}${full ? ` (at most ${data.max})` : ''}`;
+    openButton.disabled = ticked.length < 2;
+    openButton.textContent = ticked.length < 2 ? 'Tick another to compare' : `Compare ${ticked.length}`;
+  }
+
+  function setParam(list: string[] | null) {
+    const url = new URL(location.href);
+    if (list && list.length) url.searchParams.set('compare', list.join(','));
+    else url.searchParams.delete('compare');
+    history.replaceState(null, '', url);
+  }
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Partial<HTMLElementTagNameMap[K]> = {}, ...children: (Node | string)[]) => {
+    const node = Object.assign(document.createElement(tag), props);
+    node.append(...children);
+    return node;
+  };
+
+  function renderCompare() {
+    const entries = ticked.map((n) => data.extensions[n]);
+    compareTitle.textContent = `Compare ${ticked.length} extensions`;
+    const bases = new Set(entries.map((x) => x.baseModel));
+    compareLede.textContent = `${bases.size === 1 ? `All ${[...bases][0]} builds. ` : ''}Cells that differ from the first column are highlighted.`;
+
+    const head = el('tr', {}, el('th', { scope: 'col' }, 'Attribute'));
+    ticked.forEach((name, i) => {
+      const remove = el('button', { type: 'button', className: 'text-[13px] font-normal normal-case tracking-normal text-forest underline decoration-forest/40 hover:decoration-forest' }, 'Remove');
+      remove.addEventListener('click', () => {
+        setTicked(ticked.filter((n) => n !== name));
+        if (ticked.length < 2) comparePanel.close();
+        else {
+          setParam(ticked);
+          renderCompare();
+        }
+      });
+      head.append(
+        el(
+          'th',
+          { scope: 'col', className: 'min-w-[11rem]' },
+          el('span', { className: 'block font-mono text-[13px] font-semibold normal-case tracking-normal text-ink' }, name),
+          el('span', { className: 'block mt-1 text-xs font-normal normal-case tracking-normal text-ink-3' }, entries[i].byline),
+          el('span', { className: 'block mt-1' }, remove),
+        ),
+      );
+    });
+    const body = el('tbody');
+    data.attributes.forEach((attribute, row) => {
+      const cells = entries.map((x) => x.values[row]);
+      // Capability rows none of them has are noise.
+      if (cells.every((v) => v === '—')) return;
+      const differs = cells.some((v) => v !== cells[0]);
+      const th = el('th', { scope: 'row' }, attribute);
+      if (differs) th.append(el('span', { className: 'differs' }, 'Differs'));
+      const tr = el('tr', { className: differs ? 'is-diff' : 'is-same' }, th);
+      cells.forEach((v, i) => tr.append(el('td', { className: i > 0 && v !== cells[0] ? 'is-diff' : '' }, v)));
+      body.append(tr);
+    });
+    compareTable.replaceChildren(el('thead', {}, head), body);
+    compareTable.classList.toggle('diff-only', diffOnly.checked);
+  }
+
+  function openCompare() {
+    if (ticked.length < 2) return;
+    if (panel.open) panel.close();
+    setParam(ticked);
+    renderCompare();
+    if (!comparePanel.open) comparePanel.showModal();
+    comparePanel.scrollTop = 0;
+  }
+
+  compareChecks.forEach((c) =>
+    c.addEventListener('change', () => setTicked(c.checked ? [...ticked, c.value] : ticked.filter((n) => n !== c.value))),
+  );
+  openButton.addEventListener('click', openCompare);
+  document.querySelectorAll<HTMLButtonElement>('.family-compare').forEach((b) =>
+    b.addEventListener('click', () => {
+      setTicked(b.dataset.names!.split(','));
+      openCompare();
+    }),
+  );
+  document.getElementById('compare-clear')!.addEventListener('click', () => setTicked([]));
+  diffOnly.addEventListener('change', () => compareTable.classList.toggle('diff-only', diffOnly.checked));
+  comparePanel.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement;
+    if (target === comparePanel || target.closest('.compare-close')) comparePanel.close();
+  });
+  comparePanel.addEventListener('close', () => setParam(null));
+
+  apply();
+
+  // /extensions?compare=a,b opens a comparison; /extensions#lfm3 opens a panel.
+  setTicked((new URL(location.href).searchParams.get('compare') ?? '').split(','));
+  if (ticked.length >= 2) openCompare();
+  else select(decodeURIComponent(location.hash.slice(1)));
 </script>
