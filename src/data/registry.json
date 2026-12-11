@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "a6929c1317d2b125d4a1f20919e91a5ed37f8fff"
+    "revision": "4787c613f2fdd073247abdeeaf1458c59e8271b0"
   },
   "gufo": [
     {
@@ -1266,6 +1266,16 @@
         "@TMcManus"
       ],
       "releases": [
+        {
+          "version": "0.1.2",
+          "revision": "e03b0ad1a4778c3ad208364e9a359c723f016073",
+          "digest": "sha256:49e5690b4bb7f9761a822685c442eee3f81e953654f83f990b6f8f29e1ed1972",
+          "apiVersion": ">= 0.3.67",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Less GPU memory, faster on short prompts, closer to Perplexity's answers on Q8_0 files; refuses a non-number locate score and a non-float32 output_norm. Tested on Linux gfx1151 with gufo 0.40.0."
+        },
         {
           "version": "0.1.1",
           "revision": "ec304ff66d123e4a65353a1046555012a98ecbcf",
