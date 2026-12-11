@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "4787c613f2fdd073247abdeeaf1458c59e8271b0"
+    "revision": "664f052a624cb758cd3050a6c72a596f07dece0f"
   },
   "gufo": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "version": "development",
-      "api": "0.3.88"
+      "api": "0.3.90"
     }
   ],
   "extensions": [
@@ -677,6 +677,83 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "gufo3d",
+      "description": "Image to 3D on Strix Halo with HIP: TripoSG, TRELLIS.2 and Hunyuan3D-2.1 (shape) plus the Hi3D mesh refiner as object_generation providers, with a print step (watertight STL/GLB)",
+      "homepage": "https://github.com/D3rPapst/3d-gufo-extension",
+      "source": "https://github.com/D3rPapst/3d-gufo-extension",
+      "baseModel": "TripoSG, TRELLIS.2, Hunyuan3D-2.1, Hi3D",
+      "quantization": [
+        "BF16",
+        "FP32"
+      ],
+      "drafting": [],
+      "imageInput": true,
+      "license": "MIT",
+      "maintainers": [
+        "@D3rPapst"
+      ],
+      "releases": [
+        {
+          "version": "0.2.0",
+          "revision": "f1f2b220284b4aeb669a4900f626fccb1006590a",
+          "digest": "sha256:b1fb37a2f7f82afa819506e343883d982f1426b0bf3b34d6354097c90ed02780",
+          "apiVersion": ">= 0.3.82",
+          "platforms": [
+            "windows"
+          ],
+          "notes": "Providers of the experimental object_generation capability (gufo serve object-generation, POST /v1/3d/generations, gufo-org/gufo#1832): triposg, trellis2 (1-4 views, optional texture flow via --trellis2-texture), hunyuan3d (model ID hunyuan3d-2.1) and hi3d (refines a coarse GLB passed as gufo.mesh); gufo.print_ready or response_format stl returns the print step's watertight body in millimetres. Converted weights store matrices as BF16 and the rest as FP32; Hi3D reads the official files. The CPU part (25 model tests, provider request checks, probes, print step) builds and passes against upstream Gufo main without weights. GPU through the new route (gfx1151, Windows): TripoSG, TRELLIS.2 (model and print GLB) and Hunyuan3D-2.1 bit-identical to 0.1.0, Hi3D the same form (F-score@0.005 0.9998). Weights are not bundled; the Hunyuan3D-2.1 licence does not apply in the EU, UK and South Korea. Replaces the unreleased 0.1.0 library-kind entry."
+        }
+      ],
+      "providers": [
+        {
+          "id": "triposg",
+          "capability": "object",
+          "keys": [
+            "safetensors:gufo.triposg"
+          ],
+          "modelIds": [
+            "triposg"
+          ]
+        },
+        {
+          "id": "trellis2",
+          "capability": "object",
+          "keys": [
+            "safetensors:gufo.trellis2"
+          ],
+          "modelIds": [
+            "trellis2"
+          ]
+        },
+        {
+          "id": "hunyuan3d",
+          "capability": "object",
+          "keys": [
+            "safetensors:gufo.hunyuan3d"
+          ],
+          "modelIds": [
+            "hunyuan3d-2.1"
+          ]
+        },
+        {
+          "id": "hi3d",
+          "capability": "object",
+          "keys": [
+            "diffusers:Sparc3DPipeline"
+          ],
+          "modelIds": [
+            "hi3d"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--trellis2-texture",
+          "help": "Also load the TRELLIS.2 texture flow and decoder, so requests can ask for gufo.texture"
+        }
+      ]
     },
     {
       "name": "hy4flash",
@@ -1514,7 +1591,7 @@
     },
     {
       "name": "qwen4moe_flavors",
-      "description": "AtomicChat Qwen4-35B-A3B IQ ladder (Uncensored and base repo publish the same four rungs, container-identical; codebook experts bound as-stored) on the qwen4_35b_a3b host, with embedded-nextn MTP",
+      "description": "Qwen4-35B-A3B containers on the qwen4_35b_a3b host — the AtomicChat AD IQ ladder plus SC117 abliterated-UD and ISTA-DASLab GSQ-RCO; weights bound as-stored (no re-encode), MTP via the official Qwen4-35B-A3B sidecar (embedded nextn kept as a fallback where blk.40 is Q8_0/Q5_K/Q6_K)",
       "homepage": "https://github.com/codibre/qwen4moe_flavors_gufo_extension",
       "source": "https://github.com/codibre/qwen4moe_flavors_gufo_extension",
       "baseModel": "Qwen4-35B-A3B",
@@ -1523,7 +1600,10 @@
         "AD-IQ4_XS",
         "AD-IQ3_S",
         "AD-IQ2_XS",
-        "AD-IQ2_XXS"
+        "AD-IQ2_XXS",
+        "UD-IQ4_XS",
+        "IQ3_S",
+        "IQ3_XXS"
       ],
       "drafting": [
         "mtp"
@@ -1534,6 +1614,16 @@
         "@Farenheith"
       ],
       "releases": [
+        {
+          "version": "0.3.0",
+          "revision": "ad99fee158b42407259f616369d3e49c73dedf3b",
+          "digest": "sha256:a98929b9d495ee46ef3ec0c4b666b81053f59f55fab6925e50087488aa11e5cf",
+          "apiVersion": ">= 0.3.67",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Broader model surface plus a logging cleanup, on the same qwen4_35b_a3b host. **New model support:** adds SC117 abliterated-UD (UD-IQ4_XS) and ISTA-DASLab GSQ-RCO (IQ3_S and IQ3_XXS) alongside the AtomicChat AD IQ ladder; all weights are bound as-stored. **Removed unneeded logging:** the ungated `[MOD-DECODE]`/`[PADW-MOD]` device printfs in DecodeRoutesKernel flooded journald (~15 lines per token); they are removed and the remaining probe diagnostics are env-gated (GUFO_QWEN4MOE_DIAG). **MTP:** stock gufo does not support embedded MTP on the Q4_K blk.40 tiers (tracked in gufo-org/gufo#1933), so MTP runs through the official Qwen4-35B-A3B sidecar (Q8_0, --mtp-model); embedded nextn remains a fallback where blk.40 is Q8_0/Q5_K/Q6_K. Verified end-to-end on stock gufo main@09ab80f1 (Extension API 0.3.88) through llama-swap: all three models pass the full 131k cold-prefill cell (cache_reuse=none, draft 2/2) — SC117 UD-IQ4_XS 1713.6/60.9 t/s, ISTA IQ3_S 1555.5/54.5, ISTA IQ3_XXS 1503.4/53.6 (prefill/decode) — with nonce-echo content witnesses exact."
+        },
         {
           "version": "0.2.0",
           "revision": "4101ace3c615576891d71a825dee4b525cf4279a",
@@ -1576,6 +1666,48 @@
           "help": "MTP draft model path for speculative decoding"
         }
       ]
+    },
+    {
+      "name": "reax",
+      "description": "REAX-1.4 decision ensemble on Strix Halo: three members resident in one process, official weights",
+      "homepage": "https://github.com/mecattaf/reax-gufo-extension",
+      "source": "https://github.com/mecattaf/reax-gufo-extension",
+      "baseModel": "REAX-1.4",
+      "quantization": [
+        "Q8_0",
+        "NVFP4"
+      ],
+      "drafting": [],
+      "imageInput": false,
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "releases": [
+        {
+          "version": "0.1.0",
+          "revision": "ca57f0234a06433d8f9029a5e4dfdf949860f450",
+          "digest": "sha256:aee5e421eb95475229bfe9f0fcc5b75ce823bc289cfb6ea0109a1161c8eb5d91",
+          "apiVersion": ">= 0.3.76",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "First release. One provider (reax14, capability decision) and one model (reax-1.4) read from the official decisionmodels/REAX-1.4 files: Utopia and D3-Ultra quantized to Q8_0 at load, Karpo's NVFP4 used verbatim (W4A16). All three members stay resident in one process; Gemma shared-prefix reuse is on. Qualified on gfx1151 against Gufo 0.41.0 (API 0.3.76); docs/QUALITY.md says what was and was not measured."
+        }
+      ],
+      "providers": [
+        {
+          "id": "reax14",
+          "capability": "decision",
+          "keys": [
+            "manifest:reax-1.4"
+          ],
+          "modelIds": [
+            "reax-1.4"
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "strycast_qwen35moe",
@@ -1725,9 +1857,9 @@
     },
     {
       "name": "upscale",
-      "description": "Real-ESRGAN x2/x4 image upscaling (SRVGGNetCompact) on Strix Halo with HIP",
-      "homepage": "https://github.com/D3rPapts/upscale-gufo-extension",
-      "source": "https://github.com/D3rPapts/upscale-gufo-extension",
+      "description": "Real-ESRGAN x2/x4 image and video upscaling (SRVGGNetCompact) on Strix Halo with HIP",
+      "homepage": "https://github.com/D3rPapst/upscale-gufo-extension",
+      "source": "https://github.com/D3rPapst/upscale-gufo-extension",
       "baseModel": "Real-ESRGAN",
       "quantization": [
         "FP32"
@@ -1736,9 +1868,19 @@
       "imageInput": true,
       "license": "MIT",
       "maintainers": [
-        "@D3rPapts"
+        "@D3rPapst"
       ],
       "releases": [
+        {
+          "version": "0.2.0",
+          "revision": "610e625705d249e89d5fe7fac5a625f90e46a458",
+          "digest": "sha256:866f5cef0f52f2ef00424ef81496a533c500e11326841c7f5e4516bc0b606b0f",
+          "apiVersion": ">= 0.3.82",
+          "platforms": [
+            "windows"
+          ],
+          "notes": "Provider of the experimental frame_postprocess capability (gufo serve frame-postprocess, gufo-org/gufo#1832) instead of image_generation: POST /v1/images/upscale (scale 2 or 4) and POST /v1/videos/upscale; options --upscale-scale, --upscale-tile-pixels and --upscale-fp32 (direct FP32 convolutions instead of FP16 WMMA). Same models and weights as 0.1.0. GPU-validated on Strix Halo (gfx1151, Windows): x2 and x4 pixel-identical to 0.1.0; 960x544 in 44 ms, 1920x1088 in 92 ms; a 2 s video upscaled x2 in 1.2 s. CPU build against upstream Gufo main: 4/4 tests pass."
+        },
         {
           "version": "0.1.0",
           "revision": "42eed34073ad072e7e97a04888d0af80a8014deb",
@@ -1753,7 +1895,7 @@
       "providers": [
         {
           "id": "realesrgan",
-          "capability": "image",
+          "capability": "upscale",
           "keys": [
             "safetensors:realesrgan",
             "safetensors:SRVGGNetCompact"
@@ -1768,7 +1910,7 @@
       "options": [
         {
           "name": "--upscale-scale",
-          "help": "Largest magnification per axis the provider accepts: 4 (native) or 2; the output size comes from the request"
+          "help": "Largest factor the provider declares: 4 (x2 and x4, default) or 2 (x2 only)"
         },
         {
           "name": "--upscale-tile-pixels",
