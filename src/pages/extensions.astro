@@ -34,8 +34,8 @@ const draftingText = (e: Extension) => e.drafting.map(draftingName).join(', ');
 // Capability tabs: a few broad groups over the capabilities.
 const tabs: { value: string; label: string; caps: Capability[] }[] = [
   { value: 'text', label: 'Text', caps: ['text'] },
-  { value: 'speech', label: 'Speech', caps: ['asr', 'tts'] },
-  { value: 'visual', label: 'Image & video', caps: ['image', 'video'] },
+  { value: 'speech', label: 'Speech & audio', caps: ['asr', 'tts', 'audio'] },
+  { value: 'visual', label: 'Image, video & 3D', caps: ['image', 'video', 'upscale', 'object'] },
   { value: 'retrieval', label: 'Retrieval', caps: ['embeddings', 'rerank'] },
   { value: 'decision', label: 'Decisions', caps: ['decision'] },
 ];

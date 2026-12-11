@@ -8,7 +8,7 @@
 //   their display titles live here.
 import registry from './registry.json';
 
-export type Capability = 'text' | 'embeddings' | 'rerank' | 'asr' | 'tts' | 'image' | 'video' | 'decision';
+export type Capability = 'text' | 'embeddings' | 'rerank' | 'asr' | 'tts' | 'image' | 'video' | 'decision' | 'audio' | 'upscale' | 'object';
 
 export interface CapabilityInfo {
   label: string;
@@ -27,6 +27,9 @@ export const capabilities: Record<Capability, CapabilityInfo> = {
   image: { label: 'Image generation', command: 'image', color: '#c06f12' },
   video: { label: 'Video generation', command: 'video', color: '#bf4d43' },
   decision: { label: 'Decisions', command: 'decision', color: '#6b6a24' },
+  audio: { label: 'Audio generation', command: 'audio-generation', color: '#a5487a' },
+  upscale: { label: 'Upscaling & interpolation', command: 'frame-postprocess', color: '#8a5a2b' },
+  object: { label: '3D objects', command: 'object-generation', color: '#4b5d9a' },
 };
 
 export interface Provider {
