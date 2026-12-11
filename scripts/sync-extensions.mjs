@@ -40,6 +40,9 @@ const CAPABILITIES = {
   image_generation: 'image',
   video_generation: 'video',
   decision: 'decision',
+  audio_generation: 'audio',
+  frame_postprocess: 'upscale',
+  object_generation: 'object',
 };
 
 const index = JSON.parse(fs.readFileSync(path.join(args.registry, 'index.json'), 'utf8'));
