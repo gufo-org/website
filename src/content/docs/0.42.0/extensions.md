@@ -28,6 +28,11 @@ gufo extension list
 > and its build scripts run when it builds. Add only extensions whose source
 > you've read or whose author you trust, and pin each one to an exact revision.
 
+An extension can also serve a kind of model Gufo itself has none of: music and
+sound effects, upscaling and frame interpolation, or 3D objects. These run under
+`gufo serve audio-generation`, `frame-postprocess` and `object-generation`, on
+[experimental routes](/docs/0.42.0/server#other-model-services).
+
 There are two ways to add one: install it as a module into the Gufo you
 already have, or compile it into your own Gufo build.
 
@@ -64,10 +69,19 @@ for: the same compiler, ROCm, flags and API. After you upgrade Gufo,
 `gufo extension list` shows `needs update`, and Gufo skips the module until
 `gufo extension update` rebuilds it from its pinned source. `update` also moves
 registry extensions to their newest reviewed release that your Gufo supports.
+When the registry withdraws an installed release, `list` and `update` warn
+and `list` marks it `no longer listed in the registry`; it stays installed
+until you remove it.
 
 **Conflicts.** `install` refuses an extension whose name, provider, files or
 model ID clash with one Gufo already has. `--replace-builtin` replaces the
 built-in extension of the same name, for example to test a newer version.
+
+**Dependencies.** A module can build on an extension compiled into your Gufo,
+for example an EXL3 extension on the built-in `qwen38_flash_next`. It uses
+that extension's code from Gufo, so `install` refuses it when your Gufo
+doesn't include the extension, and `update` is needed when Gufo's copy changes.
+On Windows, a module can't have dependencies yet: compile it in instead.
 
 ### What a module build needs
 
@@ -81,7 +95,7 @@ once:
 
 | Gufo from | Toolchain |
 | --- | --- |
-| The `gufo-runtime` container | Included; mount a volume at `/home/gufo/.local/share/gufo/extensions` to keep the store, as in [install](/docs/0.33.0/install#container). |
+| The `gufo-runtime` container | Included; mount a volume at `/home/gufo/.local/share/gufo/extensions` to keep the store, as in [install](/docs/0.42.0/install#container). |
 | Nix | `nix profile install github:gufo-org/gufo#sdk` (or `#release-sdk`) installs Gufo with its build toolchain. |
 | A source build | The build tree's `sdk`, or `<prefix>/lib/gufo/sdk` after installing, with the same system toolchain. |
 
@@ -139,4 +153,4 @@ Linux on Strix Halo is the production platform. On Windows, modules are DLLs
 that load only into `gufo.exe`. Each extension's manifest says which platforms
 it supports.
 
-To write your own, see [writing an extension](/docs/0.33.0/writing-extensions).
+To write your own, see [writing an extension](/docs/0.42.0/writing-extensions).

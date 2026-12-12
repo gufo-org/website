@@ -77,9 +77,29 @@ gufo serve llm --model "$MODEL" --cache-ram-bytes 17179869184   # 16 GiB
 
 `--cache-ram-bytes` takes a byte count; `0` means automatic and `off` turns the
 RAM cache off. When the cache is full, Gufo drops the checkpoints it ranks as
-least useful; the [cache reference](https://github.com/gufo-org/gufo/blob/v0.33.0/docs/internal/cache.md#what-gets-retained)
+least useful; the [cache reference](https://github.com/gufo-org/gufo/blob/v0.42.0/docs/internal/cache.md#what-gets-retained)
 describes the order. More RAM keeps more conversations warm; the startup log
 reports the budget it settled on.
+
+To let the cache use all free RAM except what you keep for the system, set
+`--cache-ram-reserve-bytes`:
+
+```sh
+gufo serve llm --model "$MODEL" --cache-ram-reserve-bytes 8589934592   # leave 8 GiB
+```
+
+With a reserve set, the automatic budget is the RAM available at load minus
+the reserve, without the 32 GiB cap. When other processes later push available
+RAM below the reserve, the cache gives memory back until it recovers.
+
+A checkpoint that can't fit in the RAM budget is kept on disk only, or not at
+all without `--cache-disk`. Size an explicit `--cache-ram-bytes` to at least
+the model's state per token times your longest conversation, plus about 10%:
+[Qwen3.8 Flash-Next](/docs/0.42.0/models/qwen3.8-flash-next#long-context) with MTP
+needs about 7 GiB for 262,144 tokens before that headroom. When an explicit
+budget can't hold the whole context (`--context`, or the model's native
+context), the server warns at startup with `event=ram_budget_below_context`
+and the `covered_tokens` it can hold.
 
 ## Disk
 
@@ -91,12 +111,16 @@ gufo serve llm --model "$MODEL" \
   --cache-disk /var/cache/gufo/qwen --cache-disk-bytes 68719476736   # 64 GiB
 ```
 
-- `--cache-disk-bytes` caps the directory, 8 GiB by default. When it's full,
-  the entries used least recently go first.
+- `--cache-disk-bytes` caps the directory, 8 GiB by default. Under pressure,
+  superseded history leaves before conversation frontiers; access recency
+  includes each checkpoint's descendants.
 - One server owns a directory; a second server pointed at it fails at startup.
   Give each server its own.
-- Disk checkpoints are at least 2,048 tokens apart, so after a restart a
-  conversation resumes up to 2,048 tokens before where it stopped.
+- Finished requests retain their exact executed frontier when the budgets
+  allow it, including generated tokens. The disk tier writes that frontier
+  during idle work so it can survive RAM eviction and restarts.
+- Two recent covered turn ends stay eligible as edit fallbacks. Full budgets
+  or a full write queue can still leave you with an earlier checkpoint.
 
 As of October 2026, restoring a 24,866-token prompt from disk after a restart
 took 1.8 s, against about 50 s from scratch.
@@ -107,8 +131,9 @@ took 1.8 s, against about 50 s from scratch.
 | --- | --- |
 | `cache_prompt: false` | Don't reuse a checkpoint for this request. Its result can still be kept. |
 | `cache_persist: false` | Keep this request's checkpoints in RAM only, never on disk. |
+| `cache_capture: false` | Reuse matching checkpoints, but keep nothing new from this request in RAM or on disk. When memory is short, it can use up another conversation's in-memory state. |
 
-Both work on `/v1/chat/completions`, `/v1/responses`, `/v1/completions` and
+All three work on `/v1/chat/completions`, `/v1/responses`, `/v1/completions` and
 `/completion`.
 
 ## Checking reuse
@@ -119,5 +144,5 @@ the cache and `timings.prompt_n` were processed. In Prometheus,
 
 When `cache_n` is lower than you expect, start the server with
 `--log-level debug`: each skipped checkpoint is logged with the reason it
-didn't match. The [cache reference](https://github.com/gufo-org/gufo/blob/v0.33.0/docs/internal/cache.md) explains every log line
+didn't match. The [cache reference](https://github.com/gufo-org/gufo/blob/v0.42.0/docs/internal/cache.md) explains every log line
 and the design behind the cache.

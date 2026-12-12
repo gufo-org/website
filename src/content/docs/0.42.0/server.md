@@ -4,9 +4,7 @@ summary: "gufo serve exposes a model over HTTP with the OpenAI API, so existing 
 source: "docs/server.md"
 ---
 
-`gufo serve` exposes a model over HTTP with the OpenAI API, so existing clients
-and SDKs work by changing their base URL. It also speaks Anthropic Messages and
-the llama-server routes that tools such as llama-swap rely on.
+`gufo serve` exposes a model over HTTP with the OpenAI API, so existing clients and SDKs work by changing their base URL. It also speaks Anthropic Messages and the llama-server routes that tools such as llama-swap rely on.
 
 ## Start a server
 
@@ -29,7 +27,7 @@ print(reply.choices[0].message.content)
 
 Gufo ignores API keys. Supported fields behave as documented here; fields Gufo
 can't honor return 400 instead of being silently dropped. The
-[server reference](https://github.com/gufo-org/gufo/blob/v0.33.0/docs/internal/server.md) lists every field.
+[server reference](https://github.com/gufo-org/gufo/blob/v0.42.0/docs/internal/server.md) lists every field.
 
 ## Endpoints
 
@@ -41,11 +39,12 @@ can't honor return 400 instead of being silently dropped. The
 | `POST /v1/completions`, `/completion` | Plain text completion from one prompt. |
 | `POST /v1/chat/completions/input_tokens`, `/v1/responses/input_tokens`, `/v1/messages/count_tokens` | Count a prompt's tokens without running it. |
 | `POST /tokenize` | Get token IDs for raw text. |
+| `GET /lora-adapters`, `POST /lora-adapters` | List registered text adapters or replace their default scales with an array such as `[{"id":0,"scale":0.5}]`; a text request overrides them with the same array in `lora` ([text adapters](https://github.com/gufo-org/gufo/blob/v0.42.0/docs/internal/server.md#text-adapters)). |
 | `GET /v1/models` | The served model, its context length and whether it accepts images. |
 | `GET /health`, `GET /ready` | Liveness and readiness. |
 | `GET /metrics`, `/slots`, `/props` | Prometheus metrics and llama-server status. |
 
-Each other modality has its own routes; see [other model services](#other-model-services).
+Other modalities have their own routes; see [other model services](#other-model-services).
 
 ## Chat Completions
 
@@ -59,7 +58,7 @@ repetition penalties.
 agent clients such as Codex send them. Responses stream as
 `chat.completion.chunk` events, and the last chunk carries llama.cpp-style
 `timings`: `prompt_n` tokens newly processed and `cache_n` tokens reused from
-the [cache](/docs/0.33.0/cache). Set `return_progress: true` to receive prefill progress
+the [cache](/docs/0.42.0/cache). Set `return_progress: true` to receive prefill progress
 while a long prompt is processed.
 
 ## Responses and Messages
@@ -87,13 +86,17 @@ itself:
 | Token budget | `reasoning_budget_tokens` | `reasoning_budget_tokens` | `thinking.budget_tokens` |
 
 Effort is one of `minimal`, `low`, `medium`, `high`, `xhigh` and `max`; it is an
-instruction to the model, not a limit. The budget forces the end of reasoning
+instruction to the model, not a limit. Some models can't switch thinking off
+(Inkling 2 Mini): for them, thinking off selects the lowest effort, and a short
+thought may still come back. The budget forces the end of reasoning
 after that many tokens; `--reasoning-budget` sets the server default.
 
 Reasoning comes back separately from the answer: as `reasoning_content` in
 Chat Completions, `reasoning` items in Responses and `thinking` blocks in
 Messages. Keep the effort the same across a conversation: it's part of the
-prompt, so changing it means processing the whole conversation again.
+prompt, so changing it means processing the whole conversation again. Models
+that think again after part of an answer return the thoughts and the answer
+text in order ([Inkling 2 Mini](/docs/0.42.0/models/inkling-2-mini#thinking)).
 
 ## Tools and structured output
 
@@ -116,7 +119,8 @@ cut the JSON short.
 Vision models accept images as `image_url` parts in Chat Completions,
 `input_image` in Responses and `image` blocks in Messages, also inside tool
 results. Send PNG, JPEG or WebP as a data URL or a public HTTPS URL; Gufo
-refuses private and loopback addresses.
+refuses private and loopback addresses. Arithmetic-coded and lossless JPEG
+files are rejected; see [image inputs](https://github.com/gufo-org/gufo/blob/v0.42.0/docs/internal/server.md).
 
 All images in a request share 20 MiB of encoded data and 15 seconds of
 downloading, and each can have up to 32 megapixels. There's no fixed number of
@@ -128,7 +132,7 @@ the model's page.
 
 `gufo serve embedding` answers `POST /v1/embeddings`, and llama.cpp's
 `POST /embeddings` for clients that use it. Inputs, limits and task prefixes
-are on the [EmbeddingGemma 2](/docs/0.33.0/models/embeddinggemma-2) page.
+are on the [EmbeddingGemma 2](/docs/0.42.0/models/embeddinggemma-2) page.
 
 ## Videos
 
@@ -136,21 +140,28 @@ Video generation is asynchronous, as in the OpenAI video API:
 
 1. `POST /v1/videos` creates a job and returns its `id`.
 2. `GET /v1/videos/{id}` reports its status and progress.
-3. `GET /v1/videos/{id}/content` downloads the MP4 once the job completes,
-   with HTTP range requests.
+3. `GET /v1/videos/{id}/content` downloads the finished MP4, with range requests.
 4. `DELETE /v1/videos/{id}` cancels the job and deletes its files.
 
-Jobs and finished videos survive a server restart until `--ttl` expires them.
-Request fields and limits are on the [MiniMax H3](/docs/0.33.0/models/minimax-h3) page.
+Jobs and finished videos survive a restart until `--ttl` expires them. Request
+fields and limits are on the [MiniMax H3](/docs/0.42.0/models/minimax-h3) page.
 
 ## Other model services
 
 | Command | Routes | Model page |
 | --- | --- | --- |
-| `gufo serve asr` | `POST /v1/audio/transcriptions`, WebSocket `/v1/realtime` | [Qwen3-ASR](/docs/0.33.0/models/qwen3-asr) |
-| `gufo serve tts` | `POST /v1/audio/speech`, `GET /v1/audio/voices`, WebSocket `/v1/audio/speech/stream` | [Qwen3-TTS](/docs/0.33.0/models/qwen3-tts) |
-| `gufo serve image` | `POST /v1/images/generations`, `POST /v1/images/edits` | [Qwen-Image-2.1](/docs/0.33.0/models/qwen-image-2.1) |
+| `gufo serve asr` | `POST /v1/audio/transcriptions`, WebSocket `/v1/realtime` | [Qwen3-ASR](/docs/0.42.0/models/qwen3-asr) |
+| `gufo serve tts` | `POST /v1/audio/speech`, `GET /v1/audio/voices`, WebSocket `/v1/audio/speech/stream` | [Qwen3-TTS](/docs/0.42.0/models/qwen3-tts) |
+| `gufo serve image` | `POST /v1/images/generations`, `POST /v1/images/edits`, A1111 `/sdapi/v1/txt2img` and `/sdapi/v1/img2img` | [Qwen-Image-2.1](/docs/0.42.0/models/qwen-image-2.1) |
 | `gufo serve decision` | `POST /v1/systemone` | Defined by the model |
+| `gufo serve rerank` | `POST /v1/rerank`, `/v1/reranking`, `/rerank`, `/reranking`, `/v2/rerank` | [Qwen3-Reranker 0.6B](/docs/0.42.0/models/qwen3-reranker-0.6b) |
+| `gufo serve audio-generation` | `POST /v1/audio/music`, `/v1/audio/sound-effects` | Experimental |
+| `gufo serve frame-postprocess` | `POST /v1/images/upscale`, `/v1/videos/upscale`, `/v1/videos/interpolate` | Experimental |
+| `gufo serve object-generation` | `POST /v1/3d/generations` | Experimental |
+
+**Experimental** routes serve extension models and may change in any release. All but image
+upscaling create [jobs](#videos) that a restart drops; `Prefer: wait` holds the request until the
+job ends. `GET /v1/models` lists the fields each model accepts, and any other field is 400 ([reference](https://github.com/gufo-org/gufo/blob/v0.42.0/docs/internal/server.md#experimental-media-routes)).
 
 ## Model names
 
@@ -180,22 +191,29 @@ A stream that fails after it started ends with an error event instead.
 
 ## Health and restarts
 
-`/health` says the process is alive and `/ready` that the model can serve.
-Neither does GPU work when polled.
+`/health` says the process is alive and `/ready` that the model can serve; neither does GPU work.
 
 When the GPU driver resets, the process can't recover. Gufo answers 503
 `device_lost`, logs `event=device_lost`, and exits with status 75. Run it under
-a supervisor that restarts on failure, such as systemd's
-`Restart=on-failure` or a container restart policy. `--stall-timeout-ms` turns
-a hung GPU, which fails nothing, into the same exit.
+a supervisor that restarts on failure, such as systemd's `Restart=on-failure` or
+a container restart policy. `--stall-timeout-ms` turns a hung GPU, which fails
+nothing, into the same exit.
 
 ## Metrics
 
 `/metrics` exports llama-server's Prometheus counters: tokens processed and
 generated, cached prompt tokens, speeds, queue depth and speculative
-acceptance. `/slots` shows what each session is doing, `/props` which model,
-build and settings are running, and `POST /apply-template` the prompt a chat
-request becomes. [Troubleshooting](/docs/0.33.0/troubleshooting) covers the logs.
+acceptance. `gufo_request_queue_seconds` and
+`gufo_time_to_first_token_seconds` are histograms of the wait before a session
+admits a request, equal to `queue_ms` in the request log, and of the time to
+the first generated token. `/slots` shows what each session is doing,
+`/props` which model, build and settings are running, and
+`POST /apply-template` the prompt a chat request becomes.
+See the [GPUStack Grafana setup](https://github.com/gufo-org/gufo/blob/v0.42.0/examples/gpustack/README.md) for model dashboards and [troubleshooting](/docs/0.42.0/troubleshooting) for logs.
+
+`gufo serve embedding`, `asr` and `rerank` answer `/metrics` with `gufo_embedding_*`,
+`gufo_asr_*` or `gufo_rerank_*` families instead: outcomes, latency, queue wait, requests
+in flight and work done of calls that reach the service ([internals](https://github.com/gufo-org/gufo/blob/v0.42.0/docs/internal/server.md)).
 
 ## llama-swap
 
@@ -225,5 +243,11 @@ because loading and reading the disk cache take a while.
 > front.
 
 Gufo never logs prompts or replies, and never runs tool calls, commands or
-generated code. Only the opt-in [`--trace`](/docs/0.33.0/troubleshooting#content-trace)
+generated code. Only the opt-in [`--trace`](/docs/0.42.0/troubleshooting#content-trace)
 file records content.
+
+Gufo keeps HTTP/1.1 connections open for sequential requests, so a reverse proxy
+can reuse upstream connections. An HTTP/1.0 request or `Connection: close` closes
+the connection after its response. An idle connection closes after 5 seconds,
+after 100 requests, or earlier when a new client needs its slot, so a pooled client
+should retry a request that fails on a reused connection before any response arrives.

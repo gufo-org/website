@@ -6,7 +6,7 @@ source: "docs/reference-projects.md"
 
 Gufo builds on ideas and code from other open-source inference engines. This
 page lists them and what each contributed; adapted code keeps its notices in
-[THIRD_PARTY_NOTICES.md](https://github.com/gufo-org/gufo/blob/v0.33.0/THIRD_PARTY_NOTICES.md).
+[THIRD_PARTY_NOTICES.md](https://github.com/gufo-org/gufo/blob/v0.42.0/THIRD_PARTY_NOTICES.md).
 
 - [llama.cpp](https://github.com/ggml-org/llama.cpp): compact model serving,
   GGUF, and CPU and GPU correctness paths.
