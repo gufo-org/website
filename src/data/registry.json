@@ -1,9 +1,13 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "b29d6fcabd25dc7e465e6dfb94e54a3d1e7b9eec"
+    "revision": "07b2547f08f34be8aaea809cb057bcf9848755d2"
   },
   "gufo": [
+    {
+      "version": "0.42.0",
+      "api": "0.3.92"
+    },
     {
       "version": "0.41.0",
       "api": "0.3.76"
@@ -21,12 +25,8 @@
       "api": "0.3.58"
     },
     {
-      "version": "0.38.0",
-      "api": "0.3.58"
-    },
-    {
       "version": "development",
-      "api": "0.3.90"
+      "api": "0.3.92"
     }
   ],
   "extensions": [
