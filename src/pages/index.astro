@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { docsUrl, latest } from '../lib/docs';
+import italicFont from '../assets/fonts/source-serif-4-italic-400-700.woff2?url';
 
 // Docs links go straight to the latest version, skipping the /docs redirect page.
 const doc = (slug: string) => docsUrl(latest.version, slug);
@@ -22,7 +23,7 @@ const models = [
 
 <Layout title="Gufo: the Strix Halo inference engine">
   <!-- The headline sets "Open Source" in italic. -->
-  <link slot="head" rel="preload" href="/fonts/source-serif-4-italic-400-700.woff2" as="font" type="font/woff2" crossorigin />
+  <link slot="head" rel="preload" href={italicFont} as="font" type="font/woff2" crossorigin />
 
   <main id="main-content" class="flex-1">
     <header class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-14 sm:pt-16 sm:pb-16">
@@ -56,7 +57,7 @@ const models = [
             <span class="mt-auto pt-8 flex items-end justify-between gap-4"><span><span class="block text-2xl font-semibold text-ink">Windows</span><span class="block mt-2 text-sm text-ink-2">Install and run Gufo</span></span><span class="text-xl text-forest group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span></span>
           </a>
           <a href="https://lemonade-server.ai/docs/guide/cli/#gufo-gufo-recipe" target="_blank" rel="noopener noreferrer" class="group flex flex-col min-h-40 rounded-xl border border-line bg-ivory p-5 hover:border-forest transition-colors">
-            <span class="flex items-center justify-between gap-4"><span class="font-mono text-sm text-forest">03 / INTEGRATION</span><img src="/images/lemonade.ico" alt="" width="40" height="40" class="h-10 w-10 object-contain" /></span>
+            <span class="flex items-center justify-between gap-4"><span class="font-mono text-sm text-forest">03 / INTEGRATION</span><img src="/images/lemonade.png" alt="" width="40" height="40" class="h-10 w-10 object-contain" /></span>
             <span class="mt-auto pt-8 flex items-end justify-between gap-4"><span><span class="block text-2xl font-semibold text-ink">Lemonade</span><span class="block mt-2 text-sm text-ink-2">Gufo is a supported backend</span></span><span class="text-xl text-forest" aria-hidden="true">↗</span></span>
           </a>
         </div>

@@ -26,6 +26,8 @@ const ogImage = absolute('/og.png');
 const pagePath = Astro.url.pathname.replace(/(index)?\.html$/, '');
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import sansFont from '../assets/fonts/instrument-sans-400-700.woff2?url';
+import serifFont from '../assets/fonts/source-serif-4-400-700.woff2?url';
 import '../styles/fonts.css';
 import '../styles/global.css';
 ---
@@ -37,8 +39,8 @@ import '../styles/global.css';
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="preload" href="/fonts/instrument-sans-400-700.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/source-serif-4-400-700.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={sansFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={serifFont} as="font" type="font/woff2" crossorigin />
     <slot name="head" />
     <meta name="generator" content={Astro.generator} />
     <meta name="theme-color" content="#f7f8f3" />
