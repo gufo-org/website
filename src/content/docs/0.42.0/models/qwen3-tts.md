@@ -48,7 +48,7 @@ match; without one, it copies only the speaker's voice.
 
 A request can also bring its own `reference_audio` and `reference_text`. Gufo
 keeps the last reference ready, so repeated requests with the same voice start
-faster; switching voices replaces it. The [audio API](/docs/0.33.0/server#other-model-services)
+faster; switching voices replaces it. The [audio API](/docs/0.42.0/server#other-model-services)
 lists accepted formats and limits.
 
 ## Sampling
@@ -65,7 +65,7 @@ controls:
 
 `top_k: 0` turns that filter off, and `seed` makes a request repeatable. Greedy
 generation can fail to stop, so cap it with `max_new_tokens`; see the
-[known limitations](https://github.com/gufo-org/gufo/blob/v0.33.0/docs/internal/models/qwen3-tts/QUALITY.md#known-limitations).
+[known limitations](https://github.com/gufo-org/gufo/blob/v0.42.0/docs/internal/models/qwen3-tts/QUALITY.md#known-limitations).
 
 ## Streaming
 
@@ -108,12 +108,14 @@ client that stops reading cancels the generation.
 
 `--context` sets token capacity and `--served-model-name` the model ID; repeat
 it to accept aliases. Speech recognition runs as a separate server,
-`gufo serve asr`; [llama-swap](/docs/0.33.0/server#llama-swap) can put both behind
+`gufo serve asr`; [llama-swap](/docs/0.42.0/server#llama-swap) can put both behind
 one URL.
 
 ## Performance
 
 As of September 20, 2026, on Strix Halo, CustomVoice speaks at up to **2.54×
-real time** and starts playing after **201 ms**. See the
-[full benchmarks](https://github.com/gufo-org/gufo/blob/v0.33.0/docs/internal/models/qwen3-tts/BENCHMARKS.md) and the
-[quality report](https://github.com/gufo-org/gufo/blob/v0.33.0/docs/internal/models/qwen3-tts/QUALITY.md).
+real time** and starts playing after **201 ms**; `gufo serve tts --npu` runs
+every variant on the XDNA NPU and four CPU threads with the GPU off, at about
+1.5× real time (1.7B Base, December 8, 2026). See
+the [benchmarks](https://github.com/gufo-org/gufo/blob/v0.42.0/docs/internal/models/qwen3-tts/BENCHMARKS.md#npu) and the
+[quality report](https://github.com/gufo-org/gufo/blob/v0.42.0/docs/internal/models/qwen3-tts/QUALITY.md).
