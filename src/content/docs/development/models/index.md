@@ -23,6 +23,7 @@ to run the model and what speed to expect.
 | Qwen3.8 27B | Q4/Q8 GGUF; text/images | [Usage and modes](/docs/development/models/qwen3.8-27b) |
 | Qwen3.8 Flash-Next | Sharded Q4 GGUF; text/images | [Usage and modes](/docs/development/models/qwen3.8-flash-next) |
 | Qwen4 35B-A3B | Sharded Q4/Q8 GGUF; text/images | [Usage](/docs/development/models/qwen4-35b-a3b) |
+| YuE2 3B | BF16 safetensors and an FP32 Oobleck decoder; style and lyrics to a 48 kHz stereo song with an ABC score | [Usage](/docs/development/models/yue2) |
 <!-- END GENERATED MODEL TABLE -->
 
 Install a model's weights with `gufo model install <id>`, as each page shows;
