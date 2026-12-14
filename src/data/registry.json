@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "07b2547f08f34be8aaea809cb057bcf9848755d2"
+    "revision": "ff6b6236fc13f6d68eab79010f35506bab32f3a3"
   },
   "gufo": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "version": "development",
-      "api": "0.3.92"
+      "api": "0.3.102"
     }
   ],
   "extensions": [
@@ -100,6 +100,16 @@
       ],
       "releases": [
         {
+          "version": "0.2.0",
+          "revision": "9aec646fc6a0193563243ac5311b00b688b46be2",
+          "digest": "sha256:da9efea3506e070016172d7fcabda18350c128e6394e48beb77bc90767645a00",
+          "apiVersion": ">= 0.3.80",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Built on Gufo 0.42.0. `gufo serve asr --npu-weights FILE` loads packed weights straight from the SSD (server start 0.7 s instead of 2.7 s) and frees the memory when idle (about 0.5 GB instead of 3.9 GB). Checks tensor spans and decodes at most 30 minutes per recording."
+        },
+        {
           "version": "0.1.1",
           "revision": "2962a27b61bc5484703d51084a7e7cf10c52d68c",
           "digest": "sha256:927291fd0ed70103f34284da70071e3154f21a63b0d2fd70a4f143bc8f1d127e",
@@ -130,6 +140,14 @@
         {
           "name": "--cpu-threads",
           "help": "CPU threads that work beside the NPU (default: 2)"
+        },
+        {
+          "name": "--npu-weights",
+          "help": "Packed weights file, written on first use (2.6 GB): loads straight from the SSD and frees the memory when idle"
+        },
+        {
+          "name": "--unload-after",
+          "help": "With --npu-weights: seconds without a request before the memory is freed (default: 300)"
         }
       ]
     },
