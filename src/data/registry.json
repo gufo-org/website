@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "7ffe6f78b11fcb896c597bfb0f0040f9bc446e62"
+    "revision": "2c1a036a7d6a81d2f18de6054b786dfc9b0485c3"
   },
   "gufo": [
     {
@@ -1317,6 +1317,57 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "minimax_m31",
+      "description": "MiniMax-M3.1-Flash on Strix Halo: routed experts streamed from the SSD through a GPU cache, sparse attention, images and tool calls",
+      "homepage": "https://github.com/felladrin/minimax-m31-gufo-extension",
+      "source": "https://github.com/felladrin/minimax-m31-gufo-extension",
+      "baseModel": "MiniMax-M3.1-Flash",
+      "quantization": [
+        "UD-IQ2_XXS",
+        "UD-IQ3_S"
+      ],
+      "drafting": [],
+      "imageInput": true,
+      "license": "MIT AND LicenseRef-MiniMax-Community-License",
+      "maintainers": [
+        "@felladrin"
+      ],
+      "releases": [
+        {
+          "version": "0.1.0",
+          "revision": "29b1e4468526307fe0d3abfa730aa72f674104e1",
+          "digest": "sha256:f7635710439c5a881ac9b864903862376ecdef2a365b80dbab45fef9d876355f",
+          "apiVersion": ">= 0.3.76",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "First registry release. Built and validated on Gufo 0.41.0 (extension API 0.3.76). It also builds on Gufo 0.42.0 (API 0.3.92) and passes its CPU checks there, but prefill measured 2.5 % slower, so I serve it on 0.41.0."
+        }
+      ],
+      "providers": [
+        {
+          "id": "minimax-m31",
+          "capability": "text",
+          "keys": [
+            "gguf:minimax-m3"
+          ],
+          "modelIds": [
+            "MiniMax-M3.1-Flash"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--expert-cache-gib",
+          "help": "GPU memory for cached routed experts, in GiB (default: 40)"
+        },
+        {
+          "name": "--prefill-ubatch",
+          "help": "Prompt tokens per prefill pass (default: 16384)"
+        }
+      ]
     },
     {
       "name": "muse_glimmer",
