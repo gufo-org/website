@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "2c1a036a7d6a81d2f18de6054b786dfc9b0485c3"
+    "revision": "79d07a9b805315701b5dc743f7cbdfee2190a7e3"
   },
   "gufo": [
     {
@@ -1317,6 +1317,66 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "mimo_v26",
+      "description": "MiMo-V2.6-Flash on Strix Halo: every routed expert in GPU memory, one-token MTP drafting, images and tool calls",
+      "homepage": "https://github.com/felladrin/mimo-v26-gufo-extension",
+      "source": "https://github.com/felladrin/mimo-v26-gufo-extension",
+      "baseModel": "MiMo-V2.6-Flash",
+      "quantization": [
+        "BPW2.5"
+      ],
+      "drafting": [
+        "mtp"
+      ],
+      "imageInput": true,
+      "license": "MIT",
+      "maintainers": [
+        "@felladrin"
+      ],
+      "releases": [
+        {
+          "version": "0.1.0",
+          "revision": "c9c0460671406fce3d838a7972547869e01dbf7f",
+          "digest": "sha256:a4c203142cab682359769aa0c96ccd22c6eafb47da625c1a66da409877843481",
+          "apiVersion": ">= 0.3.76",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "First registry release. Built and validated on Gufo 0.41.0 (extension API 0.3.76). It also builds and passes its CPU checks on Gufo 0.42.0 (API 0.3.92), but prefill measured 2.1 % slower there, so I serve it on 0.41.0."
+        }
+      ],
+      "providers": [
+        {
+          "id": "mimo-v26",
+          "capability": "text",
+          "keys": [
+            "gguf:mimo2"
+          ],
+          "modelIds": [
+            "MiMo-V2.6-Flash"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--expert-cache-gib",
+          "help": "GPU memory for routed experts, in GiB (default and 0: every expert, about 84.3 GiB on the BPW2.5 file)"
+        },
+        {
+          "name": "--prefill-ubatch",
+          "help": "Prompt tokens per prefill pass (default: 8192)"
+        },
+        {
+          "name": "--mtp-draft",
+          "help": "Draft one token per step with the model's first NextN (MTP) layer: 1 (default, every expert resident only) or 0"
+        },
+        {
+          "name": "--mtp-gguf",
+          "help": "GGUF with the NextN (MTP) layer to draft with, e.g. mtp-MiMo-V2.6-Flash-MOPD-Q8_0.gguf (default: the model file's own copy)"
+        }
+      ]
     },
     {
       "name": "minimax_m31",
