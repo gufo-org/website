@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "09cd0020e833136aac27f537b272663c72086f5e"
+    "revision": "8706de8a19ee21126add178e6e3a4188b9fe58bb"
   },
   "gufo": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "version": "development",
-      "api": "0.3.102"
+      "api": "0.3.110"
     }
   ],
   "extensions": [
@@ -1973,12 +1973,14 @@
     },
     {
       "name": "qwen3_embedding",
-      "description": "Qwen3-Embedding-0.6B text embeddings on AMD Strix Halo, last-token pooling with L2 normalisation",
+      "description": "Qwen3-Embedding 0.6B text embeddings on AMD Strix Halo, last-token pooling with L2 normalisation",
       "homepage": "https://github.com/twstagg/qwen3-embedding-gufo-extension",
       "source": "https://github.com/twstagg/qwen3-embedding-gufo-extension",
       "baseModel": "Qwen3-Embedding 0.6B",
       "quantization": [
-        "BF16"
+        "BF16",
+        "Q8_0",
+        "F16"
       ],
       "drafting": [],
       "imageInput": false,
@@ -1987,6 +1989,16 @@
         "@twstagg"
       ],
       "releases": [
+        {
+          "version": "0.2.1",
+          "revision": "a6c8018b7f11732690c9d30f61e21f2785c42b52",
+          "digest": "sha256:ebae7d38d125bfa84dc67ab002e07b1f34403cdc31328d6cba527a43f828514c",
+          "apiVersion": ">= 0.3.94",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Fixes the GGUF query prompt so the Q8_0 and F16 install sets present queries exactly like BF16. A GGUF install set holds only its single .gguf file and no config_sentence_transformers.json, so the fallback now returns the released checkpoint's exact query template: `Instruct: Given a web search query, retrieve relevant passages that answer the query` followed by a newline and `Query:`. The first submitted 0.2.x revision used the bare instruction text without the `Instruct:` prefix or the newline and `Query:` suffix, so its GGUF query embeddings differed silently from BF16. Raises the API floor to >= 0.3.93, the first host API revision containing gufo-org/gufo#1970 (commit 12dbb0d9), which the GGUF tokenizer path relies on; 0.2.0 declared >= 0.3.0. Adds a CPU probe test covering a GGUF-only install set and the exact prompt. No weights or kernels changed."
+        },
         {
           "version": "0.1.0",
           "revision": "7cd4a733c17bb140cf2f9cd46b6facabebca2daa",
@@ -2003,10 +2015,13 @@
           "id": "qwen3-embedding",
           "capability": "embeddings",
           "keys": [
-            "safetensors:qwen3_embedding"
+            "safetensors:qwen3_embedding",
+            "gguf:qwen3_embedding"
           ],
           "modelIds": [
-            "qwen3-embedding-0.6b"
+            "qwen3-embedding-0.6b",
+            "qwen3-embedding-0.6b-q8_0",
+            "qwen3-embedding-0.6b-f16"
           ]
         }
       ],
