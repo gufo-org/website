@@ -81,8 +81,9 @@ gufo serve llm --model deepseek41-q4 --stream-experts --sessions 1 \
   --dspark-model "$Q4/DeepSeek-V4.1-Flash-1214-DSpark-draft-Q2K-Q4K.gguf"
 ```
 
-Add `--mmproj` with the installed `mmproj-BF16.gguf` for images, and
-`--cache-disk ./cache` to keep prompt-cache checkpoints across restarts.
+Add `--mmproj` with the installed `mmproj-BF16.gguf` for images, `--cache-disk ./cache`
+to keep prompt-cache checkpoints across restarts, and
+[`--lora`](/docs/development/cli#text-models) for GGUF text adapters.
 
 ## Decoding modes
 
@@ -104,10 +105,9 @@ per request.
 - Linux is tested; Windows builds but hasn't been run with this model.
 - One 128 GiB host streams the experts (two hold them: [two machines](/docs/development/two-machines)),
   so a new server's first requests are slower while the expert cache warms up.
-- Prompts run the decoder layers only over their last 140 tokens, as
-  DeepSeek's own inference engine does; the
-  [quality report](https://github.com/gufo-org/gufo/blob/main/docs/internal/models/deepseek-v4.1-flash/QUALITY.md) measures
-  the difference.
+- Prompts run the decoder layers only over their last 140 tokens, as DeepSeek's
+  own inference engine does; the
+  [quality report](https://github.com/gufo-org/gufo/blob/main/docs/internal/models/deepseek-v4.1-flash/QUALITY.md) measures the difference.
 
 ## Performance
 
