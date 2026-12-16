@@ -1252,6 +1252,10 @@
             "slug": "cache"
           },
           {
+            "title": "Two machines",
+            "slug": "two-machines"
+          },
+          {
             "title": "Troubleshooting",
             "slug": "troubleshooting"
           },
