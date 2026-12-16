@@ -26,8 +26,8 @@ print(reply.choices[0].message.content)
 ```
 
 Gufo ignores API keys. Supported fields behave as documented here; fields Gufo
-can't honor return 400 instead of being silently dropped. The
-[server reference](https://github.com/gufo-org/gufo/blob/main/docs/internal/server.md) lists every field.
+can't honor return 400 instead of being silently dropped. The [server
+reference](https://github.com/gufo-org/gufo/blob/main/docs/internal/server.md) lists every field; [two machines](/docs/development/two-machines) can serve one model.
 
 ## Endpoints
 

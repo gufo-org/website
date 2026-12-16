@@ -102,8 +102,8 @@ per request.
 ## Limits
 
 - Linux is tested; Windows builds but hasn't been run with this model.
-- With 128 GiB of memory the experts are always streamed, so a new server's
-  first requests are slower while the expert cache warms up.
+- One 128 GiB host streams the experts (two hold them: [two machines](/docs/development/two-machines)),
+  so a new server's first requests are slower while the expert cache warms up.
 - Prompts run the decoder layers only over their last 140 tokens, as
   DeepSeek's own inference engine does; the
   [quality report](https://github.com/gufo-org/gufo/blob/main/docs/internal/models/deepseek-v4.1-flash/QUALITY.md) measures
