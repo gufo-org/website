@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "8706de8a19ee21126add178e6e3a4188b9fe58bb"
+    "revision": "d976363af9b0ad791908594f4ed0c06aa025d331"
   },
   "gufo": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "version": "development",
-      "api": "0.3.111"
+      "api": "0.3.113"
     }
   ],
   "extensions": [
@@ -1283,6 +1283,26 @@
       ],
       "releases": [
         {
+          "version": "0.2.2",
+          "revision": "180c33dab31f91557dfac33eedfca39f715df58d",
+          "digest": "sha256:ed2ebe83c0026d84e16f49dd5cdf4f96ed8d8ffa9fbf189b887dbba653fdfecd",
+          "apiVersion": ">= 0.3.111, < 0.3.112",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Validate raw token IDs and KV head counts. Lock both GGUF variants and the projector. CPU config tests and offline HIP install passed. Requires Gufo API 0.3.111 (1669d55c). GPU measurements in docs/QUALITY.md are from earlier versions."
+        },
+        {
+          "version": "0.2.1",
+          "revision": "56404101d5e3014e33389df57008257bf1d64fb2",
+          "digest": "sha256:b14839393e17b3b78fbdbd001a46c543fcb114a935b8341bdc613db9102f0517",
+          "apiVersion": ">= 0.3.110, < 0.3.111",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Validate raw token IDs and KV head counts. Lock both GGUF variants and the projector. CPU config tests and offline HIP install passed. Requires Gufo API 0.3.110 (e7b6c36e). GPU measurements in docs/QUALITY.md are from earlier versions."
+        },
+        {
           "version": "0.2.0",
           "revision": "d91958917705609dd9d16eb251a913ed33aff476",
           "digest": "sha256:c3dc6e80156aa46e1957f7a0214fbf4008842d6007c6a88e1d8c05b5771b6ed0",
@@ -2044,6 +2064,16 @@
       ],
       "releases": [
         {
+          "version": "0.1.1",
+          "revision": "0b6a631039e174822e358a992d9938c7684cd567",
+          "digest": "sha256:a5ea24ac564f2f09bc024b5b6ed675d341b844c5a5bd30ebe65e539b9f64ac42",
+          "apiVersion": ">= 0.3.111, < 0.3.112",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Bound prompt configuration reads to 1 MiB before parsing and declare the HIP runtime dependency. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.0."
+        },
+        {
           "version": "0.1.0",
           "revision": "42cb3e7fdd8c0e33eaa9a761311ba0ba15680eb5",
           "digest": "sha256:6b878fd45af7e35b2e215005dda4f08a4d85f5b6eceac0a4a039b60191a7c5b0",
@@ -2090,6 +2120,16 @@
       ],
       "releases": [
         {
+          "version": "0.2.1",
+          "revision": "d2fdd27da79696b30298cd7abaec1a5c557a8744",
+          "digest": "sha256:3ade816827826d258feaa4cd1995db3519846edb8436206580e4272d4e03c0ed",
+          "apiVersion": ">= 0.3.111, < 0.3.112",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Use the dedicated gguf:qwen3_embedding_8b key and declare the HIP runtime dependency. Served model IDs are unchanged. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.2.0."
+        },
+        {
           "version": "0.2.0",
           "revision": "0b2f6e0ebf736f0f9dabe04ea7e6133a8fefc9f0",
           "digest": "sha256:e4e7d0a88a05d6e3eda335a572b8904d20e50df992b9976eaf5be766d6ee7b2d",
@@ -2105,7 +2145,7 @@
           "id": "qwen3-embedding-8b",
           "capability": "embeddings",
           "keys": [
-            "gguf:qwen3"
+            "gguf:qwen3_embedding_8b"
           ],
           "modelIds": [
             "qwen3-embedding-8b"
@@ -2265,6 +2305,16 @@
       ],
       "releases": [
         {
+          "version": "0.2.1",
+          "revision": "9ccacf9659ad6e5070a47f2a5db89f8c95c8d6ee",
+          "digest": "sha256:e5ac4f89510ea253718113fbab39d908de9b992b6b5548a29656aecfe0b990cc",
+          "apiVersion": ">= 0.3.111, < 0.3.112",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Declare the HIP runtime dependency and document how to select Q8_0. The -q8 suffix identifies a served model, not a separate download. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.2.0."
+        },
+        {
           "version": "0.2.0",
           "revision": "2a1bd07507819a1a76dc84467fc971243502891f",
           "digest": "sha256:3914c366439e5cd382d4b69623c16654ee72519eb234cf61d0b7ac2aaa9443e6",
@@ -2322,6 +2372,26 @@
         "@mecattaf"
       ],
       "releases": [
+        {
+          "version": "0.2.2",
+          "revision": "98b4a91f6aa9b4015cb00fa6998abf3881a2288e",
+          "digest": "sha256:e3587d8bf1b23e8c82219171b79556ed95c27b60d339a7e4187abce5241a4178",
+          "apiVersion": ">= 0.3.111, < 0.3.112",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Share the image byte budget and deadline across each request. Restore the Q8 fixture generator. The reranker still defaults to Q8_0. Pass --qwen3-vl-weights bf16 for the 0.1.0 weights. Image tests and offline HIP install passed. Requires Gufo API 0.3.111 (1669d55c). GPU measurements in docs/QUALITY.md are from earlier versions."
+        },
+        {
+          "version": "0.2.1",
+          "revision": "522996b78ae323b7b9d5ef0be345981851fd0086",
+          "digest": "sha256:f4ff275d191efb2365db23052249e00695232b598beb5dfc1acd0b3d976539a3",
+          "apiVersion": ">= 0.3.110, < 0.3.111",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Share the image byte budget and deadline across each request. Restore the Q8 fixture generator. The reranker still defaults to Q8_0. Pass --qwen3-vl-weights bf16 for the 0.1.0 weights. Image tests and offline HIP install passed. Requires Gufo API 0.3.110 (e7b6c36e). GPU measurements in docs/QUALITY.md are from earlier versions."
+        },
         {
           "version": "0.2.0",
           "revision": "d0c686817e937277e80bfbd022b2c8217e8de77a",
@@ -2560,6 +2630,26 @@
       ],
       "releases": [
         {
+          "version": "0.1.2",
+          "revision": "9c2e457561d34ff88f844531a0946db1b4cd3f7f",
+          "digest": "sha256:4bd147204a5ca32ac5c819cbae9dd30689e646a88f83c75a7b89bc76a6ad59b5",
+          "apiVersion": ">= 0.3.111, < 0.3.112",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Bound lens reader nesting and allocations and check row sizes. The decision provider owns gguf:qwen27-jlens. CPU reader tests and offline HIP install passed. Requires Gufo API 0.3.111 (1669d55c). GPU measurements in docs/QUALITY.md are from earlier versions."
+        },
+        {
+          "version": "0.1.1",
+          "revision": "73184983746287c999a75747b8a10c2f48aceb7f",
+          "digest": "sha256:c1e71e65adbe2e2016d071ec4f3ae0d311eb9174cfc14081ab8d93d76956c9a8",
+          "apiVersion": ">= 0.3.110, < 0.3.111",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Bound lens reader nesting and allocations and check row sizes. The decision provider owns gguf:qwen27-jlens. CPU reader tests and offline HIP install passed. Requires Gufo API 0.3.110 (e7b6c36e). GPU measurements in docs/QUALITY.md are from earlier versions."
+        },
+        {
           "version": "0.1.0",
           "revision": "c2eefe0241db72c4e7b5a5e0cebd497a04b8a125",
           "digest": "sha256:1c9fce52f0c8e4935366591e3ae227822d918b15de656ce4d486cadc51609b2a",
@@ -2575,7 +2665,7 @@
           "id": "qwen38-jlens",
           "capability": "decision",
           "keys": [
-            "gguf:qwen27"
+            "gguf:qwen27-jlens"
           ],
           "modelIds": [
             "qwen3.8-27b-jlens"
