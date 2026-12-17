@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "d976363af9b0ad791908594f4ed0c06aa025d331"
+    "revision": "6b75cc3a2e0e4eb57e12fb806247c55513a8f58c"
   },
   "gufo": [
     {
@@ -689,6 +689,16 @@
       ],
       "releases": [
         {
+          "version": "0.1.1",
+          "revision": "5d36b47a7674bb8d7852b4b22f925b8ae6cfb052",
+          "digest": "sha256:9ccfcb800993aa57a8a5de111743abb95be0db7df9124109245f6fb51a30cdbf",
+          "apiVersion": ">= 0.3.111, < 0.3.112",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Correct the engine description and distinguish BF16 checkpoint storage from the F16 GPU representation. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.0."
+        },
+        {
           "version": "0.1.0",
           "revision": "f092a955f6bdb662c1ce338d3ecf2d751cec54e5",
           "digest": "sha256:78d9f4c2d633688e8b992a0612db7d74d22ced583239a11315ee2e23c2e3f493",
@@ -742,6 +752,16 @@
         "@mecattaf"
       ],
       "releases": [
+        {
+          "version": "0.1.3",
+          "revision": "7301228201857e95d6fbd4ddcd5b353c8bf3912b",
+          "digest": "sha256:47cacda01be1b6708fae0c35c92da881af937e573c351f02904f0bedb1ce1d36",
+          "apiVersion": ">= 0.3.111, < 0.3.112",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Update SDK and flake integration, declare ROCm dependencies and document academic OCR tests and a process-local HIPRTC workaround for the separate Python layout pipeline. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.2."
+        },
         {
           "version": "0.1.2",
           "revision": "bbb2157d8d72182dd72f59cc7f75ba39571609a0",
@@ -802,10 +822,10 @@
     },
     {
       "name": "gufo3d",
-      "description": "Image to 3D on Strix Halo with HIP: TripoSG, TRELLIS.2 and Hunyuan3D-2.1 (shape) plus the Hi3D mesh refiner as object_generation providers, with a print step (watertight STL/GLB)",
+      "description": "Image to 3D on Strix Halo with HIP: TripoSG, TRELLIS.2 and Hunyuan3D-2.1 (shape) plus the Hi3D and Direct3D-V3 mesh refiners as object_generation providers, with a print step (watertight STL/GLB)",
       "homepage": "https://github.com/D3rPapst/3d-gufo-extension",
       "source": "https://github.com/D3rPapst/3d-gufo-extension",
-      "baseModel": "TripoSG, TRELLIS.2, Hunyuan3D-2.1, Hi3D",
+      "baseModel": "TripoSG, TRELLIS.2, Hunyuan3D-2.1, Hi3D, Direct3D-V3",
       "quantization": [
         "BF16",
         "FP32"
@@ -817,6 +837,16 @@
         "@D3rPapst"
       ],
       "releases": [
+        {
+          "version": "0.3.0",
+          "revision": "ff0b192d447e499a7d173af12b8be94c282f257f",
+          "digest": "sha256:7bc1540198a73fc141868c470e4d6fc75a36a3989d1af4e5124bc7de29b0add8",
+          "apiVersion": ">= 0.3.82",
+          "platforms": [
+            "windows"
+          ],
+          "notes": "Adds the Direct3D-V3-1.1 mesh refiner as provider direct3d (model direct3d-v3): coarse GLB as gufo.mesh plus the same image, cascade 512 / 1024 / 1536, options steps, guidance, gufo.max_tokens, gufo.max_faces; reads the official safetensors, image encoder DINOv3 ViT-H+/16 (gated, DINOv3 License; server option --direct3d-image-encoder). Parity with the original code on the GPU (whole 512 stage F-score@0.005 1.0). Through the provider route on gfx1151 / Windows a 1024 job took 223 s; 1536 took 590 s in the GPU test program. The other four providers are unchanged from 0.2.0. Weights are not bundled."
+        },
         {
           "version": "0.2.0",
           "revision": "f1f2b220284b4aeb669a4900f626fccb1006590a",
@@ -868,12 +898,26 @@
           "modelIds": [
             "hi3d"
           ]
+        },
+        {
+          "id": "direct3d",
+          "capability": "object",
+          "keys": [
+            "diffusers:Direct3DV3Pipeline"
+          ],
+          "modelIds": [
+            "direct3d-v3"
+          ]
         }
       ],
       "options": [
         {
           "name": "--trellis2-texture",
           "help": "Also load the TRELLIS.2 texture flow and decoder, so requests can ask for gufo.texture"
+        },
+        {
+          "name": "--direct3d-image-encoder",
+          "help": "Direct3D-V3: the facebook/dinov3-vith16plus-pretrain-lvd1689m snapshot (default: searched next to the model snapshot)"
         }
       ]
     },
@@ -948,6 +992,16 @@
         "@mecattaf"
       ],
       "releases": [
+        {
+          "version": "0.1.3",
+          "revision": "889946fb0a2a29f09fe0d0fcdd532b7d46762c07",
+          "digest": "sha256:70fffa147c5fe5e2c23b9af975972df633a3dcb3c55dcb8044585c84bfd7710f",
+          "apiVersion": ">= 0.3.111, < 0.3.112",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Declare the ROCm and Rust build requirements and refresh the Gufo flake pin. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.2."
+        },
         {
           "version": "0.1.2",
           "revision": "8f420caeadf1fde50fc90b9438e0e11a84f7713b",
@@ -1490,6 +1544,16 @@
       ],
       "releases": [
         {
+          "version": "0.4.1",
+          "revision": "9f41c79d15168fabde67a6b1d28a1e636478e40d",
+          "digest": "sha256:63f02cf1219dda32e237c17ba0e8d97e442856deb556e40fd0c4427a1afe4637",
+          "apiVersion": ">= 0.3.111, < 0.3.112",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Keep the failed fast prefill experiment out of serving, make the local GGUF identifier path-only and update build and licensing details. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.4.0."
+        },
+        {
           "version": "0.4.0",
           "revision": "007733d975b7f0603f466fbc57b988f214645786",
           "digest": "sha256:4f66a56f230a926601f0332768ea8c2f8a764ac5ad0b47e6072bc3c00e010182",
@@ -1569,7 +1633,8 @@
           ],
           "modelIds": [
             "muse-glimmer-30b-ud-q4-k-xl",
-            "muse-glimmer-30b-ud-q6-k-xl"
+            "muse-glimmer-30b-ud-q6-k-xl",
+            "muse-glimmer-30b-gguf"
           ],
           "speculative": [
             "dflash2"
@@ -1943,6 +2008,16 @@
       ],
       "releases": [
         {
+          "version": "0.2.1",
+          "revision": "5ce5911fcaa1c8daad48ea108ef1ebfa225be0d3",
+          "digest": "sha256:54f8c325803bd245e299d15c22272bd63f52b64a26bbb8b680cbb86c04d68dc2",
+          "apiVersion": ">= 0.3.111, < 0.3.112",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Declare the Rust toolchain and cover the Q8 header and arena size contract. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.2.0."
+        },
+        {
           "version": "0.2.0",
           "revision": "1ea2437492b12974413c81f253690cdaf6a86c92",
           "digest": "sha256:773ccd7c86d997f4a3388873022adcbd62134e19c2ccbb3c299edebcad088d96",
@@ -2164,7 +2239,7 @@
       "description": "Qwen3Guard safety classifiers as decision providers: Gen 0.6B, 4B and 8B on the GPU (HIP, gfx1151), Stream 0.6B on the XDNA NPU and Stream 4B and 8B on the GPU, with prompt and response moderation, categories and refusal, OpenAI moderation-shaped results and token-by-token moderation of streamed replies; plus Qwen3-4B-SafeRL as a bounded greedy completion on the GPU",
       "homepage": "https://github.com/mecattaf/qwen3-guard-gufo-extension",
       "source": "https://github.com/mecattaf/qwen3-guard-gufo-extension",
-      "baseModel": "Qwen3Guard 0.6B, 4B, 8B",
+      "baseModel": "Qwen3Guard 0.6B, 4B, 8B, Qwen3-4B-SafeRL",
       "quantization": [
         "BF16",
         "Q8_0 x2 (NPU)"
@@ -2176,6 +2251,16 @@
         "@mecattaf"
       ],
       "releases": [
+        {
+          "version": "0.3.1",
+          "revision": "de9c3178b7b1e4783f290c8c50e7c1e76a964246",
+          "digest": "sha256:81cbfeea7603b01ae59cd890b3bc0eeba9df916dedc980a046d8b12997fcac48",
+          "apiVersion": ">= 0.3.111, < 0.3.112",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Use explicit weight locations and document SafeRL as a bounded greedy decision provider. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.3.0."
+        },
         {
           "version": "0.3.0",
           "revision": "9f2a0671cc98741b0cd9f514644d2cd183c121d2",
@@ -2774,6 +2859,16 @@
         "@mecattaf"
       ],
       "releases": [
+        {
+          "version": "0.1.1",
+          "revision": "68237d0f5649a449239407e81e5985007adf7073",
+          "digest": "sha256:c4c09c5280087715f6f56dc4511dec18039260f33e3b56c387be6197abe22614",
+          "apiVersion": ">= 0.3.111, < 0.3.112",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Check mapped extents before NVFP4 uploads and remove unused files from the weight lock. Update attribution and build inputs. Targets Gufo extension API 0.3.111 only. For older hosts keep 0.1.0."
+        },
         {
           "version": "0.1.0",
           "revision": "ca57f0234a06433d8f9029a5e4dfdf949860f450",
