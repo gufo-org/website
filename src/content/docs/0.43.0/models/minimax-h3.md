@@ -15,7 +15,7 @@ references, reference videos (Ref2VA) and 2K regeneration aren't supported.
 > **Warning:** You obtain the checkpoint and accept the MiniMax H3 Community
 > License Agreement yourself. Gufo ships no H3 weights or tokenizer, and never
 > downloads the model. See the
-> [third-party notices](https://github.com/gufo-org/gufo/blob/v0.34.0/THIRD_PARTY_NOTICES.md).
+> [third-party notices](https://github.com/gufo-org/gufo/blob/v0.43.0/THIRD_PARTY_NOTICES.md).
 
 | Item | Pinned identity |
 | --- | --- |
@@ -107,7 +107,7 @@ closely than `exact`.
 - The server runs one video at a time and queues one more; further requests
   get HTTP 429.
 
-Video jobs run in the background. The [server guide](/docs/0.34.0/server#videos)
+Video jobs run in the background. The [server guide](/docs/0.43.0/server#videos)
 explains status, progress, downloads, cancellation and expiry.
 `DELETE /v1/videos/{id}` cancels a job at any stage and deletes its files.
 Saved job status keeps a hash of the prompt, never the prompt itself.
@@ -115,5 +115,5 @@ Saved job status keeps a hash of the prompt, never the prompt itself.
 ## Performance
 
 As of November 2026, complete-video timings are still being measured. See the
-[benchmarks and memory notes](https://github.com/gufo-org/gufo/blob/v0.34.0/docs/internal/models/minimax-h3/BENCHMARKS.md) and
-the [quality report](https://github.com/gufo-org/gufo/blob/v0.34.0/docs/internal/models/minimax-h3/QUALITY.md).
+[benchmarks and memory notes](https://github.com/gufo-org/gufo/blob/v0.43.0/docs/internal/models/minimax-h3/BENCHMARKS.md) and
+the [quality report](https://github.com/gufo-org/gufo/blob/v0.43.0/docs/internal/models/minimax-h3/QUALITY.md).
