@@ -3,11 +3,17 @@
 //
 //   node scripts/sync-docs.mjs --source ../gufo --version 0.32.0 --ref v0.32.0 --release
 //
-// Public pages are docs/*.md (except AGENTS.md and CLAUDE.md), docs/models/*.md and
-// docs/figures/*.svg. Each page gets front matter with the title and summary from its
+// Public pages are docs/*.md (except AGENTS.md and CLAUDE.md), the pages of each section
+// (a docs/<dir>/ with a README.md, such as docs/models/ and docs/install/; not internal/ or
+// figures/) and docs/figures/*.svg. A section's README.md is its index page,
+// /docs/<version>/<dir>. Each page gets front matter with the title and summary from its
 // first lines. Links to other public pages become /docs/<version>/<page>; links to
 // anything else in the repository become GitHub URLs at --ref. The navigation comes
-// from docs/README.md and the model table in docs/models/README.md. The newest --keep
+// from docs/README.md: an item linking to a section lists the pages its README.md links
+// to in a list as children, and a section whose README.md links its pages from a table
+// (the models) becomes a group of its own. A section index also gets the anchors of the
+// pages it links to, so a #section link to a page that became a section still lands on
+// the right page. The newest --keep
 // releases are kept, plus non-release versions such as "development" (Gufo main),
 // which list after the releases. A version whose pages didn't change keeps its date.
 import fs from 'node:fs';
@@ -38,19 +44,32 @@ const outDir = path.join(outRoot, args.version);
 const posix = (p) => p.split(path.sep).join('/');
 
 // Repository-relative path of each public page, and its page slug ('' is the docs home).
+const AGENT_FILES = ['AGENTS.md', 'CLAUDE.md'];
+const UNPUBLISHED_DIRS = ['internal', 'figures'];
 const pages = new Map();
 for (const file of fs.readdirSync(docsDir).sort()) {
-  if (file.endsWith('.md') && !['AGENTS.md', 'CLAUDE.md'].includes(file)) {
+  if (file.endsWith('.md') && !AGENT_FILES.includes(file)) {
     pages.set(`docs/${file}`, file === 'README.md' ? '' : file.slice(0, -3));
   }
 }
-for (const file of fs.readdirSync(path.join(docsDir, 'models')).sort()) {
-  if (file.endsWith('.md')) pages.set(`docs/models/${file}`, file === 'README.md' ? 'models' : `models/${file.slice(0, -3)}`);
+// Sections: docs/<dir>/ with a README.md, whose slug is <dir>.
+const sections = fs
+  .readdirSync(docsDir, { withFileTypes: true })
+  .filter((e) => e.isDirectory() && !UNPUBLISHED_DIRS.includes(e.name) && fs.existsSync(path.join(docsDir, e.name, 'README.md')))
+  .map((e) => e.name)
+  .sort();
+for (const dir of sections) {
+  if (pages.has(`docs/${dir}.md`)) throw new Error(`docs/${dir}.md and docs/${dir}/README.md would both be /${dir}`);
+  for (const file of fs.readdirSync(path.join(docsDir, dir)).sort()) {
+    if (file.endsWith('.md') && !AGENT_FILES.includes(file)) {
+      pages.set(`docs/${dir}/${file}`, file === 'README.md' ? dir : `${dir}/${file.slice(0, -3)}`);
+    }
+  }
 }
 if (!pages.has('docs/README.md')) throw new Error(`${docsDir} has no README.md: not the public docs layout`);
 
 const pageUrl = (slug) => `/docs/${args.version}${slug ? `/${slug}` : ''}`;
-const outFile = (slug) => path.join(outDir, `${slug === '' ? 'index' : slug === 'models' ? 'models/index' : slug}.md`);
+const outFile = (slug) => path.join(outDir, `${slug === '' ? 'index' : sections.includes(slug) ? `${slug}/index` : slug}.md`);
 
 function rewriteTarget(target, fromRepoPath) {
   if (/^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith('#')) return target;
@@ -89,6 +108,50 @@ function rewriteLinks(markdown, fromRepoPath) {
 const yaml = (text) => JSON.stringify(text);
 const plain = (text) => text.replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[`*_]/g, '').trim();
 
+// Heading ids as the site's Markdown renderer makes them (github-slugger): lowercase,
+// punctuation dropped, spaces to hyphens, repeats numbered.
+function headingIds(markdown) {
+  const ids = [];
+  const seen = new Map();
+  let fence = null;
+  for (const line of markdown.split('\n')) {
+    const marker = line.match(/^ {0,3}(`{3,}|~{3,})/);
+    if (fence) {
+      if (marker && marker[1][0] === fence[0] && marker[1].length >= fence.length) fence = null;
+      continue;
+    }
+    if (marker) {
+      fence = marker[1];
+      continue;
+    }
+    const heading = line.match(/^#{2,6}\s+(.+?)\s*#*\s*$/);
+    if (!heading) continue;
+    const base = plain(heading[1]).toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '').replace(/\s/g, '-');
+    const n = seen.get(base) ?? 0;
+    seen.set(base, n + 1);
+    ids.push(n ? `${base}-${n}` : base);
+  }
+  return ids;
+}
+const titleId = (title) => plain(title).toLowerCase().replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '').replace(/\s/g, '-');
+
+// Local page links of a page, in order, as [text, repo path, anchor]; with listOnly, only
+// the first link of each list item.
+function pageLinks(markdown, fromRepoPath, { listOnly = false } = {}) {
+  const links = [];
+  for (const line of markdown.split('\n')) {
+    if (listOnly && !/^\s*(?:[-*]|\d+\.)\s+\[/.test(line)) continue;
+    const pattern = listOnly ? /^\s*(?:[-*]|\d+\.)\s+\[([^\]]+)\]\(([^)\s]+)\)/g : /\[([^\]]+)\]\(([^)\s]+)\)/g;
+    for (const m of line.matchAll(pattern)) {
+      if (/^[a-z][a-z0-9+.-]*:/i.test(m[2]) || m[2].startsWith('#')) continue;
+      const [rawPath, ...rest] = m[2].split('#');
+      const repoPath = path.posix.normalize(path.posix.join(path.posix.dirname(fromRepoPath), rawPath));
+      if (pages.has(repoPath)) links.push([plain(m[1]), repoPath, rest.join('#')]);
+    }
+  }
+  return links;
+}
+
 function parsePage(repoPath) {
   const text = fs.readFileSync(path.join(source, repoPath), 'utf8').replace(/\r\n/g, '\n');
   const lines = text.split('\n');
@@ -101,7 +164,47 @@ function parsePage(repoPath) {
   return { title, summary: plain(summaryLines.join(' ')), body: lines.slice(1).join('\n').replace(/^\n+/, '') };
 }
 
-// Navigation: each '## Group' of docs/README.md with its list of links, then the models.
+const readSource = (repoPath) => fs.readFileSync(path.join(source, repoPath), 'utf8').replace(/\r\n/g, '\n');
+
+// A section's children: the section pages its README.md lists, once each, in order.
+function sectionChildren(dir) {
+  const index = `docs/${dir}/README.md`;
+  const seen = new Set();
+  const children = [];
+  for (const [title, repoPath] of pageLinks(readSource(index), index, { listOnly: true })) {
+    if (!repoPath.startsWith(`docs/${dir}/`) || repoPath === index || seen.has(repoPath)) continue;
+    seen.add(repoPath);
+    children.push({ title, slug: pages.get(repoPath) });
+  }
+  return children;
+}
+
+// Old #anchor -> URL for a section index: every heading of the pages its README.md lists
+// (list items only, so a table section such as the models gets none), and each page's
+// title, unless the index itself has that anchor. Pages of the section come first.
+function sectionAnchors(dir) {
+  const index = `docs/${dir}/README.md`;
+  const markdown = readSource(index);
+  const own = new Set(headingIds(markdown));
+  const targets = [...new Set(pageLinks(markdown, index, { listOnly: true }).map(([, repoPath]) => repoPath))]
+    .filter((repoPath) => repoPath !== index)
+    .sort((a, b) => Number(!a.startsWith(`docs/${dir}/`)) - Number(!b.startsWith(`docs/${dir}/`)));
+  const anchors = {};
+  for (const repoPath of targets) {
+    const text = readSource(repoPath);
+    const url = pageUrl(pages.get(repoPath));
+    const title = titleId(text.split('\n')[0].replace(/^# /, ''));
+    if (!own.has(title) && !(title in anchors)) anchors[title] = url;
+    for (const id of headingIds(text)) {
+      if (!own.has(id) && !(id in anchors)) anchors[id] = `${url}#${id}`;
+    }
+  }
+  return anchors;
+}
+
+// Navigation: each '## Group' of docs/README.md with its list of links; an item that
+// is a section carries the pages its README.md lists as children. Then one group per
+// section whose README.md lists its pages in a table (the models).
 function navigation() {
   const groups = [];
   let group = null;
@@ -116,18 +219,25 @@ function navigation() {
     const item = line.match(/^\s*(?:[-*]|\d+\.)\s+\[([^\]]+)\]\(([^)#\s]+)[^)]*\)/);
     if (!group || !item) continue;
     const repoPath = path.posix.normalize(path.posix.join('docs', item[2]));
-    if (pages.has(repoPath)) group.items.push({ title: item[1], slug: pages.get(repoPath) });
+    if (!pages.has(repoPath)) continue;
+    const slug = pages.get(repoPath);
+    const children = sections.includes(slug) ? sectionChildren(slug) : [];
+    group.items.push(children.length ? { title: item[1], slug, children } : { title: item[1], slug });
   }
-  const models = { group: 'Models', items: [] };
-  const index = fs.readFileSync(path.join(docsDir, 'models', 'README.md'), 'utf8');
-  for (const line of index.split('\n')) {
-    const cells = line.split('|').map((cell) => cell.trim());
-    const link = line.match(/\]\(([^)#\s]+\.md)/);
-    if (cells.length < 4 || !link || cells[1].startsWith('-')) continue;
-    const repoPath = path.posix.normalize(path.posix.join('docs/models', link[1]));
-    if (pages.has(repoPath)) models.items.push({ title: plain(cells[1]), slug: pages.get(repoPath) });
+  // Table sections: each row's first cell names the page its row links to.
+  const tables = [];
+  for (const dir of sections) {
+    const table = { group: parsePage(`docs/${dir}/README.md`).title, items: [] };
+    for (const line of readSource(`docs/${dir}/README.md`).split('\n')) {
+      const cells = line.split('|').map((cell) => cell.trim());
+      const link = line.match(/\]\(([^)#\s]+\.md)/);
+      if (!line.trim().startsWith('|') || cells.length < 4 || !link || cells[1].startsWith('-')) continue;
+      const repoPath = path.posix.normalize(path.posix.join(`docs/${dir}`, link[1]));
+      if (pages.has(repoPath)) table.items.push({ title: plain(cells[1]), slug: pages.get(repoPath) });
+    }
+    tables.push(table);
   }
-  return [...groups.filter((g) => g.items.length > 0), models].filter((g) => g.items.length > 0);
+  return [...groups, ...tables].filter((g) => g.items.length > 0);
 }
 
 // Snapshot the previous copy so an unchanged sync leaves versions.json alone.
@@ -150,7 +260,9 @@ for (const [repoPath, slug] of pages) {
   const { title, summary, body } = parsePage(repoPath);
   const file = outFile(slug);
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  const front = `---\ntitle: ${yaml(title)}\nsummary: ${yaml(summary)}\nsource: ${yaml(repoPath)}\n---\n\n`;
+  const anchors = sections.includes(slug) ? sectionAnchors(slug) : {};
+  const anchorLine = Object.keys(anchors).length ? `anchors: ${JSON.stringify(anchors)}\n` : '';
+  const front = `---\ntitle: ${yaml(title)}\nsummary: ${yaml(summary)}\nsource: ${yaml(repoPath)}\n${anchorLine}---\n\n`;
   fs.writeFileSync(file, front + rewriteLinks(body, repoPath));
 }
 const figures = path.join(docsDir, 'figures');

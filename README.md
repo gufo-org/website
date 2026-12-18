@@ -26,12 +26,15 @@ pnpm dev
 
 ## Documentation
 
-`/docs` is Gufo's public documentation (`docs/*.md`, `docs/models/*.md` and
+`/docs` is Gufo's public documentation (`docs/*.md`, each section, a
+`docs/<dir>/` with a `README.md` such as `docs/models/` and `docs/install/`, and
 `docs/figures/` in [gufo-org/gufo](https://github.com/gufo-org/gufo)), kept
 here as one copy per release, plus `development` for Gufo `main`, under
 `src/content/docs/<version>/`.
 `src/content/docs/versions.json` lists them, releases newest first, with the
-navigation taken from Gufo's `docs/README.md`. `/docs/<page>` redirects to the
+navigation taken from Gufo's `docs/README.md`: a section's index is
+`/docs/<version>/<dir>`, the pages its `README.md` lists appear under its entry,
+and the models table becomes its own group. `/docs/<page>` redirects to the
 newest release.
 
 Don't edit those files by hand: change the docs in Gufo. The

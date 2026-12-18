@@ -27,6 +27,8 @@ for (const other of await getDocs()) {
 }
 const switchTo = (v: string) => docsUrl(v, pagesByVersion.get(v)?.has(slug) ? slug : '');
 const label = (v: typeof info) => (v.release ? `v${v.version}` : v.version);
+// Old #anchors of a page that became a section index, sent to the page that has them now.
+const anchors = entry.data.anchors ?? {};
 const canonical = isLatest ? undefined : docsUrl(latest.version, pagesByVersion.get(latest.version)?.has(slug) ? slug : '');
 ---
 
@@ -50,7 +52,16 @@ const canonical = isLatest ? undefined : docsUrl(latest.version, pagesByVersion.
               <div class="text-xs mb-1 text-ink-4">{group.group}</div>
               <ul>
                 {group.items.map((item) => (
-                  <li><a href={docsUrl(version, item.slug)} aria-current={item.slug === slug ? 'page' : undefined} class={`block py-1.5 ${item.slug === slug ? 'text-ink' : 'text-ink-2 hover:text-ink'}`}>{item.title}</a></li>
+                  <li>
+                    <a href={docsUrl(version, item.slug)} aria-current={item.slug === slug ? 'page' : undefined} class={`block py-1.5 ${item.slug === slug ? 'text-ink' : 'text-ink-2 hover:text-ink'}`}>{item.title}</a>
+                    {item.children && (
+                      <ul class="ml-3 border-l border-line pl-3">
+                        {item.children.map((child) => (
+                          <li><a href={docsUrl(version, child.slug)} aria-current={child.slug === slug ? 'page' : undefined} class={`block py-1 ${child.slug === slug ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>{child.title}</a></li>
+                        ))}
+                      </ul>
+                    )}
+                  </li>
                 ))}
               </ul>
             </div>
@@ -81,6 +92,21 @@ const canonical = isLatest ? undefined : docsUrl(latest.version, pagesByVersion.
                   >
                     {item.title}
                   </a>
+                  {item.children && (
+                    <ul class="mt-1 ml-3 space-y-0.5 border-l border-line pl-2">
+                      {item.children.map((child) => (
+                        <li>
+                          <a
+                            href={docsUrl(version, child.slug)}
+                            aria-current={child.slug === slug ? 'page' : undefined}
+                            class={`block px-2.5 py-1 rounded transition-colors ${child.slug === slug ? 'sidebar-link-active' : 'text-ink-3 hover:text-ink hover:bg-paper-2'}`}
+                          >
+                            {child.title}
+                          </a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </li>
               ))}
             </ul>
@@ -115,6 +141,13 @@ const canonical = isLatest ? undefined : docsUrl(latest.version, pagesByVersion.
   </div>
 
 </Layout>
+
+{Object.keys(anchors).length > 0 && (
+  <script is:inline define:vars={{ anchors }}>
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (id && !document.getElementById(id) && Object.hasOwn(anchors, id)) location.replace(anchors[id]);
+  </script>
+)}
 
 <script>
   document.querySelectorAll<HTMLSelectElement>('[data-version-picker]').forEach((picker) => {

@@ -1,7 +1,12 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
 import versionsJson from '../content/docs/versions.json';
 
-export interface NavItem { title: string; slug: string }
+export interface NavItem {
+  title: string;
+  slug: string;
+  /** Pages of a section (docs/<dir>/), listed under its index. */
+  children?: { title: string; slug: string }[];
+}
 export interface NavGroup { group: string; items: NavItem[] }
 export interface DocsVersion {
   version: string;
