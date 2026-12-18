@@ -32,6 +32,9 @@ const barW = Math.min((band * 0.7) / series.length, 64);
 const barX = (i: number, k: number) => centre(i) + (k - series.length / 2) * barW;
 
 const number = (v: number) => v.toLocaleString('en-US');
+// About 6.6 px per 11 px mono character: shorten a label longer than its band.
+const fitChars = Math.max(4, Math.floor((band - 8) / 6.6));
+const fit = (label: string) => (label.length <= fitChars ? label : `${label.slice(0, fitChars - 1)}…`);
 // Missing values break the line instead of dropping to zero.
 const path = (data: (number | null)[]) =>
   data.map((v, i) => (v === null ? '' : `${data[i - 1] == null ? 'M' : 'L'}${centre(i).toFixed(1)} ${y(v).toFixed(1)}`)).join('');
@@ -60,7 +63,7 @@ const path = (data: (number | null)[]) =>
           <text x={left - 8} y={y(t) + 4} text-anchor="end" class="chart-tick">{number(t)}</text>
         </>
       ))}
-      {labels.map((label, i) => <text x={centre(i)} y={H - bottom + 18} text-anchor="middle" class="chart-tick">{label}</text>)}
+      {labels.map((label, i) => <text x={centre(i)} y={H - bottom + 18} text-anchor="middle" class="chart-tick">{fit(label)}{fit(label) !== label && <title>{label}</title>}</text>)}
       {xTitle && <text x={left + plotW / 2} y={H - 8} text-anchor="middle" class="chart-title">{xTitle}</text>}
       <text transform={`translate(14 ${top + plotH / 2}) rotate(-90)`} text-anchor="middle" class="chart-title">{yTitle}</text>
 

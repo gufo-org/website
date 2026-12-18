@@ -1,14 +1,123 @@
-// Benchmark data transcribed from the Gufo repository:
-// docs/internal/models/<model>/BENCHMARKS.md. Every row here exists in those tables.
-// Pending cells are TODO and comparisons a reference cannot run are N/A,
-// exactly as the repository reports them.
+// Benchmarks as Gufo records them: docs/internal/models/<model>/benchmarks.json
+// in gufo-org/gufo, validated and copied into benchmarks.json by
+// scripts/sync-benchmarks.mjs. Extensions publish the same file beside their
+// manifest, and sync-extensions.mjs copies it into registry.json. This module
+// holds no numbers: it turns any category's suites into the tables, charts and
+// highlights the pages draw. Pending cells read TODO and comparisons a
+// reference cannot run read N/A, as the files report them.
+import data from './benchmarks.json';
 
-export interface BenchTable {
-  title: string;
-  note?: string;
-  columns: string[];
-  rows: string[][];
+// --- The synced files ---------------------------------------------------------
+
+export interface MetricInfo {
+  label: string;
+  /** The base unit values are recorded in. */
+  unit?: string;
+  /** The unit values are shown in, when not `unit`. */
+  display_unit?: string;
+  better: 'higher' | 'lower';
+  /** Decimals values are shown with, unless a value says otherwise. */
+  digits?: number;
+  description?: string;
 }
+
+export interface ParameterInfo {
+  label: string;
+  unit?: string;
+  type: 'integer' | 'number' | 'string' | 'boolean';
+  /** Decimals a numeric value is shown with. */
+  digits?: number;
+  description?: string;
+}
+
+export interface ProfileInfo {
+  label: string;
+  required: string[];
+  description?: string;
+}
+
+export interface BenchRegistry {
+  metrics: Record<string, MetricInfo>;
+  parameters: Record<string, ParameterInfo>;
+  profiles: Record<string, ProfileInfo>;
+}
+
+type ParamValue = string | number | boolean;
+
+export interface MetricValue {
+  value: number | null;
+  sd?: number;
+  n?: number;
+  /** Decimals the value was reported with, in the suite's display unit. */
+  digits?: number;
+  status?: 'unsupported';
+}
+
+export interface BenchResult {
+  engine: string;
+  params: Record<string, ParamValue>;
+  status: 'measured' | 'todo' | 'unsupported' | 'inconclusive';
+  run?: string;
+  /** Why a result is unsupported or pending. */
+  reason?: string;
+  metrics?: Record<string, MetricValue>;
+}
+
+export interface BenchSuite {
+  id: string;
+  title: string;
+  description?: string;
+  variant?: string;
+  fixed: Record<string, ParamValue>;
+  axes: string[];
+  metrics: string[];
+  compare?: string;
+  /** Presentation only: an axis as column groups, a ratio between two of its values, axis labels, display units. */
+  display?: {
+    columns?: string;
+    ratio?: { label: string; of: ParamValue; to: ParamValue; style?: 'percent' | 'times'; digits?: number };
+    labels?: Record<string, string>;
+    units?: Record<string, string>;
+  };
+  results: BenchResult[];
+}
+
+export interface BenchRun {
+  engine: string;
+  version: string;
+  dirty?: boolean;
+  patch_id?: string;
+  build?: string;
+  date: string;
+  host: string;
+  command?: string[];
+  notes?: string[];
+  extension?: { name: string; version: string; revision: string };
+}
+
+export interface BenchDoc {
+  schema: string;
+  model: {
+    id: string;
+    name: string;
+    short?: string;
+    category: string;
+    summary: string;
+    format?: string;
+    variants?: Record<string, { label: string; description?: string }>;
+    /** Markdown notes about the whole model. */
+    notes?: string[];
+    highlights: { suite: string; params: Record<string, ParamValue>; metric: string; label: string; engine?: string }[];
+  };
+  hosts: Record<string, Record<string, string | number | boolean>>;
+  engines: Record<string, { name: string; role: 'subject' | 'reference'; homepage?: string }>;
+  runs: Record<string, BenchRun>;
+  suites: BenchSuite[];
+  /** Path of the model's BENCHMARKS.md in Gufo, when it has one. */
+  doc?: string | null;
+}
+
+// --- What the pages draw ------------------------------------------------------
 
 export interface BenchSeries {
   label: string;
@@ -27,585 +136,535 @@ export interface BenchChart {
   yTitle: string;
 }
 
-/** One selectable benchmark: a table, and the charts that visualize it. */
+export type CellKind = 'axis' | 'subject' | 'value' | 'gain' | 'missing' | 'inconclusive';
+
+export interface BenchCell {
+  text: string;
+  kind: CellKind;
+  /** Standard deviation, shown after the value. */
+  sd?: string;
+  title?: string;
+}
+
+export interface BenchColumn {
+  label: string;
+  kind: 'axis' | 'subject' | 'value' | 'gain';
+}
+
+export interface BenchTable {
+  columns: BenchColumn[];
+  rows: BenchCell[][];
+}
+
+export interface RunView {
+  engine: string;
+  version: string;
+  url?: string;
+  date: string;
+  detail: string;
+  host: string;
+}
+
+/** One selectable benchmark: a table, the charts that visualize it and the runs behind it. */
 export interface BenchView {
   id: string;
   label: string;
   kicker: string;
+  heading: string;
+  description?: string;
+  fixed: string;
+  /** No result is measured yet: the page shows a short note instead of a table. */
+  pending: boolean;
   charts: BenchChart[];
   table: BenchTable;
+  inconclusive: boolean;
+  runs: RunView[];
+  hosts: string[];
+  /** Why cells read N/A or TODO, one entry per distinct reason. */
+  reasons: { engine: string; text: string }[];
+}
+
+export interface BenchHighlight {
+  label: string;
+  value: string;
+  note: string;
 }
 
 export interface BenchModel {
   id: string;
   name: string;
   short: string;
-  type: string;
-  format: string;
-  sourceDir: string;
-  docPath: string;
-  reference: string | null;
-  measured: string;
+  category: string;
   summary: string;
-  highlights: { label: string; value: string; note: string }[];
+  format?: string;
+  /** Reference engines and builds, e.g. "llama.cpp b11069, 6fcaa16f". */
+  reference: string | null;
+  /** Reference engine names, for the model tab. */
+  versus: string | null;
+  measured: string;
+  docPath?: string;
+  docUrl?: string;
+  highlights: BenchHighlight[];
   views: BenchView[];
   notes: string[];
 }
 
 const GUFO = '#e8891c';
 const REF = '#6a9bcc';
-const ACCENT = '#2f5d3a';
-const GOLD = '#c2a14d';
 const PURPLE = '#8a76c4';
+const GOLD = '#c2a14d';
+const ACCENT = '#2f5d3a';
+const GREY = '#9a958c';
+// Colors by series within a role; the first pivot value gets the role's main color.
+const palette = { subject: [GUFO, PURPLE, ACCENT, '#a5487a', '#8a5a2b'], reference: [REF, GOLD, GREY, '#3d6f6a', '#4b5d9a'] };
 
-const DEPTHS = ['0', '4,096', '8,192', '12,288', '16,384', '32,768', '65,536', '131,072'];
-const DEPTH_AXIS = 'Cached prefix depth (tokens)';
+const GUFO_REPO = 'https://github.com/gufo-org/gufo';
+const COMMIT = /^[0-9a-f]{40}$/;
 
-export const benchmarks: BenchModel[] = [
-  {
-    id: 'qwen3.8-flash-next',
-    name: 'Qwen3.8 Flash-Next',
-    short: 'Flash-Next',
-    type: 'Hybrid recurrent/QSA MoE, text and images',
-    format: 'UD-Q4_K_XL GGUF, four shards, shared-Q8_0 MTP sidecar',
-    sourceDir: 'src/models/qwen38_flash_next',
-    docPath: 'docs/internal/models/qwen3.8-flash-next/BENCHMARKS.md',
-    reference: 'llama.cpp b11069 (AR) and 6fcaa16f (MTP)',
-    measured: 'October 18, 2026',
-    summary:
-      'Unsloth UD-Q4_K_XL weights with the Q8_0 MTP predictor. HTTP, greedy, thinking off.',
-    highlights: [
-      { label: 'Prefill, depth 0', value: '1,801.01 tok/s', note: 'llama.cpp 489.59 tok/s · +267.9%' },
-      { label: 'Prefill, depth 131,072', value: '1,557.18 tok/s', note: 'llama.cpp 144.78 tok/s · +975.5%' },
-      { label: 'Decode AR, depth 0', value: '28.29 tok/s', note: 'llama.cpp 22.20 tok/s · +27.4%' },
-      { label: 'Decode AR, depth 131,072', value: '27.85 tok/s', note: 'llama.cpp 7.98 tok/s · +249.0%' },
-      { label: 'Decode MTP, repetitive, depth 0', value: '116.93 tok/s', note: 'llama.cpp 48.12 tok/s · +143.0%' },
-      { label: 'Eight users, MTP, repetitive', value: '245.81 tok/s', note: 'llama.cpp 58.13 tok/s · +322.9%' },
-    ],
-    views: [
-      {
-        id: 'single-ar',
-        label: 'Single user, AR',
-        kicker: 'Q4',
-        charts: [
-          {
-            id: 'fn-ar-pp',
-            title: 'Prefill across context depth',
-            type: 'line',
-            labels: DEPTHS,
-            xTitle: DEPTH_AXIS,
-            yTitle: 'Prefill (tok/s)',
-            series: [
-              { label: 'Gufo', data: [1801.01, 1727.95, 1721.41, 1710.64, 1706.86, 1672.6, 1602.93, 1557.18], color: GUFO },
-              { label: 'llama.cpp', data: [489.59, 455.24, 428.85, 400.21, 375.89, 301.31, 221.94, 144.78], color: REF, dashed: true },
-            ],
-          },
-          {
-            id: 'fn-ar-tg',
-            title: 'Decode across context depth',
-            type: 'line',
-            labels: DEPTHS,
-            xTitle: DEPTH_AXIS,
-            yTitle: 'Decode (tok/s)',
-            series: [
-              { label: 'Gufo', data: [28.29, 28.27, 28.27, 28.21, 28.25, 28.18, 28.09, 27.85], color: GUFO },
-              { label: 'llama.cpp', data: [22.2, 21.21, 20.4, 19.64, 18.95, 16.54, 11.62, 7.98], color: REF, dashed: true },
-            ],
-          },
-        ],
-        table: {
-          title: 'Single user, autoregressive',
-          note: 'Approximately pp2048 / tg128; depth is the cached prefix in tokens.',
-          columns: ['Depth', 'Gufo pp', 'llama.cpp pp', 'Gain', 'Gufo tg', 'llama.cpp tg', 'Gain'],
-          rows: [
-            ['0', '1801.01', '489.59', '+267.9%', '28.29', '22.20', '+27.4%'],
-            ['4,096', '1727.95', '455.24', '+279.6%', '28.27', '21.21', '+33.3%'],
-            ['8,192', '1721.41', '428.85', '+301.4%', '28.27', '20.40', '+38.6%'],
-            ['12,288', '1710.64', '400.21', '+327.4%', '28.21', '19.64', '+43.6%'],
-            ['16,384', '1706.86', '375.89', '+354.1%', '28.25', '18.95', '+49.1%'],
-            ['32,768', '1672.60', '301.31', '+455.1%', '28.18', '16.54', '+70.4%'],
-            ['65,536', '1602.93', '221.94', '+622.2%', '28.09', '11.62', '+141.7%'],
-            ['131,072', '1557.18', '144.78', '+975.5%', '27.85', '7.98', '+249.0%'],
-          ],
-        },
-      },
-      {
-        id: 'single-mtp',
-        label: 'Single user, MTP',
-        kicker: 'Q4',
-        charts: [
-          {
-            id: 'fn-mtp-modes',
-            title: 'Decode at depth 0 by execution mode',
-            type: 'bar',
-            labels: ['AR', 'MTP mixed', 'MTP repetitive'],
-            yTitle: 'Decode (tok/s)',
-            series: [
-              { label: 'Gufo', data: [28.29, 35.79, 116.93], color: GUFO },
-              { label: 'llama.cpp', data: [22.2, 31.73, 48.12], color: REF },
-            ],
-          },
-          {
-            id: 'fn-mtp-depth',
-            title: 'MTP decode across context depth, repetitive output',
-            type: 'line',
-            labels: DEPTHS,
-            xTitle: DEPTH_AXIS,
-            yTitle: 'Decode (tok/s)',
-            series: [
-              { label: 'Gufo', data: [116.93, 116.41, 114.08, 105.48, 113.32, 105.38, 104.78, 108.37], color: PURPLE },
-              { label: 'llama.cpp', data: [48.12, 45.71, 44.31, 43.53, 43.66, 39.28, 27.75, 20.96], color: REF, dashed: true },
-            ],
-          },
-        ],
-        table: {
-          title: 'Single user, MTP',
-          note: 'pp is the highest measured rate per engine and depth across mixed and repetitive text, including Gufo predictor catch-up.',
-          columns: [
-            'Depth',
-            'Gufo pp',
-            'llama.cpp pp',
-            'Gufo tg mixed',
-            'llama.cpp tg mixed',
-            'Gufo tg repetitive',
-            'llama.cpp tg repetitive',
-          ],
-          rows: [
-            ['0', '1734.96', '468.76', '35.79', '31.73', '116.93', '48.12'],
-            ['4,096', '1676.83', '423.79', '37.64', '34.48', '116.41', '45.71'],
-            ['8,192', '1669.91', '394.98', '36.91', '32.20', '114.08', '44.31'],
-            ['12,288', '1660.54', '365.91', '39.28', '32.32', '105.48', '43.53'],
-            ['16,384', '1635.18', '341.98', '40.54', '32.07', '113.32', '43.66'],
-            ['32,768', '1618.63', '277.61', '39.97', '25.41', '105.38', '39.28'],
-            ['65,536', '1556.32', '208.04', '39.23', '19.65', '104.78', '27.75'],
-            ['131,072', '1481.19', '135.42', '39.87', '14.63', '108.37', '20.96'],
-          ],
-        },
-      },
-      {
-        id: 'multi',
-        label: 'Multiple users',
-        kicker: 'AR · MTP',
-        charts: [
-          {
-            id: 'fn-multi',
-            title: 'Summed decode rates by concurrency',
-            type: 'bar',
-            labels: ['1', '2', '4', '6', '8'],
-            xTitle: 'Concurrent users',
-            yTitle: 'Decode (tok/s)',
-            series: [
-              { label: 'Gufo AR', data: [28.24, 50.66, 86.01, 108.34, 125.48], color: GUFO },
-              { label: 'llama.cpp AR', data: [22.34, 37.08, 54.82, 65.34, 68.79], color: REF },
-              { label: 'Gufo MTP repetitive', data: [116.5, 165.5, 218.12, 231.85, 245.81], color: PURPLE },
-              { label: 'llama.cpp MTP repetitive', data: [46.93, 52.57, 48.23, 48.51, 58.13], color: GOLD },
-            ],
-          },
-        ],
-        table: {
-          title: 'Multiple users',
-          note: 'Same pp2048 prompts as single-user depth 0, tg128, context 4096 per user. All sessions are prefilled before timed decoding.',
-          columns: [
-            'Users',
-            'Gufo AR',
-            'llama.cpp AR',
-            'Gufo MTP mixed',
-            'llama.cpp MTP mixed',
-            'Gufo MTP repetitive',
-            'llama.cpp MTP repetitive',
-          ],
-          rows: [
-            ['1', '28.24', '22.34', '35.74', '31.77', '116.50', '46.93'],
-            ['2', '50.66', '37.08', '61.30', '42.79', '165.50', '52.57'],
-            ['4', '86.01', '54.82', '88.77', '48.78', '218.12', '48.23'],
-            ['6', '108.34', '65.34', '109.74', '52.59', '231.85', '48.51'],
-            ['8', '125.48', '68.79', '127.02', '61.92', '245.81', '58.13'],
-          ],
-        },
-      },
-      {
-        id: 'loading-memory',
-        label: 'Loading and memory',
-        kicker: 'Q4',
-        charts: [
-          {
-            id: 'fn-loading',
-            title: 'Cold files to HTTP readiness',
-            type: 'bar',
-            labels: ['Q4 target and MTP sidecar'],
-            yTitle: 'Seconds',
-            series: [
-              { label: 'Gufo', data: [16.42], color: GUFO },
-              { label: 'llama.cpp', data: [117.83], color: REF },
-            ],
-          },
-        ],
-        table: {
-          title: 'Loading and memory',
-          note: 'Loading: C1, context capacity 262144, MTP. Memory: C1, context capacity 133121, AR, peak reported by HIP.',
-          columns: ['Measurement', 'Gufo', 'llama.cpp', 'Gain'],
-          rows: [
-            ['Ready (s)', '16.42', '117.83', '+617.6%'],
-            ['Peak memory, pp2048 + tg128 (GiB)', '88.78', '84.84', '-4.4%'],
-            ['Peak memory, 16K prefix, pp4096 + tg128 (GiB)', '90.53', '85.31', '-5.8%'],
-          ],
-        },
-      },
-    ],
-    notes: [
-      'The multi-user runs use the normal short-context attention path.',
-      'In the multi-user runs, llama.cpp recomputes the last four tokens of each checkpoint.',
-      'MTP picks its draft length on the fly; --draft-tokens caps it between one and seven.',
-    ],
-  },
-  {
-    id: 'qwen3.8-27b',
-    name: 'Qwen3.8 27B',
-    short: 'Qwen3.8 27B',
-    type: 'Dense text and images',
-    format: 'UD-Q4_K_XL / UD-Q8_K_XL GGUF',
-    sourceDir: 'src/models/qwen',
-    docPath: 'docs/internal/models/qwen3.8-27b/BENCHMARKS.md',
-    reference: 'llama.cpp b11069',
-    measured: 'October 19, 2026',
-    summary:
-      'Both engines run the same Q4_K_XL and Q8_K_XL weights with the same Q4_K_M DFlash2 draft.',
-    highlights: [
-      { label: 'Prefill, Q4, depth 0', value: '648.89 tok/s', note: 'llama.cpp 357.54 tok/s · +81.5%' },
-      { label: 'Prefill, Q4, depth 131,072', value: '259.73 tok/s', note: 'llama.cpp 135.95 tok/s · +91.0%' },
-      { label: 'Decode AR, Q4, depth 0', value: '12.37 tok/s', note: 'llama.cpp 12.06 tok/s · +2.6%' },
-      { label: 'Decode DFlash2, repetitive', value: '64.74 tok/s', note: 'llama.cpp 35.86 tok/s · +80.5%' },
-      { label: 'Eight users, DFlash2, repetitive', value: '128.42 tok/s', note: 'Sum of individual decode rates · +13.1%' },
-      { label: 'Cold load to HTTP readiness, Q4', value: '6.27 s', note: 'llama.cpp 23.33 s · +272.1%' },
-    ],
-    views: [
-      {
-        id: 'single-ar-q4',
-        label: 'Single user, AR',
-        kicker: 'Q4',
-        charts: [
-          {
-            id: 'q27-ar-q4-pp',
-            title: 'Prefill across context depth',
-            type: 'line',
-            labels: DEPTHS,
-            xTitle: DEPTH_AXIS,
-            yTitle: 'Prefill (tok/s)',
-            series: [
-              { label: 'Gufo', data: [648.89, 608.7, 586.09, 565.92, 546.2, 469.28, 342.31, 259.73], color: GUFO },
-              { label: 'llama.cpp', data: [357.54, 330.42, 316.09, 302.54, 290.23, 246.97, 193.61, 135.95], color: REF, dashed: true },
-            ],
-          },
-          {
-            id: 'q27-ar-q4-tg',
-            title: 'Decode across context depth',
-            type: 'line',
-            labels: DEPTHS,
-            xTitle: DEPTH_AXIS,
-            yTitle: 'Decode (tok/s)',
-            series: [
-              { label: 'Gufo', data: [12.37, 12.2, 12.03, 11.87, 11.71, 11.13, 10.07, 8.51], color: GUFO },
-              { label: 'llama.cpp', data: [12.06, 11.88, 11.73, 11.59, 11.44, 10.89, 9.93, 8.46], color: REF, dashed: true },
-            ],
-          },
-        ],
-        table: {
-          title: 'Single user, autoregressive, Q4',
-          note: 'Approximately pp2048 / tg128.',
-          columns: ['Depth', 'Gufo pp', 'llama.cpp pp', 'Gain', 'Gufo tg', 'llama.cpp tg', 'Gain'],
-          rows: [
-            ['0', '648.89', '357.54', '+81.5%', '12.37', '12.06', '+2.6%'],
-            ['4,096', '608.70', '330.42', '+84.2%', '12.20', '11.88', '+2.7%'],
-            ['8,192', '586.09', '316.09', '+85.4%', '12.03', '11.73', '+2.6%'],
-            ['12,288', '565.92', '302.54', '+87.1%', '11.87', '11.59', '+2.4%'],
-            ['16,384', '546.20', '290.23', '+88.2%', '11.71', '11.44', '+2.4%'],
-            ['32,768', '469.28', '246.97', '+90.0%', '11.13', '10.89', '+2.2%'],
-            ['65,536', '342.31', '193.61', '+76.8%', '10.07', '9.93', '+1.4%'],
-            ['131,072', '259.73', '135.95', '+91.0%', '8.51', '8.46', '+0.6%'],
-          ],
-        },
-      },
-      {
-        id: 'single-ar-q8',
-        label: 'Single user, AR',
-        kicker: 'Q8',
-        charts: [
-          {
-            id: 'q27-ar-q8-pp',
-            title: 'Prefill across context depth',
-            type: 'line',
-            labels: DEPTHS,
-            xTitle: DEPTH_AXIS,
-            yTitle: 'Prefill (tok/s)',
-            series: [
-              { label: 'Gufo', data: [479.25, 463.03, 451.42, 426.61, 407.95, 363.22, 293.26, 228.1], color: GUFO },
-              { label: 'llama.cpp', data: [337.08, 317.96, 306.22, 289.19, 276.91, 236.32, 186.67, 133.34], color: REF, dashed: true },
-            ],
-          },
-          {
-            id: 'q27-ar-q8-tg',
-            title: 'Decode across context depth',
-            type: 'line',
-            labels: DEPTHS,
-            xTitle: DEPTH_AXIS,
-            yTitle: 'Decode (tok/s)',
-            series: [
-              { label: 'Gufo', data: [7.19, 7.14, 7.08, 7.01, 6.95, 6.76, 6.37, 5.72], color: GUFO },
-              { label: 'llama.cpp', data: [7.2, 7.14, 7.08, 7.02, 6.97, 6.76, 6.38, 5.74], color: REF, dashed: true },
-            ],
-          },
-        ],
-        table: {
-          title: 'Single user, autoregressive, Q8',
-          note: 'Decode is bandwidth bound at this precision: both engines land on the same rate.',
-          columns: ['Depth', 'Gufo pp', 'llama.cpp pp', 'Gain', 'Gufo tg', 'llama.cpp tg', 'Gain'],
-          rows: [
-            ['0', '479.25', '337.08', '+42.2%', '7.19', '7.20', '-0.1%'],
-            ['4,096', '463.03', '317.96', '+45.6%', '7.14', '7.14', '+0.0%'],
-            ['8,192', '451.42', '306.22', '+47.4%', '7.08', '7.08', '+0.0%'],
-            ['12,288', '426.61', '289.19', '+47.5%', '7.01', '7.02', '-0.1%'],
-            ['16,384', '407.95', '276.91', '+47.3%', '6.95', '6.97', '-0.3%'],
-            ['32,768', '363.22', '236.32', '+53.7%', '6.76', '6.76', '+0.0%'],
-            ['65,536', '293.26', '186.67', '+57.1%', '6.37', '6.38', '-0.2%'],
-            ['131,072', '228.10', '133.34', '+71.1%', '5.72', '5.74', '-0.3%'],
-          ],
-        },
-      },
-      {
-        id: 'single-dflash2-q4',
-        label: 'Single user, DFlash2',
-        kicker: 'Q4',
-        charts: [
-          {
-            id: 'q27-df-q4-modes',
-            title: 'Decode at depth 0 by execution mode',
-            type: 'bar',
-            labels: ['AR', 'DFlash2 mixed', 'DFlash2 repetitive'],
-            yTitle: 'Decode (tok/s)',
-            series: [
-              { label: 'Gufo', data: [12.37, 26.91, 64.74], color: GUFO },
-              { label: 'llama.cpp', data: [12.06, 23.4, 35.86], color: REF },
-            ],
-          },
-          {
-            id: 'q27-df-q4-depth',
-            title: 'DFlash2 decode across context depth, repetitive output',
-            type: 'line',
-            labels: DEPTHS,
-            xTitle: DEPTH_AXIS,
-            yTitle: 'Decode (tok/s)',
-            series: [
-              { label: 'Gufo', data: [64.74, 54.04, 63.83, 55.72, 52.23, 51.2, 31.85, 29.93], color: PURPLE },
-              { label: 'llama.cpp', data: [35.86, 34.47, 34.73, 34.19, 33.75, 31.75, 26.33, 22.93], color: REF, dashed: true },
-            ],
-          },
-        ],
-        table: {
-          title: 'Single user, DFlash2, Q4',
-          note: 'pp is the highest measured rate per engine and depth across mixed and repetitive text.',
-          columns: [
-            'Depth',
-            'Gufo pp',
-            'llama.cpp pp',
-            'Gufo tg mixed',
-            'llama.cpp tg mixed',
-            'Gufo tg repetitive',
-            'llama.cpp tg repetitive',
-          ],
-          rows: [
-            ['0', '579.58', '347.51', '26.91', '23.40', '64.74', '35.86'],
-            ['4,096', '527.39', '316.58', '27.99', '23.03', '54.04', '34.47'],
-            ['8,192', '502.57', '302.47', '26.44', '21.73', '63.83', '34.73'],
-            ['12,288', '487.00', '289.98', '24.88', '23.05', '55.72', '34.19'],
-            ['16,384', '471.44', '278.53', '24.80', '21.84', '52.23', '33.75'],
-            ['32,768', '413.41', '239.21', '19.77', '18.88', '51.20', '31.75'],
-            ['65,536', '339.15', '190.92', '18.61', '18.53', '31.85', '26.33'],
-            ['131,072', '246.56', '133.37', '15.30', '14.58', '29.93', '22.93'],
-          ],
-        },
-      },
-      {
-        id: 'single-dflash2-q8',
-        label: 'Single user, DFlash2',
-        kicker: 'Q8',
-        charts: [
-          {
-            id: 'q27-df-q8-modes',
-            title: 'Decode at depth 0 by execution mode',
-            type: 'bar',
-            labels: ['AR', 'DFlash2 mixed', 'DFlash2 repetitive'],
-            yTitle: 'Decode (tok/s)',
-            series: [
-              { label: 'Gufo', data: [7.19, 16.44, 47.69], color: GUFO },
-              { label: 'llama.cpp', data: [7.2, 15.0, 23.83], color: REF },
-            ],
-          },
-          {
-            id: 'q27-df-q8-depth',
-            title: 'DFlash2 decode across context depth, repetitive output',
-            type: 'line',
-            labels: DEPTHS,
-            xTitle: DEPTH_AXIS,
-            yTitle: 'Decode (tok/s)',
-            series: [
-              { label: 'Gufo', data: [47.69, 41.47, 42.61, 41.75, 40.92, 37.88, 27.7, 26.8], color: PURPLE },
-              { label: 'llama.cpp', data: [23.83, 23.59, 23.21, 22.1, 22.56, 21.16, 19.03, 17.23], color: REF, dashed: true },
-            ],
-          },
-        ],
-        table: {
-          title: 'Single user, DFlash2, Q8',
-          note: 'Mixed-text decode falls behind the reference at the two deepest points; repetitive output stays well ahead.',
-          columns: [
-            'Depth',
-            'Gufo pp',
-            'llama.cpp pp',
-            'Gufo tg mixed',
-            'llama.cpp tg mixed',
-            'Gufo tg repetitive',
-            'llama.cpp tg repetitive',
-          ],
-          rows: [
-            ['0', '445.02', '333.85', '16.44', '15.00', '47.69', '23.83'],
-            ['4,096', '407.55', '310.23', '16.71', '16.12', '41.47', '23.59'],
-            ['8,192', '389.48', '292.86', '16.04', '15.27', '42.61', '23.21'],
-            ['12,288', '380.40', '280.40', '15.50', '13.21', '41.75', '22.10'],
-            ['16,384', '370.43', '269.03', '14.87', '13.83', '40.92', '22.56'],
-            ['32,768', '332.88', '231.89', '15.17', '14.44', '37.88', '21.16'],
-            ['65,536', '283.99', '185.73', '12.38', '12.62', '27.70', '19.03'],
-            ['131,072', '216.84', '131.80', '10.06', '11.62', '26.80', '17.23'],
-          ],
-        },
-      },
-      {
-        id: 'multi-q4',
-        label: 'Multiple users',
-        kicker: 'Q4',
-        charts: [
-          {
-            id: 'q27-multi-q4',
-            title: 'Summed decode rates by concurrency',
-            type: 'bar',
-            labels: ['1', '2', '4', '6', '8'],
-            xTitle: 'Concurrent users',
-            yTitle: 'Decode (tok/s)',
-            series: [
-              { label: 'Gufo AR', data: [12.42, 23.83, 44.27, 61.02, 74.95], color: GUFO },
-              { label: 'llama.cpp AR', data: [12.2, 22.58, 38.94, 47.45, 50.14], color: REF },
-              { label: 'Gufo DFlash2 repetitive', data: [71.55, 105.08, 113.45, 117.03, 128.42], color: PURPLE },
-              { label: 'llama.cpp DFlash2 repetitive', data: [37.56, 51.65, 93.38, 97.52, 113.56], color: GOLD },
-            ],
-          },
-        ],
-        table: {
-          title: 'Multiple users, Q4',
-          note: 'Context 4096 per user, tg128. Throughput sums individual request decode rates, excluding prefill and scheduling.',
-          columns: [
-            'Users',
-            'Gufo AR',
-            'llama.cpp AR',
-            'Gufo DFlash2 mixed',
-            'llama.cpp DFlash2 mixed',
-            'Gufo DFlash2 repetitive',
-            'llama.cpp DFlash2 repetitive',
-          ],
-          rows: [
-            ['1', '12.42', '12.20', '37.19', '27.15', '71.55', '37.56'],
-            ['2', '23.83', '22.58', '57.20', '40.04', '105.08', '51.65'],
-            ['4', '44.27', '38.94', '74.29', '74.43', '113.45', '93.38'],
-            ['6', '61.02', '47.45', '83.30', '77.19', '117.03', '97.52'],
-            ['8', '74.95', '50.14', '91.27', '71.71', '128.42', '113.56'],
-          ],
-        },
-      },
-      {
-        id: 'multi-q8',
-        label: 'Multiple users',
-        kicker: 'Q8',
-        charts: [
-          {
-            id: 'q27-multi-q8',
-            title: 'Summed decode rates by concurrency',
-            type: 'bar',
-            labels: ['1', '2', '4', '6', '8'],
-            xTitle: 'Concurrent users',
-            yTitle: 'Decode (tok/s)',
-            series: [
-              { label: 'Gufo AR', data: [7.21, 14.45, 27.79, 39.89, 51.63], color: GUFO },
-              { label: 'llama.cpp AR', data: [7.24, 13.71, 25.32, 34.64, 41.57], color: REF },
-              { label: 'Gufo DFlash2 repetitive', data: [51.69, 87.02, 107.08, 115.36, 123.47], color: PURPLE },
-              { label: 'llama.cpp DFlash2 repetitive', data: [24.09, 41.6, 58.92, 72.4, 86.25], color: GOLD },
-            ],
-          },
-        ],
-        table: {
-          title: 'Multiple users, Q8',
-          note: 'Mixed prompts and repetitive output, context 4096 per user, up to 128 output tokens. No prompt-cache hits.',
-          columns: [
-            'Users',
-            'Gufo AR',
-            'llama.cpp AR',
-            'Gufo DFlash2 mixed',
-            'llama.cpp DFlash2 mixed',
-            'Gufo DFlash2 repetitive',
-            'llama.cpp DFlash2 repetitive',
-          ],
-          rows: [
-            ['1', '7.21', '7.24', '25.04', '17.54', '51.69', '24.09'],
-            ['2', '14.45', '13.71', '44.50', '31.64', '87.02', '41.60'],
-            ['4', '27.79', '25.32', '53.02', '43.88', '107.08', '58.92'],
-            ['6', '39.89', '34.64', '58.97', '53.14', '115.36', '72.40'],
-            ['8', '51.63', '41.57', '66.63', '60.64', '123.47', '86.25'],
-          ],
-        },
-      },
-      {
-        id: 'loading-memory',
-        label: 'Loading and memory',
-        kicker: 'Q4 · Q8',
-        charts: [
-          {
-            id: 'q27-loading',
-            title: 'Cold files to HTTP readiness',
-            type: 'bar',
-            labels: ['Q4', 'Q8'],
-            yTitle: 'Seconds',
-            series: [
-              { label: 'Gufo', data: [6.27, 8.59], color: GUFO },
-              { label: 'llama.cpp', data: [23.33, 36.47], color: REF },
-            ],
-          },
-          {
-            id: 'q27-memory',
-            title: 'Peak memory reported by HIP, pp2048 + tg128',
-            type: 'bar',
-            labels: ['Q4', 'Q8'],
-            yTitle: 'GiB',
-            series: [
-              { label: 'Gufo', data: [40.2, 53.15], color: GUFO },
-              { label: 'llama.cpp', data: [36.19, 48.6], color: REF },
-            ],
-          },
-        ],
-        table: {
-          title: 'Loading and memory',
-          note: 'Loading: C1, context capacity 262144, DFlash2. Memory: C1, context capacity 262144, AR.',
-          columns: ['Measurement', 'Gufo', 'llama.cpp', 'Gain'],
-          rows: [
-            ['Ready, Q4 (s)', '6.27', '23.33', '+272.1%'],
-            ['Ready, Q8 (s)', '8.59', '36.47', '+324.6%'],
-            ['Peak memory, Q4, pp2048 + tg128 (GiB)', '40.20', '36.19', '-10.0%'],
-            ['Peak memory, Q4, 16K prefix, pp4096 + tg128 (GiB)', '50.27', '36.62', '-27.2%'],
-            ['Peak memory, Q8, pp2048 + tg128 (GiB)', '53.15', '48.60', '-8.6%'],
-            ['Peak memory, Q8, 16K prefix, pp4096 + tg128 (GiB)', '63.22', '49.02', '-22.5%'],
-          ],
-        },
-      },
-    ],
-    notes: [
-      'With greedy decoding, DFlash2 output matches plain decoding. llama.cpp differs in a few settings; the quality report has the details.',
-      'Multi-user numbers add up each request’s decode speed and leave out prefill and queueing.',
-      'The draft doesn’t need to match the main model’s precision: one Q4_K_M draft serves both.',
-    ],
-  },
-];
+// --- Formatting ---------------------------------------------------------------
+
+const DATE = new Intl.DateTimeFormat('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+export const longDate = (iso: string) => DATE.format(new Date(`${iso}T00:00:00Z`));
+
+/** Table precision: `digits` decimals when known, else two, or three significant digits below one. */
+function plain(v: number, digits?: number) {
+  if (digits !== undefined) return v.toFixed(digits);
+  if (v !== 0 && Math.abs(v) < 1) return String(Number(v.toPrecision(3)));
+  return v.toFixed(2);
+}
+/** Highlight precision, with thousands separators. */
+function grouped(v: number, digits?: number) {
+  if (digits !== undefined) return v.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+  if (v !== 0 && Math.abs(v) < 1) return String(Number(v.toPrecision(3)));
+  return v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+const withUnit = (text: string, unit?: string) => (!unit ? text : unit === 'x' || unit === '%' ? `${text}${unit === 'x' ? '×' : '%'}` : `${text} ${unit}`);
+const unitSuffix = (unit?: string) => (unit ? ` (${unit === 'x' ? '×' : unit})` : '');
+
+// Units a metric can be shown in instead of its registry unit, as Gufo's
+// render.py converts them: dimension and size in the base unit.
+const UNIT_SCALES: Record<string, [string, number]> = {
+  s: ['time', 1], ms: ['time', 1e-3], us: ['time', 1e-6],
+  B: ['bytes', 1], KiB: ['bytes', 2 ** 10], MiB: ['bytes', 2 ** 20], GiB: ['bytes', 2 ** 30],
+  'tok/s': ['token rate', 1], 'ktok/s': ['token rate', 1e3],
+};
+
+/**
+ * The unit a metric is shown in and the divisor from its recorded unit: the
+ * suite's unit for it, else the registry's `display_unit`, else its unit.
+ */
+function scaleFor(info: MetricInfo | undefined, suiteUnit?: string) {
+  const unit = info?.unit;
+  const shown = suiteUnit ?? info?.display_unit ?? unit;
+  const from = unit ? UNIT_SCALES[unit] : undefined;
+  const to = shown ? UNIT_SCALES[shown] : undefined;
+  if (from && to && from[0] === to[0]) return { unit: shown, factor: to[1] / from[1] };
+  return { unit, factor: 1 };
+}
+
+function paramText(registry: BenchRegistry, id: string, value: ParamValue) {
+  const p = registry.parameters[id];
+  if (typeof value === 'boolean') return value ? 'Yes' : 'No';
+  if (typeof value === 'number' && (p?.type === 'integer' || p?.type === 'number')) {
+    return p.digits === undefined ? value.toLocaleString('en-US') : value.toLocaleString('en-US', { minimumFractionDigits: p.digits, maximumFractionDigits: p.digits });
+  }
+  return String(value);
+}
+const paramLabel = (registry: BenchRegistry, id: string, labels?: Record<string, string>) => {
+  const p = registry.parameters[id];
+  return `${labels?.[id] ?? p?.label ?? id}${unitSuffix(p?.unit)}`;
+};
+const isNumericAxis = (registry: BenchRegistry, id: string) => ['integer', 'number'].includes(registry.parameters[id]?.type);
+
+/** Gain of the subject over the reference, positive when the subject is better. */
+export function gain(subject: number, reference: number, better: 'higher' | 'lower') {
+  const ratio = better === 'higher' ? subject / reference : reference / subject;
+  if (!Number.isFinite(ratio)) return null;
+  const text = ((ratio - 1) * 100).toFixed(1).replace(/^-0\.0$/, '0.0');
+  return `${text.startsWith('-') ? '' : '+'}${text}%`;
+}
+
+function hostSummary(host: Record<string, string | number | boolean> | undefined) {
+  if (!host) return '';
+  const gpu = host.gpuName ? `${host.gpuName}${host.gpuArchitecture ? ` (${host.gpuArchitecture})` : ''}` : host.gpuArchitecture;
+  const memory = typeof host.memoryTotalBytes === 'number' && host.memoryTotalBytes > 0 ? `${Math.round(host.memoryTotalBytes / 2 ** 30)} GiB ${host.memoryType ?? 'memory'}` : '';
+  const os = [host.osName ?? (host.kernelRelease ? 'Linux' : ''), host.kernelRelease].filter(Boolean).join(' ');
+  return [gpu, host.cpuModel, memory, host.rocmVersion && `ROCm ${host.rocmVersion}`, os]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/**
+ * Inline Markdown of notes as HTML: `code`, **bold**, *emphasis* and
+ * [links](https://...). Everything else is escaped text.
+ */
+export function inlineMarkdown(text: string) {
+  const escape = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  return text
+    .split(/(`[^`]+`)/)
+    .map((part) => {
+      if (/^`[^`]+`$/.test(part)) return `<code>${escape(part.slice(1, -1))}</code>`;
+      return escape(part)
+        .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer" class="underline decoration-line-strong hover:decoration-ink">$1</a>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/(^|[^*])\*([^*\s][^*]*)\*/g, '$1<em>$2</em>');
+    })
+    .join('');
+}
+
+// --- Derivation ---------------------------------------------------------------
+
+interface Context {
+  doc: BenchDoc;
+  registry: BenchRegistry;
+  subject: string;
+  /** URL of the source of an extension's runs, for revision links. */
+  extensionSource?: string;
+}
+
+const sameParams = (a: Record<string, ParamValue>, b: Record<string, ParamValue>, axes: string[]) => axes.every((x) => a[x] === b[x]);
+const find = (s: BenchSuite, engine: string, params: Record<string, ParamValue>) =>
+  s.results.find((r) => r.engine === engine && sameParams(r.params, params, s.axes));
+
+/** A metric's numeric value in one result, or null when there is none to draw. */
+function numeric(r: BenchResult | undefined, metric: string) {
+  if (!r || (r.status !== 'measured' && r.status !== 'inconclusive')) return null;
+  return r.metrics?.[metric]?.value ?? null;
+}
+
+function valueCell(r: BenchResult | undefined, metric: string, factor: number, subject: boolean, digits?: number): BenchCell {
+  if (!r) return { text: '—', kind: 'missing' };
+  if (r.status === 'todo') return { text: 'TODO', kind: 'missing', title: r.reason ?? 'Not measured yet' };
+  if (r.status === 'unsupported') return { text: 'N/A', kind: 'missing', title: r.reason ?? 'Not supported by this engine' };
+  const m = r.metrics?.[metric];
+  if (!m || m.value === null) return { text: 'N/A', kind: 'missing', title: r.reason ?? 'Not supported by this engine' };
+  const d = m.digits ?? digits;
+  const sd = m.sd ? plain(m.sd / factor, d) : undefined;
+  if (r.status === 'inconclusive') return { text: plain(m.value / factor, d), sd, kind: 'inconclusive', title: 'Inconclusive measurement' };
+  return { text: plain(m.value / factor, d), sd, kind: subject ? 'subject' : 'value' };
+}
+
+function gainCell(mine: BenchResult | undefined, theirs: BenchResult | undefined, metric: string, better: 'higher' | 'lower'): BenchCell {
+  if (!mine || !theirs) return { text: '—', kind: 'missing' };
+  if (mine.status === 'todo' || theirs.status === 'todo') return { text: 'TODO', kind: 'missing' };
+  const a = numeric(mine, metric);
+  const b = numeric(theirs, metric);
+  if (a === null || b === null) return { text: 'N/A', kind: 'missing' };
+  const text = gain(a, b, better) ?? 'N/A';
+  return mine.status === 'inconclusive' || theirs.status === 'inconclusive'
+    ? { text, kind: 'inconclusive', title: 'Inconclusive measurement' }
+    : { text, kind: 'gain' };
+}
+
+function deriveSuite(ctx: Context, s: BenchSuite): BenchView {
+  const { doc, registry, subject } = ctx;
+  const engineIds = Object.keys(doc.engines);
+  const name = (e: string) => doc.engines[e]?.name ?? e;
+  const variant = s.variant ? doc.model.variants?.[s.variant]?.label.replace(/`/g, '') : undefined;
+  // Variant keys read as their labels, without Markdown code marks.
+  const valueText = (a: string, v: ParamValue) =>
+    a === 'model_variant' && typeof v === 'string' && doc.model.variants?.[v] ? doc.model.variants[v].label.replace(/`/g, '') : paramText(registry, a, v);
+  const display = s.display ?? {};
+  const measured = (r: BenchResult) => r.status === 'measured' || r.status === 'inconclusive';
+
+  const fixed = Object.entries(s.fixed)
+    .map(([k, v]) => {
+      const p = registry.parameters[k];
+      return `${p?.label ?? k} ${valueText(k, v)}${p?.unit ? ` ${p.unit}` : ''}`;
+    })
+    .join(' · ');
+  const reasons = [...new Map(s.results.filter((r) => r.reason).map((r) => [`${r.engine} ${r.reason}`, { engine: name(r.engine), text: r.reason! }])).values()];
+  const base = {
+    id: s.id,
+    label: s.title,
+    heading: variant ? `${s.title}, ${variant}` : s.title,
+    ...(s.description ? { description: s.description } : {}),
+    fixed,
+    reasons,
+  };
+
+  // Nothing measured yet: a short note, no empty table.
+  if (!s.results.some(measured)) {
+    return { ...base, kicker: 'Not yet measured', pending: true, charts: [], table: { columns: [], rows: [] }, inconclusive: false, runs: [], hosts: [] };
+  }
+
+  // Subject first, then the compared reference, then any other engine with results.
+  // An engine whose every result is unsupported gets no columns: its reasons say why.
+  const engines = [...new Set([subject, ...(s.compare ? [s.compare] : []), ...engineIds])].filter((e) =>
+    s.results.some((r) => r.engine === e && !(r.status === 'unsupported' || (r.status === 'measured' && s.metrics.every((m) => r.metrics?.[m]?.value == null)))),
+  );
+  const compare = s.compare && s.compare !== subject && engines.includes(s.compare) && engines.includes(subject) ? s.compare : undefined;
+
+  // Which axes are rows and which become column groups. `display.columns` says
+  // so; otherwise a numeric first axis is the rows and the few other axes
+  // become column groups when they fill most of the grid (depth by workload).
+  // Anything else lists every axis as rows.
+  const distinctBy = (axes: string[]) => [...new Map(s.results.map((r) => [JSON.stringify(axes.map((a) => r.params[a])), r])).values()];
+  let rowAxes: string[];
+  let pivotAxes: string[];
+  if (display.columns) {
+    pivotAxes = [display.columns];
+    rowAxes = s.axes.filter((a) => a !== display.columns);
+  } else if (s.axes.length > 1 && isNumericAxis(registry, s.axes[0])) {
+    const [first, ...rest] = s.axes;
+    const perEngine = Math.max(...engines.map((e) => s.results.filter((r) => r.engine === e).length));
+    const groups = distinctBy(rest).length;
+    const pivot = groups >= 2 && groups <= 4 && perEngine >= 0.5 * distinctBy([first]).length * groups;
+    rowAxes = pivot ? [first] : s.axes;
+    pivotAxes = pivot ? rest : [];
+  } else {
+    rowAxes = s.axes;
+    pivotAxes = [];
+  }
+
+  // Rows in result order, sorted along a single numeric row axis.
+  let rowResults = rowAxes.length ? distinctBy(rowAxes) : [];
+  if (rowAxes.length === 1 && isNumericAxis(registry, rowAxes[0])) rowResults = rowResults.sort((a, b) => Number(a.params[rowAxes[0]]) - Number(b.params[rowAxes[0]]));
+  const rowParams = rowResults.map((r) => Object.fromEntries(rowAxes.map((a) => [a, r.params[a]])));
+  // Column groups in result order when display.columns names them, else the fullest first.
+  const pivotKey = (r: BenchResult) => JSON.stringify(pivotAxes.map((a) => r.params[a]));
+  const pivotCount = (r: BenchResult) => s.results.filter((x) => pivotKey(x) === pivotKey(r)).length;
+  const pivots = distinctBy(pivotAxes)
+    .map((r, i) => ({ r, i, n: display.columns ? 0 : pivotCount(r) }))
+    .sort((a, b) => b.n - a.n || a.i - b.i)
+    .map(({ r }) => Object.fromEntries(pivotAxes.map((a) => [a, r.params[a]])));
+  // Numeric pivot values follow their parameter, as in Gufo's tables ("Hosts 2");
+  // variant keys read as their labels.
+  const pivotText = (p: Record<string, ParamValue>) =>
+    pivotAxes.map((a) => (isNumericAxis(registry, a) ? `${display.labels?.[a] ?? registry.parameters[a]?.label ?? a} ${paramText(registry, a, p[a])}` : valueText(a, p[a]))).join(', ');
+  const rowText = (row: Record<string, ParamValue>) => rowAxes.map((a) => valueText(a, row[a])).join(', ');
+
+  const metricInfo = (m: string) => registry.metrics[m] ?? { label: m, better: 'higher' as const };
+  const scales = Object.fromEntries(
+    s.metrics.map((m) => [m, scaleFor(registry.metrics[m], display.units?.[m])]),
+  );
+  const cell = (e: string, params: Record<string, ParamValue>, m: string) => valueCell(find(s, e, params), m, scales[m].factor, e === subject, metricInfo(m).digits);
+
+  // A ratio of the subject's value between two column groups, by the metric's direction.
+  const ratio = display.ratio && display.columns ? display.ratio : undefined;
+  const ratioCell = (row: Record<string, ParamValue>, m: string): BenchCell => {
+    const value = numeric(find(s, subject, { ...row, [display.columns!]: ratio!.of }), m);
+    const of = numeric(find(s, subject, { ...row, [display.columns!]: ratio!.to }), m);
+    if (value === null || of === null || value <= 0 || of <= 0) return { text: 'TODO', kind: 'missing' };
+    const x = metricInfo(m).better === 'higher' ? value / of : of / value;
+    return ratio!.style === 'times' ? { text: `${x.toFixed(ratio!.digits ?? 2)}×`, kind: 'gain' } : { text: `${(x * 100).toFixed(ratio!.digits ?? 0)}%`, kind: 'gain' };
+  };
+
+  // Table.
+  const columns: BenchColumn[] = [];
+  const rows: BenchCell[][] = [];
+  if (!rowAxes.length && !pivotAxes.length) {
+    columns.push({ label: 'Measurement', kind: 'axis' }, ...engines.map((e) => ({ label: name(e), kind: e === subject ? 'subject' as const : 'value' as const })));
+    if (compare) columns.push({ label: 'Gain', kind: 'gain' });
+    for (const m of s.metrics) {
+      const row: BenchCell[] = [{ text: `${metricInfo(m).label}${unitSuffix(scales[m].unit)}`, kind: 'axis' }];
+      for (const e of engines) row.push(cell(e, {}, m));
+      if (compare) row.push(gainCell(find(s, subject, {}), find(s, compare, {}), m, metricInfo(m).better));
+      rows.push(row);
+    }
+  } else {
+    if (rowAxes.length) for (const a of rowAxes) columns.push({ label: paramLabel(registry, a, display.labels), kind: 'axis' });
+    else columns.push({ label: 'Result', kind: 'axis' });
+    const one = s.metrics.length === 1 && !pivotAxes.length;
+    for (const m of s.metrics) {
+      for (const p of pivots) {
+        const what = [pivotText(p), metricInfo(m).label.toLowerCase()].filter(Boolean).join(' ');
+        for (const e of engines) {
+          const who = engines.length > 1 || one ? name(e) : '';
+          columns.push({ label: `${[who, one ? '' : what].filter(Boolean).join(' ')}${unitSuffix(scales[m].unit)}`, kind: e === subject ? 'subject' : 'value' });
+        }
+        if (compare) columns.push({ label: 'Gain', kind: 'gain' });
+      }
+    }
+    if (ratio) for (const m of s.metrics) columns.push({ label: s.metrics.length === 1 ? ratio.label : `${ratio.label} ${metricInfo(m).label.toLowerCase()}`, kind: 'gain' });
+    for (const row of rowParams.length ? rowParams : [{}]) {
+      const cells: BenchCell[] = rowAxes.length ? rowAxes.map((a) => ({ text: valueText(a, row[a]), kind: 'axis' as const })) : [{ text: variant ?? s.title, kind: 'axis' }];
+      for (const m of s.metrics) {
+        for (const p of pivots) {
+          const params = { ...row, ...p };
+          for (const e of engines) cells.push(cell(e, params, m));
+          if (compare) cells.push(gainCell(find(s, subject, params), find(s, compare, params), m, metricInfo(m).better));
+        }
+      }
+      if (ratio) for (const m of s.metrics) cells.push(ratioCell(row, m));
+      rows.push(cells);
+    }
+  }
+
+  // Charts: a single numeric row axis draws lines across it; otherwise bars.
+  // Suites with several row axes, or a single value to draw, keep to the table.
+  const line = rowAxes.length === 1 && isNumericAxis(registry, rowAxes[0]);
+  const points = rowParams.length ? rowParams : [{}];
+  const labels = rowParams.length ? rowParams.map(rowText) : [variant ?? s.title];
+  const rowTitle = rowAxes.map((a) => registry.parameters[a]?.label.toLowerCase() ?? a).join(', ');
+  const charts: BenchChart[] = [];
+  if (rowAxes.length <= 1 && points.length <= 16) {
+    for (const m of s.metrics) {
+      const info = metricInfo(m);
+      const series: BenchSeries[] = [];
+      for (const e of engines) {
+        const role = doc.engines[e]?.role === 'subject' ? 'subject' : 'reference';
+        pivots.forEach((p, k) => {
+          const data = points.map((row) => {
+            const v = numeric(find(s, e, { ...row, ...p }), m);
+            return v === null ? null : v / scales[m].factor;
+          });
+          series.push({
+            label: [name(e), pivotText(p)].filter(Boolean).join(' '),
+            data,
+            color: palette[role][k % palette[role].length],
+            ...(line && role === 'reference' ? { dashed: true } : {}),
+          });
+        });
+      }
+      const drawn = series.filter((x) => x.data.some((v) => v !== null));
+      if (drawn.reduce((n, x) => n + x.data.filter((v) => v !== null).length, 0) < 2) continue;
+      charts.push({
+        id: `${doc.model.id}-${s.id}-${m}`,
+        title: line ? `${info.label} across ${rowTitle}` : rowAxes.length ? `${info.label} by ${rowTitle}` : info.label,
+        type: line ? 'line' : 'bar',
+        labels,
+        series: drawn,
+        ...(rowAxes.length === 1 ? { xTitle: paramLabel(registry, rowAxes[0], display.labels) } : {}),
+        yTitle: `${info.label}${unitSuffix(scales[m].unit)}`,
+      });
+    }
+  }
+
+  // The runs behind the suite, subject first.
+  const runIds = [...new Set(s.results.flatMap((r) => (r.run ? [r.run] : [])))].sort(
+    (a, b) => Number(doc.runs[b].engine === subject) - Number(doc.runs[a].engine === subject) || doc.runs[a].date.localeCompare(doc.runs[b].date),
+  );
+  // Runs of one build on one day read the same; list each once.
+  const runs = [...new Map(runIds.map((id) => runView(ctx, doc.runs[id])).map((r) => [JSON.stringify([r.engine, r.version, r.date, r.detail]), r])).values()];
+  const hosts = [...new Set(runIds.map((id) => hostSummary(doc.hosts[doc.runs[id].host])).filter(Boolean))];
+
+  return {
+    ...base,
+    kicker: variant ?? (s.axes.length ? s.axes.map((a) => display.labels?.[a] ?? registry.parameters[a]?.label ?? a).join(' · ') : 'Summary'),
+    pending: false,
+    charts,
+    table: { columns, rows },
+    inconclusive: rows.some((row) => row.some((c) => c.kind === 'inconclusive')),
+    runs,
+    hosts,
+  };
+}
+
+function runView(ctx: Context, r: BenchRun): RunView {
+  const engine = ctx.doc.engines[r.engine]?.name ?? r.engine;
+  const gufoBuild = r.engine === 'gufo' && COMMIT.test(r.version);
+  const ext = r.extension;
+  const extUrl = ext && ctx.extensionSource && COMMIT.test(ext.revision) ? `${ctx.extensionSource.replace(/\.git$/, '')}/tree/${ext.revision}` : undefined;
+  return {
+    engine,
+    version: ext ? `${ext.name} ${ext.version} (${ext.revision.slice(0, 7)})` : gufoBuild ? r.version.slice(0, 8) : r.version,
+    url: extUrl ?? (gufoBuild ? `${GUFO_REPO}/commit/${r.version}` : undefined),
+    date: r.date,
+    detail: [ext && `Gufo ${COMMIT.test(r.version) ? r.version.slice(0, 8) : r.version}`, r.build, r.dirty && 'uncommitted changes'].filter(Boolean).join(' · '),
+    host: hostSummary(ctx.doc.hosts[r.host]),
+  };
+}
+
+function formatHighlight(ctx: Context, h: BenchDoc['model']['highlights'][number]): BenchHighlight | null {
+  const { doc, registry, subject } = ctx;
+  // A value in the suite's display unit, with its reported decimals.
+  const display = (suite: BenchSuite, metric: string, v: number, digits?: number) => {
+    const scale = scaleFor(registry.metrics[metric], suite.display?.units?.[metric]);
+    return withUnit(grouped(v / scale.factor, digits), scale.unit);
+  };
+  const s = doc.suites.find((x) => x.id === h.suite);
+  if (!s) return null;
+  const info = registry.metrics[h.metric];
+  const engine = h.engine ?? subject;
+  const result = find(s, engine, h.params);
+  const mine = numeric(result, h.metric);
+  if (mine === null) return null;
+  const shown = display(s, h.metric, mine, result?.metrics?.[h.metric]?.digits ?? info?.digits);
+  const value = shown;
+  const parts: string[] = [];
+  const ref = s.compare && s.compare !== engine ? find(s, s.compare, h.params) : undefined;
+  const theirs = numeric(ref, h.metric);
+  if (h.engine && h.engine !== subject) parts.push(doc.engines[engine]?.name ?? engine);
+  if (ref && s.compare && theirs !== null && info) {
+    parts.push(`${doc.engines[s.compare].name} ${display(s, h.metric, theirs, ref?.metrics?.[h.metric]?.digits ?? info.digits)}`, gain(mine, theirs, info.better) ?? '');
+  } else if (s.compare && ref && (ref.status === 'unsupported' || numeric(ref, h.metric) === null)) {
+    parts.push(`${doc.engines[s.compare].name} N/A`);
+  }
+  return { label: h.label, value, note: parts.filter(Boolean).join(' · ') };
+}
+
+/**
+ * Turn one validated benchmarks.json into what the pages draw.
+ * `docUrl` overrides the link to the model's report, e.g. an extension's file.
+ */
+export function deriveModel(
+  doc: BenchDoc,
+  registry: BenchRegistry,
+  options: { gufoRef?: string | null; docUrl?: string; extensionSource?: string } = {},
+): BenchModel {
+  // Gufo files name one subject; fall back to the first engine for any other.
+  const subject = Object.keys(doc.engines).find((e) => doc.engines[e].role === 'subject') ?? Object.keys(doc.engines)[0];
+  const ctx: Context = { doc, registry, subject, extensionSource: options.extensionSource };
+
+  // Reference engines with their builds, in the order they appear.
+  // A reference counts once a suite lists it, even when it could not run at all.
+  const refRuns = Object.values(doc.runs).filter((r) => doc.engines[r.engine]?.role === 'reference');
+  const refEngines = Object.keys(doc.engines).filter(
+    (e) => doc.engines[e].role === 'reference' && doc.suites.some((s) => s.compare === e || s.results.some((r) => r.engine === e)),
+  );
+  const reference = refEngines.length
+    ? refEngines
+        .map((e) => [doc.engines[e].name, [...new Set(refRuns.filter((r) => r.engine === e).map((r) => r.version))].join(', ') || '(not runnable)'].join(' '))
+        .join('; ')
+    : null;
+  const subjectDates = Object.values(doc.runs).filter((r) => r.engine === subject).map((r) => r.date).sort();
+  const latest = subjectDates[subjectDates.length - 1];
+  const ref = options.gufoRef && COMMIT.test(options.gufoRef) ? options.gufoRef : 'main';
+
+  return {
+    id: doc.model.id,
+    name: doc.model.name,
+    short: doc.model.short ?? doc.model.name,
+    category: registry.profiles[doc.model.category]?.label ?? doc.model.category,
+    summary: doc.model.summary,
+    ...(doc.model.format ? { format: doc.model.format } : {}),
+    reference,
+    versus: refEngines.length ? refEngines.map((e) => doc.engines[e].name).join(', ') : null,
+    measured: latest ? longDate(latest) : '',
+    ...(options.docUrl
+      ? { docUrl: options.docUrl }
+      : doc.doc
+        ? { docPath: doc.doc, docUrl: `${GUFO_REPO}/blob/${ref}/${doc.doc}` }
+        : {}),
+    highlights: doc.model.highlights.map((h) => formatHighlight(ctx, h)).filter((h): h is BenchHighlight => h !== null),
+    views: doc.suites.map((s) => deriveSuite(ctx, s)),
+    notes: doc.model.notes ?? [],
+  };
+}
+
+// --- Gufo's own models --------------------------------------------------------
+
+interface SyncedBenchmarks {
+  gufo: { repository: string; ref: string | null; date: string | null };
+  schema: string;
+  registry: BenchRegistry;
+  models: BenchDoc[];
+}
+
+const synced = data as unknown as SyncedBenchmarks;
+
+/** The Gufo revision the page shows, and its commit date when known. */
+export const benchmarksSource = synced.gufo;
+
+// Models open in this order; others follow by category, then name.
+const featured = ['qwen3.8-flash-next', 'qwen3.8-27b'];
+const profileOrder = Object.keys(synced.registry.profiles);
+const rank = (d: BenchDoc) => {
+  const f = featured.indexOf(d.model.id);
+  return f === -1 ? featured.length + profileOrder.indexOf(d.model.category) : f;
+};
+
+export const benchmarks: BenchModel[] = [...synced.models]
+  .sort((a, b) => rank(a) - rank(b) || a.model.name.localeCompare(b.model.name))
+  .map((d) => deriveModel(d, synced.registry, { gufoRef: synced.gufo.ref }));

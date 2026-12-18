@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { benchmarks } from '../data/benchmarks';
 import { docsUrl, getDocs, latest } from '../lib/docs';
 
 export const GET: APIRoute = async () => {
@@ -24,7 +25,7 @@ Gufo targets one machine only and supports only the best model in each class, so
 
 - [Documentation](https://gufo.blog/docs): install, models, command line, server API, cache, troubleshooting and extensions
 ${docs}
-- [Benchmarks](https://gufo.blog/benchmarks): measured prefill, decode and concurrency results for Qwen3.8 Flash-Next and Qwen3.8 27B, compared with llama.cpp
+- [Benchmarks](https://gufo.blog/benchmarks): measured results for ${benchmarks.map((m) => m.name).join(', ')}, compared with reference engines
 - [Extensions](https://gufo.blog/extensions): catalogue of core and community model extensions, with their capabilities, artifact keys, options and build commands
 
 ## Source
