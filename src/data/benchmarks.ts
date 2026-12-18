@@ -341,11 +341,13 @@ interface Context {
 /** The platform results without a run belong to, and that the page shows first. */
 export const DEFAULT_PLATFORM = 'Strix Halo';
 const defaultPlatform = (doc: BenchDoc) => doc.model.platform ?? DEFAULT_PLATFORM;
-/** The platform a result was measured on: its run's host's, else the model's default. */
-function resultPlatform(doc: BenchDoc, r: BenchResult) {
-  const host = r.run ? doc.hosts[doc.runs[r.run]?.host] : undefined;
+/** The platform a run was measured on: its host's, else the model's default. */
+function runPlatform(doc: BenchDoc, run: BenchRun | undefined) {
+  const host = run ? doc.hosts[run.host] : undefined;
   return typeof host?.platform === 'string' && host.platform ? host.platform : defaultPlatform(doc);
 }
+/** The platform a result was measured on: its run's, else the model's default. */
+const resultPlatform = (doc: BenchDoc, r: BenchResult) => runPlatform(doc, r.run ? doc.runs[r.run] : undefined);
 /** Platforms a suite has results on, the default first; the default alone when it has none. */
 function suitePlatforms(doc: BenchDoc, s: BenchSuite) {
   const found = new Set(s.results.map((r) => resultPlatform(doc, r)));
@@ -668,7 +670,10 @@ export function deriveModel(
         .map((e) => [doc.engines[e].name, [...new Set(refRuns.filter((r) => r.engine === e).map((r) => r.version))].join(', ') || '(not runnable)'].join(' '))
         .join('; ')
     : null;
-  const subjectDates = Object.values(doc.runs).filter((r) => r.engine === subject).map((r) => r.date).sort();
+  // The header dates the default platform's runs; every run only when it has none.
+  const subjectRuns = Object.values(doc.runs).filter((r) => r.engine === subject);
+  const onDefault = subjectRuns.filter((r) => runPlatform(doc, r) === defaultPlatform(doc));
+  const subjectDates = (onDefault.length ? onDefault : subjectRuns).map((r) => r.date).sort();
   const latest = subjectDates[subjectDates.length - 1];
   const ref = options.gufoRef && COMMIT.test(options.gufoRef) ? options.gufoRef : 'main';
   const views = doc.suites.map((s) => deriveSuite(ctx, s));
