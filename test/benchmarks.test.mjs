@@ -1,13 +1,16 @@
 // Checks of the benchmark validator and sync against the fixtures in
-// test/fixtures: Gufo's schemas and model files without their evidence (gufo/)
-// and an invented speech model that exercises every result status (gufo-example/).
+// test/fixtures: Gufo's schemas and model files without their evidence (gufo/,
+// gufo-benchmarks/2; gufo-v1/, the same models before the move to /2), an
+// invented speech model that exercises every result status (gufo-example/,
+// still /1), and the core.py parity corpus (core-parity*.json).
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { checkSchemaFile, parseJson, platformFor, readRegistry, validateBenchmarks } from '../scripts/lib/benchmarks.mjs';
+import { checkSchemaFile, parseJson, platformFor, readRegistry, upgradeFromV1, validateBenchmarks } from '../scripts/lib/benchmarks.mjs';
+import { isV1, materialize, siteVerdict, upgradeRecord } from '../scripts/lib/core-parity.mjs';
 
 const root = path.dirname(path.dirname(new URL(import.meta.url).pathname));
 const fixtures = path.join(root, 'test/fixtures');
@@ -27,8 +30,21 @@ test('fixtures validate and lose their evidence', () => {
   const { doc, warnings } = validateBenchmarks(example(), registry, { id: 'example-tts' });
   assert.ok(!JSON.stringify(doc).includes('evidence'));
   assert.deepEqual(warnings, []);
-  for (const id of fs.readdirSync(path.join(fixtures, 'gufo/docs/internal/models'))) {
-    validateBenchmarks(json(`gufo/docs/internal/models/${id}/benchmarks.json`), registry, { id });
+  for (const fixture of ['gufo', 'gufo-v1']) {
+    for (const id of fs.readdirSync(path.join(fixtures, `${fixture}/docs/internal/models`))) {
+      const out = validateBenchmarks(json(`${fixture}/docs/internal/models/${id}/benchmarks.json`), registry, { id }).doc;
+      assert.equal(out.schema, 'gufo-benchmarks/2');
+      assert.equal(out.model.highlights, undefined);
+    }
+  }
+});
+
+test('a Gufo revision still on /1 syncs with its own registry', () => {
+  // The migration writes fixed.drafter, a parameter registries before /2 lack.
+  const v1 = readRegistry(json('gufo-v1/schemas/benchmark-metrics.json'));
+  assert.equal(v1.parameters.drafter.type, 'string');
+  for (const id of fs.readdirSync(path.join(fixtures, 'gufo-v1/docs/internal/models'))) {
+    validateBenchmarks(json(`gufo-v1/docs/internal/models/${id}/benchmarks.json`), v1, { id });
   }
 });
 
@@ -45,10 +61,55 @@ test('unknown fields are ignored', () => {
 
 test('schema majors outside the accepted range fail', () => {
   const doc = example();
-  doc.schema = 'gufo-benchmarks/2';
-  assert.match(problems(doc).join(), /renders gufo-benchmarks\/1/);
-  assert.throws(() => checkSchemaFile({ properties: { schema: { const: 'gufo-benchmarks/2' } } }), /Teach/);
-  assert.deepEqual(checkSchemaFile(json('gufo/schemas/benchmarks.schema.json')), ['gufo-benchmarks/1']);
+  doc.schema = 'gufo-benchmarks/3';
+  assert.match(problems(doc).join(), /renders gufo-benchmarks\/2 and \/1/);
+  assert.throws(() => checkSchemaFile({ properties: { schema: { const: 'gufo-benchmarks/3' } } }), /Teach/);
+  assert.deepEqual(checkSchemaFile(json('gufo/schemas/benchmarks.schema.json')), ['gufo-benchmarks/2']);
+  // A Gufo revision still on /1 keeps syncing until it moves.
+  assert.deepEqual(checkSchemaFile(json('gufo-v1/schemas/benchmarks.schema.json')), ['gufo-benchmarks/1']);
+});
+
+test('the site agrees with core.py on the parity corpus', () => {
+  // Recorded from core.py by scripts/check-core-parity.mjs, which also compares upgrades and highlights.
+  const expected = json('core-parity.expected.json');
+  const cases = materialize(fixtures);
+  assert.deepEqual(cases.map((c) => c.key).sort(), Object.keys(expected.verdicts).sort(), 'core-parity.json changed: rerun scripts/check-core-parity.mjs --write');
+  for (const c of cases) assert.equal(siteVerdict(c).valid, expected.verdicts[c.key], c.key);
+  for (const [id, suites] of Object.entries(expected.upgrades)) {
+    const mine = upgradeFromV1(json(`gufo-v1/docs/internal/models/${id}/benchmarks.json`));
+    assert.deepEqual(upgradeRecord(mine), suites, id);
+  }
+  const upgraded = cases.filter((c) => isV1(c) && c.mutated);
+  assert.deepEqual(upgraded.map((c) => c.key).sort(), Object.keys(expected.caseUpgrades).sort());
+  for (const c of upgraded) assert.deepEqual(JSON.parse(JSON.stringify(upgradeRecord(upgradeFromV1(c.doc)))), expected.caseUpgrades[c.key], c.key);
+});
+
+test('a /1 file reads as /2: drafter suites renamed, retired or upgraded, highlights dropped', () => {
+  const v1 = (id) => json(`gufo-v1/docs/internal/models/${id}/benchmarks.json`);
+  const flash = validateBenchmarks(v1('qwen3.8-flash-next'), registry, { id: 'qwen3.8-flash-next' }).doc;
+  const drafter = flash.suites.find((s) => s.id === 'multi-drafter');
+  assert.equal(drafter.fixed.drafter, 'mtp');
+  assert.deepEqual([...new Set(drafter.results.map((r) => r.params.mode))].sort(), ['ar', 'drafter']);
+  assert.ok(flash.suites.some((s) => s.id === 'single-drafter-tp2'));
+  const inkling = validateBenchmarks(v1('inkling-2-mini'), registry, { id: 'inkling-2-mini' }).doc;
+  assert.match(inkling.suites.find((s) => s.id === 'single-dspark').retired.reason, /#1573/);
+  const asr = validateBenchmarks(v1('qwen3-asr'), registry, { id: 'qwen3-asr' }).doc;
+  assert.ok(asr.suites.some((s) => s.id === 'devices') && !asr.suites.some((s) => s.id === 'npu'));
+  // The input is left as it was.
+  const raw = v1('inkling-2-mini');
+  upgradeFromV1(raw);
+  assert.equal(raw.schema, 'gufo-benchmarks/1');
+  assert.ok(raw.model.highlights);
+});
+
+test('/2 files keep what the comparison needs: max_context, drafter and retired reasons', () => {
+  const { doc } = validateBenchmarks(json('gufo/docs/internal/models/inkling-2-mini/benchmarks.json'), registry, { id: 'inkling-2-mini' });
+  assert.equal(doc.model.max_context, 1048576);
+  assert.equal(doc.model.drafter, 'dflash2');
+  assert.ok(doc.suites.find((s) => s.id === 'multi-dspark').retired.reason);
+  assert.deepEqual(registry.profiles.llm.drafter, ['single-drafter', 'multi-drafter']);
+  assert.deepEqual(registry.profiles.llm.highlights.map((h) => h.label), ['Prefill', 'Decode', 'Decode, 8 users', 'Drafter decode']);
+  assert.equal(registry.profiles.llm.suites['single-ar'].context_fit.align, 4096);
 });
 
 test('invalid files report every problem', () => {
@@ -104,12 +165,12 @@ test('variant suites meet the profile and the committed placeholder matches the 
 test('display and digits are kept, and checked', () => {
   const asr = json('gufo/docs/internal/models/qwen3-asr/benchmarks.json');
   const { doc } = validateBenchmarks(asr, registry, { id: 'qwen3-asr' });
-  const npu = doc.suites.find((s) => s.id === 'npu');
+  const npu = doc.suites.find((s) => s.id === 'devices');
   assert.deepEqual(npu.display.units, { wall_s: 'ms' });
   assert.equal(npu.display.ratio.of, 'NPU');
   assert.equal(npu.results[0].metrics.wall_s.digits, 0);
   const bad = json('gufo/docs/internal/models/qwen3-asr/benchmarks.json');
-  const suite = bad.suites.find((s) => s.id === 'npu');
+  const suite = bad.suites.find((s) => s.id === 'devices');
   suite.display.units.wall_s = 'tok/s';
   suite.display.columns = 'nope';
   suite.results[0].metrics.wall_s.digits = -1;
@@ -219,17 +280,16 @@ test('an invalid extension benchmarks file skips only its results', () => {
   assert.match(fs.readFileSync(summary, 'utf8'), /\*\*bad\*\*: benchmarks not published[\s\S]*need a known run/);
 });
 
-test('highlights follow core.py: a null engine matches any result, and bad results do not crash', () => {
+test('highlights come from the profile: /1 ones are dropped, /2 ones rejected, bad results do not crash', () => {
   const doc = example();
-  doc.model.highlights[0].engine = null;
-  const { doc: out } = validateBenchmarks(doc, registry);
-  assert.equal(out.model.highlights[0].engine, undefined);
+  doc.model.highlights[0].suite = 'nope';
+  assert.deepEqual(problems(doc), []);
+  const v2 = upgradeFromV1(example());
+  v2.model.highlights = [];
+  assert.match(problems(v2).join('\n'), /model\.highlights: removed in gufo-benchmarks\/2/);
   const broken = example();
-  const suite = broken.suites.find((s) => s.id === broken.model.highlights[0].suite);
-  suite.results = {};
-  const found = problems(broken).join('\n');
-  assert.match(found, /results: required list/);
-  assert.match(found, /model\.highlights\[0\]\.params: no result/);
+  broken.suites[0].results = {};
+  assert.match(problems(broken).join('\n'), /results: required list/);
 });
 
 test('platforms follow core.py: hosts name theirs, and a comparison stays within one', () => {
@@ -255,10 +315,6 @@ test('platforms follow core.py: hosts name theirs, and a comparison stays within
   for (const s of two.suites) for (const r of [...s.results]) if (r.run) s.results.push({ ...structuredClone(r), run: `${r.run}-gorgon` });
   const valid = validateBenchmarks(two, registry).doc;
   assert.equal(valid.hosts.gorgon.platform, 'Gorgon Halo');
-  two.model.highlights[0].platform = 'Gorgon Halo';
-  assert.equal(validateBenchmarks(two, registry).doc.model.highlights[0].platform, 'Gorgon Halo');
-  two.model.highlights[0].platform = 'Strix Point';
-  assert.match(problems(two).join('\n'), /highlights\[0\]\.params: no result .* on Strix Point/);
 
   // A subject result compared with a reference measured on another platform fails.
   const cross = example();

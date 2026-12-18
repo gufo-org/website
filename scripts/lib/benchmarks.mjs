@@ -15,11 +15,137 @@
 // The schema major the site renders, and the migrations that bring the previous
 // major up to it. A new major adds a migration from the old one here, so files
 // not yet rewritten keep publishing.
-export const CURRENT_MAJOR = 1;
+export const CURRENT_MAJOR = 2;
 const MIGRATIONS = {
-  // [CURRENT_MAJOR - 1]: (doc) => upgradedDoc,
+  1: upgradeFromV1,
 };
 const REGISTRY_MAJOR = 1;
+
+// ----- gufo-benchmarks/1 -> /2, as core.py's `upgrade` ---------------------------
+//
+// /2 makes models of one category comparable cell for cell: highlights derive
+// from the category profile (no `model.highlights`), a speculative suite is
+// `single-drafter`/`multi-drafter` whatever its drafter (`fixed.drafter` names
+// it; `mode` is `ar` or `drafter`) for the drafter the model serves, and
+// `<kind>-drafter-<drafter>` for another one, and suites are named for what
+// they measure (`devices`, not `npu`). Values, runs and results stay as they are.
+
+const DRAFTER_MODE = 'drafter';
+const DRAFTER_NAMED = /^(?<kind>single|multi)-(?<name>[A-Za-z0-9]+)(?<rest>(?:-[A-Za-z0-9._+-]+)?)$/;
+// The drafter suite family: `single-drafter`/`multi-drafter`, then `-<variant>`, `-tp2`, ... The
+// canonical suites hold the drafter the model serves (`model.drafter`); another drafter the model
+// also supports is `<kind>-drafter-<drafter>[-<rest>]`, outside the comparison and the highlights.
+const DRAFTER_FAMILY = /^(?<kind>single|multi)-drafter(?<rest>(?:-[A-Za-z0-9._+-]+)?)$/;
+// Drafters a model no longer runs: their /1 suites keep their id, retired, as history.
+const RETIRED_DRAFTERS = {
+  'inkling-2-mini': {
+    dspark: 'Gufo removed the DSpark drafter for Inkling 2 Mini on 2026-12-02 (#1573); DFlash2 is its only drafter. Kept as history, outside the comparison.',
+  },
+};
+// /1 suite ids named after a technology, and the generic id /2 gives them (when they have the axis).
+const TECHNOLOGY_SUITES = { npu: ['devices', 'device'] };
+
+/** The `mode` values a suite holds: its fixed mode and its results' mode axis values. */
+function suiteModes(suite) {
+  const fixed = isObject(suite.fixed) ? suite.fixed : {};
+  const modes = new Set(typeof fixed.mode === 'string' ? [fixed.mode] : []);
+  if (Array.isArray(suite.axes) && suite.axes.includes('mode')) {
+    for (const r of Array.isArray(suite.results) ? suite.results : []) if (isObject(r) && isObject(r.params) && typeof r.params.mode === 'string') modes.add(r.params.mode);
+  }
+  return modes;
+}
+
+function upgradeSuite(suite, modelId) {
+  const id = suite.id;
+  const renamed = typeof id === 'string' ? own(TECHNOLOGY_SUITES, id) : undefined;
+  if (renamed && Array.isArray(suite.axes) && suite.axes.includes(renamed[1])) suite.id = renamed[0];
+  const drafters = [...suiteModes(suite)].filter((m) => m !== 'ar' && m !== DRAFTER_MODE).sort();
+  if (drafters.length !== 1 || !isObject(suite.fixed)) return; // no drafter, or several (validation reports them)
+  const [drafter] = drafters;
+  const fixed = suite.fixed;
+  if (fixed.mode === drafter) fixed.mode = DRAFTER_MODE;
+  fixed.drafter = drafter;
+  for (const r of Array.isArray(suite.results) ? suite.results : []) if (isObject(r) && isObject(r.params) && r.params.mode === drafter) r.params.mode = DRAFTER_MODE;
+  const retired = own(own(RETIRED_DRAFTERS, modelId), drafter);
+  if (retired) {
+    if (!('retired' in suite)) suite.retired = { reason: retired };
+    return;
+  }
+  const match = typeof id === 'string' ? id.match(DRAFTER_NAMED) : null;
+  if (match && match.groups.name === drafter) suite.id = `${match.groups.kind}-${DRAFTER_MODE}${match.groups.rest}`;
+}
+
+// A deep copy that keeps float-written whole numbers (FloatLiteral) as they are.
+const copy = (v) => (Array.isArray(v) ? v.map(copy) : isObject(v) && !(v instanceof FloatLiteral) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, copy(x)])) : v);
+
+// Parameters the /1 migration writes, as gufo-benchmark-metrics/1 defines them
+// since gufo-benchmarks/2. A registry of an earlier Gufo revision lacks them, and
+// gains them here, so the site can sync any revision of either major.
+const MIGRATION_PARAMETERS = {
+  drafter: { label: 'Drafter', type: 'string', description: 'The speculative drafter a drafter suite measures, such as mtp, dflash2 or dspark.' },
+};
+
+/** The drafter the model serves (`model.drafter`), or null. */
+const modelDrafter = (doc) => (isObject(doc.model) && isText(doc.model.drafter) ? doc.model.drafter : null);
+
+/** Live suites of the drafter family that name their drafter, with their id match, as core.py's `_family_suites`. */
+function familySuites(doc) {
+  const found = [];
+  for (const suite of Array.isArray(doc.suites) ? doc.suites : []) {
+    if (!isObject(suite) || suite.retired || !isObject(suite.fixed)) continue;
+    const match = typeof suite.id === 'string' ? suite.id.match(DRAFTER_FAMILY) : null;
+    if (match && isText(suite.fixed.drafter)) found.push([suite, match.groups]);
+  }
+  return found;
+}
+
+/** Whether a drafter-family id's `rest` starts with the drafter (`-mtp`, `-mtp-q8`). */
+const namedFor = (rest, drafter) => rest === `-${drafter}` || rest.startsWith(`-${drafter}-`);
+
+/**
+ * core.py's `split_drafters`: drafter-family suites of a drafter other than
+ * `served` become `<kind>-drafter-<drafter>[-rest]`, in place. Without a
+ * served drafter, a file that measures one drafter keeps it canonical.
+ */
+function splitDrafters(doc, served) {
+  const family = familySuites(doc);
+  if (served === null) {
+    const measured = new Set(family.map(([s]) => s.fixed.drafter));
+    served = measured.size === 1 ? [...measured][0] : null;
+  }
+  for (const [suite, match] of family) {
+    const drafter = suite.fixed.drafter;
+    if (drafter !== served && !namedFor(match.rest, drafter)) suite.id = `${match.kind}-${DRAFTER_MODE}-${drafter}${match.rest}`;
+  }
+}
+
+/** The canonical drafter suites hold `model.drafter`; another drafter's are `<kind>-drafter-<drafter>...` (core.py's `_validate_drafter_family`). */
+function drafterFamilyProblems(doc) {
+  const served = modelDrafter(doc);
+  if (!served) return [];
+  const problems = [];
+  for (const [suite, { kind, rest }] of familySuites(doc)) {
+    const drafter = suite.fixed.drafter;
+    if (drafter !== served && !namedFor(rest, drafter)) {
+      problems.push(`suites[${suite.id}]: measures drafter ${JSON.stringify(drafter)}, but the model serves ${JSON.stringify(served)} (model.drafter), and the canonical drafter suites hold the served drafter only; name it ${kind}-${DRAFTER_MODE}-${drafter}${rest}`);
+    } else if (drafter === served && namedFor(rest, drafter)) {
+      problems.push(`suites[${suite.id}]: the served drafter's results go in ${kind}-${DRAFTER_MODE}${rest.slice(drafter.length + 1)}, the canonical suite`);
+    }
+  }
+  return problems;
+}
+
+/** A gufo-benchmarks/1 document as /2 (a copy), as core.py's `upgrade`; `drafter` is the served drafter, else `model.drafter`. */
+export function upgradeFromV1(input, drafter = null) {
+  const doc = copy(input);
+  doc.schema = 'gufo-benchmarks/2';
+  const model = doc.model;
+  if (isObject(model)) delete model.highlights;
+  const modelId = isObject(model) && typeof model.id === 'string' ? model.id : undefined;
+  for (const suite of Array.isArray(doc.suites) ? doc.suites : []) if (isObject(suite)) upgradeSuite(suite, modelId);
+  splitDrafters(doc, drafter ?? modelDrafter(doc));
+  return doc;
+}
 
 const STATUSES = new Set(['measured', 'todo', 'unsupported', 'inconclusive']);
 const PARAMETER_TYPES = new Set(['integer', 'number', 'string', 'boolean']);
@@ -122,7 +248,6 @@ const majorOf = (schema, kind) => {
 };
 // Copy the optional fields that are present; absent and null ones stay absent.
 const pick = (from, keys) => Object.fromEntries(keys.filter((k) => from[k] !== undefined && from[k] !== null).map((k) => [k, from[k]]));
-const same = (a, b) => JSON.stringify(Object.entries(a).sort()) === JSON.stringify(Object.entries(b).sort());
 
 /** Majors of `gufo-benchmarks` the site accepts: the current one and the previous one when a migration exists. */
 export const acceptedMajors = () => [CURRENT_MAJOR, ...(MIGRATIONS[CURRENT_MAJOR - 1] ? [CURRENT_MAJOR - 1] : [])];
@@ -170,6 +295,7 @@ export function readRegistry(registry, file = 'schemas/benchmark-metrics.json') 
     if (!isObject(registry[section]) || !Object.keys(registry[section]).length) problems.push(`${section}: must be a non-empty object`);
   }
   if (problems.length) throw new BenchmarkError(file, problems);
+  registry = { ...registry, parameters: { ...registry.parameters, ...Object.fromEntries(Object.entries(MIGRATION_PARAMETERS).filter(([k]) => !Object.hasOwn(registry.parameters, k))) } };
   const out = { metrics: {}, parameters: {}, profiles: {} };
   for (const [id, m] of Object.entries(registry.metrics)) {
     const at = `metrics.${id}`;
@@ -188,32 +314,76 @@ export function readRegistry(registry, file = 'schemas/benchmark-metrics.json') 
     if (!isText(p.label)) problems.push(`${at}.label: must be a non-empty string`);
     if (!PARAMETER_TYPES.has(p.type)) problems.push(`${at}.type: must be one of ${[...PARAMETER_TYPES].join(', ')}`);
     if ('digits' in p && !(isCount(p.digits) && (p.type === 'integer' || p.type === 'number'))) problems.push(`${at}.digits: must be a non-negative integer, on a numeric parameter`);
-    out.parameters[id] = pick(p, ['label', 'unit', 'type', 'digits', 'description']);
+    if ('values' in p && !(Array.isArray(p.values) && p.values.length && p.values.every((v) => typed(v, p.type)))) problems.push(`${at}.values: must be a non-empty list of the parameter's type`);
+    out.parameters[id] = pick(p, ['label', 'unit', 'type', 'digits', 'values', 'description']);
   }
   for (const [id, p] of Object.entries(registry.profiles)) {
     const at = `profiles.${id}`;
     if (!isObject(p)) { problems.push(`${at}: must be an object`); continue; }
     for (const field of ['label', 'description']) if (!isText(p[field])) problems.push(`${at}.${field}: must be a non-empty string`);
     if (!Array.isArray(p.required) || !p.required.every(isText)) problems.push(`${at}.required: must be a list of suite ids`);
-    for (const [suite, hint] of Object.entries(isObject(p.suites) ? p.suites : {})) {
-      for (const axis of hint?.axes ?? []) if (!registry.parameters[axis]) problems.push(`${at}.suites.${suite}: unknown parameter ${JSON.stringify(axis)}`);
-      for (const metric of hint?.metrics ?? []) if (!registry.metrics[metric]) problems.push(`${at}.suites.${suite}: unknown metric ${JSON.stringify(metric)}`);
+    // The category's canonical suites: what every model of it measures, cell for cell.
+    const suites = isObject(p.suites) ? p.suites : {};
+    const canonical = {};
+    for (const [suite, hint] of Object.entries(suites)) {
+      const where = `${at}.suites.${suite}`;
+      if (!isObject(hint)) { problems.push(`${where}: must be an object`); continue; }
+      const axes = Array.isArray(hint.axes) ? hint.axes : [];
+      for (const axis of axes) if (!own(registry.parameters, axis)) problems.push(`${where}: unknown parameter ${JSON.stringify(axis)}`);
+      for (const metric of Array.isArray(hint.metrics) ? hint.metrics : []) if (!own(registry.metrics, metric)) problems.push(`${where}: unknown metric ${JSON.stringify(metric)}`);
+      for (const [key, value] of Object.entries(isObject(hint.fixed) ? hint.fixed : {})) {
+        if (!isObject(own(registry.parameters, key)) || !typed(value, registry.parameters[key].type)) problems.push(`${where}.fixed.${key}: unknown parameter or wrong type`);
+      }
+      const cells = [...Object.keys(isObject(hint.grid) ? hint.grid : {}), ...(Array.isArray(hint.points) ? hint.points : []).flatMap((c) => (isObject(c) ? Object.keys(c) : []))];
+      for (const key of cells) if (!axes.includes(key)) problems.push(`${where}: grid axis ${JSON.stringify(key)} is not one of its axes`);
+      const fit = hint.context_fit;
+      if (fit !== undefined && fit !== null && !(isObject(fit) && axes.includes(fit.axis) && isCount(fit.align))) problems.push(`${where}.context_fit: needs one of its axes and a non-negative align`);
+      canonical[suite] = pick(hint, ['axes', 'metrics', 'fixed', 'grid', 'points', 'context_fit']);
     }
-    out.profiles[id] = { label: p.label, required: Array.isArray(p.required) ? p.required : [], ...pick(p, ['description']) };
+    const drafter = p.drafter ?? [];
+    if (!Array.isArray(drafter) || !drafter.every((d) => typeof d === 'string' && Object.hasOwn(suites, d))) problems.push(`${at}.drafter: must list suites of the profile`);
+    const highlights = [];
+    for (const [i, item] of (Array.isArray(p.highlights) ? p.highlights : []).entries()) {
+      const where = `${at}.highlights[${i}]`;
+      const hint = isObject(item) && typeof item.suite === 'string' && Object.hasOwn(suites, item.suite) ? suites[item.suite] : undefined;
+      if (hint === undefined || !isText(item.label)) problems.push(`${where}: needs a label and a suite of the profile`);
+      else if (!(Array.isArray(hint.metrics) && hint.metrics.includes(item.metric))) problems.push(`${where}.metric: ${JSON.stringify(item.metric)} is not a metric of ${JSON.stringify(item.suite)}`);
+      else if ('over' in item && !(Array.isArray(hint.axes) && hint.axes.includes(item.over))) problems.push(`${where}.over: ${JSON.stringify(item.over)} is not an axis of ${JSON.stringify(item.suite)}`);
+      else highlights.push(pick(item, ['suite', 'metric', 'over', 'params', 'label']));
+    }
+    out.profiles[id] = {
+      label: p.label,
+      required: Array.isArray(p.required) ? p.required : [],
+      ...pick(p, ['description']),
+      ...(Array.isArray(drafter) && drafter.length ? { drafter } : {}),
+      ...(Object.keys(canonical).length ? { suites: canonical } : {}),
+      ...(highlights.length ? { highlights } : {}),
+    };
   }
   if (problems.length) throw new BenchmarkError(file, problems);
   return out;
 }
 
+/** The profile's required suites, plus its drafter suites when the model serves a drafter (`model.drafter`). */
+function requiredIds(doc, registry) {
+  const profile = own(registry.profiles, doc.model?.category) ?? {};
+  const ids = [...(profile.required ?? [])];
+  if (isText(doc.model?.drafter)) for (const s of profile.drafter ?? []) if (!ids.includes(s)) ids.push(s);
+  return ids;
+}
+
+/** Live (not retired) suites meeting `id`: the suite itself, or `<id>-<variant>` per variant. */
+export function matchingSuites(doc, id) {
+  return (Array.isArray(doc.suites) ? doc.suites : []).filter((s) => isObject(s) && !s.retired && (s.id === id || (s.variant && s.id === `${id}-${s.variant}`)));
+}
+
 /**
  * Suites meeting each required id of the model's profile: the suite `R`, or
- * per-variant suites `R-<variant>` whose `variant` is that variant.
+ * per-variant suites `R-<variant>` whose `variant` is that variant; retired
+ * suites meet none.
  */
 export function requiredSuites(doc, registry) {
-  const profile = registry.profiles[doc.model?.category];
-  return Object.fromEntries(
-    (profile?.required ?? []).map((r) => [r, (doc.suites ?? []).filter((s) => s?.id === r || (s?.variant && s.id === `${r}-${s.variant}`))]),
-  );
+  return Object.fromEntries(requiredIds(doc, registry).map((r) => [r, matchingSuites(doc, r)]));
 }
 
 function checkValue(value, where) {
@@ -235,6 +405,7 @@ function checkSuite(s, where, registry, engines, runs, variants, problems, platf
   if ('description' in s && typeof s.description !== 'string') problems.push(`${where}.description: must be a string`);
   if ('variant' in s && !variants[s.variant]) problems.push(`${where}.variant: unknown variant ${JSON.stringify(s.variant)}`);
   if ('compare' in s && !engines[s.compare]) problems.push(`${where}.compare: unknown engine ${JSON.stringify(s.compare)}`);
+  if ('retired' in s && !(isObject(s.retired) && isText(s.retired.reason))) problems.push(`${where}.retired: needs a reason`);
   let fixed = s.fixed;
   if (!isObject(fixed)) {
     problems.push(`${where}.fixed: required object`);
@@ -243,6 +414,13 @@ function checkSuite(s, where, registry, engines, runs, variants, problems, platf
   for (const [key, value] of Object.entries(fixed)) {
     if (!parameters[key]) problems.push(`${where}.fixed.${key}: unknown parameter`);
     else if (!typed(value, parameters[key].type)) problems.push(`${where}.fixed.${key}: must be a ${parameters[key].type}`);
+    else if (parameters[key].values && !parameters[key].values.includes(value)) problems.push(`${where}.fixed.${key}: ${JSON.stringify(value)} is not one of ${parameters[key].values.join(', ')}`);
+  }
+  // A suite measuring a drafter names it in `fixed.drafter` and is named for drafting, not for the drafter.
+  if (suiteModes(s).has(DRAFTER_MODE) && !isText(fixed.drafter)) problems.push(`${where}.fixed.drafter: a suite with mode "drafter" names its drafter (mtp, dflash2, dspark, ...)`);
+  const named = typeof s.id === 'string' ? s.id.match(DRAFTER_NAMED) : null;
+  if (named && isText(fixed.drafter) && named.groups.name === fixed.drafter && !s.retired) {
+    problems.push(`${where}.id: name it ${named.groups.kind}-${DRAFTER_MODE}${named.groups.rest}; the drafter is \`fixed.drafter\`, not part of the suite id`);
   }
   let axes = s.axes;
   if (!isStrings(axes) || new Set(axes).size !== axes.length) {
@@ -281,6 +459,7 @@ function checkSuite(s, where, registry, engines, runs, variants, problems, platf
     if (JSON.stringify(keys) !== JSON.stringify([...axes].sort())) problems.push(`${at}.params: keys ${JSON.stringify(keys)} must equal the suite axes ${JSON.stringify([...axes].sort())}`);
     for (const [key, value] of Object.entries(params)) {
       if (parameters[key] && !typed(value, parameters[key].type)) problems.push(`${at}.params.${key}: must be a ${parameters[key].type}`);
+      else if (parameters[key]?.values && !parameters[key].values.includes(value)) problems.push(`${at}.params.${key}: ${JSON.stringify(value)} is not one of ${parameters[key].values.join(', ')}`);
     }
     // One engine may hold a result at the same params on each platform.
     const platform = platformOf(r);
@@ -407,7 +586,9 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
   if (!acceptedMajors().includes(major)) {
     throw new BenchmarkError(file, [`schema is ${JSON.stringify(input.schema)}; this site renders gufo-benchmarks/${acceptedMajors().join(' and /')}`]);
   }
-  // Bring an accepted previous major up to the current one.
+  // Bring an accepted previous major up to the current one. Unlike core.py's
+  // repository check, which asks Gufo's own files to be rewritten, the site
+  // reads every file the way core.py's readers do: through `upgrade`.
   let doc = input;
   for (let m = major; m < CURRENT_MAJOR; m += 1) doc = MIGRATIONS[m](doc);
 
@@ -424,6 +605,13 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
   for (const field of ['short', 'format']) if (field in model && !isText(model[field])) problems.push(`model.${field}: must be a non-empty string`);
   if ('notes' in model && !isStrings(model.notes)) problems.push('model.notes: must be a list of Markdown strings');
   if ('platform' in model && !isText(model.platform)) problems.push('model.platform: must be a non-empty platform name');
+  if ('highlights' in model) problems.push('model.highlights: removed in gufo-benchmarks/2; highlights derive from the category profile (`highlights` in benchmark-metrics.json)');
+  if ('max_context' in model && !(Number.isInteger(model.max_context) && model.max_context > 0)) problems.push('model.max_context: must be a positive integer (tokens)');
+  if ('drafter' in model && !(typeof model.drafter === 'string' && KEY.test(model.drafter))) problems.push('model.drafter: must be a drafter id, such as dflash2');
+  // A category whose depths fit the context needs it in every file written as the current major
+  // (a previous-major file, an extension's read through `upgrade`, predates the field).
+  const fits = Object.values(own(registry.profiles, model.category)?.suites ?? {}).some((h) => isObject(h) && h.context_fit);
+  if (major === CURRENT_MAJOR && fits && !('max_context' in model)) problems.push("model.max_context: required for this category (the model's native context, tokens)");
   if (typeof model.id !== 'string' || !MODEL_ID.test(model.id)) problems.push("model.id: required, lower-case letters, digits, '.', '_' and '-'");
   else if (id !== undefined && model.id !== id) problems.push(`model.id: ${JSON.stringify(model.id)} must equal its directory ${JSON.stringify(id)}`);
   if (!registry.profiles[model.category]) problems.push(`model.category: unknown profile ${JSON.stringify(model.category)}`);
@@ -439,6 +627,9 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
     if (!isText(v.label)) problems.push(`model.variants.${key}.label: required non-empty string`);
     if ('description' in v && typeof v.description !== 'string') problems.push(`model.variants.${key}.description: must be a string`);
     variants[key] = pick(v, ['label', 'description']);
+  }
+  if ('default_variant' in model && !(typeof model.default_variant === 'string' && Object.hasOwn(variants, model.default_variant))) {
+    problems.push(`model.default_variant: ${JSON.stringify(model.default_variant)} is not one of model.variants`);
   }
 
   // Hosts: the scalar fingerprint fields are copied; the site summarizes the ones it knows.
@@ -504,29 +695,7 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
     else if (seen.has(s.id)) problems.push(`${where}: duplicate suite id`);
     seen.add(s.id);
     const checked = checkSuite(s, where, registry, engines, runs, variants, problems, (r) => resultPlatform(doc, r));
-    suites.push({ id: s.id, title: s.title, ...pick(s, ['description', 'variant']), ...checked, ...pick(s, ['compare']) });
-  }
-
-  // Highlights point at one result, of `engine` when given.
-  const highlights = [];
-  if (model.highlights !== undefined && !Array.isArray(model.highlights)) problems.push('model.highlights: must be a list');
-  for (const [i, h] of (Array.isArray(model.highlights) ? model.highlights : []).entries()) {
-    const where = `model.highlights[${i}]`;
-    if (!isObject(h) || !isText(h.label)) { problems.push(`${where}: needs suite, params, metric and label`); continue; }
-    const suite = suites.find((s) => s.id === h.suite);
-    if (!suite) { problems.push(`${where}.suite: unknown suite ${JSON.stringify(h.suite)}`); continue; }
-    if (!suite.metrics.includes(h.metric)) problems.push(`${where}.metric: ${JSON.stringify(h.metric)} is not a metric of ${JSON.stringify(suite.id)}`);
-    if ('platform' in h && !isText(h.platform)) { problems.push(`${where}.platform: must be a non-empty platform name`); continue; }
-    // A highlight shows one platform: its own, else the model's default.
-    const platform = h.platform ?? defaultPlatform(doc);
-    // Like core.py, a null engine matches any result; a non-list `results` was reported above.
-    const raw = doc.suites.find((s) => s?.id === h.suite);
-    const rawResults = Array.isArray(raw.results) ? raw.results : [];
-    if (!isObject(h.params) || !rawResults.some((r) => isObject(r?.params) && same(r.params, h.params) && (h.engine == null || r.engine === h.engine) && resultPlatform(doc, r) === platform)) {
-      problems.push(`${where}.params: no result of ${JSON.stringify(suite.id)} has params ${JSON.stringify(h.params)} on ${platform}`);
-      continue;
-    }
-    highlights.push({ suite: h.suite, params: h.params, metric: h.metric, label: h.label, ...pick(h, ['engine']), platform });
+    suites.push({ id: s.id, title: s.title, ...pick(s, ['description', 'variant']), ...checked, ...pick(s, ['compare']), ...(isObject(s.retired) ? { retired: pick(s.retired, ['reason']) } : {}) });
   }
 
   // Every run and host is referenced, as Gufo's prune() leaves them.
@@ -534,10 +703,14 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
   for (const key of Object.keys(runs)) if (!referenced.has(key)) problems.push(`runs.${key}: no result references it`);
   const usedHosts = new Set(Object.values(runs).map((r) => r.host));
   for (const key of Object.keys(isObject(doc.hosts) ? doc.hosts : {})) if (!usedHosts.has(key)) problems.push(`hosts.${key}: no run references it`);
+  problems.push(...drafterFamilyProblems(doc));
 
-  if (registry.profiles[model.category]) {
+  if (own(registry.profiles, model.category)) {
+    const drafterSuites = registry.profiles[model.category].drafter ?? [];
     for (const [required, matches] of Object.entries(requiredSuites(doc, registry))) {
-      if (!matches.length) problems.push(`suites: profile ${JSON.stringify(model.category)} requires suite ${JSON.stringify(required)}`);
+      if (!matches.length && drafterSuites.includes(required)) {
+        problems.push(`suites: the model serves drafter ${JSON.stringify(model.drafter)} (model.drafter), so profile ${JSON.stringify(model.category)} requires suite ${JSON.stringify(required)} (TODO results until measured)`);
+      } else if (!matches.length) problems.push(`suites: profile ${JSON.stringify(model.category)} requires suite ${JSON.stringify(required)}`);
       for (const m of matches) if (!(Array.isArray(m.results) && m.results.some((r) => r?.status === 'measured'))) warnings.push(`${file}: required suite ${m.id} has no measured result yet`);
     }
   }
@@ -558,7 +731,8 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
         ...(isStrings(model.notes) && model.notes.length ? { notes: model.notes } : {}),
         // The code paths the model runs on, which link core extensions to their panel.
         ...(!extension && Array.isArray(model.sources) && model.sources.length ? { sources: model.sources } : {}),
-        highlights,
+        // What the category's canonical cells, drafter suites and highlights depend on.
+        ...pick(model, ['max_context', 'drafter', 'default_variant']),
       },
       hosts,
       engines,
@@ -574,6 +748,10 @@ export function registryFor(doc, registry) {
   const metrics = new Set(doc.suites.flatMap((s) => s.metrics));
   const parameters = new Set(doc.suites.flatMap((s) => [...s.axes, ...Object.keys(s.fixed)]));
   const only = (all, keep) => Object.fromEntries(Object.entries(all).filter(([k]) => keep.has(k)));
+  // The profile's canonical suites and highlights name parameters of their own.
+  const profile = own(registry.profiles, doc.model.category);
+  for (const hint of Object.values(profile?.suites ?? {})) for (const p of [...(hint.axes ?? []), ...Object.keys(hint.fixed ?? {})]) parameters.add(p);
+  for (const hint of Object.values(profile?.suites ?? {})) for (const m of hint.metrics ?? []) metrics.add(m);
   return {
     metrics: only(registry.metrics, metrics),
     parameters: only(registry.parameters, parameters),

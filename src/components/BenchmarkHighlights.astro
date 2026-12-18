@@ -1,0 +1,92 @@
+---
+// A model's headline cards, as its category profile derives them: one value, or
+// a curve over the canonical cells of an axis (prefill and decode over depth)
+// drawn as a sparkline with its first value as the headline. Every model of a
+// category shows the same cards; cells without a result read "not measured
+// yet" and mark the baseline with a short dotted tick, never a zero value. `compact` fits
+// an extension's details sheet.
+import ChartTip from './ChartTip.astro';
+import type { BenchHighlight } from '../data/benchmarks';
+
+interface Props {
+  highlights: BenchHighlight[];
+  label: string;
+  compact?: boolean;
+}
+
+const { highlights, label, compact = false } = Astro.props;
+
+// The sparkline's own coordinates; the SVG scales to the card's width.
+const W = 160;
+const H = 40;
+const pad = 4;
+const spark = (h: BenchHighlight) => {
+  const points = h.curve!.points;
+  const max = Math.max(0, ...points.flatMap((p) => (p.value === null ? [] : [p.value])));
+  const x = (i: number) => (points.length === 1 ? W / 2 : pad + ((W - 2 * pad) * i) / (points.length - 1));
+  // From zero, so a flat curve reads as flat and cards compare by shape.
+  const y = (v: number) => H - pad - (max > 0 ? ((H - 2 * pad) * v) / max : 0);
+  // A gap in the measurements breaks the line.
+  const d = points.map((p, i) => (p.value === null ? '' : `${points[i - 1]?.value == null ? 'M' : 'L'}${x(i).toFixed(1)} ${y(p.value).toFixed(1)}`)).join('');
+  return { points, x, y, d, base: H - pad };
+};
+---
+
+{highlights.length > 0 && (
+  <ul class:list={['bench-highlights grid gap-3', compact ? 'grid-cols-2 gap-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4']} aria-label={label}>
+    {highlights.map((h) => (
+      <li class:list={['rounded-md border border-line bg-ivory flex flex-col', compact ? 'px-2.5 py-2 gap-0.5' : 'px-4 py-3 gap-1']}>
+        <p class:list={['text-ink-3', compact ? 'text-[10px]' : 'text-[11px]']}>{h.label}</p>
+        <p class:list={['font-mono', h.pending ? 'text-ink-4' : 'font-semibold text-ink whitespace-nowrap', compact ? (h.pending ? 'text-xs' : 'text-sm') : h.pending ? 'text-sm py-1' : 'text-xl']}>
+          {h.value}
+        </p>
+        {h.at && <p class:list={['-mt-0.5 text-ink-4 whitespace-nowrap', compact ? 'text-[10px]' : 'text-[11px]']}>{h.at}</p>}
+        {h.curve && (() => {
+          const s = spark(h);
+          return (
+            <figure class="bench-spark mt-1">
+              <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${h.label} across ${h.curve.axis.toLowerCase()}: ${s.points.map((p) => p.tip).join('; ')}`}>
+                <line x1={0} x2={W} y1={s.base} y2={s.base} class="spark-base" />
+                <path d={s.d} class="spark-line" />
+                {s.points.map((p, i) => p.value === null ? (
+                  <g class="chart-mark" data-tip={p.tip}>
+                    <line x1={s.x(i)} x2={s.x(i)} y1={s.base - 5} y2={s.base} class="spark-todo" />
+                    <rect x={s.x(i) - 6} y={0} width={12} height={H} class="spark-hit" />
+                  </g>
+                ) : (
+                  <g class="chart-mark" data-tip={p.tip}>
+                    <circle cx={s.x(i)} cy={s.y(p.value)} r={2.25} class="spark-dot" />
+                    <rect x={s.x(i) - 6} y={0} width={12} height={H} class="spark-hit" />
+                  </g>
+                ))}
+              </svg>
+              <figcaption class="flex justify-between text-[10px] text-ink-4 font-mono">
+                <span>{s.points[0]?.label}</span>
+                <span>{h.curve.axis.toLowerCase()}</span>
+                <span>{s.points[s.points.length - 1]?.label}</span>
+              </figcaption>
+            </figure>
+          );
+        })()}
+        {h.note && (
+          <p class:list={['text-ink-4 font-mono', compact ? 'text-[10px]' : 'text-[11px]']}>
+            {/* Lines break between parts, never inside "128K: 1,557.18 tok/s". */}
+            {h.note.split(' · ').map((part, i) => <>{i > 0 && ' · '}<span class="whitespace-nowrap">{part}</span></>)}
+          </p>
+        )}
+      </li>
+    ))}
+  </ul>
+)}
+<ChartTip />
+
+<style>
+  .bench-spark svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .spark-base { stroke: var(--color-line-strong); stroke-width: 1; }
+  .spark-line { fill: none; stroke: var(--color-amber); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .spark-dot { fill: var(--color-amber); }
+  .spark-todo { stroke: var(--color-ink-4); stroke-width: 1.5; stroke-dasharray: 1.5 1.5; }
+  .spark-hit { fill: transparent; }
+  .chart-mark:hover .spark-dot { r: 3.5; }
+  .chart-mark:hover .spark-todo { stroke: var(--color-ink-2); }
+</style>
