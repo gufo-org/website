@@ -1,21 +1,28 @@
 ---
 // One benchmark suite: its charts, its table, and the runs and hosts behind it.
 // The benchmarks page shows one at a time; an extension's details sheet stacks
-// them, with `compact` for its narrow column.
+// them, with `compact` for its narrow column. Each view holds one platform's
+// results; the suite's results on other platforms follow, each in its own
+// labelled section with its own tables, charts and gains.
 import Chart from './Chart.astro';
 import { inlineMarkdown, type BenchCell, type BenchView } from '../data/benchmarks';
 
 interface Props {
   view: BenchView;
   compact?: boolean;
+  /** Label this view with its platform: the suite has results on more than one. */
+  labelled?: boolean;
 }
 
-const { view: v, compact = false } = Astro.props;
+const { view: v, compact = false, labelled = v.others.length > 0 } = Astro.props;
 // Cell styles live in the global bench-table rules below, by kind, so a page
 // with a few thousand cells carries one short class per cell.
 const cellClass = (c: BenchCell) => (c.kind === 'value' || c.kind === 'gain' ? undefined : `bt-${c.kind}`);
 ---
 
+{labelled && (
+  <p class="mb-4 text-[11px] text-ink-3"><span class="inline-block rounded bg-paper px-1.5 py-0.5 font-sans font-semibold text-ink-2">{v.platform}</span> Results measured on {v.platform}, compared only with each other.</p>
+)}
 {v.pending ? (
   <div class="border-t border-line py-4 space-y-1.5">
     <h3 class="text-sm font-semibold text-ink">{v.heading}</h3>
@@ -96,6 +103,8 @@ const cellClass = (c: BenchCell) => (c.kind === 'value' || c.kind === 'gain' ? u
           </dd>
         </>
       ))}
+      <dt class="text-ink-4">Platform</dt>
+      <dd class="min-w-0">{v.platform}</dd>
       {v.hosts.map((h, i) => (
         <>
           <dt class="text-ink-4">{i === 0 ? (v.hosts.length === 1 ? 'Host' : 'Hosts') : ''}</dt>
@@ -106,6 +115,11 @@ const cellClass = (c: BenchCell) => (c.kind === 'value' || c.kind === 'gain' ? u
   )}
 </div>
 )}
+{v.others.map((o) => (
+  <section class="mt-8 border-t-2 border-line-strong pt-4" aria-label={`${v.label} on ${o.platform}`}>
+    <Astro.self view={o} compact={compact} labelled />
+  </section>
+))}
 
 <style is:global>
   .bench-table th, .bench-table td { padding: 0.75rem 1rem; white-space: nowrap; }

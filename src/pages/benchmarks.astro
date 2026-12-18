@@ -68,7 +68,7 @@ import { benchmarks, inlineMarkdown } from '../data/benchmarks';
           </div>
           <p class="text-[15px] text-ink-2 leading-relaxed">{m.summary}</p>
           <p class="text-[11px] text-ink-3 font-mono">
-            {[m.category, m.format, m.measured && `measured ${m.measured}`].filter(Boolean).join(' · ')}
+            {[m.category, m.format, m.platforms.join(', '), m.measured && `measured ${m.measured}`].filter(Boolean).join(' · ')}
           </p>
         </div>
 

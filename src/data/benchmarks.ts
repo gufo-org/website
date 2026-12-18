@@ -60,6 +60,8 @@ export interface BenchResult {
   run?: string;
   /** Why a result is unsupported or pending. */
   reason?: string;
+  /** An unsupported cell declared by hand, not found by a run. */
+  declared?: boolean;
   metrics?: Record<string, MetricValue>;
 }
 
@@ -104,10 +106,14 @@ export interface BenchDoc {
     category: string;
     summary: string;
     format?: string;
+    /** The platform shown first, and that results without a run belong to (Strix Halo when absent). */
+    platform?: string;
     variants?: Record<string, { label: string; description?: string }>;
     /** Markdown notes about the whole model. */
     notes?: string[];
-    highlights: { suite: string; params: Record<string, ParamValue>; metric: string; label: string; engine?: string }[];
+    /** Path globs of the code the model runs on (Gufo's own models). */
+    sources?: string[];
+    highlights: { suite: string; params: Record<string, ParamValue>; metric: string; label: string; engine?: string; platform?: string }[];
   };
   hosts: Record<string, Record<string, string | number | boolean>>;
   engines: Record<string, { name: string; role: 'subject' | 'reference'; homepage?: string }>;
@@ -165,9 +171,17 @@ export interface RunView {
   host: string;
 }
 
-/** One selectable benchmark: a table, the charts that visualize it and the runs behind it. */
+/**
+ * One selectable benchmark: a table, the charts that visualize it and the runs
+ * behind it, on one platform. Results on other platforms are never mixed in:
+ * they follow in `others`, one view per platform, each with its own gains.
+ */
 export interface BenchView {
   id: string;
+  /** The hardware platform every result of this view was measured on. */
+  platform: string;
+  /** The same suite on other platforms, after this one. */
+  others: BenchView[];
   label: string;
   kicker: string;
   heading: string;
@@ -197,6 +211,8 @@ export interface BenchModel {
   category: string;
   summary: string;
   format?: string;
+  /** Platforms with results, the default first. */
+  platforms: string[];
   /** Reference engines and builds, e.g. "llama.cpp b11069, 6fcaa16f". */
   reference: string | null;
   /** Reference engine names, for the model tab. */
@@ -322,6 +338,24 @@ interface Context {
   extensionSource?: string;
 }
 
+/** The platform results without a run belong to, and that the page shows first. */
+export const DEFAULT_PLATFORM = 'Strix Halo';
+const defaultPlatform = (doc: BenchDoc) => doc.model.platform ?? DEFAULT_PLATFORM;
+/** The platform a result was measured on: its run's host's, else the model's default. */
+function resultPlatform(doc: BenchDoc, r: BenchResult) {
+  const host = r.run ? doc.hosts[doc.runs[r.run]?.host] : undefined;
+  return typeof host?.platform === 'string' && host.platform ? host.platform : defaultPlatform(doc);
+}
+/** Platforms a suite has results on, the default first; the default alone when it has none. */
+function suitePlatforms(doc: BenchDoc, s: BenchSuite) {
+  const found = new Set(s.results.map((r) => resultPlatform(doc, r)));
+  const others = [...found].filter((p) => p !== defaultPlatform(doc)).sort();
+  return found.has(defaultPlatform(doc)) || !others.length ? [defaultPlatform(doc), ...others] : others;
+}
+/** The suite with only its results on `platform`, so tables and gains never mix platforms. */
+const onPlatform = (doc: BenchDoc, s: BenchSuite, platform: string): BenchSuite => ({ ...s, results: s.results.filter((r) => resultPlatform(doc, r) === platform) });
+const platformSlug = (platform: string) => platform.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+
 const sameParams = (a: Record<string, ParamValue>, b: Record<string, ParamValue>, axes: string[]) => axes.every((x) => a[x] === b[x]);
 const find = (s: BenchSuite, engine: string, params: Record<string, ParamValue>) =>
   s.results.find((r) => r.engine === engine && sameParams(r.params, params, s.axes));
@@ -358,7 +392,15 @@ function gainCell(mine: BenchResult | undefined, theirs: BenchResult | undefined
     : { text, kind: 'gain' };
 }
 
+/** A suite as one view per platform: the default (or first) platform, then the others. */
 function deriveSuite(ctx: Context, s: BenchSuite): BenchView {
+  const [first, ...others] = suitePlatforms(ctx.doc, s).map((p) => derivePlatform(ctx, onPlatform(ctx.doc, s, p), p));
+  // The sidebar describes the suite by its first measured platform.
+  const kicker = [first, ...others].find((v) => !v.pending)?.kicker ?? first.kicker;
+  return { ...first, kicker, others };
+}
+
+function derivePlatform(ctx: Context, s: BenchSuite, platform: string): BenchView {
   const { doc, registry, subject } = ctx;
   const engineIds = Object.keys(doc.engines);
   const name = (e: string) => doc.engines[e]?.name ?? e;
@@ -378,6 +420,8 @@ function deriveSuite(ctx: Context, s: BenchSuite): BenchView {
   const reasons = [...new Map(s.results.filter((r) => r.reason).map((r) => [`${r.engine} ${r.reason}`, { engine: name(r.engine), text: r.reason! }])).values()];
   const base = {
     id: s.id,
+    platform,
+    others: [] as BenchView[],
     label: s.title,
     heading: variant ? `${s.title}, ${variant}` : s.title,
     ...(s.description ? { description: s.description } : {}),
@@ -522,7 +566,7 @@ function deriveSuite(ctx: Context, s: BenchSuite): BenchView {
       const drawn = series.filter((x) => x.data.some((v) => v !== null));
       if (drawn.reduce((n, x) => n + x.data.filter((v) => v !== null).length, 0) < 2) continue;
       charts.push({
-        id: `${doc.model.id}-${s.id}-${m}`,
+        id: `${doc.model.id}-${s.id}${platform === defaultPlatform(doc) ? '' : `-${platformSlug(platform)}`}-${m}`,
         title: line ? `${info.label} across ${rowTitle}` : rowAxes.length ? `${info.label} by ${rowTitle}` : info.label,
         type: line ? 'line' : 'bar',
         labels,
@@ -575,8 +619,11 @@ function formatHighlight(ctx: Context, h: BenchDoc['model']['highlights'][number
     const scale = scaleFor(registry.metrics[metric], suite.display?.units?.[metric]);
     return withUnit(grouped(v / scale.factor, digits), scale.unit);
   };
-  const s = doc.suites.find((x) => x.id === h.suite);
-  if (!s) return null;
+  const suite = doc.suites.find((x) => x.id === h.suite);
+  if (!suite) return null;
+  // A highlight shows one platform, and compares within it.
+  const platform = h.platform ?? defaultPlatform(doc);
+  const s = onPlatform(doc, suite, platform);
   const info = registry.metrics[h.metric];
   const engine = h.engine ?? subject;
   const result = find(s, engine, h.params);
@@ -587,6 +634,7 @@ function formatHighlight(ctx: Context, h: BenchDoc['model']['highlights'][number
   const parts: string[] = [];
   const ref = s.compare && s.compare !== engine ? find(s, s.compare, h.params) : undefined;
   const theirs = numeric(ref, h.metric);
+  if (platform !== defaultPlatform(doc)) parts.push(platform);
   if (h.engine && h.engine !== subject) parts.push(doc.engines[engine]?.name ?? engine);
   if (ref && s.compare && theirs !== null && info) {
     parts.push(`${doc.engines[s.compare].name} ${display(s, h.metric, theirs, ref?.metrics?.[h.metric]?.digits ?? info.digits)}`, gain(mine, theirs, info.better) ?? '');
@@ -623,6 +671,9 @@ export function deriveModel(
   const subjectDates = Object.values(doc.runs).filter((r) => r.engine === subject).map((r) => r.date).sort();
   const latest = subjectDates[subjectDates.length - 1];
   const ref = options.gufoRef && COMMIT.test(options.gufoRef) ? options.gufoRef : 'main';
+  const views = doc.suites.map((s) => deriveSuite(ctx, s));
+  const measuredOn = new Set(views.flatMap((v) => [v, ...v.others]).filter((v) => !v.pending).map((v) => v.platform));
+  const platforms = [...measuredOn].sort((a, b) => Number(b === defaultPlatform(doc)) - Number(a === defaultPlatform(doc)) || a.localeCompare(b));
 
   return {
     id: doc.model.id,
@@ -631,6 +682,7 @@ export function deriveModel(
     category: registry.profiles[doc.model.category]?.label ?? doc.model.category,
     summary: doc.model.summary,
     ...(doc.model.format ? { format: doc.model.format } : {}),
+    platforms: platforms.length ? platforms : [defaultPlatform(doc)],
     reference,
     versus: refEngines.length ? refEngines.map((e) => doc.engines[e].name).join(', ') : null,
     measured: latest ? longDate(latest) : '',
@@ -640,7 +692,7 @@ export function deriveModel(
         ? { docPath: doc.doc, docUrl: `${GUFO_REPO}/blob/${ref}/${doc.doc}` }
         : {}),
     highlights: doc.model.highlights.map((h) => formatHighlight(ctx, h)).filter((h): h is BenchHighlight => h !== null),
-    views: doc.suites.map((s) => deriveSuite(ctx, s)),
+    views,
     notes: doc.model.notes ?? [],
   };
 }
