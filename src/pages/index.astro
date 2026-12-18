@@ -11,12 +11,13 @@ const models = [
   { name: 'Qwen3.8 27B', role: 'Text and images', href: doc('models/qwen3.8-27b') },
   { name: 'Qwen4 35B-A3B', role: 'Text and images', href: doc('models/qwen4-35b-a3b') },
   { name: 'Inkling 2 Mini', role: 'Text and images', href: doc('models/inkling-2-mini') },
-  { name: 'DeepSeek V4.1 Flash', role: 'Text and images', href: docsUrl('development', 'models/deepseek-v4.1-flash') },
+  { name: 'DeepSeek V4.1 Flash', role: 'Text and images', href: doc('models/deepseek-v4.1-flash') },
   { name: 'EmbeddingGemma 2', role: 'Multimodal embeddings', href: doc('models/embeddinggemma-2'), npu: true },
   { name: 'Qwen3-Reranker 0.6B', role: 'Search result reranking', href: doc('models/qwen3-reranker-0.6b') },
   { name: 'Qwen3-ASR 1.7B', role: 'Speech to text', href: doc('models/qwen3-asr'), npu: true },
   { name: 'Qwen3-TTS 1.7B', role: 'Speech and voice cloning', href: doc('models/qwen3-tts'), npu: true },
   { name: 'Qwen-Image-2.1 & Turbo', role: 'Image generation and editing', href: 'https://github.com/gufo-org/gufo/blob/main/docs/models/qwen-image-2.1.md' },
+  { name: 'YuE2 3B', role: 'Song generation', href: doc('models/yue2') },
   { name: 'MiniMax H3', role: 'Video with sound', href: doc('models/minimax-h3') },
 ];
 ---
@@ -31,7 +32,7 @@ const models = [
         Gufo, the <em class="text-forest">Open Source</em> Strix Halo AI Engine
       </h1>
       <p class="mt-5 max-w-2xl text-lg sm:text-xl text-ink-2 leading-relaxed">
-        Run text, vision and audio models locally, with extensions.
+        Run text, vision and audio models locally, with extensions and <a href="https://huggingface.co/loom-fun" target="_blank" rel="noopener noreferrer" class="text-forest underline decoration-forest/40 hover:decoration-forest">Loom</a>.
       </p>
       <div class="mt-7 flex flex-wrap items-center gap-3">
         <a href={doc('')} class="inline-flex items-center h-12 px-6 rounded-full bg-forest text-ivory text-sm font-semibold hover:bg-forest-dark transition-colors">Get started <span class="ml-3" aria-hidden="true">→</span></a>
@@ -90,7 +91,7 @@ const models = [
     <section class="border-t border-line bg-forest text-ivory">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14 grid md:grid-cols-2 gap-8 md:gap-16">
         <div><p class="font-mono text-xs text-ivory/70 mb-4">03 / COMMUNITY</p><h2 class="text-3xl sm:text-4xl">Open Source.</h2></div>
-        <div class="text-ivory/85 leading-relaxed"><p>Gufo is open source and contributions are welcome. The community also maintains Gufo RDMA, a fork for linking two Strix Halo systems.</p><a href="https://github.com/neuhaus/gufo" target="_blank" rel="noopener noreferrer" class="inline-block mt-6 text-sm font-semibold text-ivory underline decoration-ivory/50 hover:decoration-ivory">Explore Gufo RDMA ↗</a></div>
+        <div class="text-ivory/85 leading-relaxed"><p>Gufo is open source and contributions are welcome.</p><a href="https://github.com/gufo-org/gufo" target="_blank" rel="noopener noreferrer" class="inline-block mt-6 text-sm font-semibold text-ivory underline decoration-ivory/50 hover:decoration-ivory">Explore Gufo on GitHub ↗</a></div>
       </div>
     </section>
   </main>
