@@ -1,7 +1,7 @@
 {
   "gufo": {
     "repository": "gufo-org/gufo",
-    "ref": "04e41f8a19711afbdd72d73dd238cd007fe07e8c",
+    "ref": "3d8c00cc0516759e852f24f6e348c86103879b64",
     "date": "2026-12-18"
   },
   "schema": "gufo-benchmarks/1",
@@ -6217,6 +6217,12 @@
           "rocmVersion": "7.2.3",
           "schemaVersion": "1.0.0",
           "platform": "Strix Halo"
+        },
+        "gfx1150-radeon-890m": {
+          "gpuArchitecture": "gfx1150",
+          "gpuName": "Radeon 890M",
+          "cpuModel": "Ryzen AI 9 HX 470",
+          "platform": "Strix Point"
         }
       },
       "engines": {
@@ -6472,6 +6478,18 @@
           "version": "b11069-68d9053a",
           "date": "2026-09-23",
           "host": "46337fb568b92fb76472ec90a0af584eb7d7ae401f9878d8d18b09762e7c4caa"
+        },
+        "gufo-2026-12-10-pr682": {
+          "engine": "gufo",
+          "version": "PR #682 (gfx1150 support)",
+          "date": "2026-12-10",
+          "host": "gfx1150-radeon-890m"
+        },
+        "llama.cpp-2026-12-10-b11069": {
+          "engine": "llama.cpp",
+          "version": "b11069",
+          "date": "2026-12-10",
+          "host": "gfx1150-radeon-890m"
         }
       },
       "suites": [
@@ -9626,6 +9644,91 @@
                   "value": 52183852646.4
                 }
               }
+            }
+          ],
+          "compare": "llama.cpp"
+        },
+        {
+          "id": "direct-q4",
+          "title": "Single user at depth 0, direct benchmark",
+          "description": "Direct (not HTTP) pp2048 and tg128 at depth 0 with `-r 1`; the reference is llama.cpp `llama-bench`. Measured on Strix Point only.",
+          "variant": "q4",
+          "fixed": {
+            "prompt_tokens": 2048,
+            "output_tokens": 128,
+            "concurrency": 1,
+            "depth": 0
+          },
+          "axes": [
+            "mode"
+          ],
+          "metrics": [
+            "prefill_tok_s",
+            "decode_tok_s"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "mode": "ar"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-10-pr682",
+              "metrics": {
+                "prefill_tok_s": {
+                  "value": 143.17,
+                  "sd": 0.32
+                },
+                "decode_tok_s": {
+                  "value": 4.41,
+                  "sd": 0.08
+                }
+              }
+            },
+            {
+              "engine": "llama.cpp",
+              "params": {
+                "mode": "ar"
+              },
+              "status": "measured",
+              "run": "llama.cpp-2026-12-10-b11069",
+              "metrics": {
+                "prefill_tok_s": {
+                  "value": 106.7,
+                  "sd": 1.19
+                },
+                "decode_tok_s": {
+                  "value": 3.93,
+                  "sd": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "mode": "dflash2"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-10-pr682",
+              "metrics": {
+                "prefill_tok_s": {
+                  "value": 133.11,
+                  "sd": 0.17
+                },
+                "decode_tok_s": {
+                  "value": 8.23,
+                  "sd": 0.04
+                }
+              }
+            },
+            {
+              "engine": "llama.cpp",
+              "params": {
+                "mode": "dflash2"
+              },
+              "status": "unsupported",
+              "run": "llama.cpp-2026-12-10-b11069",
+              "reason": "llama-bench has no speculative mode."
             }
           ],
           "compare": "llama.cpp"
