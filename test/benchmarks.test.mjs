@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { checkSchemaFile, parseJson, readRegistry, validateBenchmarks } from '../scripts/lib/benchmarks.mjs';
+import { checkSchemaFile, parseJson, platformFor, readRegistry, validateBenchmarks } from '../scripts/lib/benchmarks.mjs';
 
 const root = path.dirname(path.dirname(new URL(import.meta.url).pathname));
 const fixtures = path.join(root, 'test/fixtures');
@@ -269,6 +269,13 @@ test('platforms follow core.py: hosts name theirs, and a comparison stays within
   cross.model.platform = 'Gorgon Halo';
   const found = problems(cross).join('\n');
   assert.match(found, /the subject ran on Gorgon Halo and "audio\.cpp" on Strix Halo; compare within one platform/);
+});
+
+test('Strix Point covers the Ryzen AI 300 and 400 series', () => {
+  for (const cpuModel of ['AMD Ryzen AI 9 HX 370 w/ Radeon 890M', 'AMD Ryzen AI 9 365 w/ Radeon 880M', 'AMD Ryzen AI 9 HX 470 w/ Radeon 890M', 'AMD Ryzen AI 9 465']) {
+    assert.equal(platformFor({ cpuModel }), 'Strix Point', cpuModel);
+  }
+  assert.equal(platformFor({ cpuModel: 'AMD Ryzen AI 7 350' }), null);
 });
 
 test('a declared unsupported cell carries no run', () => {

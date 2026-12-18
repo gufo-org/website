@@ -41,7 +41,7 @@ export const DEFAULT_PLATFORM = 'Strix Halo';
 const PLATFORM_RULES = [
   ['cpuModel', /\bRyzen AI Max\+? (?:PRO )?3\d\d\b/i, 'Strix Halo'],
   ['cpuModel', /\bRyzen AI Max\+? (?:PRO )?4\d\d\b/i, 'Gorgon Halo'],
-  ['cpuModel', /\bRyzen AI 9 (?:HX )?3[67]\d\b/i, 'Strix Point'],
+  ['cpuModel', /\bRyzen AI 9 (?:HX )?[34][67]\d\b/i, 'Strix Point'],
   ['gpuName', /\bRadeon 80[56]0S\b/i, 'Strix Halo'],
   ['gpuName', /\bRadeon 8065S\b/i, 'Gorgon Halo'],
   ['gpuName', /\bRadeon 8[89]0M\b/i, 'Strix Point'],
