@@ -86,7 +86,7 @@ const cellClass = (c: BenchCell) => (c.kind === 'value' || c.kind === 'gain' ? u
       {v.runs.map((r) => (
         <>
           <dt class="text-ink-4">{r.engine}</dt>
-          <dd class="min-w-0 font-mono">
+          <dd class="min-w-0 font-mono break-all">
             {r.url ? (
               <a href={r.url} target="_blank" rel="noopener noreferrer" class="text-ink-2 hover:text-ink hover:underline">{r.version}</a>
             ) : (
