@@ -7,6 +7,7 @@ import { registerHooks } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
 import { readRegistry, registryFor, validateBenchmarks } from '../scripts/lib/benchmarks.mjs';
+import { caseDocument, highlightRecord, materialize } from '../scripts/lib/core-parity.mjs';
 
 registerHooks({
   load(url, context, next) {
@@ -94,7 +95,9 @@ test('LLM cards draw the depth curves, with unmeasured depths as gaps', () => {
   assert.ok(decode.curve && !decode.pending);
   assert.equal(users.curve, undefined);
   assert.match(users.note, /llama\.cpp .* \+\d/);
-  assert.match(drafter.note, /^mtp · mixed/);
+  // It serves DFlash2, not yet measured; its MTP suites are outside the comparison.
+  assert.match(drafter.note, /^dflash2 · mixed · 8 of 8 not measured yet$/);
+  assert.ok(drafter.pending);
 
   // Inkling serves DFlash2, measured nowhere yet; its DSpark suites are history.
   const inkling = models['inkling-2-mini'].model;
@@ -132,4 +135,15 @@ test('extension results get the same cards from the registry part they carry', (
   const model = deriveModel(valid, carried);
   assert.deepEqual(model.highlights.map((h) => h.label), registry.profiles.tts.highlights.map((h) => h.label));
   assert.deepEqual(model.highlights, deriveModel(valid, registry).highlights);
+});
+
+test('highlights of the parity cases match core.py', () => {
+  // Recorded from core.py by scripts/check-core-parity.mjs.
+  const expected = json('core-parity.expected.json').caseHighlights;
+  const cases = materialize(fixtures).filter((c) => c.highlights);
+  assert.deepEqual(cases.map((c) => c.key).sort(), Object.keys(expected).sort());
+  for (const c of cases) {
+    const mine = JSON.parse(JSON.stringify(profileHighlights(caseDocument(c), readRegistry(c.registry)).map(highlightRecord)));
+    assert.deepEqual(mine, expected[c.key], c.key);
+  }
 });

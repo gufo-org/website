@@ -10,7 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
 import { checkSchemaFile, parseJson, platformFor, readRegistry, upgradeFromV1, validateBenchmarks } from '../scripts/lib/benchmarks.mjs';
-import { materialize, siteVerdict } from '../scripts/lib/core-parity.mjs';
+import { isV1, materialize, siteVerdict, upgradeRecord } from '../scripts/lib/core-parity.mjs';
 
 const root = path.dirname(path.dirname(new URL(import.meta.url).pathname));
 const fixtures = path.join(root, 'test/fixtures');
@@ -77,8 +77,11 @@ test('the site agrees with core.py on the parity corpus', () => {
   for (const c of cases) assert.equal(siteVerdict(c).valid, expected.verdicts[c.key], c.key);
   for (const [id, suites] of Object.entries(expected.upgrades)) {
     const mine = upgradeFromV1(json(`gufo-v1/docs/internal/models/${id}/benchmarks.json`));
-    assert.deepEqual(mine.suites.map((s) => ({ id: s.id, fixed: s.fixed, ...(s.retired ? { retired: s.retired } : {}) })), suites, id);
+    assert.deepEqual(upgradeRecord(mine), suites, id);
   }
+  const upgraded = cases.filter((c) => isV1(c) && c.mutated);
+  assert.deepEqual(upgraded.map((c) => c.key).sort(), Object.keys(expected.caseUpgrades).sort());
+  for (const c of upgraded) assert.deepEqual(JSON.parse(JSON.stringify(upgradeRecord(upgradeFromV1(c.doc)))), expected.caseUpgrades[c.key], c.key);
 });
 
 test('a /1 file reads as /2: drafter suites renamed, retired or upgraded, highlights dropped', () => {

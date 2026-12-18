@@ -26,11 +26,16 @@ const REGISTRY_MAJOR = 1;
 // /2 makes models of one category comparable cell for cell: highlights derive
 // from the category profile (no `model.highlights`), a speculative suite is
 // `single-drafter`/`multi-drafter` whatever its drafter (`fixed.drafter` names
-// it; `mode` is `ar` or `drafter`), and suites are named for what they measure
-// (`devices`, not `npu`). Values, runs and results stay as they are.
+// it; `mode` is `ar` or `drafter`) for the drafter the model serves, and
+// `<kind>-drafter-<drafter>` for another one, and suites are named for what
+// they measure (`devices`, not `npu`). Values, runs and results stay as they are.
 
 const DRAFTER_MODE = 'drafter';
 const DRAFTER_NAMED = /^(?<kind>single|multi)-(?<name>[A-Za-z0-9]+)(?<rest>(?:-[A-Za-z0-9._+-]+)?)$/;
+// The drafter suite family: `single-drafter`/`multi-drafter`, then `-<variant>`, `-tp2`, ... The
+// canonical suites hold the drafter the model serves (`model.drafter`); another drafter the model
+// also supports is `<kind>-drafter-<drafter>[-<rest>]`, outside the comparison and the highlights.
+const DRAFTER_FAMILY = /^(?<kind>single|multi)-drafter(?<rest>(?:-[A-Za-z0-9._+-]+)?)$/;
 // Drafters a model no longer runs: their /1 suites keep their id, retired, as history.
 const RETIRED_DRAFTERS = {
   'inkling-2-mini': {
@@ -80,13 +85,65 @@ const MIGRATION_PARAMETERS = {
   drafter: { label: 'Drafter', type: 'string', description: 'The speculative drafter a drafter suite measures, such as mtp, dflash2 or dspark.' },
 };
 
-/** A gufo-benchmarks/1 document as /2 (a copy), as core.py's `upgrade`. */
-export function upgradeFromV1(input) {
+/** The drafter the model serves (`model.drafter`), or null. */
+const modelDrafter = (doc) => (isObject(doc.model) && isText(doc.model.drafter) ? doc.model.drafter : null);
+
+/** Live suites of the drafter family that name their drafter, with their id match, as core.py's `_family_suites`. */
+function familySuites(doc) {
+  const found = [];
+  for (const suite of Array.isArray(doc.suites) ? doc.suites : []) {
+    if (!isObject(suite) || suite.retired || !isObject(suite.fixed)) continue;
+    const match = typeof suite.id === 'string' ? suite.id.match(DRAFTER_FAMILY) : null;
+    if (match && isText(suite.fixed.drafter)) found.push([suite, match.groups]);
+  }
+  return found;
+}
+
+/** Whether a drafter-family id's `rest` starts with the drafter (`-mtp`, `-mtp-q8`). */
+const namedFor = (rest, drafter) => rest === `-${drafter}` || rest.startsWith(`-${drafter}-`);
+
+/**
+ * core.py's `split_drafters`: drafter-family suites of a drafter other than
+ * `served` become `<kind>-drafter-<drafter>[-rest]`, in place. Without a
+ * served drafter, a file that measures one drafter keeps it canonical.
+ */
+function splitDrafters(doc, served) {
+  const family = familySuites(doc);
+  if (served === null) {
+    const measured = new Set(family.map(([s]) => s.fixed.drafter));
+    served = measured.size === 1 ? [...measured][0] : null;
+  }
+  for (const [suite, match] of family) {
+    const drafter = suite.fixed.drafter;
+    if (drafter !== served && !namedFor(match.rest, drafter)) suite.id = `${match.kind}-${DRAFTER_MODE}-${drafter}${match.rest}`;
+  }
+}
+
+/** The canonical drafter suites hold `model.drafter`; another drafter's are `<kind>-drafter-<drafter>...` (core.py's `_validate_drafter_family`). */
+function drafterFamilyProblems(doc) {
+  const served = modelDrafter(doc);
+  if (!served) return [];
+  const problems = [];
+  for (const [suite, { kind, rest }] of familySuites(doc)) {
+    const drafter = suite.fixed.drafter;
+    if (drafter !== served && !namedFor(rest, drafter)) {
+      problems.push(`suites[${suite.id}]: measures drafter ${JSON.stringify(drafter)}, but the model serves ${JSON.stringify(served)} (model.drafter), and the canonical drafter suites hold the served drafter only; name it ${kind}-${DRAFTER_MODE}-${drafter}${rest}`);
+    } else if (drafter === served && namedFor(rest, drafter)) {
+      problems.push(`suites[${suite.id}]: the served drafter's results go in ${kind}-${DRAFTER_MODE}${rest.slice(drafter.length + 1)}, the canonical suite`);
+    }
+  }
+  return problems;
+}
+
+/** A gufo-benchmarks/1 document as /2 (a copy), as core.py's `upgrade`; `drafter` is the served drafter, else `model.drafter`. */
+export function upgradeFromV1(input, drafter = null) {
   const doc = copy(input);
   doc.schema = 'gufo-benchmarks/2';
   const model = doc.model;
   if (isObject(model)) delete model.highlights;
-  for (const suite of Array.isArray(doc.suites) ? doc.suites : []) if (isObject(suite)) upgradeSuite(suite, isObject(model) ? model.id : undefined);
+  const modelId = isObject(model) && typeof model.id === 'string' ? model.id : undefined;
+  for (const suite of Array.isArray(doc.suites) ? doc.suites : []) if (isObject(suite)) upgradeSuite(suite, modelId);
+  splitDrafters(doc, drafter ?? modelDrafter(doc));
   return doc;
 }
 
@@ -551,9 +608,10 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
   if ('highlights' in model) problems.push('model.highlights: removed in gufo-benchmarks/2; highlights derive from the category profile (`highlights` in benchmark-metrics.json)');
   if ('max_context' in model && !(Number.isInteger(model.max_context) && model.max_context > 0)) problems.push('model.max_context: must be a positive integer (tokens)');
   if ('drafter' in model && !(typeof model.drafter === 'string' && KEY.test(model.drafter))) problems.push('model.drafter: must be a drafter id, such as dflash2');
-  // A category whose depths fit the context needs it, in files already written as the current major.
+  // A category whose depths fit the context needs it in every file written as the current major
+  // (a previous-major file, an extension's read through `upgrade`, predates the field).
   const fits = Object.values(own(registry.profiles, model.category)?.suites ?? {}).some((h) => isObject(h) && h.context_fit);
-  if (!extension && major === CURRENT_MAJOR && fits && !('max_context' in model)) problems.push("model.max_context: required for this category (the model's native context, tokens)");
+  if (major === CURRENT_MAJOR && fits && !('max_context' in model)) problems.push("model.max_context: required for this category (the model's native context, tokens)");
   if (typeof model.id !== 'string' || !MODEL_ID.test(model.id)) problems.push("model.id: required, lower-case letters, digits, '.', '_' and '-'");
   else if (id !== undefined && model.id !== id) problems.push(`model.id: ${JSON.stringify(model.id)} must equal its directory ${JSON.stringify(id)}`);
   if (!registry.profiles[model.category]) problems.push(`model.category: unknown profile ${JSON.stringify(model.category)}`);
@@ -569,6 +627,9 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
     if (!isText(v.label)) problems.push(`model.variants.${key}.label: required non-empty string`);
     if ('description' in v && typeof v.description !== 'string') problems.push(`model.variants.${key}.description: must be a string`);
     variants[key] = pick(v, ['label', 'description']);
+  }
+  if ('default_variant' in model && !(typeof model.default_variant === 'string' && Object.hasOwn(variants, model.default_variant))) {
+    problems.push(`model.default_variant: ${JSON.stringify(model.default_variant)} is not one of model.variants`);
   }
 
   // Hosts: the scalar fingerprint fields are copied; the site summarizes the ones it knows.
@@ -642,6 +703,7 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
   for (const key of Object.keys(runs)) if (!referenced.has(key)) problems.push(`runs.${key}: no result references it`);
   const usedHosts = new Set(Object.values(runs).map((r) => r.host));
   for (const key of Object.keys(isObject(doc.hosts) ? doc.hosts : {})) if (!usedHosts.has(key)) problems.push(`hosts.${key}: no run references it`);
+  problems.push(...drafterFamilyProblems(doc));
 
   if (own(registry.profiles, model.category)) {
     const drafterSuites = registry.profiles[model.category].drafter ?? [];
@@ -669,8 +731,8 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
         ...(isStrings(model.notes) && model.notes.length ? { notes: model.notes } : {}),
         // The code paths the model runs on, which link core extensions to their panel.
         ...(!extension && Array.isArray(model.sources) && model.sources.length ? { sources: model.sources } : {}),
-        // What the category's canonical cells and drafter suites depend on.
-        ...pick(model, ['max_context', 'drafter']),
+        // What the category's canonical cells, drafter suites and highlights depend on.
+        ...pick(model, ['max_context', 'drafter', 'default_variant']),
       },
       hosts,
       engines,

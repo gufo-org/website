@@ -1,5 +1,5 @@
 {
- "gufo": "d300223d0e24a9bbc2bcc551fd405ff9e9c2ccde",
+ "gufo": "811ce1b3209da35871feba2470ae0d685866e823",
  "verdicts": {
   "every /2 fixture :: gufo/deepseek-v4.1-flash": true,
   "every /2 fixture :: gufo/embeddinggemma-2": true,
@@ -32,7 +32,7 @@
   "/1 drops model.highlights, even dangling ones :: gufo-v1/qwen3.8-flash-next": true,
   "an unknown major :: gufo/qwen3.8-flash-next": false,
   "in-tree /2 LLM without max_context :: gufo/qwen3.8-flash-next": false,
-  "extension /2 LLM without max_context :: gufo/qwen3.8-flash-next": true,
+  "extension /2 LLM without max_context :: gufo/qwen3.8-flash-next": false,
   "max_context zero :: gufo/qwen3.8-flash-next": false,
   "max_context boolean :: gufo/qwen3.8-flash-next": false,
   "max_context string :: gufo/qwen3.8-flash-next": false,
@@ -41,6 +41,12 @@
   "drafter id with a newline :: gufo/qwen3.8-flash-next": false,
   "a served drafter requires its suites :: gufo/qwen3.8-flash-next": false,
   "drafter suites kept without model.drafter :: gufo/qwen3.8-flash-next": true,
+  "a canonical suite holding another drafter :: gufo/qwen3.8-flash-next": false,
+  "a single-drafter-dflash2 suite while serving dflash2 :: gufo/qwen3.8-flash-next": false,
+  "highlights with an unserved canonical drafter :: gufo/qwen3.8-flash-next": false,
+  "an unknown default_variant :: gufo/qwen4-35b-a3b": false,
+  "highlights where the default variant's suite is missing :: gufo/qwen4-35b-a3b": true,
+  "highlights of a required suite the model lacks :: gufo/qwen4-35b-a3b": false,
   "drafter mode without fixed.drafter :: gufo/qwen3.8-flash-next": false,
   "suite named after its drafter :: gufo/qwen3.8-flash-next": false,
   "suite named after another drafter :: gufo/qwen3.8-flash-next": true,
@@ -55,6 +61,9 @@
   "mode outside its values, fixed :: gufo/qwen3.8-flash-next": false,
   "/1 mode values are upgraded :: gufo-v1/qwen3.8-flash-next": true,
   "/1 suite with two drafters is left alone and rejected :: gufo-v1/qwen3.8-flash-next": false,
+  "/1 file with two drafters: neither keeps the canonical ids :: gufo-v1/qwen3.8-flash-next": true,
+  "/1 file with two drafters, one served :: gufo-v1/qwen3.8-flash-next": true,
+  "/1 extension without max_context :: gufo-v1/qwen3.8-27b": true,
   "/1 npu suite becomes devices :: gufo-v1/qwen3-asr": true,
   "/1 retired drafter of Inkling :: gufo-v1/inkling-2-mini": true,
   "/1 in-tree without max_context still reads :: gufo-v1/qwen3.8-27b": true,
@@ -699,7 +708,7 @@
      },
      {
       "params": {
-       "depth": 1044480
+       "depth": 1040384
       },
       "value": null
      }
@@ -769,7 +778,7 @@
      },
      {
       "params": {
-       "depth": 1044480
+       "depth": 1040384
       },
       "value": null
      }
@@ -868,7 +877,7 @@
      {
       "params": {
        "workload": "mixed",
-       "depth": 1044480
+       "depth": 1040384
       },
       "value": null
      }
@@ -984,7 +993,7 @@
      },
      {
       "params": {
-       "depth": 1044480
+       "depth": 1040384
       },
       "value": null
      }
@@ -1054,7 +1063,7 @@
      },
      {
       "params": {
-       "depth": 1044480
+       "depth": 1040384
       },
       "value": null
      }
@@ -1153,7 +1162,7 @@
      {
       "params": {
        "workload": "mixed",
-       "depth": 1044480
+       "depth": 1040384
       },
       "value": null
      }
@@ -1777,49 +1786,49 @@
        "workload": "mixed",
        "depth": 0
       },
-      "value": 35.79
+      "value": null
      },
      {
       "params": {
        "workload": "mixed",
        "depth": 4096
       },
-      "value": 37.64
+      "value": null
      },
      {
       "params": {
        "workload": "mixed",
        "depth": 8192
       },
-      "value": 36.91
+      "value": null
      },
      {
       "params": {
        "workload": "mixed",
        "depth": 16384
       },
-      "value": 40.54
+      "value": null
      },
      {
       "params": {
        "workload": "mixed",
        "depth": 32768
       },
-      "value": 39.97
+      "value": null
      },
      {
       "params": {
        "workload": "mixed",
        "depth": 65536
       },
-      "value": 39.23
+      "value": null
      },
      {
       "params": {
        "workload": "mixed",
        "depth": 131072
       },
-      "value": 39.87
+      "value": null
      },
      {
       "params": {
@@ -1896,7 +1905,7 @@
      },
      {
       "params": {
-       "depth": 1044480
+       "depth": 1040384
       },
       "value": null
      }
@@ -1966,7 +1975,7 @@
      },
      {
       "params": {
-       "depth": 1044480
+       "depth": 1040384
       },
       "value": null
      }
@@ -1974,6 +1983,1205 @@
    },
    {
     "suite": "multi-ar-q4",
+    "metric": "aggregate_decode_tok_s",
+    "label": "Decode, 8 users",
+    "params": {
+     "concurrency": 8
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 8
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "single-drafter-q4",
+    "metric": "decode_tok_s",
+    "label": "Drafter decode",
+    "params": {
+     "workload": "mixed"
+    },
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 0
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 8192
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 32768
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 65536
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 131072
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 1040384
+      },
+      "value": null
+     }
+    ]
+   }
+  ],
+  "yue2": [
+   {
+    "suite": "single-request",
+    "metric": "wall_s",
+    "label": "One song",
+    "params": {
+     "workload": "examples/song.json with examples/score.abc"
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "workload": "examples/song.json with examples/score.abc"
+      },
+      "value": null
+     }
+    ]
+   }
+  ]
+ },
+ "caseUpgrades": {
+  "/1 drops model.highlights, even dangling ones :: gufo-v1/qwen3.8-flash-next": [
+   {
+    "id": "single-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "multi-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {
+     "context": 262144,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory",
+    "fixed": {
+     "context": 133121,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "single-ar-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "multi-ar-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "mtp"
+    }
+   }
+  ],
+  "/1 mode values are upgraded :: gufo-v1/qwen3.8-flash-next": [
+   {
+    "id": "single-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "multi-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {
+     "context": 262144,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory",
+    "fixed": {
+     "context": 133121,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "single-ar-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "multi-ar-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "mtp"
+    }
+   }
+  ],
+  "/1 suite with two drafters is left alone and rejected :: gufo-v1/qwen3.8-flash-next": [
+   {
+    "id": "single-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "multi-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-mtp",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {
+     "context": 262144,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory",
+    "fixed": {
+     "context": 133121,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "single-ar-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "multi-ar-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "mtp"
+    }
+   }
+  ],
+  "/1 file with two drafters: neither keeps the canonical ids :: gufo-v1/qwen3.8-flash-next": [
+   {
+    "id": "single-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter-mtp",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "multi-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter-mtp",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {
+     "context": 262144,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory",
+    "fixed": {
+     "context": 133121,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "single-ar-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter-dflash2-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "dflash2"
+    }
+   },
+   {
+    "id": "multi-ar-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter-mtp-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "mtp"
+    }
+   }
+  ],
+  "/1 file with two drafters, one served :: gufo-v1/qwen3.8-flash-next": [
+   {
+    "id": "single-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "multi-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {
+     "context": 262144,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory",
+    "fixed": {
+     "context": 133121,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "single-ar-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter-dflash2-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "dflash2"
+    }
+   },
+   {
+    "id": "multi-ar-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "mtp"
+    }
+   }
+  ],
+  "/1 extension without max_context :: gufo-v1/qwen3.8-27b": [
+   {
+    "id": "single-ar-q4",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-ar-q8",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter-q4",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "dflash2"
+    }
+   },
+   {
+    "id": "single-drafter-q8",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "dflash2"
+    }
+   },
+   {
+    "id": "multi-ar-q4",
+    "fixed": {
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-ar-q8",
+    "fixed": {
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter-q4",
+    "fixed": {
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "dflash2"
+    }
+   },
+   {
+    "id": "multi-drafter-q8",
+    "fixed": {
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "dflash2"
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {
+     "context": 262144,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory-q4",
+    "fixed": {
+     "context": 262144,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory-q8",
+    "fixed": {
+     "context": 262144,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   }
+  ],
+  "/1 npu suite becomes devices :: gufo-v1/qwen3-asr": [
+   {
+    "id": "single-request",
+    "fixed": {
+     "output_tokens": 49,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "multi-request",
+    "fixed": {
+     "audio_s": 10,
+     "context": 1024
+    }
+   },
+   {
+    "id": "devices",
+    "fixed": {}
+   },
+   {
+    "id": "loading",
+    "fixed": {}
+   },
+   {
+    "id": "memory",
+    "fixed": {}
+   }
+  ],
+  "/1 retired drafter of Inkling :: gufo-v1/inkling-2-mini": [
+   {
+    "id": "single-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-dspark",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "dspark"
+    },
+    "retired": {
+     "reason": "Gufo removed the DSpark drafter for Inkling 2 Mini on 2026-12-02 (#1573); DFlash2 is its only drafter. Kept as history, outside the comparison."
+    }
+   },
+   {
+    "id": "multi-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-dspark",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "dspark"
+    },
+    "retired": {
+     "reason": "Gufo removed the DSpark drafter for Inkling 2 Mini on 2026-12-02 (#1573); DFlash2 is its only drafter. Kept as history, outside the comparison."
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {
+     "context": 262144,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory",
+    "fixed": {
+     "context": 133121,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   }
+  ],
+  "/1 in-tree without max_context still reads :: gufo-v1/qwen3.8-27b": [
+   {
+    "id": "single-ar-q4",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-ar-q8",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter-q4",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "dflash2"
+    }
+   },
+   {
+    "id": "single-drafter-q8",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "dflash2"
+    }
+   },
+   {
+    "id": "multi-ar-q4",
+    "fixed": {
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-ar-q8",
+    "fixed": {
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter-q4",
+    "fixed": {
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "dflash2"
+    }
+   },
+   {
+    "id": "multi-drafter-q8",
+    "fixed": {
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "dflash2"
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {
+     "context": 262144,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory-q4",
+    "fixed": {
+     "context": 262144,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory-q8",
+    "fixed": {
+     "context": 262144,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   }
+  ]
+ },
+ "caseHighlights": {
+  "highlights with an unserved canonical drafter :: gufo/qwen3.8-flash-next": [
+   {
+    "suite": "single-ar",
+    "metric": "prefill_tok_s",
+    "label": "Prefill",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 1801.01
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 1727.95
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 1721.41
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 1706.86
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 1672.6
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 1602.93
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 1557.18
+     },
+     {
+      "params": {
+       "depth": 258048
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "single-ar",
+    "metric": "decode_tok_s",
+    "label": "Decode",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 28.29
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 28.27
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 28.27
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 28.25
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 28.18
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 28.09
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 27.85
+     },
+     {
+      "params": {
+       "depth": 258048
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "multi-ar",
+    "metric": "aggregate_decode_tok_s",
+    "label": "Decode, 8 users",
+    "params": {
+     "concurrency": 8
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 8
+      },
+      "value": 125.48289619871719
+     }
+    ]
+   },
+   {
+    "suite": "single-drafter",
+    "metric": "decode_tok_s",
+    "label": "Drafter decode",
+    "params": {
+     "workload": "mixed"
+    },
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 0
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 8192
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 32768
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 65536
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 131072
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 258048
+      },
+      "value": null
+     }
+    ]
+   }
+  ],
+  "highlights where the default variant's suite is missing :: gufo/qwen4-35b-a3b": [
+   {
+    "suite": "single-ar-q8",
+    "metric": "prefill_tok_s",
+    "label": "Prefill",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 2806
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 2816
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 2689
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 1040384
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "single-ar-q8",
+    "metric": "decode_tok_s",
+    "label": "Decode",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 34.7
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 34
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 33.9
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 1040384
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "multi-ar-q8",
     "metric": "aggregate_decode_tok_s",
     "label": "Decode, 8 users",
     "params": {
@@ -2065,28 +3273,741 @@
      {
       "params": {
        "workload": "mixed",
-       "depth": 1044480
+       "depth": 1040384
       },
       "value": null
      }
     ]
    }
   ],
-  "yue2": [
+  "highlights of a required suite the model lacks :: gufo/qwen4-35b-a3b": [
    {
-    "suite": "single-request",
-    "metric": "wall_s",
-    "label": "One song",
+    "suite": "single-ar-q4",
+    "metric": "prefill_tok_s",
+    "label": "Prefill",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 3638
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 3510
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 3302
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 1040384
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "single-ar-q4",
+    "metric": "decode_tok_s",
+    "label": "Decode",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 60.3
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 57.8
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 57.5
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 1040384
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "multi-ar",
+    "metric": "aggregate_decode_tok_s",
+    "label": "Decode, 8 users",
     "params": {
-     "workload": "examples/song.json with examples/score.abc"
+     "concurrency": 8
     },
     "platform": "Strix Halo",
     "points": [
      {
       "params": {
-       "workload": "examples/song.json with examples/score.abc"
+       "concurrency": 8
       },
       "value": null
+     }
+    ]
+   },
+   {
+    "suite": "single-drafter-q4",
+    "metric": "decode_tok_s",
+    "label": "Drafter decode",
+    "params": {
+     "workload": "mixed"
+    },
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 0
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 8192
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 32768
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 65536
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 131072
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 1040384
+      },
+      "value": null
+     }
+    ]
+   }
+  ],
+  "/1 file with two drafters: neither keeps the canonical ids :: gufo-v1/qwen3.8-flash-next": [
+   {
+    "suite": "single-ar",
+    "metric": "prefill_tok_s",
+    "label": "Prefill",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 1801.01
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 1727.95
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 1721.41
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 1706.86
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 1672.6
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 1602.93
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 1557.18
+     }
+    ]
+   },
+   {
+    "suite": "single-ar",
+    "metric": "decode_tok_s",
+    "label": "Decode",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 28.29
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 28.27
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 28.27
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 28.25
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 28.18
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 28.09
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 27.85
+     }
+    ]
+   },
+   {
+    "suite": "multi-ar",
+    "metric": "aggregate_decode_tok_s",
+    "label": "Decode, 8 users",
+    "params": {
+     "concurrency": 8
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 8
+      },
+      "value": 125.48289619871719
+     }
+    ]
+   }
+  ],
+  "/1 file with two drafters, one served :: gufo-v1/qwen3.8-flash-next": [
+   {
+    "suite": "single-ar",
+    "metric": "prefill_tok_s",
+    "label": "Prefill",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 1801.01
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 1727.95
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 1721.41
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 1706.86
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 1672.6
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 1602.93
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 1557.18
+     }
+    ]
+   },
+   {
+    "suite": "single-ar",
+    "metric": "decode_tok_s",
+    "label": "Decode",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 28.29
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 28.27
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 28.27
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 28.25
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 28.18
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 28.09
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 27.85
+     }
+    ]
+   },
+   {
+    "suite": "multi-ar",
+    "metric": "aggregate_decode_tok_s",
+    "label": "Decode, 8 users",
+    "params": {
+     "concurrency": 8
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 8
+      },
+      "value": 125.48289619871719
+     }
+    ]
+   },
+   {
+    "suite": "single-drafter",
+    "metric": "decode_tok_s",
+    "label": "Drafter decode",
+    "params": {
+     "workload": "mixed"
+    },
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 0
+      },
+      "value": 35.79
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 4096
+      },
+      "value": 37.64
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 8192
+      },
+      "value": 36.91
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 16384
+      },
+      "value": 40.54
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 32768
+      },
+      "value": 39.97
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 65536
+      },
+      "value": 39.23
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 131072
+      },
+      "value": 39.87
+     }
+    ]
+   }
+  ],
+  "/1 extension without max_context :: gufo-v1/qwen3.8-27b": [
+   {
+    "suite": "single-ar-q4",
+    "metric": "prefill_tok_s",
+    "label": "Prefill",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 648.89
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 608.7
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 586.09
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 546.2
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 469.28
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 342.31
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 259.73
+     }
+    ]
+   },
+   {
+    "suite": "single-ar-q4",
+    "metric": "decode_tok_s",
+    "label": "Decode",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 12.37
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 12.2
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 12.03
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 11.71
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 11.13
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 10.07
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 8.51
+     }
+    ]
+   },
+   {
+    "suite": "multi-ar-q4",
+    "metric": "aggregate_decode_tok_s",
+    "label": "Decode, 8 users",
+    "params": {
+     "concurrency": 8
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 8
+      },
+      "value": 74.94600821626864
+     }
+    ]
+   },
+   {
+    "suite": "single-drafter-q4",
+    "metric": "decode_tok_s",
+    "label": "Drafter decode",
+    "params": {
+     "workload": "mixed"
+    },
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 0
+      },
+      "value": 26.91
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 4096
+      },
+      "value": 27.99
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 8192
+      },
+      "value": 26.44
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 16384
+      },
+      "value": 24.8
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 32768
+      },
+      "value": 19.77
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 65536
+      },
+      "value": 18.61
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 131072
+      },
+      "value": 15.3
      }
     ]
    }

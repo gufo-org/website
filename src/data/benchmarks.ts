@@ -53,7 +53,7 @@ export interface ProfileHighlight {
   suite: string;
   metric: string;
   over?: string;
-  /** "$variant" stands for the model's first variant. */
+  /** "$variant" stands for the model's default variant (`model.default_variant`, else the first). */
   params?: Record<string, ParamValue>;
   label: string;
 }
@@ -149,8 +149,10 @@ export interface BenchDoc {
     sources?: string[];
     /** Native context in tokens: the LLM profile's canonical depths stop where a turn no longer fits. */
     max_context?: number;
-    /** The drafter the published serving command runs; the profile's drafter suites are then required. */
+    /** The drafter the published serving command runs; the profile's drafter suites are then required and hold it only. */
     drafter?: string;
+    /** The variant every highlight shows (a key of variants); the first listed when absent. */
+    default_variant?: string;
   };
   hosts: Record<string, Record<string, string | number | boolean>>;
   engines: Record<string, { name: string; role: 'subject' | 'reference'; homepage?: string }>;
@@ -473,8 +475,32 @@ function placeholderView(ctx: Context, id: string, served: boolean): BenchView {
   };
 }
 
+// Drafters by their published names; others read as their id.
+const DRAFTER_NAMES: Record<string, string> = { mtp: 'MTP', dflash2: 'DFlash2', dspark: 'DSpark' };
+const DRAFTER_FAMILY = /^(?:single|multi)-drafter(?:-.+)?$/;
+
+/**
+ * A drafter suite's title and drafter. The category's drafter suites read
+ * generically ("Single user, drafter"), with the drafter as their kicker: they
+ * hold whichever drafter the model serves. Another drafter's suites
+ * (`single-drafter-mtp`) name it ("Single user, MTP drafter").
+ */
+function drafterTitle(ctx: Context, s: BenchSuite): { title: string; drafter?: string; canonical?: boolean } {
+  const drafter = s.fixed.drafter;
+  if (typeof drafter !== 'string' || s.retired) return { title: s.title };
+  const name = DRAFTER_NAMES[drafter] ?? drafter;
+  const canonical = (profileOf(ctx.doc, ctx.registry)?.drafter ?? []).some((id) => s.id === id || (s.variant && s.id === `${id}-${s.variant}`));
+  const parts = s.title.split(', ');
+  const at = parts.findIndex((p) => p.toLowerCase() === name.toLowerCase());
+  if (at >= 0 && (canonical || DRAFTER_FAMILY.test(s.id))) parts[at] = canonical ? 'drafter' : `${name} drafter`;
+  return { title: parts.join(', '), drafter: name, canonical };
+}
+
 function derivePlatform(ctx: Context, s: BenchSuite, platform: string): BenchView {
   const { doc, registry, subject } = ctx;
+  const named = drafterTitle(ctx, s);
+  // A canonical drafter suite says which drafter it measures in its kicker.
+  const kickerOf = (text: string) => (named.canonical && named.drafter ? `${named.drafter} · ${text}` : text);
   const engineIds = Object.keys(doc.engines);
   const name = (e: string) => doc.engines[e]?.name ?? e;
   const variant = s.variant ? doc.model.variants?.[s.variant]?.label.replace(/`/g, '') : undefined;
@@ -495,8 +521,9 @@ function derivePlatform(ctx: Context, s: BenchSuite, platform: string): BenchVie
     id: s.id,
     platform,
     others: [] as BenchView[],
-    label: s.title,
-    heading: variant ? `${s.title}, ${variant}` : s.title,
+    label: named.title,
+    // Gufo's titles often name the variant already.
+    heading: variant && !named.title.split(', ').includes(variant) ? `${named.title}, ${variant}` : named.title,
     ...(s.description ? { description: s.description } : {}),
     fixed,
     reasons,
@@ -505,7 +532,7 @@ function derivePlatform(ctx: Context, s: BenchSuite, platform: string): BenchVie
 
   // Nothing measured yet: a short note, no empty table.
   if (!s.results.some(measured)) {
-    return { ...base, kicker: NOT_MEASURED, pending: true, charts: [], table: { columns: [], rows: [] }, inconclusive: false, runs: [], hosts: [] };
+    return { ...base, kicker: kickerOf(variant ? `${variant} · ${NOT_MEASURED.toLowerCase()}` : named.canonical ? NOT_MEASURED.toLowerCase() : NOT_MEASURED), pending: true, charts: [], table: { columns: [], rows: [] }, inconclusive: false, runs: [], hosts: [] };
   }
 
   // Subject first, then the compared reference, then any other engine with results.
@@ -661,7 +688,7 @@ function derivePlatform(ctx: Context, s: BenchSuite, platform: string): BenchVie
 
   return {
     ...base,
-    kicker: variant ?? (s.axes.length ? s.axes.map((a) => display.labels?.[a] ?? registry.parameters[a]?.label ?? a).join(' · ') : 'Summary'),
+    kicker: kickerOf(variant ?? (s.axes.length ? s.axes.map((a) => display.labels?.[a] ?? registry.parameters[a]?.label ?? a).join(' · ') : 'Summary')),
     pending: false,
     charts,
     table: { columns, rows },
@@ -704,6 +731,25 @@ const variantKeys = (doc: BenchDoc) => {
   return keys.length ? keys : ['default'];
 };
 
+/** How far a measured depth may be from its target, as core.py's `depth_tolerance`: max(32, 0.5% of it). */
+const DEPTH_TOLERANCE = 0.005;
+const depthTolerance = (depth: number) => Math.max(32, Math.trunc(depth * DEPTH_TOLERANCE));
+
+/** The variant a model's highlights show: `model.default_variant`, else the first listed; null without variants. */
+export function defaultVariant(doc: BenchDoc): string | null {
+  const keys = Object.keys(doc.model.variants ?? {});
+  const wanted = doc.model.default_variant;
+  if (typeof wanted === 'string' && keys.includes(wanted)) return wanted;
+  return keys[0] ?? null;
+}
+
+/** The profile's required suites, plus its drafter suites when the model serves a drafter. */
+function requiredIds(doc: BenchDoc, profile: ProfileInfo | undefined) {
+  const ids = [...(profile?.required ?? [])];
+  if (doc.model.drafter) for (const s of profile?.drafter ?? []) if (!ids.includes(s)) ids.push(s);
+  return ids;
+}
+
 /** The canonical cells of a profile suite for this model; null when `model.max_context` is needed but unset. */
 export function canonicalCells(doc: BenchDoc, spec: ProfileSuite): Record<string, ParamValue>[] | null {
   if (Array.isArray(spec.points)) return spec.points.map((p) => ({ ...p }));
@@ -716,9 +762,15 @@ export function canonicalCells(doc: BenchDoc, spec: ProfileSuite): Record<string
     if (!Number.isInteger(limit)) return null;
     const used = Number(spec.fixed?.prompt_tokens ?? 0) + Number(spec.fixed?.output_tokens ?? 0);
     const align = Math.max(1, Math.trunc(fit.align ?? 1));
-    // Grid values whose turn fits the context, then the deepest aligned value that still fits.
-    const values = grid[fit.axis].filter((v) => Number(v) + used <= (limit as number));
-    const ceiling = Math.floor(((limit as number) - used) / align) * align;
+    // Grid values whose turn fits the context, then the deepest aligned value that still fits
+    // (never past the grid's last value). A depth fits with its tolerance free: a prefix that
+    // tokenizes that much longer than estimated still fits a server at the model's maximum.
+    const fits = (v: number) => v + depthTolerance(v) + used <= (limit as number);
+    const values = grid[fit.axis].filter((v) => fits(Number(v)));
+    let ceiling = Math.floor(((limit as number) - used) / align) * align;
+    while (ceiling > 0 && !fits(ceiling)) ceiling -= align;
+    const axisValues = grid[fit.axis].map(Number);
+    ceiling = Math.min(ceiling, axisValues.length ? Math.max(...axisValues) : 0);
     grid[fit.axis] = [...values, ...(ceiling >= 0 && !values.includes(ceiling) ? [ceiling] : [])];
   }
   if (!Object.keys(grid).length) return [];
@@ -739,18 +791,24 @@ function cellResult(doc: BenchDoc, s: BenchSuite, cell: Record<string, ParamValu
   return s.results.find((r) => subjects.has(r.engine) && r.status === 'measured' && Object.entries(cell).every(([k, v]) => r.params[k] === v) && resultPlatform(doc, r) === defaultPlatform(doc));
 }
 
-/** `id`, else its suite for the first variant (model.variants order) that has one. */
-function highlightSuite(doc: BenchDoc, id: string) {
+/**
+ * The suite id a highlight shows and the suite, if the model has it: `id`,
+ * else its `variant` suite. Every highlight of a model shows one variant: a
+ * per-variant suite of another variant never stands in.
+ */
+function highlightSuite(doc: BenchDoc, id: string, variant: string | null): { id: string; suite?: BenchSuite } {
   const suites = matchingSuites(doc, id);
   const exact = suites.find((s) => s.id === id);
-  if (exact) return exact;
-  const order = Object.keys(doc.model.variants ?? {});
-  const at = (s: BenchSuite) => (s.variant && order.includes(s.variant) ? order.indexOf(s.variant) : order.length);
-  return [...suites].sort((a, b) => at(a) - at(b))[0];
+  if (exact) return { id, suite: exact };
+  if (!suites.length || variant === null) return { id };
+  const wanted = `${id}-${variant}`;
+  return { id: wanted, suite: suites.find((s) => s.id === wanted) };
 }
 
 export interface DerivedHighlight {
   suite: string;
+  /** The profile suite the highlight reads (the suite, or the one `suite` is a variant of). */
+  canonical: string;
   metric: string;
   label: string;
   params: Record<string, ParamValue>;
@@ -763,26 +821,43 @@ export interface DerivedHighlight {
  * The model's headline numbers, derived from its category profile's
  * `highlights` as core.py's `highlights`: each with the cells shown (one, or
  * one per canonical value of its `over` axis) and the subject's measured
- * result there, or null. A highlight whose suite the model lacks is left out.
+ * result there, or null (not measured yet). All show the default variant
+ * (`defaultVariant`), which "$variant" stands for. A highlight of a suite the
+ * model neither has nor requires is left out; a required one, or one it has
+ * for other variants only, shows no results. The drafter highlight shows the
+ * served drafter only. Without `model.max_context`, a curve runs over the grid
+ * values the suite measured.
  */
 export function profileHighlights(doc: BenchDoc, registry: BenchRegistry): DerivedHighlight[] {
   const profile = profileOf(doc, registry);
-  const variants = variantKeys(doc);
+  const variant = defaultVariant(doc);
+  const required = requiredIds(doc, profile);
+  const served = doc.model.drafter;
   const shown: DerivedHighlight[] = [];
   for (const item of profile?.highlights ?? []) {
-    const suite = highlightSuite(doc, item.suite);
-    if (!suite) continue;
-    const params = Object.fromEntries(Object.entries(item.params ?? {}).map(([k, v]) => [k, v === '$variant' ? variants[0] : v]));
+    const found = highlightSuite(doc, item.suite, variant);
+    let suite = found.suite;
+    if (!matchingSuites(doc, item.suite).length && !required.includes(item.suite)) continue;
+    // Another drafter's numbers never stand for the served one.
+    if (suite && served && (profile?.drafter ?? []).includes(item.suite) && suite.fixed.drafter !== served) suite = undefined;
+    const params = Object.fromEntries(Object.entries(item.params ?? {}).map(([k, v]) => [k, v === '$variant' ? (variant ?? 'default') : v]));
     let cells = [params];
     if (item.over) {
       const over = item.over;
-      const all = canonicalCells(doc, profile?.suites?.[item.suite] ?? {}) ?? [];
+      const hint = profile?.suites?.[item.suite] ?? {};
+      let all = canonicalCells(doc, hint);
+      if (all === null) {
+        // No model.max_context: the grid values the suite measured.
+        const values = hint.grid?.[over];
+        const grid = values === '$variants' ? variantKeys(doc) : Array.isArray(values) ? values : [];
+        all = grid.map((value) => ({ ...params, [over]: value })).filter((cell) => suite && cellResult(doc, suite, cell));
+      }
       const values = [...new Set(all.filter((c) => over in c && Object.entries(params).every(([k, v]) => (k in c ? c[k] : v) === v)).map((c) => c[over]))];
       cells = values.map((value) => ({ ...params, [over]: value }));
     }
     shown.push({
-      suite: suite.id, metric: item.metric, label: item.label, params, ...(item.over ? { over: item.over } : {}), platform: defaultPlatform(doc),
-      points: cells.map((cell) => ({ params: cell, result: cellResult(doc, suite, cell) ?? null })),
+      suite: found.id, canonical: item.suite, metric: item.metric, label: item.label, params, ...(item.over ? { over: item.over } : {}), platform: defaultPlatform(doc),
+      points: cells.map((cell) => ({ params: cell, result: (suite && cellResult(doc, suite, cell)) || null })),
     });
   }
   return shown;
@@ -819,17 +894,23 @@ function shortValue(registry: BenchRegistry, axis: string, v: ParamValue) {
 /** One highlight as a card: a value, or a curve with its first value as the headline. */
 function formatHighlight(ctx: Context, h: DerivedHighlight): BenchHighlight {
   const { doc, registry } = ctx;
-  const suite = doc.suites.find((x) => x.id === h.suite)!;
-  const s = onPlatform(doc, suite, h.platform);
+  const profile = profileOf(doc, registry);
+  // The suite the card reads; absent when the model has not recorded it (or not for the default variant).
+  const suite = doc.suites.find((x) => x.id === h.suite);
+  const s = suite && onPlatform(doc, suite, h.platform);
   const info = registry.metrics[h.metric];
-  const scale = scaleFor(info, suite.display?.units?.[h.metric]);
+  const scale = scaleFor(info, suite?.display?.units?.[h.metric]);
+  const axes = suite?.axes ?? profile?.suites?.[h.canonical]?.axes ?? [];
+  const variant = suite?.variant ?? (h.suite !== h.canonical ? h.suite.slice(h.canonical.length + 1) : undefined);
+  // A drafter card shows the served drafter, never another one the suite may measure.
+  const drafter = ((profile?.drafter ?? []).includes(h.canonical) && doc.model.drafter) || (typeof suite?.fixed.drafter === 'string' ? suite.fixed.drafter : undefined);
   const text = (r: BenchResult) => withUnit(grouped(r.metrics![h.metric].value! / scale.factor, r.metrics?.[h.metric]?.digits ?? info?.digits), scale.unit);
   const shownOf = (r: BenchResult | null) => (r && r.metrics?.[h.metric]?.value != null ? r.metrics[h.metric].value! / scale.factor : null);
   // What the card measures beyond its label: the variant, the drafter and fixed cell values.
   const context = [
-    suite.variant && doc.model.variants?.[suite.variant]?.label.replace(/`/g, ''),
-    typeof suite.fixed.drafter === 'string' && suite.fixed.drafter,
-    ...Object.entries(h.params).filter(([k]) => k !== h.over && suite.axes.length > 1).map(([k, v]) => paramText(registry, k, v)),
+    variant && doc.model.variants?.[variant]?.label.replace(/`/g, ''),
+    drafter,
+    ...Object.entries(h.params).filter(([k]) => k !== h.over && axes.length > 1).map(([k, v]) => paramText(registry, k, v)),
   ].filter(Boolean) as string[];
 
   if (h.over) {
@@ -863,11 +944,11 @@ function formatHighlight(ctx: Context, h: DerivedHighlight): BenchHighlight {
   const parts = [...context];
   if (h.platform !== defaultPlatform(doc)) parts.push(h.platform);
   // The compared reference at the same cell, on the same platform.
-  const ref = s.compare && !subjectEngines(doc).has(s.compare) ? find(s, s.compare, h.points[0].params) : undefined;
+  const ref = s?.compare && !subjectEngines(doc).has(s.compare) ? find(s, s.compare, h.points[0].params) : undefined;
   const mine = numeric(result, h.metric);
   const theirs = numeric(ref, h.metric);
-  if (ref && s.compare && theirs !== null && mine !== null && info) parts.push(`${doc.engines[s.compare].name} ${text(ref)}`, gain(mine, theirs, info.better) ?? '');
-  else if (s.compare && ref && theirs === null && ref.status !== 'todo') parts.push(`${doc.engines[s.compare].name} N/A`);
+  if (ref && s?.compare && theirs !== null && mine !== null && info) parts.push(`${doc.engines[s.compare].name} ${text(ref)}`, gain(mine, theirs, info.better) ?? '');
+  else if (s?.compare && ref && theirs === null && ref.status !== 'todo') parts.push(`${doc.engines[s.compare].name} N/A`);
   return { label: h.label, value: text(result), note: parts.filter(Boolean).join(' · '), pending: false };
 }
 

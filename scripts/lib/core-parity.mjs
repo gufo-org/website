@@ -6,7 +6,7 @@
 // site against that record without Python.
 import fs from 'node:fs';
 import path from 'node:path';
-import { parseJson, readRegistry, validateBenchmarks } from './benchmarks.mjs';
+import { parseJson, readRegistry, upgradeFromV1, validateBenchmarks } from './benchmarks.mjs';
 
 const MODELS = 'docs/internal/models';
 
@@ -52,7 +52,7 @@ function apply(root, edits) {
 }
 
 /**
- * Every case of the corpus as {key, doc, registry, id, extension, registryCase}.
+ * Every case of the corpus as {key, doc, registry, id, extension, registryCase, highlights, mutated}.
  * An extension's subject runs gain the extension build the site asks for, a
  * rule core.py does not have.
  */
@@ -67,7 +67,7 @@ export function materialize(fixtures, corpus = JSON.parse(fs.readFileSync(path.j
       if (c.extension) {
         for (const run of Object.values(doc.runs ?? {})) if (doc.engines?.[run.engine]?.role === 'subject') run.extension = { name: id, version: '0.1.0', revision: 'parity' };
       }
-      out.push({ key: `${c.name} :: ${fixture}/${id}`, doc, registry, id, extension: Boolean(c.extension), registryCase: Boolean(c.registry), site: c.site });
+      out.push({ key: `${c.name} :: ${fixture}/${id}`, doc, registry, id, extension: Boolean(c.extension), registryCase: Boolean(c.registry), highlights: Boolean(c.highlights), mutated: Boolean(c.set || c.delete), site: c.site });
     }
   }
   return out;
@@ -83,6 +83,24 @@ export function siteVerdict(c) {
     return { valid: false, problems: error.problems ?? [error.message] };
   }
 }
+
+/** Whether a case's document is a gufo-benchmarks/1 file. */
+export const isV1 = (c) => c.doc?.schema === 'gufo-benchmarks/1';
+
+/**
+ * The document whose highlights a case compares: the validated one, else (an
+ * invalid file, as core.py's `highlights` reads any) the file itself, upgraded when /1.
+ */
+export function caseDocument(c) {
+  try {
+    return validateBenchmarks(c.doc, readRegistry(c.registry), { id: c.id, extension: c.extension }).doc;
+  } catch {
+    return isV1(c) ? upgradeFromV1(c.doc) : c.doc;
+  }
+}
+
+/** A /1 case's upgrade as the record keeps it: suite ids, fixed settings and retired. */
+export const upgradeRecord = (doc) => doc.suites.map((s) => ({ id: s.id, fixed: s.fixed, ...(s.retired ? { retired: s.retired } : {}) }));
 
 /** A derived highlight as the record keeps it: cells and the measured value at each. */
 export const highlightRecord = (h) => ({
