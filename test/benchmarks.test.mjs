@@ -217,3 +217,16 @@ test('an invalid extension benchmarks file skips only its results', () => {
   assert.equal(byName.bad.benchmarks, undefined);
   assert.match(fs.readFileSync(summary, 'utf8'), /\*\*bad\*\*: benchmarks not published[\s\S]*need a known run/);
 });
+
+test('highlights follow core.py: a null engine matches any result, and bad results do not crash', () => {
+  const doc = example();
+  doc.model.highlights[0].engine = null;
+  const { doc: out } = validateBenchmarks(doc, registry);
+  assert.equal(out.model.highlights[0].engine, undefined);
+  const broken = example();
+  const suite = broken.suites.find((s) => s.id === broken.model.highlights[0].suite);
+  suite.results = {};
+  const found = problems(broken).join('\n');
+  assert.match(found, /results: required list/);
+  assert.match(found, /model\.highlights\[0\]\.params: no result/);
+});

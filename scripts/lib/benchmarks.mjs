@@ -444,8 +444,10 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
     const suite = suites.find((s) => s.id === h.suite);
     if (!suite) { problems.push(`${where}.suite: unknown suite ${JSON.stringify(h.suite)}`); continue; }
     if (!suite.metrics.includes(h.metric)) problems.push(`${where}.metric: ${JSON.stringify(h.metric)} is not a metric of ${JSON.stringify(suite.id)}`);
+    // Like core.py, a null engine matches any result; a non-list `results` was reported above.
     const raw = doc.suites.find((s) => s?.id === h.suite);
-    if (!isObject(h.params) || !(raw.results ?? []).some((r) => isObject(r?.params) && same(r.params, h.params) && (h.engine === undefined || r.engine === h.engine))) {
+    const rawResults = Array.isArray(raw.results) ? raw.results : [];
+    if (!isObject(h.params) || !rawResults.some((r) => isObject(r?.params) && same(r.params, h.params) && (h.engine == null || r.engine === h.engine))) {
       problems.push(`${where}.params: no result of ${JSON.stringify(suite.id)} has params ${JSON.stringify(h.params)}`);
       continue;
     }
@@ -461,7 +463,7 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
   if (registry.profiles[model.category]) {
     for (const [required, matches] of Object.entries(requiredSuites(doc, registry))) {
       if (!matches.length) problems.push(`suites: profile ${JSON.stringify(model.category)} requires suite ${JSON.stringify(required)}`);
-      for (const m of matches) if (!m.results?.some((r) => r?.status === 'measured')) warnings.push(`${file}: required suite ${m.id} has no measured result yet`);
+      for (const m of matches) if (!(Array.isArray(m.results) && m.results.some((r) => r?.status === 'measured'))) warnings.push(`${file}: required suite ${m.id} has no measured result yet`);
     }
   }
   if (problems.length) throw new BenchmarkError(file, problems);
