@@ -1,0 +1,401 @@
+{
+  "schema": "gufo-benchmarks/1",
+  "model": {
+    "id": "example-tts",
+    "name": "Example TTS (fixture)",
+    "short": "Example TTS",
+    "category": "tts",
+    "summary": "Invented numbers that exercise the generic benchmarks page. Not a measurement.",
+    "sources": [
+      "src/models/example_tts/**"
+    ],
+    "highlights": [
+      {
+        "suite": "single-request",
+        "params": {
+          "workload": "sentence"
+        },
+        "metric": "rtf",
+        "label": "Real-time factor, one sentence"
+      },
+      {
+        "suite": "single-request",
+        "params": {
+          "workload": "sentence"
+        },
+        "metric": "first_audio_s",
+        "label": "First audio, one sentence"
+      },
+      {
+        "suite": "loading",
+        "params": {},
+        "metric": "load_ready_s",
+        "label": "Cold load to readiness"
+      }
+    ],
+    "notes": [
+      "Fixture data for the website tests; the numbers are **invented**. See [the schema](https://github.com/gufo-org/gufo)."
+    ]
+  },
+  "hosts": {
+    "fe5929d418cfe1f7e3aa4a09199012c1fa064859f1fc762a8cbcda970358f158": {
+      "cppStandard": "C++20",
+      "cpuArchitecture": "x86_64",
+      "cpuLogicalCores": 32,
+      "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+      "cpuPhysicalCores": 16,
+      "cxxCompiler": "GCC 15.3.0",
+      "gpuArchitecture": "gfx1151",
+      "gpuComputeUnits": 20,
+      "gpuDriver": "amdgpu",
+      "gpuName": "AMD Radeon 8060S Graphics",
+      "gpuPciId": "1002:1586",
+      "kernelRelease": "7.1.8",
+      "memoryTotalBytes": 134309875712,
+      "memoryType": "LPDDR5X (Unified)",
+      "rocmVersion": "7.2.3",
+      "schemaVersion": "1.0.0",
+      "platform": "Strix Halo"
+    }
+  },
+  "engines": {
+    "gufo": {
+      "name": "Gufo",
+      "role": "subject",
+      "homepage": "https://github.com/gufo-org/gufo"
+    },
+    "audio.cpp": {
+      "name": "audio.cpp",
+      "role": "reference"
+    }
+  },
+  "runs": {
+    "gufo-2026-12-01-example": {
+      "engine": "gufo",
+      "version": "0000000000000000000000000000000000000000",
+      "dirty": false,
+      "build": "nix-release",
+      "date": "2026-12-01",
+      "host": "fe5929d418cfe1f7e3aa4a09199012c1fa064859f1fc762a8cbcda970358f158",
+      "notes": [
+        "Fixture data for the website tests."
+      ]
+    },
+    "audio.cpp-2026-12-01-example": {
+      "engine": "audio.cpp",
+      "version": "example",
+      "date": "2026-12-01",
+      "host": "fe5929d418cfe1f7e3aa4a09199012c1fa064859f1fc762a8cbcda970358f158"
+    }
+  },
+  "suites": [
+    {
+      "id": "single-request",
+      "title": "Single request",
+      "fixed": {
+        "concurrency": 1
+      },
+      "description": "One voice, streamed.",
+      "axes": [
+        "workload"
+      ],
+      "metrics": [
+        "rtf",
+        "first_audio_s"
+      ],
+      "compare": "audio.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "sentence"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-01-example",
+          "metrics": {
+            "rtf": {
+              "value": 0.081,
+              "sd": 0.002,
+              "n": 3
+            },
+            "first_audio_s": {
+              "value": 0.142,
+              "sd": 0.004,
+              "n": 3
+            }
+          },
+          "evidence": {
+            "samples": [
+              0.08,
+              0.081,
+              0.083
+            ]
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "paragraph"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-01-example",
+          "metrics": {
+            "rtf": {
+              "value": 0.074,
+              "sd": 0.001,
+              "n": 3
+            },
+            "first_audio_s": {
+              "value": 0.151,
+              "sd": 0.006,
+              "n": 3
+            }
+          }
+        },
+        {
+          "engine": "audio.cpp",
+          "params": {
+            "workload": "sentence"
+          },
+          "status": "measured",
+          "run": "audio.cpp-2026-12-01-example",
+          "metrics": {
+            "rtf": {
+              "value": 0.213,
+              "n": 1
+            },
+            "first_audio_s": {
+              "value": 0.611,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "audio.cpp",
+          "params": {
+            "workload": "paragraph"
+          },
+          "status": "inconclusive",
+          "run": "audio.cpp-2026-12-01-example",
+          "metrics": {
+            "rtf": {
+              "value": 0.198,
+              "sd": 0.05,
+              "n": 2
+            },
+            "first_audio_s": {
+              "value": 0.65,
+              "sd": 0.2,
+              "n": 2
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "multi-request",
+      "title": "Concurrent requests",
+      "description": "Sentence workload; real-time factor of the slowest request.",
+      "fixed": {
+        "audio_s": 4.5
+      },
+      "axes": [
+        "concurrency"
+      ],
+      "metrics": [
+        "rtf"
+      ],
+      "compare": "audio.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 1
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-01-example",
+          "metrics": {
+            "rtf": {
+              "value": 0.081,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 2
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-01-example",
+          "metrics": {
+            "rtf": {
+              "value": 0.097,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 4
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-01-example",
+          "metrics": {
+            "rtf": {
+              "value": 0.131,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "concurrency": 8
+          },
+          "status": "todo"
+        },
+        {
+          "engine": "audio.cpp",
+          "params": {
+            "concurrency": 1
+          },
+          "status": "unsupported",
+          "reason": "audio.cpp serves one request at a time."
+        },
+        {
+          "engine": "audio.cpp",
+          "params": {
+            "concurrency": 2
+          },
+          "status": "unsupported",
+          "reason": "audio.cpp serves one request at a time."
+        },
+        {
+          "engine": "audio.cpp",
+          "params": {
+            "concurrency": 4
+          },
+          "status": "unsupported",
+          "reason": "audio.cpp serves one request at a time."
+        },
+        {
+          "engine": "audio.cpp",
+          "params": {
+            "concurrency": 8
+          },
+          "status": "unsupported",
+          "reason": "audio.cpp serves one request at a time."
+        }
+      ]
+    },
+    {
+      "id": "loading",
+      "title": "Loading",
+      "description": "Cold files to readiness.",
+      "axes": [],
+      "metrics": [
+        "load_ready_s"
+      ],
+      "compare": "audio.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {},
+          "status": "measured",
+          "run": "gufo-2026-12-01-example",
+          "metrics": {
+            "load_ready_s": {
+              "value": 2.41,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "audio.cpp",
+          "params": {},
+          "status": "measured",
+          "run": "audio.cpp-2026-12-01-example",
+          "metrics": {
+            "load_ready_s": {
+              "value": 4.9,
+              "n": 1
+            }
+          }
+        }
+      ],
+      "evidence": {
+        "note": "never rendered"
+      },
+      "fixed": {}
+    },
+    {
+      "id": "memory",
+      "title": "Memory",
+      "description": "Peak device memory; the reference does not report it.",
+      "fixed": {
+        "concurrency": 1
+      },
+      "axes": [
+        "workload"
+      ],
+      "metrics": [
+        "peak_device_memory_bytes"
+      ],
+      "compare": "audio.cpp",
+      "results": [
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "sentence"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-01-example",
+          "metrics": {
+            "peak_device_memory_bytes": {
+              "value": 5497558139,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "gufo",
+          "params": {
+            "workload": "paragraph"
+          },
+          "status": "measured",
+          "run": "gufo-2026-12-01-example",
+          "metrics": {
+            "peak_device_memory_bytes": {
+              "value": 5701569085,
+              "n": 1
+            }
+          }
+        },
+        {
+          "engine": "audio.cpp",
+          "params": {
+            "workload": "sentence"
+          },
+          "status": "measured",
+          "run": "audio.cpp-2026-12-01-example",
+          "metrics": {
+            "peak_device_memory_bytes": {
+              "value": null,
+              "status": "unsupported"
+            }
+          }
+        },
+        {
+          "engine": "audio.cpp",
+          "params": {
+            "workload": "paragraph"
+          },
+          "status": "unsupported",
+          "reason": "audio.cpp has no memory report for paragraph synthesis."
+        }
+      ]
+    }
+  ]
+}

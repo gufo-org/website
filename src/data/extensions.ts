@@ -7,6 +7,7 @@
 //   which scripts/sync-extensions.mjs rewrites on every registry merge; only
 //   their display titles live here.
 import registry from './registry.json';
+import { benchmarkFor, deriveModel, type BenchDoc, type BenchModel, type BenchRegistry } from './benchmarks';
 
 export type Capability = 'text' | 'embeddings' | 'rerank' | 'asr' | 'tts' | 'image' | 'video' | 'decision' | 'audio' | 'upscale' | 'object';
 
@@ -67,6 +68,16 @@ export interface Release {
   notes?: string;
 }
 
+export interface ReportedBenchmarks {
+  release: string;
+  /** The file in the extension's repository, at the release revision. */
+  url: string;
+  model: BenchModel;
+}
+
+/** Shape of a release's benchmarks as sync-extensions.mjs writes them. */
+type SyncedBenchmarks = BenchDoc & { release: string; path: string; registry: BenchRegistry };
+
 export interface Extension {
   /** Manifest `name`. */
   name: string;
@@ -89,8 +100,10 @@ export interface Extension {
   path?: string;
   /** Model guide under docs/models/ in gufo-org/gufo. */
   docPath?: string;
-  /** Section of /benchmarks, when the model is measured there. */
+  /** Section of /benchmarks, when its model has a panel there (derived from the panel's code paths). */
   benchmarks?: string;
+  /** Results the maintainer publishes with the newest release, when it names a benchmarks file. */
+  reportedBenchmarks?: ReportedBenchmarks;
   license?: string;
   /** Registry maintainers, as GitHub handles. */
   maintainers?: string[];
@@ -130,7 +143,6 @@ const core: Omit<Extension, 'worksWith' | 'key'>[] = [
     repo: gufo,
     path: 'src/models/qwen',
     docPath: 'docs/models/qwen3.8-27b.md',
-    benchmarks: 'qwen3.8-27b',
     license: 'MIT',
   },
   {
@@ -150,7 +162,6 @@ const core: Omit<Extension, 'worksWith' | 'key'>[] = [
     repo: gufo,
     path: 'src/models/qwen38_flash_next',
     docPath: 'docs/models/qwen3.8-flash-next.md',
-    benchmarks: 'qwen3.8-flash-next',
     license: 'MIT',
   },
   {
@@ -388,9 +399,18 @@ const worksWith = (requirements: string[]) =>
 
 const coreNames = new Set(core.map((e) => e.name));
 
+function reported(source: string, revision: string, synced: SyncedBenchmarks | undefined): ReportedBenchmarks | undefined {
+  if (!synced) return undefined;
+  const url = `${source.replace(/\.git$/, '')}/blob/${revision}/${synced.path}`;
+  return { release: synced.release, url, model: deriveModel(synced, synced.registry, { docUrl: url, extensionSource: source }) };
+}
+
 const community: Extension[] = registry.extensions.map((r) => {
   const [latest] = r.releases;
+  const synced = 'benchmarks' in r ? (r.benchmarks as unknown as SyncedBenchmarks) : undefined;
+  const reportedBenchmarks = reported(r.source, latest.revision, synced);
   return {
+    ...(reportedBenchmarks ? { reportedBenchmarks } : {}),
     name: r.name,
     // A community build can share its name with the core extension it rebuilds.
     key: coreNames.has(r.name) ? `${r.name}-community` : r.name,
@@ -418,6 +438,10 @@ const community: Extension[] = registry.extensions.map((r) => {
 });
 
 export const extensions: Extension[] = [
-  ...core.map((e) => ({ ...e, key: e.name, worksWith: gufoVersions.map((g) => g.version) })),
+  // A core extension links to the /benchmarks panel of the model whose code it is.
+  ...core.map((e) => {
+    const benchmarks = e.repo === gufo && e.path ? benchmarkFor(e.path) : undefined;
+    return { ...e, ...(benchmarks ? { benchmarks } : {}), key: e.name, worksWith: gufoVersions.map((g) => g.version) };
+  }),
   ...community,
 ];

@@ -1,12 +1,12 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import Chart from '../components/Chart.astro';
-import { benchmarks } from '../data/benchmarks';
+import BenchmarkSuite from '../components/BenchmarkSuite.astro';
+import { benchmarks, benchmarksSource, inlineMarkdown } from '../data/benchmarks';
 ---
 
 <Layout
   title="Benchmarks · Gufo"
-  description="Measured prefill, decode, concurrency, loading and memory results for Gufo on AMD Strix Halo, compared with llama.cpp."
+  description="Measured results for Gufo on AMD Strix Halo, model by model, compared with reference engines."
 >
   <main id="main-content" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     <!-- Breadcrumbs -->
@@ -21,6 +21,17 @@ import { benchmarks } from '../data/benchmarks';
       <h1 class="text-4xl sm:text-5xl text-ink">
         Benchmarks
       </h1>
+      {benchmarksSource.label && (
+        <p class="text-[11px] text-ink-4 font-mono">
+          synced from gufo{' '}
+          {benchmarksSource.url ? (
+            <a href={benchmarksSource.url} target="_blank" rel="noopener noreferrer" class="text-ink-3 hover:text-ink hover:underline">{benchmarksSource.label}</a>
+          ) : (
+            <span class="text-ink-3">{benchmarksSource.label}</span>
+          )}
+          {benchmarksSource.date && ` · ${benchmarksSource.date}`}
+        </p>
+      )}
     </div>
 
     <!-- Horizontal model bar -->
@@ -38,7 +49,7 @@ import { benchmarks } from '../data/benchmarks';
             class="shrink-0 px-3.5 py-2 rounded-full text-xs border border-line text-ink-2 hover:border-line-strong aria-selected:bg-ink aria-selected:text-ivory aria-selected:border-ink transition-colors"
           >
             <span class="font-semibold">{m.short}</span>
-            <span class="ml-2 text-[11px] opacity-60">{m.reference ? `vs ${m.reference.split(' ')[0]}` : 'no reference'}</span>
+            <span class="ml-2 text-[11px] opacity-60">{m.versus ? `vs ${m.versus}` : m.category}</span>
           </button>
         ))}
       </div>
@@ -67,8 +78,22 @@ import { benchmarks } from '../data/benchmarks';
             </div>
           </div>
           <p class="text-[15px] text-ink-2 leading-relaxed">{m.summary}</p>
-          <p class="text-[11px] text-ink-3 font-mono">{m.measured}</p>
+          <p class="text-[11px] text-ink-3 font-mono">
+            {[m.category, m.format, m.platforms.join(', '), m.measured && `measured ${m.measured}`].filter(Boolean).join(' · ')}
+          </p>
         </div>
+
+        {m.highlights.length > 0 && (
+          <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" aria-label={`${m.short} highlights`}>
+            {m.highlights.map((h) => (
+              <li class="rounded-md border border-line bg-ivory px-4 py-3 space-y-1">
+                <p class="text-[11px] text-ink-3">{h.label}</p>
+                <p class="text-xl font-semibold text-ink font-mono">{h.value}</p>
+                {h.note && <p class="text-[11px] text-ink-4 font-mono">{h.note}</p>}
+              </li>
+            ))}
+          </ul>
+        )}
 
         <!-- Benchmark sidebar + centre panel -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
@@ -84,82 +109,46 @@ import { benchmarks } from '../data/benchmarks';
                   aria-pressed={vIdx === 0 ? 'true' : 'false'}
                   class="view-btn shrink-0 lg:w-full text-left p-2.5 rounded text-xs text-ink-3 hover:text-ink hover:bg-paper aria-pressed:bg-paper aria-pressed:text-ink aria-pressed:font-semibold transition-colors lg:mb-1.5"
                 >
-                  <div class="font-semibold whitespace-nowrap">{v.label}</div>
-                  <div class="text-[11px] text-ink-4 mt-0.5 whitespace-nowrap">{v.kicker}</div>
+                  <div class="font-semibold whitespace-nowrap lg:whitespace-normal">{v.label}</div>
+                  <div class="text-[11px] text-ink-4 mt-0.5 whitespace-nowrap lg:whitespace-normal">{v.kicker}</div>
                 </button>
               ))}
             </div>
 
-            <div class="hidden lg:block pt-2 border-t border-line text-[11px] text-ink-4 font-mono px-1 leading-relaxed">
-              {m.docPath}
-            </div>
+            {m.docUrl && (
+              <a href={m.docUrl} target="_blank" rel="noopener noreferrer" class="hidden lg:block pt-2 border-t border-line text-[11px] text-ink-4 font-mono px-1 leading-relaxed break-all hover:text-ink hover:underline">
+                {m.docPath ?? 'BENCHMARKS.md'}
+              </a>
+            )}
           </aside>
 
           <div class="lg:col-span-3 min-w-0 space-y-6">
             {m.views.map((v, vIdx) => (
-              <div data-view={v.id} hidden={vIdx !== 0} class="view-panel space-y-6">
-                {v.charts.map((c) => (
-                  <div class="min-w-0 pt-5 border-t border-line space-y-3">
-                    <h3 class="text-sm font-semibold text-ink">{c.title}</h3>
-                    <Chart chart={c} />
-                  </div>
-                ))}
-
-                <div class="border-t border-line">
-                  <div class="py-4 space-y-1">
-                    <h3 class="text-sm font-semibold text-ink">{v.table.title}</h3>
-                    {v.table.note && <p class="text-[11px] text-ink-3 leading-relaxed">{v.table.note}</p>}
-                  </div>
-                  <div class="overflow-x-auto">
-                    <table class="w-full text-left text-xs font-mono">
-                      <thead class="text-ink-3 text-xs border-y border-line">
-                        <tr>
-                          {v.table.columns.map((col, i) => (
-                            <th class={`px-4 py-3 whitespace-nowrap ${i === 0 ? 'font-sans' : ''} ${col.startsWith('Gufo') ? 'text-ink font-semibold' : ''}`}>
-                              {col}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody class="divide-y divide-line text-ink-2">
-                        {v.table.rows.map((row) => (
-                          <tr class="hover:bg-paper-2 transition-colors">
-                            {row.map((cell, i) => (
-                              <td
-                                class={`px-4 py-3 whitespace-nowrap ${
-                                  i === 0
-                                    ? 'font-semibold text-ink'
-                                    : cell === 'TODO' || cell === 'N/A'
-                                      ? 'text-ink-4'
-                                      : v.table.columns[i]?.startsWith('Gufo')
-                                        ? 'text-ink font-semibold'
-                                        : 'text-ink-2'
-                                }`}
-                              >
-                                {cell}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                </div>
+              <div data-view={v.id} hidden={vIdx !== 0} class="view-panel">
+                <BenchmarkSuite view={v} />
               </div>
             ))}
 
             <!-- Notes -->
-            <div class="rounded-r-md border-l-2 border-[#6a9bcc] bg-paper px-5 py-4">
-              <p class="mb-2 text-[13px] font-semibold text-ink">Notes</p>
-              <ul class="space-y-1.5 text-xs text-ink-2">
-                {m.notes.map((note) => (
-                  <li class="flex items-start gap-2">
-                    <span class="text-ink font-semibold">·</span>
-                    <span>{note}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
+            {m.notes.length > 0 && (
+              <div class="rounded-r-md border-l-2 border-[#6a9bcc] bg-paper px-5 py-4">
+                <p class="mb-2 text-[13px] font-semibold text-ink">Notes</p>
+                <ul class="space-y-1.5 text-xs text-ink-2">
+                  {m.notes.map((note) => (
+                    <li class="flex items-start gap-2">
+                      <span class="text-ink font-semibold">·</span>
+                      <span set:html={inlineMarkdown(note)} />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {m.docUrl && (
+              <a href={m.docUrl} target="_blank" rel="noopener noreferrer" class="lg:hidden block text-[11px] text-ink-4 font-mono break-all hover:text-ink hover:underline">
+                {m.docPath ?? 'BENCHMARKS.md'}
+              </a>
+            )}
           </div>
         </div>
       </div>

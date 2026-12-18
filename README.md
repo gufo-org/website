@@ -56,6 +56,39 @@ permission to create pull requests. Locally:
 node scripts/sync-docs.mjs --source ../gufo --version development --ref main
 ```
 
+## Benchmarks
+
+`/benchmarks` draws every model's `docs/internal/models/<model>/benchmarks.json`
+in [gufo-org/gufo](https://github.com/gufo-org/gufo), validated against Gufo's
+`schemas/benchmarks.schema.json` and the metric registry
+`schemas/benchmark-metrics.json`. `src/data/benchmarks.json` holds them with
+the registry; `src/data/benchmarks.ts` turns any category's suites into tables,
+charts and highlights and holds no numbers.
+
+Don't edit `benchmarks.json` by hand. The **Sync Gufo benchmarks** workflow
+(`.github/workflows/sync-benchmarks.yml`) rewrites it with
+`scripts/sync-benchmarks.mjs` when Gufo sends `gufo-benchmarks` after a push to
+`main` changes those files, or on a manual run, then checks, builds and merges
+it like the docs. The validator in `scripts/lib/benchmarks.mjs` accepts the
+current schema major and the previous one once a migration exists, ignores
+unknown fields, drops `evidence` (Gufo keeps it in per-run
+`artifacts/evidence/` files the sync does not fetch) and fails on any invalid
+file. Results are grouped by their host's `platform` (Strix Halo, Gorgon Halo,
+Strix Point): the model's default platform first, every other one in its own
+tables, charts and gains, never mixed. Locally:
+
+```sh
+node scripts/sync-benchmarks.mjs --ref main          # fetch gufo-org/gufo
+node scripts/sync-benchmarks.mjs --gufo-dir ../gufo  # a local checkout
+pnpm test                                            # validator and fixtures
+```
+
+`test/fixtures/gufo` is a Gufo-shaped tree with every model's results at the
+revision in `test/fixtures/gufo/REVISION`, which `src/data/benchmarks.json`
+matches until the first sync;
+`test/fixtures/gufo-example` adds an invented speech model that exercises every
+result status.
+
 ## Extensions
 
 `/extensions` lists two tiers. Core extensions are written by hand in
@@ -72,7 +105,9 @@ Don't edit `registry.json` by hand. The **Sync reviewed extensions** workflow
 `gufo-extensions` after a push to its `main`, when Gufo sends `gufo-release`, or
 on a manual run, then checks, builds and merges it like the docs. Only display
 titles live in `extensions.ts`; a new entry shows its registry name until one
-is added. Locally:
+is added. A newest release that names a `benchmarks` file has it validated like
+Gufo's own and shown in the extension's details as reported by its maintainer.
+Locally:
 
 ```sh
 git clone --filter=blob:none --no-checkout https://github.com/gufo-org/gufo /tmp/gufo-tags

@@ -1,0 +1,134 @@
+---
+// One benchmark suite: its charts, its table, and the runs and hosts behind it.
+// The benchmarks page shows one at a time; an extension's details sheet stacks
+// them, with `compact` for its narrow column. Each view holds one platform's
+// results; the suite's results on other platforms follow, each in its own
+// labelled section with its own tables, charts and gains.
+import Chart from './Chart.astro';
+import { inlineMarkdown, type BenchCell, type BenchView } from '../data/benchmarks';
+
+interface Props {
+  view: BenchView;
+  compact?: boolean;
+  /** Label this view with its platform: the suite has results on more than one. */
+  labelled?: boolean;
+}
+
+const { view: v, compact = false, labelled = v.others.length > 0 } = Astro.props;
+// Cell styles live in the global bench-table rules below, by kind, so a page
+// with a few thousand cells carries one short class per cell.
+const cellClass = (c: BenchCell) => (c.kind === 'value' || c.kind === 'gain' ? undefined : `bt-${c.kind}`);
+---
+
+{labelled && (
+  <p class="mb-4 text-[11px] text-ink-3"><span class="inline-block rounded bg-paper px-1.5 py-0.5 font-sans font-semibold text-ink-2">{v.platform}</span> Results measured on {v.platform}, compared only with each other.</p>
+)}
+{v.pending ? (
+  <div class="border-t border-line py-4 space-y-1.5">
+    <h3 class="text-sm font-semibold text-ink">{v.heading}</h3>
+    {v.description && <p class="text-[11px] text-ink-3 leading-relaxed">{v.description}</p>}
+    <p class="text-xs text-ink-3"><span class="inline-block rounded bg-paper px-1.5 py-0.5 font-mono text-[11px] text-ink-2">Not yet measured</span></p>
+    {v.reasons.length > 0 && (
+      <ul class="space-y-1 text-[11px] text-ink-3 leading-relaxed">
+        {v.reasons.map((r) => <li set:html={inlineMarkdown(r.text)} />)}
+      </ul>
+    )}
+  </div>
+) : (
+<div class="space-y-6">
+  {v.charts.map((c) => (
+    <div class="min-w-0 pt-5 border-t border-line space-y-3">
+      <h3 class="text-sm font-semibold text-ink">{c.title}</h3>
+      <Chart chart={c} />
+    </div>
+  ))}
+
+  <div class="border-t border-line">
+    <div class="py-4 space-y-1">
+      <h3 class="text-sm font-semibold text-ink">{v.heading}</h3>
+      {v.description && <p class="text-[11px] text-ink-3 leading-relaxed">{v.description}</p>}
+      {v.fixed && <p class="text-[11px] text-ink-4 font-mono leading-relaxed">{v.fixed}</p>}
+    </div>
+    <div class="overflow-x-auto">
+      <table class:list={['bench-table w-full text-left text-xs font-mono', { 'bench-compact': compact }]}>
+        <thead class="text-ink-3 text-xs border-y border-line">
+          <tr>
+            {v.table.columns.map((col) => (
+              <th scope="col" class={col.kind === 'axis' ? 'font-sans' : col.kind === 'subject' ? 'bt-subject' : undefined}>
+                {col.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-line text-ink-2">
+          {v.table.rows.map((row) => (
+            <tr>
+              {row.map((cell, i) =>
+                i === 0 ? (
+                  <th scope="row" class="bt-axis">{cell.text}</th>
+                ) : (
+                  <td class={cellClass(cell)} title={cell.title}>
+                    {cell.text}
+                    {cell.sd && <span class="bt-sd">± {cell.sd}</span>}
+                  </td>
+                ),
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    {v.inconclusive && <p class="pt-2 text-[11px] text-ink-4">Values in italics are inconclusive: their spread is too wide to rank the engines.</p>}
+    {v.reasons.length > 0 && (
+      <ul class="pt-2 space-y-1 text-[11px] text-ink-3 leading-relaxed">
+        {v.reasons.map((r) => (
+          <li><span class="font-semibold text-ink-2">{r.engine}:</span> <span set:html={inlineMarkdown(r.text)} /></li>
+        ))}
+      </ul>
+    )}
+  </div>
+
+  {v.runs.length > 0 && (
+    <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-[11px] text-ink-3 border-t border-line pt-4">
+      {v.runs.map((r) => (
+        <>
+          <dt class="text-ink-4">{r.engine}</dt>
+          <dd class="min-w-0 font-mono break-all">
+            {r.url ? (
+              <a href={r.url} target="_blank" rel="noopener noreferrer" class="text-ink-2 hover:text-ink hover:underline">{r.version}</a>
+            ) : (
+              <span class="text-ink-2">{r.version}</span>
+            )}
+            <span class="text-ink-4"> · measured {r.date}{r.detail && ` · ${r.detail}`}</span>
+          </dd>
+        </>
+      ))}
+      <dt class="text-ink-4">Platform</dt>
+      <dd class="min-w-0">{v.platform}</dd>
+      {v.hosts.map((h, i) => (
+        <>
+          <dt class="text-ink-4">{i === 0 ? (v.hosts.length === 1 ? 'Host' : 'Hosts') : ''}</dt>
+          <dd class="min-w-0">{h}</dd>
+        </>
+      ))}
+    </dl>
+  )}
+</div>
+)}
+{v.others.map((o) => (
+  <section class="mt-8 border-t-2 border-line-strong pt-4" aria-label={`${v.label} on ${o.platform}`}>
+    <Astro.self view={o} compact={compact} labelled />
+  </section>
+))}
+
+<style is:global>
+  .bench-table th, .bench-table td { padding: 0.75rem 1rem; white-space: nowrap; }
+  .bench-compact th, .bench-compact td { padding: 0.5rem 0.625rem; }
+  .bench-table tbody tr { transition: background-color 150ms; }
+  .bench-table tbody tr:hover { background: var(--color-paper-2); }
+  .bench-table .bt-axis { font-weight: 600; color: var(--color-ink); text-align: left; }
+  .bench-table .bt-subject { font-weight: 600; color: var(--color-ink); }
+  .bench-table .bt-missing { color: var(--color-ink-4); }
+  .bench-table .bt-inconclusive { color: var(--color-ink-4); font-style: italic; }
+  .bench-table .bt-sd { margin-left: 0.25rem; font-weight: 400; color: var(--color-ink-4); }
+</style>
