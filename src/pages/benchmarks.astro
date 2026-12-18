@@ -1,5 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import BenchmarkHighlights from '../components/BenchmarkHighlights.astro';
 import BenchmarkSuite from '../components/BenchmarkSuite.astro';
 import { benchmarks, benchmarksSource, inlineMarkdown } from '../data/benchmarks';
 ---
@@ -83,17 +84,7 @@ import { benchmarks, benchmarksSource, inlineMarkdown } from '../data/benchmarks
           </p>
         </div>
 
-        {m.highlights.length > 0 && (
-          <ul class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3" aria-label={`${m.short} highlights`}>
-            {m.highlights.map((h) => (
-              <li class="rounded-md border border-line bg-ivory px-4 py-3 space-y-1">
-                <p class="text-[11px] text-ink-3">{h.label}</p>
-                <p class="text-xl font-semibold text-ink font-mono">{h.value}</p>
-                {h.note && <p class="text-[11px] text-ink-4 font-mono">{h.note}</p>}
-              </li>
-            ))}
-          </ul>
-        )}
+        <BenchmarkHighlights highlights={m.highlights} label={`${m.short} highlights`} />
 
         <!-- Benchmark sidebar + centre panel -->
         <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 items-start">
@@ -103,6 +94,12 @@ import { benchmarks, benchmarksSource, inlineMarkdown } from '../data/benchmarks
             </div>
             <div class="flex lg:block gap-2 overflow-x-auto lg:overflow-visible">
               {m.views.map((v, vIdx) => (
+                <>
+                {v.group !== m.views[vIdx - 1]?.group && v.group !== 'canonical' && (
+                  <div class="shrink-0 self-center lg:mt-3 lg:mb-1.5 px-2 text-[11px] text-ink-4 lg:border-t lg:border-line lg:pt-2">
+                    {v.group === 'retired' ? 'Retired, outside the comparison' : 'Model-specific'}
+                  </div>
+                )}
                 <button
                   type="button"
                   data-view={v.id}
@@ -112,6 +109,7 @@ import { benchmarks, benchmarksSource, inlineMarkdown } from '../data/benchmarks
                   <div class="font-semibold whitespace-nowrap lg:whitespace-normal">{v.label}</div>
                   <div class="text-[11px] text-ink-4 mt-0.5 whitespace-nowrap lg:whitespace-normal">{v.kicker}</div>
                 </button>
+                </>
               ))}
             </div>
 

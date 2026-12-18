@@ -1,6 +1,7 @@
 ---
 // A line or bar chart drawn as SVG at build time, so the benchmarks page needs
 // no chart library. Hovering or tapping a point or bar shows its value.
+import ChartTip from './ChartTip.astro';
 import type { BenchChart } from '../data/benchmarks';
 
 interface Props {
@@ -82,29 +83,7 @@ const path = (data: (number | null)[]) =>
     </svg>
   </div>
 </figure>
-
-<script>
-  // One tooltip shared by every chart, placed above the hovered or tapped mark.
-  const tip = Object.assign(document.createElement('div'), { className: 'chart-tip', hidden: true });
-  document.body.append(tip);
-  document.addEventListener('pointerover', (event) => {
-    const mark = (event.target as Element).closest<SVGElement>('.chart-mark');
-    tip.hidden = !mark;
-    if (!mark) return;
-    tip.textContent = mark.dataset.tip!;
-    const box = mark.getBoundingClientRect();
-    const half = tip.offsetWidth / 2 + 8;
-    const x = Math.min(Math.max(box.left + box.width / 2, half), innerWidth - half);
-    tip.style.left = `${x}px`;
-    tip.style.top = `${box.top}px`;
-  });
-  addEventListener('scroll', () => (tip.hidden = true), { capture: true, passive: true });
-</script>
-
-<style is:global>
-  .chart-tip { position: fixed; z-index: 50; translate: -50% calc(-100% - 6px); padding: 4px 8px; border-radius: 6px; background: var(--color-ink); color: var(--color-ivory); font: 11px var(--font-mono); white-space: nowrap; pointer-events: none; }
-  .chart-tip[hidden] { display: none; }
-</style>
+<ChartTip />
 
 <style>
   .chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-bottom: 8px; font: 11px var(--font-mono); color: var(--color-ink-2); }

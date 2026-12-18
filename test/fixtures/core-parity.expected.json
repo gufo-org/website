@@ -1,0 +1,2095 @@
+{
+ "gufo": "d300223d0e24a9bbc2bcc551fd405ff9e9c2ccde",
+ "verdicts": {
+  "every /2 fixture :: gufo/deepseek-v4.1-flash": true,
+  "every /2 fixture :: gufo/embeddinggemma-2": true,
+  "every /2 fixture :: gufo/inkling-2-mini": true,
+  "every /2 fixture :: gufo/loom": true,
+  "every /2 fixture :: gufo/minimax-h3": true,
+  "every /2 fixture :: gufo/qwen-image-2.1": true,
+  "every /2 fixture :: gufo/qwen3-asr": true,
+  "every /2 fixture :: gufo/qwen3-reranker-0.6b": true,
+  "every /2 fixture :: gufo/qwen3-tts": true,
+  "every /2 fixture :: gufo/qwen3.8-27b": true,
+  "every /2 fixture :: gufo/qwen3.8-flash-next": true,
+  "every /2 fixture :: gufo/qwen4-35b-a3b": true,
+  "every /2 fixture :: gufo/yue2": true,
+  "every /1 fixture, upgraded :: gufo-v1/deepseek-v4.1-flash": true,
+  "every /1 fixture, upgraded :: gufo-v1/embeddinggemma-2": true,
+  "every /1 fixture, upgraded :: gufo-v1/inkling-2-mini": true,
+  "every /1 fixture, upgraded :: gufo-v1/loom": true,
+  "every /1 fixture, upgraded :: gufo-v1/minimax-h3": true,
+  "every /1 fixture, upgraded :: gufo-v1/qwen-image-2.1": true,
+  "every /1 fixture, upgraded :: gufo-v1/qwen3-asr": true,
+  "every /1 fixture, upgraded :: gufo-v1/qwen3-reranker-0.6b": true,
+  "every /1 fixture, upgraded :: gufo-v1/qwen3-tts": true,
+  "every /1 fixture, upgraded :: gufo-v1/qwen3.8-27b": true,
+  "every /1 fixture, upgraded :: gufo-v1/qwen3.8-flash-next": true,
+  "every /1 fixture, upgraded :: gufo-v1/qwen4-35b-a3b": true,
+  "every /1 fixture, upgraded :: gufo-v1/yue2": true,
+  "the /1 example :: gufo-example/example-tts": true,
+  "/2 rejects model.highlights :: gufo/qwen3.8-flash-next": false,
+  "/1 drops model.highlights, even dangling ones :: gufo-v1/qwen3.8-flash-next": true,
+  "an unknown major :: gufo/qwen3.8-flash-next": false,
+  "in-tree /2 LLM without max_context :: gufo/qwen3.8-flash-next": false,
+  "extension /2 LLM without max_context :: gufo/qwen3.8-flash-next": true,
+  "max_context zero :: gufo/qwen3.8-flash-next": false,
+  "max_context boolean :: gufo/qwen3.8-flash-next": false,
+  "max_context string :: gufo/qwen3.8-flash-next": false,
+  "max_context fraction :: gufo/qwen3.8-flash-next": false,
+  "drafter id with a space :: gufo/qwen3.8-flash-next": false,
+  "drafter id with a newline :: gufo/qwen3.8-flash-next": false,
+  "a served drafter requires its suites :: gufo/qwen3.8-flash-next": false,
+  "drafter suites kept without model.drafter :: gufo/qwen3.8-flash-next": true,
+  "drafter mode without fixed.drafter :: gufo/qwen3.8-flash-next": false,
+  "suite named after its drafter :: gufo/qwen3.8-flash-next": false,
+  "suite named after another drafter :: gufo/qwen3.8-flash-next": true,
+  "retired suite may keep its drafter name :: gufo/inkling-2-mini": true,
+  "drafter-named suite without retired :: gufo/inkling-2-mini": false,
+  "retired without a reason :: gufo/inkling-2-mini": false,
+  "retired with an empty reason :: gufo/inkling-2-mini": false,
+  "retired as a string :: gufo/inkling-2-mini": false,
+  "a retired required suite does not meet the profile :: gufo/inkling-2-mini": false,
+  "a retired drafter suite does not meet the profile :: gufo/inkling-2-mini": false,
+  "mode outside its values, as a param :: gufo/qwen3.8-flash-next": false,
+  "mode outside its values, fixed :: gufo/qwen3.8-flash-next": false,
+  "/1 mode values are upgraded :: gufo-v1/qwen3.8-flash-next": true,
+  "/1 suite with two drafters is left alone and rejected :: gufo-v1/qwen3.8-flash-next": false,
+  "/1 npu suite becomes devices :: gufo-v1/qwen3-asr": true,
+  "/1 retired drafter of Inkling :: gufo-v1/inkling-2-mini": true,
+  "/1 in-tree without max_context still reads :: gufo-v1/qwen3.8-27b": true,
+  "registry: values not a list :: gufo/qwen3.8-flash-next": false,
+  "registry: values of the wrong type :: gufo/qwen3.8-flash-next": false,
+  "registry: empty values :: gufo/qwen3.8-flash-next": false,
+  "registry: highlight of an unknown suite :: gufo/qwen3.8-flash-next": false,
+  "registry: highlight without a label :: gufo/qwen3.8-flash-next": false,
+  "registry: highlight metric not of its suite :: gufo/qwen3.8-flash-next": false,
+  "registry: highlight over a non-axis :: gufo/qwen3.8-flash-next": false,
+  "registry: drafter suite not of the profile :: gufo/qwen3.8-flash-next": false,
+  "registry: drafter not a list :: gufo/qwen3.8-flash-next": false,
+  "registry: profile suite fixed of the wrong type :: gufo/qwen3.8-flash-next": false,
+  "registry: profile suite fixed unknown parameter :: gufo/qwen3.8-flash-next": false,
+  "registry: grid axis not an axis :: gufo/qwen3.8-flash-next": false,
+  "registry: points axis not an axis :: gufo/qwen3.8-flash-next": false,
+  "registry: context_fit on a non-axis :: gufo/qwen3.8-flash-next": false,
+  "registry: context_fit negative align :: gufo/qwen3.8-flash-next": false,
+  "registry: profile suite not an object :: gufo/qwen3.8-flash-next": false
+ },
+ "upgrades": {
+  "deepseek-v4.1-flash": [
+   {
+    "id": "single-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "dspark"
+    }
+   },
+   {
+    "id": "multi-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "dspark"
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {
+     "context": 262144,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory",
+    "fixed": {
+     "context": 262144,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   }
+  ],
+  "embeddinggemma-2": [
+   {
+    "id": "requests",
+    "fixed": {}
+   },
+   {
+    "id": "image-requests",
+    "fixed": {
+     "concurrency": 1,
+     "input_tokens": 269
+    }
+   },
+   {
+    "id": "audio-requests",
+    "fixed": {
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {}
+   },
+   {
+    "id": "memory",
+    "fixed": {}
+   }
+  ],
+  "inkling-2-mini": [
+   {
+    "id": "single-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-dspark",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "dspark"
+    },
+    "retired": {
+     "reason": "Gufo removed the DSpark drafter for Inkling 2 Mini on 2026-12-02 (#1573); DFlash2 is its only drafter. Kept as history, outside the comparison."
+    }
+   },
+   {
+    "id": "multi-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-dspark",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "dspark"
+    },
+    "retired": {
+     "reason": "Gufo removed the DSpark drafter for Inkling 2 Mini on 2026-12-02 (#1573); DFlash2 is its only drafter. Kept as history, outside the comparison."
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {
+     "context": 262144,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory",
+    "fixed": {
+     "context": 133121,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   }
+  ],
+  "loom": [
+   {
+    "id": "packages",
+    "fixed": {}
+   },
+   {
+    "id": "single-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {}
+   },
+   {
+    "id": "memory",
+    "fixed": {}
+   }
+  ],
+  "minimax-h3": [
+   {
+    "id": "single-request",
+    "fixed": {}
+   },
+   {
+    "id": "loading",
+    "fixed": {}
+   },
+   {
+    "id": "memory",
+    "fixed": {}
+   }
+  ],
+  "qwen-image-2.1": [
+   {
+    "id": "single-request",
+    "fixed": {
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "single-request-turbo",
+    "fixed": {
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "two-step-control",
+    "fixed": {
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {}
+   },
+   {
+    "id": "memory",
+    "fixed": {}
+   }
+  ],
+  "qwen3-asr": [
+   {
+    "id": "single-request",
+    "fixed": {
+     "output_tokens": 49,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "multi-request",
+    "fixed": {
+     "audio_s": 10,
+     "context": 1024
+    }
+   },
+   {
+    "id": "devices",
+    "fixed": {}
+   },
+   {
+    "id": "loading",
+    "fixed": {}
+   },
+   {
+    "id": "memory",
+    "fixed": {}
+   }
+  ],
+  "qwen3-reranker-0.6b": [
+   {
+    "id": "requests",
+    "fixed": {}
+   },
+   {
+    "id": "loading",
+    "fixed": {}
+   },
+   {
+    "id": "memory",
+    "fixed": {}
+   }
+  ],
+  "qwen3-tts": [
+   {
+    "id": "loading",
+    "fixed": {
+     "context": 4096
+    }
+   },
+   {
+    "id": "single-request",
+    "fixed": {
+     "frames": 64,
+     "audio_s": 5.12,
+     "transport": "WAV",
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "streaming",
+    "fixed": {
+     "frames": 64,
+     "audio_s": 5.12,
+     "transport": "PCM HTTP",
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "transports",
+    "fixed": {
+     "frames": 64,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "multi-request",
+    "fixed": {
+     "frames": 64
+    }
+   },
+   {
+    "id": "gtt",
+    "fixed": {
+     "frames": 64,
+     "context": 4096
+    }
+   },
+   {
+    "id": "devices",
+    "fixed": {}
+   },
+   {
+    "id": "memory",
+    "fixed": {}
+   }
+  ],
+  "qwen3.8-27b": [
+   {
+    "id": "single-ar-q4",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-ar-q8",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter-q4",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "dflash2"
+    }
+   },
+   {
+    "id": "single-drafter-q8",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "dflash2"
+    }
+   },
+   {
+    "id": "multi-ar-q4",
+    "fixed": {
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-ar-q8",
+    "fixed": {
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter-q4",
+    "fixed": {
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "dflash2"
+    }
+   },
+   {
+    "id": "multi-drafter-q8",
+    "fixed": {
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "dflash2"
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {
+     "context": 262144,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory-q4",
+    "fixed": {
+     "context": 262144,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory-q8",
+    "fixed": {
+     "context": 262144,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   }
+  ],
+  "qwen3.8-flash-next": [
+   {
+    "id": "single-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "multi-ar",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {
+     "context": 262144,
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "memory",
+    "fixed": {
+     "context": 133121,
+     "mode": "ar",
+     "concurrency": 1
+    }
+   },
+   {
+    "id": "single-ar-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "multi-ar-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "multi-drafter-tp2",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "context": 4096,
+     "drafter": "mtp"
+    }
+   }
+  ],
+  "qwen4-35b-a3b": [
+   {
+    "id": "single-ar-q4",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-ar-q8",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "single-drafter-q8",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "concurrency": 1,
+     "mode": "drafter",
+     "drafter": "mtp"
+    }
+   },
+   {
+    "id": "multi-ar-q4",
+    "fixed": {
+     "prompt_tokens": 2048,
+     "output_tokens": 128,
+     "mode": "ar"
+    }
+   },
+   {
+    "id": "loading",
+    "fixed": {}
+   },
+   {
+    "id": "memory-q4",
+    "fixed": {}
+   }
+  ],
+  "yue2": [
+   {
+    "id": "single-request",
+    "fixed": {}
+   },
+   {
+    "id": "loading",
+    "fixed": {}
+   },
+   {
+    "id": "memory",
+    "fixed": {}
+   }
+  ]
+ },
+ "highlights": {
+  "deepseek-v4.1-flash": [
+   {
+    "suite": "single-ar",
+    "metric": "prefill_tok_s",
+    "label": "Prefill",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 1071.83
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 1086.21
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 1100.04
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 1033.82
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 975.88
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 934.37
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 898.97
+     },
+     {
+      "params": {
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 1044480
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "single-ar",
+    "metric": "decode_tok_s",
+    "label": "Decode",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 18.48
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 19.24
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 19.28
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 19.36
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 19.29
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 18.33
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 18.75
+     },
+     {
+      "params": {
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 1044480
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "multi-ar",
+    "metric": "aggregate_decode_tok_s",
+    "label": "Decode, 8 users",
+    "params": {
+     "concurrency": 8
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 8
+      },
+      "value": 81.7697556139096
+     }
+    ]
+   },
+   {
+    "suite": "single-drafter",
+    "metric": "decode_tok_s",
+    "label": "Drafter decode",
+    "params": {
+     "workload": "mixed"
+    },
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 0
+      },
+      "value": 26.04
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 4096
+      },
+      "value": 26.64
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 8192
+      },
+      "value": 28.33
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 16384
+      },
+      "value": 28.02
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 32768
+      },
+      "value": 27.68
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 65536
+      },
+      "value": 21.51
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 131072
+      },
+      "value": 25.83
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 1044480
+      },
+      "value": null
+     }
+    ]
+   }
+  ],
+  "embeddinggemma-2": [
+   {
+    "suite": "requests",
+    "metric": "request_median_s",
+    "label": "One 128-word input",
+    "params": {
+     "concurrency": 1,
+     "inputs": 1,
+     "input_words": 128
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 1,
+       "inputs": 1,
+       "input_words": 128
+      },
+      "value": 0.02045
+     }
+    ]
+   },
+   {
+    "suite": "requests",
+    "metric": "input_tok_s",
+    "label": "32 inputs per request",
+    "params": {
+     "concurrency": 1,
+     "inputs": 32,
+     "input_words": 128
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 1,
+       "inputs": 32,
+       "input_words": 128
+      },
+      "value": 22088
+     }
+    ]
+   }
+  ],
+  "inkling-2-mini": [
+   {
+    "suite": "single-ar",
+    "metric": "prefill_tok_s",
+    "label": "Prefill",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 2864.53
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 2691.84
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 2609.29
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 2452.03
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 2187.15
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 1781.18
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 1255.34
+     },
+     {
+      "params": {
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 1044480
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "single-ar",
+    "metric": "decode_tok_s",
+    "label": "Decode",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 49.62
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 48.06
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 46.65
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 44.04
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 39.7
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 33.35
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 25.24
+     },
+     {
+      "params": {
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 1044480
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "multi-ar",
+    "metric": "aggregate_decode_tok_s",
+    "label": "Decode, 8 users",
+    "params": {
+     "concurrency": 8
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 8
+      },
+      "value": 191.2734218072784
+     }
+    ]
+   },
+   {
+    "suite": "single-drafter",
+    "metric": "decode_tok_s",
+    "label": "Drafter decode",
+    "params": {
+     "workload": "mixed"
+    },
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 0
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 8192
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 32768
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 65536
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 131072
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 1044480
+      },
+      "value": null
+     }
+    ]
+   }
+  ],
+  "loom": [
+   {
+    "suite": "single-ar",
+    "metric": "prefill_tok_s",
+    "label": "Prefill",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 36864
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "single-ar",
+    "metric": "decode_tok_s",
+    "label": "Decode",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 36864
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "multi-ar",
+    "metric": "aggregate_decode_tok_s",
+    "label": "Decode, 8 users",
+    "params": {
+     "concurrency": 8
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 8
+      },
+      "value": null
+     }
+    ]
+   }
+  ],
+  "minimax-h3": [
+   {
+    "suite": "single-request",
+    "metric": "wall_s",
+    "label": "1344×768 video",
+    "params": {
+     "preset": "exact-1344x768"
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "preset": "exact-1344x768"
+      },
+      "value": null
+     }
+    ]
+   }
+  ],
+  "qwen-image-2.1": [
+   {
+    "suite": "single-request",
+    "metric": "wall_s",
+    "label": "1024×1024 generation",
+    "params": {
+     "task": "Generation",
+     "width": 1024,
+     "height": 1024
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "task": "Generation",
+       "width": 1024,
+       "height": 1024
+      },
+      "value": 89.89
+     }
+    ]
+   }
+  ],
+  "qwen3-asr": [
+   {
+    "suite": "single-request",
+    "metric": "rtf",
+    "label": "Real-time factor, 15 s clip",
+    "params": {
+     "audio_s": 15.05125
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "audio_s": 15.05125
+      },
+      "value": 0.0655
+     }
+    ]
+   },
+   {
+    "suite": "multi-request",
+    "metric": "request_median_s",
+    "label": "8 concurrent requests",
+    "params": {
+     "concurrency": 8
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 8
+      },
+      "value": 1.558
+     }
+    ]
+   }
+  ],
+  "qwen3-reranker-0.6b": [
+   {
+    "suite": "requests",
+    "metric": "wall_s",
+    "label": "40-document request",
+    "params": {
+     "documents": 40,
+     "concurrency": 1
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "documents": 40,
+       "concurrency": 1
+      },
+      "value": 1.24
+     }
+    ]
+   }
+  ],
+  "qwen3-tts": [
+   {
+    "suite": "single-request",
+    "metric": "rtf",
+    "label": "Real-time factor",
+    "params": {
+     "model_variant": "customvoice"
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "model_variant": "customvoice"
+      },
+      "value": 0.394
+     }
+    ]
+   },
+   {
+    "suite": "streaming",
+    "metric": "first_audio_s",
+    "label": "First audio",
+    "params": {
+     "model_variant": "customvoice"
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "model_variant": "customvoice"
+      },
+      "value": 0.201
+     }
+    ]
+   },
+   {
+    "suite": "multi-request",
+    "metric": "realtime_speed_x",
+    "label": "8 users",
+    "params": {
+     "model_variant": "customvoice",
+     "concurrency": 8
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "model_variant": "customvoice",
+       "concurrency": 8
+      },
+      "value": 9
+     }
+    ]
+   }
+  ],
+  "qwen3.8-27b": [
+   {
+    "suite": "single-ar-q4",
+    "metric": "prefill_tok_s",
+    "label": "Prefill",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 651.99
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 626.07
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 605.1
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 562.73
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 491.7
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 367.53
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 276.23
+     },
+     {
+      "params": {
+       "depth": 258048
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "single-ar-q4",
+    "metric": "decode_tok_s",
+    "label": "Decode",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 12.31
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 12.13
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 11.97
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 11.66
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 11.07
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 10.08
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 8.51
+     },
+     {
+      "params": {
+       "depth": 258048
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "multi-ar-q4",
+    "metric": "aggregate_decode_tok_s",
+    "label": "Decode, 8 users",
+    "params": {
+     "concurrency": 8
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 8
+      },
+      "value": 74.01417471411202
+     }
+    ]
+   },
+   {
+    "suite": "single-drafter-q4",
+    "metric": "decode_tok_s",
+    "label": "Drafter decode",
+    "params": {
+     "workload": "mixed"
+    },
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 0
+      },
+      "value": 26.47
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 4096
+      },
+      "value": 25.25
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 8192
+      },
+      "value": 24.97
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 16384
+      },
+      "value": 25.66
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 32768
+      },
+      "value": 25.26
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 65536
+      },
+      "value": 24.77
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 131072
+      },
+      "value": 17.48
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 258048
+      },
+      "value": null
+     }
+    ]
+   }
+  ],
+  "qwen3.8-flash-next": [
+   {
+    "suite": "single-ar",
+    "metric": "prefill_tok_s",
+    "label": "Prefill",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 1801.01
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 1727.95
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 1721.41
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 1706.86
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 1672.6
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 1602.93
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 1557.18
+     },
+     {
+      "params": {
+       "depth": 258048
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "single-ar",
+    "metric": "decode_tok_s",
+    "label": "Decode",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 28.29
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": 28.27
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 28.27
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": 28.25
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 28.18
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": 28.09
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": 27.85
+     },
+     {
+      "params": {
+       "depth": 258048
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "multi-ar",
+    "metric": "aggregate_decode_tok_s",
+    "label": "Decode, 8 users",
+    "params": {
+     "concurrency": 8
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 8
+      },
+      "value": 125.48289619871719
+     }
+    ]
+   },
+   {
+    "suite": "single-drafter",
+    "metric": "decode_tok_s",
+    "label": "Drafter decode",
+    "params": {
+     "workload": "mixed"
+    },
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 0
+      },
+      "value": 35.79
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 4096
+      },
+      "value": 37.64
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 8192
+      },
+      "value": 36.91
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 16384
+      },
+      "value": 40.54
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 32768
+      },
+      "value": 39.97
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 65536
+      },
+      "value": 39.23
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 131072
+      },
+      "value": 39.87
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 258048
+      },
+      "value": null
+     }
+    ]
+   }
+  ],
+  "qwen4-35b-a3b": [
+   {
+    "suite": "single-ar-q4",
+    "metric": "prefill_tok_s",
+    "label": "Prefill",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 3638
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 3510
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 3302
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 1044480
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "single-ar-q4",
+    "metric": "decode_tok_s",
+    "label": "Decode",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": 60.3
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": 57.8
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": 57.5
+     },
+     {
+      "params": {
+       "depth": 65536
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 131072
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 1044480
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "multi-ar-q4",
+    "metric": "aggregate_decode_tok_s",
+    "label": "Decode, 8 users",
+    "params": {
+     "concurrency": 8
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 8
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "single-drafter-q8",
+    "metric": "decode_tok_s",
+    "label": "Drafter decode",
+    "params": {
+     "workload": "mixed"
+    },
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 0
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 8192
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 32768
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 65536
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 131072
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 1044480
+      },
+      "value": null
+     }
+    ]
+   }
+  ],
+  "yue2": [
+   {
+    "suite": "single-request",
+    "metric": "wall_s",
+    "label": "One song",
+    "params": {
+     "workload": "examples/song.json with examples/score.abc"
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "workload": "examples/song.json with examples/score.abc"
+      },
+      "value": null
+     }
+    ]
+   }
+  ]
+ }
+}

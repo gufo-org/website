@@ -20,6 +20,12 @@ const { view: v, compact = false, labelled = v.others.length > 0 } = Astro.props
 const cellClass = (c: BenchCell) => (c.kind === 'value' || c.kind === 'gain' ? undefined : `bt-${c.kind}`);
 ---
 
+{v.retired && (
+  <div class="mb-4 rounded-r-md border-l-2 border-line-strong bg-paper px-4 py-3 space-y-1">
+    <p class="text-xs font-semibold text-ink-2">Retired, outside the comparison</p>
+    <p class="text-[11px] text-ink-3 leading-relaxed" set:html={inlineMarkdown(v.retired)} />
+  </div>
+)}
 {labelled && (
   <p class="mb-4 text-[11px] text-ink-3"><span class="inline-block rounded bg-paper px-1.5 py-0.5 font-sans font-semibold text-ink-2">{v.platform}</span> Results measured on {v.platform}, compared only with each other.</p>
 )}
@@ -27,7 +33,7 @@ const cellClass = (c: BenchCell) => (c.kind === 'value' || c.kind === 'gain' ? u
   <div class="border-t border-line py-4 space-y-1.5">
     <h3 class="text-sm font-semibold text-ink">{v.heading}</h3>
     {v.description && <p class="text-[11px] text-ink-3 leading-relaxed">{v.description}</p>}
-    <p class="text-xs text-ink-3"><span class="inline-block rounded bg-paper px-1.5 py-0.5 font-mono text-[11px] text-ink-2">Not yet measured</span></p>
+    <p class="text-xs text-ink-3"><span class="inline-block rounded bg-paper px-1.5 py-0.5 font-mono text-[11px] text-ink-2">{v.kicker}</span></p>
     {v.reasons.length > 0 && (
       <ul class="space-y-1 text-[11px] text-ink-3 leading-relaxed">
         {v.reasons.map((r) => <li set:html={inlineMarkdown(r.text)} />)}

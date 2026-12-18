@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import { registerHooks } from 'node:module';
 import path from 'node:path';
 import test from 'node:test';
-import { readRegistry, validateBenchmarks } from '../scripts/lib/benchmarks.mjs';
+import { readRegistry, registryFor, validateBenchmarks } from '../scripts/lib/benchmarks.mjs';
 
 registerHooks({
   load(url, context, next) {
@@ -14,7 +14,7 @@ registerHooks({
     return { format: 'module', source: `export default ${fs.readFileSync(new URL(url), 'utf8')};`, shortCircuit: true };
   },
 });
-const { deriveModel } = await import('../src/data/benchmarks.ts');
+const { deriveModel, profileHighlights } = await import('../src/data/benchmarks.ts');
 
 const fixtures = path.join(path.dirname(path.dirname(new URL(import.meta.url).pathname)), 'test/fixtures');
 const json = (file) => JSON.parse(fs.readFileSync(path.join(fixtures, file), 'utf8'));
@@ -42,6 +42,94 @@ test('the measured date comes from the default platform', () => {
   // A default platform without runs falls back to every run.
   const gorgon = withStrixPoint();
   gorgon.model.platform = 'Gorgon Halo';
-  for (const h of gorgon.model.highlights) h.platform = 'Strix Point';
   assert.equal(model(gorgon).measured, 'December 9, 2026');
+});
+
+// Gufo's own models at the fixture revision (gufo-benchmarks/2).
+const models = Object.fromEntries(
+  fs.readdirSync(path.join(fixtures, 'gufo/docs/internal/models')).map((id) => {
+    const doc = validateBenchmarks(json(`gufo/docs/internal/models/${id}/benchmarks.json`), registry, { id }).doc;
+    return [id, { doc, model: deriveModel(doc, registry) }];
+  }),
+);
+
+test('highlights derive from the profile as core.py derives them', () => {
+  const expected = json('core-parity.expected.json').highlights;
+  for (const [id, { doc }] of Object.entries(models)) {
+    const mine = profileHighlights(doc, registry).map((h) => ({
+      suite: h.suite, metric: h.metric, label: h.label, params: h.params, ...(h.over ? { over: h.over } : {}), platform: h.platform,
+      points: h.points.map((p) => ({ params: p.params, value: p.result?.metrics?.[h.metric]?.value ?? null })),
+    }));
+    assert.deepEqual(mine, expected[id], id);
+  }
+});
+
+test('models of one category show the same cards and canonical suites, in the same order', () => {
+  const byCategory = {};
+  for (const { doc, model } of Object.values(models)) (byCategory[doc.model.category] ??= []).push(model);
+  for (const [category, list] of Object.entries(byCategory)) {
+    const profile = registry.profiles[category];
+    for (const m of list) {
+      assert.deepEqual(m.highlights.map((h) => h.label), (profile.highlights ?? []).map((h) => h.label), `${m.id} cards`);
+      // Canonical suites first, in profile order (a variant suite under its base id); then the others; retired last.
+      const base = (v) => Object.keys(profile.suites).find((id) => v.id === id || v.id.startsWith(`${id}-`));
+      const canonical = m.views.filter((v) => v.group === 'canonical').map(base);
+      assert.deepEqual([...new Set(canonical)], Object.keys(profile.suites), `${m.id} suites`);
+      const groups = m.views.map((v) => v.group);
+      assert.deepEqual(groups, [...groups].sort((a, b) => ['canonical', 'other', 'retired'].indexOf(a) - ['canonical', 'other', 'retired'].indexOf(b)), `${m.id} order`);
+    }
+  }
+});
+
+test('LLM cards draw the depth curves, with unmeasured depths as gaps', () => {
+  const flash = models['qwen3.8-flash-next'].model;
+  const [prefill, decode, users, drafter] = flash.highlights;
+  // 262,144-token context: 0 to 128K, then the deepest 4,096-aligned depth that fits pp2048 + tg128.
+  assert.deepEqual(prefill.curve.points.map((p) => p.label), ['0', '4K', '8K', '16K', '32K', '64K', '128K', '252K']);
+  assert.equal(prefill.value, '1,801.01 tok/s');
+  assert.equal(prefill.at, 'at depth 0');
+  assert.equal(prefill.curve.points.at(-1).value, null);
+  assert.match(prefill.curve.points.at(-1).tip, /258,048: not measured yet/);
+  assert.match(prefill.note, /1 of 8 not measured yet/);
+  assert.ok(decode.curve && !decode.pending);
+  assert.equal(users.curve, undefined);
+  assert.match(users.note, /llama\.cpp .* \+\d/);
+  assert.match(drafter.note, /^mtp · mixed/);
+
+  // Inkling serves DFlash2, measured nowhere yet; its DSpark suites are history.
+  const inkling = models['inkling-2-mini'].model;
+  const card = inkling.highlights.find((h) => h.label === 'Drafter decode');
+  assert.ok(card.pending && card.curve.points.every((p) => p.value === null));
+  assert.equal(card.value, 'Not measured yet');
+  const retired = inkling.views.filter((v) => v.group === 'retired');
+  assert.deepEqual(retired.map((v) => v.id), ['single-dspark', 'multi-dspark']);
+  assert.ok(retired.every((v) => /#1573/.test(v.retired) && v.kicker === 'Retired'));
+  assert.ok(!inkling.views.some((v) => v.group !== 'retired' && /dspark/.test(v.id)));
+
+  // Loom serves no drafter and has no measurements: placeholders, not missing cards.
+  const loom = models.loom.model;
+  assert.deepEqual(loom.highlights.map((h) => h.value), ['Not measured yet', 'Not measured yet', 'Not measured yet', 'No drafter served']);
+  assert.equal(loom.views.find((v) => v.id === 'single-drafter').kicker, 'No drafter served');
+});
+
+test('canonical cells without a result read as not measured yet in the tables', () => {
+  const view = models['qwen3.8-flash-next'].model.views.find((v) => v.id === 'single-ar');
+  const row = view.table.rows.find((r) => r[0].text === '258,048');
+  assert.ok(row, 'the 258,048 ceiling has a row');
+  assert.equal(row[1].text, 'Not measured yet');
+  // A measured depth outside the grid stays.
+  assert.ok(view.table.rows.some((r) => r[0].text === '12,288'));
+  assert.ok(!view.table.rows.flat().some((c) => c.text === 'TODO'));
+});
+
+test('extension results get the same cards from the registry part they carry', () => {
+  const doc = example();
+  delete doc.model.sources;
+  for (const run of Object.values(doc.runs)) if (run.engine === 'gufo') run.extension = { name: 'x', version: '1.0.0', revision: 'abc' };
+  const valid = validateBenchmarks(doc, registry, { extension: true }).doc;
+  const carried = registryFor(valid, registry);
+  assert.deepEqual(carried.profiles.tts.highlights, registry.profiles.tts.highlights);
+  const model = deriveModel(valid, carried);
+  assert.deepEqual(model.highlights.map((h) => h.label), registry.profiles.tts.highlights.map((h) => h.label));
+  assert.deepEqual(model.highlights, deriveModel(valid, registry).highlights);
 });
