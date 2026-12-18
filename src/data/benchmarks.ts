@@ -350,6 +350,8 @@ function gainCell(mine: BenchResult | undefined, theirs: BenchResult | undefined
   const a = numeric(mine, metric);
   const b = numeric(theirs, metric);
   if (a === null || b === null) return { text: 'N/A', kind: 'missing' };
+  // As Gufo's render.py: a zero or negative value has no meaningful gain.
+  if (a <= 0 || b <= 0) return { text: 'TODO', kind: 'missing' };
   const text = gain(a, b, better) ?? 'N/A';
   return mine.status === 'inconclusive' || theirs.status === 'inconclusive'
     ? { text, kind: 'inconclusive', title: 'Inconclusive measurement' }
