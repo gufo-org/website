@@ -1245,14 +1245,44 @@
     "version": "development",
     "ref": "main",
     "release": false,
-    "date": "2026-12-17",
+    "date": "2026-12-18",
     "nav": [
       {
         "group": "Get started",
         "items": [
           {
             "title": "Install",
-            "slug": "install"
+            "slug": "install",
+            "children": [
+              {
+                "title": "Prepare the host",
+                "slug": "install/host"
+              },
+              {
+                "title": "Container",
+                "slug": "install/container"
+              },
+              {
+                "title": "Debian package",
+                "slug": "install/debian"
+              },
+              {
+                "title": "Arch Linux",
+                "slug": "install/arch"
+              },
+              {
+                "title": "Nix",
+                "slug": "install/nix"
+              },
+              {
+                "title": "Build from source",
+                "slug": "install/source"
+              },
+              {
+                "title": "Windows",
+                "slug": "install/windows"
+              }
+            ]
           },
           {
             "title": "Models",
