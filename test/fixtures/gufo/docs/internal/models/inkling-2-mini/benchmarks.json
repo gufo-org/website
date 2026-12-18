@@ -59,7 +59,8 @@
       "memoryTotalBytes": 134308986880,
       "memoryType": "LPDDR5X (Unified)",
       "rocmVersion": "10.1.0",
-      "schemaVersion": "1.0.0"
+      "schemaVersion": "1.0.0",
+      "platform": "Strix Halo"
     }
   },
   "engines": {
@@ -81,6 +82,29 @@
       "build": "nix-release",
       "date": "2026-11-26",
       "host": "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "57599",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+        "--context",
+        "262144",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "dspark",
+        "--dspark-model",
+        "dspark-Inkling-2-Mini-Q8_0.gguf"
+      ],
       "notes": [
         "file cache reset before each launch with the supplied --drop-caches command",
         "readiness = HTTP 200 on /ready"
@@ -93,6 +117,25 @@
       "build": "nix-release",
       "date": "2026-11-26",
       "host": "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "41381",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+        "--context",
+        "133121",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8"
+      ],
       "notes": [
         "peak device-global hipMemGetInfo used bytes (total - free), sampled every 250 ms during the request; idle_gib is the same counter before the server started",
         "server mode: ar"
@@ -103,6 +146,32 @@
       "version": "b1627-4c92c5bfb",
       "date": "2026-11-24",
       "host": "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b",
+      "command": [
+        "llama-server",
+        "-m",
+        "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+        "-c",
+        "133121",
+        "-np",
+        "1",
+        "--port",
+        "59895",
+        "--host",
+        "127.0.0.1",
+        "--alias",
+        "bench",
+        "-ngl",
+        "999",
+        "-fa",
+        "on",
+        "--cache-reuse",
+        "0",
+        "--jinja",
+        "--reasoning",
+        "off",
+        "--cache-ram",
+        "0"
+      ],
       "notes": [
         "llama.cpp: llama-server version: 1.0.0-dev (build 1627, commit 4c92c5bfb)",
         "peak device-global hipMemGetInfo used bytes (total - free), sampled every 250 ms during the request; idle_gib is the same counter before the server started",
@@ -187,6 +256,25 @@
       "build": "nix-release",
       "date": "2026-11-26",
       "host": "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "36443",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+        "--context",
+        "134400",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8"
+      ],
       "notes": [
         "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
         "synthetic text: 1.306 tokens/word, template overhead 14 tokens"
@@ -197,6 +285,32 @@
       "version": "b1627-4c92c5bfb",
       "date": "2026-11-24",
       "host": "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b",
+      "command": [
+        "llama-server",
+        "-m",
+        "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+        "-c",
+        "134400",
+        "-np",
+        "1",
+        "--port",
+        "47533",
+        "--host",
+        "127.0.0.1",
+        "--alias",
+        "bench",
+        "-ngl",
+        "999",
+        "-fa",
+        "on",
+        "--cache-reuse",
+        "0",
+        "--jinja",
+        "--reasoning",
+        "off",
+        "--cache-ram",
+        "0"
+      ],
       "notes": [
         "llama.cpp: llama-server version: 1.0.0-dev (build 1627, commit 4c92c5bfb)",
         "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
@@ -210,6 +324,29 @@
       "build": "nix-release",
       "date": "2026-11-26",
       "host": "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "46459",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+        "--context",
+        "134400",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "dspark",
+        "--dspark-model",
+        "dspark-Inkling-2-Mini-Q8_0.gguf"
+      ],
       "notes": [
         "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
         "synthetic text: 1.306 tokens/word, template overhead 14 tokens"
@@ -222,6 +359,29 @@
       "build": "nix-release",
       "date": "2026-11-26",
       "host": "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b",
+      "command": [
+        "gufo",
+        "serve",
+        "--port",
+        "45947",
+        "--sessions",
+        "1",
+        "llm",
+        "--model",
+        "Inkling-2-Mini-UD-Q4_K_XL.gguf",
+        "--context",
+        "134400",
+        "--served-model-name",
+        "bench",
+        "--think",
+        "off",
+        "--max-pending-per-client",
+        "8",
+        "--speculative",
+        "dspark",
+        "--dspark-model",
+        "dspark-Inkling-2-Mini-Q8_0.gguf"
+      ],
       "notes": [
         "pp2048/tg128; depth is a cached conversation prefix of synthetic text (8-token reply); measured turn task is recorded per row; tolerance max(32, 0.500%) on cache_n and prompt_n; actual counts per sample in rows",
         "synthetic text: 1.306 tokens/word, template overhead 14 tokens"
@@ -931,7 +1091,8 @@
             "workload": "mixed"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -940,7 +1101,8 @@
             "workload": "repetitive"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -949,7 +1111,8 @@
             "workload": "mixed"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -958,7 +1121,8 @@
             "workload": "repetitive"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -967,7 +1131,8 @@
             "workload": "mixed"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -976,7 +1141,8 @@
             "workload": "repetitive"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -985,7 +1151,8 @@
             "workload": "mixed"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -994,7 +1161,8 @@
             "workload": "repetitive"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1003,7 +1171,8 @@
             "workload": "mixed"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1012,7 +1181,8 @@
             "workload": "repetitive"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1021,7 +1191,8 @@
             "workload": "mixed"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1030,7 +1201,8 @@
             "workload": "repetitive"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1039,7 +1211,8 @@
             "workload": "mixed"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1048,7 +1221,8 @@
             "workload": "repetitive"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1057,7 +1231,8 @@
             "workload": "mixed"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1066,7 +1241,8 @@
             "workload": "repetitive"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         }
       ]
     },
@@ -1447,7 +1623,8 @@
             "mode": "dspark"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1457,7 +1634,8 @@
             "mode": "dspark"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1467,7 +1645,8 @@
             "mode": "dspark"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1477,7 +1656,8 @@
             "mode": "dspark"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1487,7 +1667,8 @@
             "mode": "dspark"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1497,7 +1678,8 @@
             "mode": "dspark"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1507,7 +1689,8 @@
             "mode": "dspark"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1517,7 +1700,8 @@
             "mode": "dspark"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1527,7 +1711,8 @@
             "mode": "dspark"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         },
         {
           "engine": "llama.cpp",
@@ -1537,7 +1722,8 @@
             "mode": "dspark"
           },
           "status": "unsupported",
-          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+          "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+          "declared": true
         }
       ]
     },
@@ -1577,7 +1763,8 @@
             "model_variant": "default"
           },
           "status": "unsupported",
-          "reason": "Matched loading needs the DSpark drafter on both sides; llama.cpp 4c92c5bfb cannot load it."
+          "reason": "Matched loading needs the DSpark drafter on both sides; llama.cpp 4c92c5bfb cannot load it.",
+          "declared": true
         }
       ]
     },

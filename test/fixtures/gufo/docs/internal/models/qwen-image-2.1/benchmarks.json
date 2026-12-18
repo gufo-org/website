@@ -29,7 +29,7 @@
           "steps": 40
         },
         "metric": "wall_s",
-        "label": "1024\u00d71024, 40 steps"
+        "label": "1024×1024, 40 steps"
       },
       {
         "suite": "single-request-turbo",
@@ -40,7 +40,7 @@
           "steps": 8
         },
         "metric": "wall_s",
-        "label": "Turbo 1024\u00d71024, 8 steps"
+        "label": "Turbo 1024×1024, 8 steps"
       }
     ]
   },
@@ -48,11 +48,13 @@
     "gfx1151-linux-rocm10.1": {
       "gpuArchitecture": "gfx1151",
       "osName": "Linux",
-      "rocmVersion": "10.1"
+      "rocmVersion": "10.1",
+      "platform": "Strix Halo"
     },
     "gfx1151-linux": {
       "gpuArchitecture": "gfx1151",
-      "osName": "Linux"
+      "osName": "Linux",
+      "platform": "Strix Halo"
     }
   },
   "engines": {
@@ -68,6 +70,11 @@
       "build": "nix-release",
       "date": "2026-11-01",
       "host": "gfx1151-linux-rocm10.1",
+      "command": [
+        "gufo",
+        "serve",
+        "image"
+      ],
       "notes": [
         "The doc records no Gufo commit for this run; `version` is what the doc says.",
         "Median of three warm C1 runs, seed 42, over HTTP without a profiler; the Turbo rows use the same host, build and method."
@@ -79,6 +86,11 @@
       "build": "nix-release",
       "date": "2026-09-21",
       "host": "gfx1151-linux",
+      "command": [
+        "gufo",
+        "serve",
+        "image"
+      ],
       "notes": [
         "The doc records no Gufo commit for this run; `version` is what the doc says.",
         "Cold-file-cache control: metadata readiness."
@@ -90,6 +102,11 @@
       "build": "nix-release",
       "date": "2026-09-20",
       "host": "gfx1151-linux",
+      "command": [
+        "gufo",
+        "serve",
+        "image"
+      ],
       "notes": [
         "The doc gives no date or build for the two-step control; date and version are those of the commit that added it.",
         "Warm C1, seed 42."
@@ -395,7 +412,7 @@
         {
           "engine": "gufo",
           "params": {
-            "workload": "1024\u00d71024 generation"
+            "workload": "1024×1024 generation"
           },
           "status": "todo",
           "reason": "Peak resident memory not measured; resident weights are 28.5 GiB (29.8 GiB with the editing vision encoder)."

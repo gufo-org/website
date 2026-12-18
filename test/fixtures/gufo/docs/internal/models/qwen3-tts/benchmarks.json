@@ -59,7 +59,8 @@
   "hosts": {
     "gfx1151-linux": {
       "gpuArchitecture": "gfx1151",
-      "osName": "Linux"
+      "osName": "Linux",
+      "platform": "Strix Halo"
     }
   },
   "engines": {
@@ -75,6 +76,11 @@
       "build": "nix-release",
       "date": "2026-09-20",
       "host": "gfx1151-linux",
+      "command": [
+        "gufo",
+        "serve",
+        "tts"
+      ],
       "notes": [
         "The doc records no Gufo commit for this run; `version` is what the doc says.",
         "Resident models; ASR 1.7B loaded but idle. Seed 42, talker T 0.7 / top-k 20 / top-p 0.85, predictor T 0.8 / top-k 30 / top-p 0.9.",
@@ -87,6 +93,13 @@
       "build": "nix-release",
       "date": "2026-09-21",
       "host": "gfx1151-linux",
+      "command": [
+        "gufo",
+        "serve",
+        "tts",
+        "--context",
+        "4096"
+      ],
       "notes": [
         "The doc records no Gufo commit for this run; `version` is what the doc says.",
         "The doc dates loading 2026-09-21 under the same build heading; one cold-file-cache launch to HTTP readiness."
@@ -98,6 +111,11 @@
       "build": "release",
       "date": "2026-12-08",
       "host": "gfx1151-linux",
+      "command": [
+        "gufo",
+        "serve",
+        "tts"
+      ],
       "notes": [
         "The doc gives no date or build for the concurrency table; date and version are those of the commit that added it (#1808, continuous batching)."
       ]
@@ -107,6 +125,12 @@
       "version": "unrecorded",
       "date": "2026-11-13",
       "host": "gfx1151-linux",
+      "command": [
+        "gufo",
+        "serve",
+        "tts",
+        "--npu"
+      ],
       "notes": [
         "The doc records no Gufo commit for this run; `version` is what the doc says.",
         "Buffered WAV; GPU and NPU on the same build, the NPU with HIP_VISIBLE_DEVICES=-1."

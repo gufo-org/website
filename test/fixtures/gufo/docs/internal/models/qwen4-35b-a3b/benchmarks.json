@@ -42,7 +42,8 @@
     "gfx1151-linux-rocm10.1": {
       "gpuArchitecture": "gfx1151",
       "osName": "Linux",
-      "rocmVersion": "10.1"
+      "rocmVersion": "10.1",
+      "platform": "Strix Halo"
     }
   },
   "engines": {
@@ -63,6 +64,16 @@
       "build": "release",
       "date": "2026-12-07",
       "host": "gfx1151-linux-rocm10.1",
+      "command": [
+        "gufo",
+        "bench",
+        "-p",
+        "2048",
+        "-n",
+        "128",
+        "-r",
+        "2"
+      ],
       "notes": [
         "The doc records no Gufo commit for this run; `version` is what the doc says.",
         "Strix Halo 128 GB."
@@ -73,6 +84,11 @@
       "version": "59b71652",
       "date": "2026-12-04",
       "host": "gfx1151-linux-rocm10.1",
+      "command": [
+        "llama-bench",
+        "-fa",
+        "1"
+      ],
       "notes": [
         "ROCm 10.1."
       ]
@@ -83,6 +99,18 @@
       "build": "release",
       "date": "2026-12-06",
       "host": "gfx1151-linux-rocm10.1",
+      "command": [
+        "gufo",
+        "bench",
+        "-p",
+        "2048",
+        "-n",
+        "128",
+        "-d",
+        "0,8192,32768",
+        "-r",
+        "2"
+      ],
       "notes": [
         "The doc records no Gufo commit for this run; `version` is what the doc says.",
         "MTP uses the model file's own head (--mtp-model set to the first shard)."
@@ -93,6 +121,11 @@
       "version": "59b71652",
       "date": "2026-12-06",
       "host": "gfx1151-linux-rocm10.1",
+      "command": [
+        "llama-bench",
+        "-fa",
+        "1"
+      ],
       "notes": [
         "Same UD-Q8_K_XL file."
       ]
@@ -421,7 +454,7 @@
       ]
     },
     {
-      "id": "multi-ar",
+      "id": "multi-ar-q4",
       "title": "Multiple users, autoregressive",
       "variant": "q4",
       "fixed": {
@@ -476,8 +509,9 @@
       ]
     },
     {
-      "id": "memory",
+      "id": "memory-q4",
       "title": "Memory occupation",
+      "variant": "q4",
       "fixed": {},
       "axes": [
         "workload"
@@ -489,7 +523,7 @@
         {
           "engine": "gufo",
           "params": {
-            "workload": "pp2048+tg128"
+            "workload": "pp2048 + tg128"
           },
           "status": "todo",
           "reason": "Not measured yet."

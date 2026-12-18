@@ -1,8 +1,8 @@
 {
   "gufo": {
     "repository": "gufo-org/gufo",
-    "ref": "placeholder",
-    "date": null
+    "ref": "eeed5a3b38b2e3386b5daf4f7854f86b1e6452fd",
+    "date": "2026-12-18"
   },
   "schema": "gufo-benchmarks/1",
   "registry": {
@@ -443,12 +443,16 @@
         "short": "DS4.1 Flash",
         "category": "llm",
         "summary": "DeepSeek V4.1 Flash with routed experts streamed from NVMe, served by Gufo with the DSpark drafter; llama.cpp cannot run this build here, so its cells are N/A.",
+        "platform": "Strix Halo",
         "format": "Unsloth UD-IQ2_XXS GGUF with Q5_K Engram, Q2_K/Q4_K DSpark drafter",
         "variants": {
           "default": {
             "label": "UD-IQ2_XXS"
           }
         },
+        "sources": [
+          "src/models/deepseek41flash/**"
+        ],
         "highlights": [
           {
             "suite": "single-ar",
@@ -456,7 +460,8 @@
               "depth": 0
             },
             "metric": "prefill_tok_s",
-            "label": "Prefill, depth 0"
+            "label": "Prefill, depth 0",
+            "platform": "Strix Halo"
           },
           {
             "suite": "single-ar",
@@ -464,7 +469,8 @@
               "depth": 0
             },
             "metric": "decode_tok_s",
-            "label": "Decode, depth 0"
+            "label": "Decode, depth 0",
+            "platform": "Strix Halo"
           },
           {
             "suite": "multi-ar",
@@ -472,7 +478,8 @@
               "concurrency": 8
             },
             "metric": "aggregate_decode_tok_s",
-            "label": "Decode, 8 users"
+            "label": "Decode, 8 users",
+            "platform": "Strix Halo"
           }
         ]
       },
@@ -493,7 +500,8 @@
           "memoryTotalBytes": 133614067712,
           "memoryType": "LPDDR5X (Unified)",
           "rocmVersion": "10.1.0",
-          "schemaVersion": "1.0.0"
+          "schemaVersion": "1.0.0",
+          "platform": "Strix Halo"
         }
       },
       "engines": {
@@ -757,7 +765,8 @@
                 "depth": 0
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -765,7 +774,8 @@
                 "depth": 4096
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -773,7 +783,8 @@
                 "depth": 8192
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -781,7 +792,8 @@
                 "depth": 12288
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -789,7 +801,8 @@
                 "depth": 16384
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -797,7 +810,8 @@
                 "depth": 32768
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -805,7 +819,8 @@
                 "depth": 65536
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -813,7 +828,8 @@
                 "depth": 131072
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             }
           ],
           "compare": "llama.cpp"
@@ -1179,7 +1195,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1188,7 +1205,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1197,7 +1215,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1206,7 +1225,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1215,7 +1235,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1224,7 +1245,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1233,7 +1255,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1242,7 +1265,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1251,7 +1275,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1260,7 +1285,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1269,7 +1295,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1278,7 +1305,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1287,7 +1315,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1296,7 +1325,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1305,7 +1335,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1314,7 +1345,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             }
           ],
           "compare": "llama.cpp"
@@ -1411,7 +1443,8 @@
                 "concurrency": 1
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1419,7 +1452,8 @@
                 "concurrency": 2
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1427,7 +1461,8 @@
                 "concurrency": 4
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1435,7 +1470,8 @@
                 "concurrency": 6
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1443,7 +1479,8 @@
                 "concurrency": 8
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             }
           ],
           "compare": "llama.cpp"
@@ -1633,7 +1670,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1643,7 +1681,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1653,7 +1692,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1663,7 +1703,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1673,7 +1714,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1683,7 +1725,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1693,7 +1736,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1703,7 +1747,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1713,7 +1758,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1723,7 +1769,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             }
           ],
           "compare": "llama.cpp"
@@ -1762,7 +1809,8 @@
                 "model_variant": "default"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             }
           ],
           "compare": "llama.cpp"
@@ -1814,7 +1862,8 @@
                 "workload": "16K prefix, pp4096 + tg128"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -1822,7 +1871,8 @@
                 "workload": "pp2048 + tg128"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD."
+              "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
+              "declared": true
             }
           ],
           "compare": "llama.cpp"
@@ -1838,12 +1888,16 @@
         "short": "EmbeddingGemma 2",
         "category": "embedding",
         "summary": "EmbeddingGemma 2 text, image and audio embeddings through `gufo serve embedding` on loopback HTTP; the llama.cpp comparison is TODO.",
+        "platform": "Strix Halo",
         "format": "BF16 safetensors",
         "variants": {
           "default": {
             "label": "BF16"
           }
         },
+        "sources": [
+          "src/models/embedding_gemma2/**"
+        ],
         "highlights": [
           {
             "suite": "requests",
@@ -1854,7 +1908,8 @@
               "input_tokens": 404
             },
             "metric": "request_median_s",
-            "label": "One 128-word input"
+            "label": "One 128-word input",
+            "platform": "Strix Halo"
           },
           {
             "suite": "requests",
@@ -1865,7 +1920,8 @@
               "input_tokens": 15670
             },
             "metric": "input_tok_s",
-            "label": "32 inputs per request"
+            "label": "32 inputs per request",
+            "platform": "Strix Halo"
           }
         ]
       },
@@ -1873,7 +1929,8 @@
         "gfx1151-linux": {
           "gpuArchitecture": "gfx1151",
           "osName": "Linux",
-          "gpuName": "AMD Radeon 8060S Graphics"
+          "gpuName": "AMD Radeon 8060S Graphics",
+          "platform": "Strix Halo"
         }
       },
       "engines": {
@@ -2421,12 +2478,16 @@
         "short": "Inkling 2 Mini",
         "category": "llm",
         "summary": "Inkling 2 Mini served by Gufo with its DSpark drafter, against llama.cpp on the same weights; llama.cpp cannot load the drafter, so speculative comparisons are N/A.",
+        "platform": "Strix Halo",
         "format": "Unsloth UD-Q4_K_XL GGUF, Q8_0 DSpark drafter",
         "variants": {
           "default": {
             "label": "UD-Q4_K_XL"
           }
         },
+        "sources": [
+          "src/models/inkling2/**"
+        ],
         "highlights": [
           {
             "suite": "single-ar",
@@ -2434,7 +2495,8 @@
               "depth": 0
             },
             "metric": "prefill_tok_s",
-            "label": "Prefill, depth 0"
+            "label": "Prefill, depth 0",
+            "platform": "Strix Halo"
           },
           {
             "suite": "single-ar",
@@ -2442,7 +2504,8 @@
               "depth": 0
             },
             "metric": "decode_tok_s",
-            "label": "Decode, depth 0"
+            "label": "Decode, depth 0",
+            "platform": "Strix Halo"
           },
           {
             "suite": "multi-ar",
@@ -2450,7 +2513,8 @@
               "concurrency": 8
             },
             "metric": "aggregate_decode_tok_s",
-            "label": "Decode, 8 users"
+            "label": "Decode, 8 users",
+            "platform": "Strix Halo"
           }
         ]
       },
@@ -2471,7 +2535,8 @@
           "memoryTotalBytes": 134308986880,
           "memoryType": "LPDDR5X (Unified)",
           "rocmVersion": "10.1.0",
-          "schemaVersion": "1.0.0"
+          "schemaVersion": "1.0.0",
+          "platform": "Strix Halo"
         }
       },
       "engines": {
@@ -3223,7 +3288,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3232,7 +3298,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3241,7 +3308,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3250,7 +3318,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3259,7 +3328,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3268,7 +3338,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3277,7 +3348,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3286,7 +3358,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3295,7 +3368,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3304,7 +3378,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3313,7 +3388,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3322,7 +3398,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3331,7 +3408,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3340,7 +3418,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3349,7 +3428,8 @@
                 "workload": "mixed"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3358,7 +3438,8 @@
                 "workload": "repetitive"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             }
           ],
           "compare": "llama.cpp"
@@ -3739,7 +3820,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3749,7 +3831,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3759,7 +3842,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3769,7 +3853,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3779,7 +3864,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3789,7 +3875,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3799,7 +3886,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3809,7 +3897,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3819,7 +3908,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             },
             {
               "engine": "llama.cpp",
@@ -3829,7 +3919,8 @@
                 "mode": "dspark"
               },
               "status": "unsupported",
-              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged)."
+              "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
+              "declared": true
             }
           ],
           "compare": "llama.cpp"
@@ -3868,7 +3959,8 @@
                 "model_variant": "default"
               },
               "status": "unsupported",
-              "reason": "Matched loading needs the DSpark drafter on both sides; llama.cpp 4c92c5bfb cannot load it."
+              "reason": "Matched loading needs the DSpark drafter on both sides; llama.cpp 4c92c5bfb cannot load it.",
+              "declared": true
             }
           ],
           "compare": "llama.cpp"
@@ -3954,12 +4046,16 @@
         "short": "Loom",
         "category": "llm",
         "summary": "AMD Loom's compiled text-model packages (loom-fun) served through Gufo's text runner, measured with the package validation bench on Linux and Windows.",
+        "platform": "Strix Halo",
         "format": "Loom package (compiled chat program, tokenizer and kernels) with its GGUF",
         "variants": {
           "qwen3-0.6b": {
             "label": "`loom-fun/unsloth-Qwen3-0.6B-loom`"
           }
         },
+        "sources": [
+          "src/models/loom/**"
+        ],
         "highlights": [
           {
             "suite": "packages",
@@ -3968,7 +4064,8 @@
               "os": "Linux"
             },
             "metric": "decode_tok_s",
-            "label": "Decode, Linux"
+            "label": "Decode, Linux",
+            "platform": "Strix Halo"
           },
           {
             "suite": "packages",
@@ -3977,7 +4074,8 @@
               "os": "Linux"
             },
             "metric": "aggregate_decode_tok_s",
-            "label": "4 streams, Linux"
+            "label": "4 streams, Linux",
+            "platform": "Strix Halo"
           }
         ]
       },
@@ -3985,12 +4083,14 @@
         "gfx1151-linux-7.0": {
           "gpuArchitecture": "gfx1151",
           "osName": "Linux",
-          "kernelRelease": "7.0"
+          "kernelRelease": "7.0",
+          "platform": "Strix Halo"
         },
         "gfx1151-windows-11": {
           "gpuArchitecture": "gfx1151",
           "osName": "Windows 11 Pro 10.0.26300",
-          "rocmVersion": "10.0.0"
+          "rocmVersion": "10.0.0",
+          "platform": "Strix Halo"
         }
       },
       "engines": {
@@ -4190,18 +4290,23 @@
         "short": "MiniMax H3",
         "category": "video",
         "summary": "MiniMax H3 text-to-video with audio (FL2VA); the qualified end-to-end timing matrix is TODO, only loading is measured.",
+        "platform": "Strix Halo",
         "format": "BF16 safetensors",
         "variants": {
           "default": {
             "label": "BF16"
           }
         },
+        "sources": [
+          "src/models/minimax_h3/**"
+        ],
         "highlights": []
       },
       "hosts": {
         "gfx1151-linux": {
           "gpuArchitecture": "gfx1151",
-          "osName": "Linux"
+          "osName": "Linux",
+          "platform": "Strix Halo"
         }
       },
       "engines": {
@@ -4364,6 +4469,7 @@
         "short": "Qwen-Image",
         "category": "image",
         "summary": "Qwen-Image-2.1 and its eight-step Turbo weights: wall time per complete image plus prompt, denoising and VAE time for generation and editing.",
+        "platform": "Strix Halo",
         "format": "BF16 checkpoint",
         "variants": {
           "base": {
@@ -4373,6 +4479,10 @@
             "label": "Qwen-Image-2.1-Turbo"
           }
         },
+        "sources": [
+          "src/models/qwen_image_21/**",
+          "src/families/qwen/eager/**"
+        ],
         "highlights": [
           {
             "suite": "single-request",
@@ -4383,7 +4493,8 @@
               "steps": 40
             },
             "metric": "wall_s",
-            "label": "1024×1024, 40 steps"
+            "label": "1024×1024, 40 steps",
+            "platform": "Strix Halo"
           },
           {
             "suite": "single-request-turbo",
@@ -4394,7 +4505,8 @@
               "steps": 8
             },
             "metric": "wall_s",
-            "label": "Turbo 1024×1024, 8 steps"
+            "label": "Turbo 1024×1024, 8 steps",
+            "platform": "Strix Halo"
           }
         ]
       },
@@ -4402,11 +4514,13 @@
         "gfx1151-linux-rocm10.1": {
           "gpuArchitecture": "gfx1151",
           "osName": "Linux",
-          "rocmVersion": "10.1"
+          "rocmVersion": "10.1",
+          "platform": "Strix Halo"
         },
         "gfx1151-linux": {
           "gpuArchitecture": "gfx1151",
-          "osName": "Linux"
+          "osName": "Linux",
+          "platform": "Strix Halo"
         }
       },
       "engines": {
@@ -4755,12 +4869,17 @@
         "short": "Qwen3-ASR",
         "category": "asr",
         "summary": "Qwen3-ASR 1.7B speech recognition: one fixed English recording, concurrent HTTP requests with batched decoding, and the NPU path.",
+        "platform": "Strix Halo",
         "format": "BF16 safetensors",
         "variants": {
           "default": {
             "label": "1.7B BF16"
           }
         },
+        "sources": [
+          "src/models/qwen3_asr/**",
+          "src/families/qwen/npu/**"
+        ],
         "highlights": [
           {
             "suite": "single-request",
@@ -4768,7 +4887,8 @@
               "audio_s": 15.05125
             },
             "metric": "rtf",
-            "label": "Real-time factor, 15 s clip"
+            "label": "Real-time factor, 15 s clip",
+            "platform": "Strix Halo"
           },
           {
             "suite": "multi-request",
@@ -4776,7 +4896,8 @@
               "concurrency": 8
             },
             "metric": "request_median_s",
-            "label": "8 concurrent requests"
+            "label": "8 concurrent requests",
+            "platform": "Strix Halo"
           }
         ]
       },
@@ -4784,16 +4905,19 @@
         "gfx1151-linux-rocm7.2.3": {
           "gpuArchitecture": "gfx1151",
           "osName": "Linux",
-          "rocmVersion": "7.2.3"
+          "rocmVersion": "7.2.3",
+          "platform": "Strix Halo"
         },
         "gfx1151-linux-rocm10.1": {
           "gpuArchitecture": "gfx1151",
           "osName": "Linux",
-          "rocmVersion": "10.1"
+          "rocmVersion": "10.1",
+          "platform": "Strix Halo"
         },
         "gfx1151-linux": {
           "gpuArchitecture": "gfx1151",
-          "osName": "Linux"
+          "osName": "Linux",
+          "platform": "Strix Halo"
         }
       },
       "engines": {
@@ -5118,12 +5242,16 @@
         "short": "Reranker 0.6B",
         "category": "reranker",
         "summary": "Qwen3-Reranker-0.6B scoring one query against 40 documents through `gufo serve rerank`; the llama.cpp comparison is N/A until the pinned reference builds.",
+        "platform": "Strix Halo",
         "format": "Official BF16 safetensors (revision e61197ed)",
         "variants": {
           "default": {
             "label": "BF16"
           }
         },
+        "sources": [
+          "src/models/qwen3_reranker/**"
+        ],
         "highlights": [
           {
             "suite": "requests",
@@ -5132,7 +5260,8 @@
               "concurrency": 1
             },
             "metric": "wall_s",
-            "label": "40-document request"
+            "label": "40-document request",
+            "platform": "Strix Halo"
           }
         ]
       },
@@ -5140,7 +5269,8 @@
         "gfx1151-linux-rocm10.1": {
           "gpuArchitecture": "gfx1151",
           "osName": "Linux",
-          "rocmVersion": "10.1"
+          "rocmVersion": "10.1",
+          "platform": "Strix Halo"
         }
       },
       "engines": {
@@ -5266,6 +5396,7 @@
         "short": "Qwen3-TTS",
         "category": "tts",
         "summary": "Qwen3-TTS CustomVoice, VoiceDesign and Base ICL on one 37-word paragraph: loading, buffered and streamed requests, transports, batched concurrency and the NPU path.",
+        "platform": "Strix Halo",
         "format": "BF16 safetensors",
         "variants": {
           "customvoice": {
@@ -5278,6 +5409,16 @@
             "label": "Base ICL"
           }
         },
+        "sources": [
+          "src/models/qwen3_tts/**",
+          "src/families/qwen/eager/**",
+          "src/families/qwen/npu/**",
+          "src/families/qwen/kernels/embed.hip",
+          "src/families/qwen/kernels/prefill_embed.hip",
+          "src/families/qwen/kernels/prefill_gemm.hip",
+          "src/families/qwen/kernels/sample.hip",
+          "src/families/qwen/kernels/hipblas_gemm.hip"
+        ],
         "highlights": [
           {
             "suite": "single-request",
@@ -5285,7 +5426,8 @@
               "model_variant": "customvoice"
             },
             "metric": "rtf",
-            "label": "Real-time factor, CustomVoice"
+            "label": "Real-time factor, CustomVoice",
+            "platform": "Strix Halo"
           },
           {
             "suite": "streaming",
@@ -5293,7 +5435,8 @@
               "model_variant": "customvoice"
             },
             "metric": "first_audio_s",
-            "label": "First audio, CustomVoice"
+            "label": "First audio, CustomVoice",
+            "platform": "Strix Halo"
           },
           {
             "suite": "multi-request",
@@ -5302,14 +5445,16 @@
               "model_variant": "customvoice"
             },
             "metric": "realtime_speed_x",
-            "label": "8 users, CustomVoice"
+            "label": "8 users, CustomVoice",
+            "platform": "Strix Halo"
           }
         ]
       },
       "hosts": {
         "gfx1151-linux": {
           "gpuArchitecture": "gfx1151",
-          "osName": "Linux"
+          "osName": "Linux",
+          "platform": "Strix Halo"
         }
       },
       "engines": {
@@ -5958,6 +6103,7 @@
         "short": "27B",
         "category": "llm",
         "summary": "The dense Qwen3.8 27B served by Gufo with its DFlash2 drafter, at Q4 and Q8, against llama.cpp on the same targets and draft.",
+        "platform": "Strix Halo",
         "format": "Unsloth UD-Q4_K_XL and UD-Q8_K_XL GGUF, Q4_K_M DFlash2 draft",
         "variants": {
           "q4": {
@@ -5969,6 +6115,11 @@
             "description": "UD-Q8_K_XL target"
           }
         },
+        "sources": [
+          "src/models/qwen/**",
+          "src/families/qwen/hip_common/**",
+          "src/families/qwen/kernels/**"
+        ],
         "highlights": [
           {
             "suite": "single-ar-q4",
@@ -5976,7 +6127,8 @@
               "depth": 0
             },
             "metric": "prefill_tok_s",
-            "label": "Q4 prefill, depth 0"
+            "label": "Q4 prefill, depth 0",
+            "platform": "Strix Halo"
           },
           {
             "suite": "single-ar-q4",
@@ -5984,7 +6136,8 @@
               "depth": 0
             },
             "metric": "decode_tok_s",
-            "label": "Q4 decode, depth 0"
+            "label": "Q4 decode, depth 0",
+            "platform": "Strix Halo"
           },
           {
             "suite": "single-dflash2-q4",
@@ -5993,7 +6146,8 @@
               "workload": "mixed"
             },
             "metric": "decode_tok_s",
-            "label": "Q4 DFlash2 decode, mixed"
+            "label": "Q4 DFlash2 decode, mixed",
+            "platform": "Strix Halo"
           },
           {
             "suite": "single-dflash2-q4",
@@ -6002,7 +6156,8 @@
               "workload": "repetitive"
             },
             "metric": "decode_tok_s",
-            "label": "Q4 DFlash2 decode, repetitive"
+            "label": "Q4 DFlash2 decode, repetitive",
+            "platform": "Strix Halo"
           },
           {
             "suite": "multi-ar-q4",
@@ -6010,7 +6165,8 @@
               "concurrency": 8
             },
             "metric": "aggregate_decode_tok_s",
-            "label": "Q4 decode, 8 users"
+            "label": "Q4 decode, 8 users",
+            "platform": "Strix Halo"
           },
           {
             "suite": "loading",
@@ -6018,7 +6174,8 @@
               "model_variant": "q4"
             },
             "metric": "load_ready_s",
-            "label": "Q4 ready"
+            "label": "Q4 ready",
+            "platform": "Strix Halo"
           }
         ]
       },
@@ -6039,7 +6196,8 @@
           "memoryTotalBytes": 134309875712,
           "memoryType": "LPDDR5X (Unified)",
           "rocmVersion": "7.2.3",
-          "schemaVersion": "1.0.0"
+          "schemaVersion": "1.0.0",
+          "platform": "Strix Halo"
         },
         "46337fb568b92fb76472ec90a0af584eb7d7ae401f9878d8d18b09762e7c4caa": {
           "cppStandard": "C++20",
@@ -6057,7 +6215,8 @@
           "memoryTotalBytes": 134309883904,
           "memoryType": "LPDDR5X (Unified)",
           "rocmVersion": "7.2.3",
-          "schemaVersion": "1.0.0"
+          "schemaVersion": "1.0.0",
+          "platform": "Strix Halo"
         }
       },
       "engines": {
@@ -9482,12 +9641,20 @@
         "short": "Flash-Next",
         "category": "llm",
         "summary": "Qwen3.8 Flash-Next, a hybrid DeltaNet/attention mixture of experts, served by Gufo with its multi-token-prediction (MTP) drafter, against llama.cpp on the same weights.",
+        "platform": "Strix Halo",
         "format": "Unsloth UD-Q4_K_XL GGUF, shared-Q8_0 MTP sidecar",
         "variants": {
           "default": {
             "label": "Q4"
           }
         },
+        "sources": [
+          "src/models/qwen38_flash_next/**",
+          "src/families/qwen/qwen4exp_engine/**",
+          "src/families/qwen/qwen4exp_kernels/**",
+          "src/families/qwen/qwen4exp_mmq/**",
+          "src/families/qwen/qwen4exp_model/**"
+        ],
         "highlights": [
           {
             "suite": "single-ar",
@@ -9495,7 +9662,8 @@
               "depth": 0
             },
             "metric": "prefill_tok_s",
-            "label": "Prefill, depth 0"
+            "label": "Prefill, depth 0",
+            "platform": "Strix Halo"
           },
           {
             "suite": "single-ar",
@@ -9503,7 +9671,8 @@
               "depth": 0
             },
             "metric": "decode_tok_s",
-            "label": "Decode, depth 0"
+            "label": "Decode, depth 0",
+            "platform": "Strix Halo"
           },
           {
             "suite": "single-ar",
@@ -9511,7 +9680,8 @@
               "depth": 131072
             },
             "metric": "prefill_tok_s",
-            "label": "Prefill, depth 128K"
+            "label": "Prefill, depth 128K",
+            "platform": "Strix Halo"
           },
           {
             "suite": "single-ar",
@@ -9519,7 +9689,8 @@
               "depth": 131072
             },
             "metric": "decode_tok_s",
-            "label": "Decode, depth 128K"
+            "label": "Decode, depth 128K",
+            "platform": "Strix Halo"
           },
           {
             "suite": "single-mtp",
@@ -9528,7 +9699,8 @@
               "workload": "repetitive"
             },
             "metric": "decode_tok_s",
-            "label": "MTP decode, repetitive"
+            "label": "MTP decode, repetitive",
+            "platform": "Strix Halo"
           },
           {
             "suite": "multi-ar",
@@ -9536,7 +9708,8 @@
               "concurrency": 8
             },
             "metric": "aggregate_decode_tok_s",
-            "label": "Decode, 8 users"
+            "label": "Decode, 8 users",
+            "platform": "Strix Halo"
           },
           {
             "suite": "loading",
@@ -9544,7 +9717,8 @@
               "model_variant": "default"
             },
             "metric": "load_ready_s",
-            "label": "Ready"
+            "label": "Ready",
+            "platform": "Strix Halo"
           }
         ]
       },
@@ -9565,7 +9739,8 @@
           "memoryTotalBytes": 134309875712,
           "memoryType": "LPDDR5X (Unified)",
           "rocmVersion": "7.2.3",
-          "schemaVersion": "1.0.0"
+          "schemaVersion": "1.0.0",
+          "platform": "Strix Halo"
         },
         "46337fb568b92fb76472ec90a0af584eb7d7ae401f9878d8d18b09762e7c4caa": {
           "cppStandard": "C++20",
@@ -9583,7 +9758,8 @@
           "memoryTotalBytes": 134309883904,
           "memoryType": "LPDDR5X (Unified)",
           "rocmVersion": "7.2.3",
-          "schemaVersion": "1.0.0"
+          "schemaVersion": "1.0.0",
+          "platform": "Strix Halo"
         },
         "34bee0c70b5847b76a43f2c6da016bafed74530bff113cc4ffc5f43f21fe2f96": {
           "cppStandard": "C++20",
@@ -9601,7 +9777,8 @@
           "memoryTotalBytes": 134309879808,
           "memoryType": "LPDDR5X (Unified)",
           "rocmVersion": "7.2.3",
-          "schemaVersion": "1.0.0"
+          "schemaVersion": "1.0.0",
+          "platform": "Strix Halo"
         },
         "c8f98b2d4fe0c5fb9497010275294cf2daf3e1089ab6f28de2e735b1ca6698e3": {
           "cppStandard": "C++20",
@@ -9619,7 +9796,8 @@
           "memoryTotalBytes": 132566835200,
           "memoryType": "LPDDR5X (Unified)",
           "rocmVersion": "10.1.0",
-          "schemaVersion": "1.0.0"
+          "schemaVersion": "1.0.0",
+          "platform": "Strix Halo"
         }
       },
       "engines": {
@@ -12964,6 +13142,7 @@
         "short": "Qwen4 35B-A3B",
         "category": "llm",
         "summary": "Qwen4 35B-A3B (UD-Q4_K_XL and UD-Q8_K_XL) with its built-in MTP head, measured with `gufo bench` against `llama-bench`.",
+        "platform": "Strix Halo",
         "format": "Unsloth UD-Q4_K_XL / UD-Q8_K_XL GGUF",
         "variants": {
           "q4": {
@@ -12973,6 +13152,10 @@
             "label": "UD-Q8_K_XL"
           }
         },
+        "sources": [
+          "src/models/qwen4_35b_a3b/**",
+          "src/families/qwen/qwen4exp_*/**"
+        ],
         "highlights": [
           {
             "suite": "single-ar-q4",
@@ -12980,7 +13163,8 @@
               "depth": 0
             },
             "metric": "prefill_tok_s",
-            "label": "Prefill, depth 0"
+            "label": "Prefill, depth 0",
+            "platform": "Strix Halo"
           },
           {
             "suite": "single-ar-q4",
@@ -12988,7 +13172,8 @@
               "depth": 0
             },
             "metric": "decode_tok_s",
-            "label": "Decode, depth 0"
+            "label": "Decode, depth 0",
+            "platform": "Strix Halo"
           }
         ]
       },
@@ -12996,7 +13181,8 @@
         "gfx1151-linux-rocm10.1": {
           "gpuArchitecture": "gfx1151",
           "osName": "Linux",
-          "rocmVersion": "10.1"
+          "rocmVersion": "10.1",
+          "platform": "Strix Halo"
         }
       },
       "engines": {
@@ -13361,7 +13547,7 @@
           ]
         },
         {
-          "id": "multi-ar",
+          "id": "multi-ar-q4",
           "title": "Multiple users, autoregressive",
           "variant": "q4",
           "fixed": {
@@ -13416,8 +13602,9 @@
           ]
         },
         {
-          "id": "memory",
+          "id": "memory-q4",
           "title": "Memory occupation",
+          "variant": "q4",
           "fixed": {},
           "axes": [
             "workload"
@@ -13429,7 +13616,7 @@
             {
               "engine": "gufo",
               "params": {
-                "workload": "pp2048+tg128"
+                "workload": "pp2048 + tg128"
               },
               "status": "todo",
               "reason": "Not measured yet."
@@ -13447,12 +13634,20 @@
         "short": "YuE2",
         "category": "music",
         "summary": "YuE2 song generation (semantic codec tokens, acoustic flow, audio decode) from style, lyrics and a score; the measurements so far are before/after pairs kept in BENCHMARKS.md.",
+        "platform": "Strix Halo",
         "format": "BF16 safetensors",
         "variants": {
           "default": {
             "label": "BF16"
           }
         },
+        "sources": [
+          "src/models/yue2/**",
+          "src/families/qwen/eager/**",
+          "src/families/qwen/kernels/prefill_embed.hip",
+          "src/families/qwen/kernels/prefill_gemm.hip",
+          "src/families/qwen/kernels/hipblas_gemm.hip"
+        ],
         "highlights": []
       },
       "hosts": {},

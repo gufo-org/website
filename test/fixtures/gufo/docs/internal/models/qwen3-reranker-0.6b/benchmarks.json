@@ -31,7 +31,8 @@
     "gfx1151-linux-rocm10.1": {
       "gpuArchitecture": "gfx1151",
       "osName": "Linux",
-      "rocmVersion": "10.1"
+      "rocmVersion": "10.1",
+      "platform": "Strix Halo"
     }
   },
   "engines": {
@@ -52,6 +53,11 @@
       "build": "cmake-release",
       "date": "2026-12-01",
       "host": "gfx1151-linux-rocm10.1",
+      "command": [
+        "gufo",
+        "serve",
+        "rerank"
+      ],
       "notes": [
         "Short commit as the doc gives it; `cmake --preset release` (BUILD_TESTING=OFF) in the Nix dev shell.",
         "One 4-document warm-up, then 3 timed 40-document requests; the median of the two warm ones. Time is the HTTP round trip of the whole request."

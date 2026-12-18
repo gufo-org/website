@@ -44,7 +44,8 @@
     "gfx1151-linux": {
       "gpuArchitecture": "gfx1151",
       "osName": "Linux",
-      "gpuName": "AMD Radeon 8060S Graphics"
+      "gpuName": "AMD Radeon 8060S Graphics",
+      "platform": "Strix Halo"
     }
   },
   "engines": {
@@ -60,9 +61,14 @@
       "build": "nix-container",
       "date": "2026-10-23",
       "host": "gfx1151-linux",
+      "command": [
+        "gufo",
+        "serve",
+        "embedding"
+      ],
       "notes": [
         "The doc names the build only; the short commit is commits.gemm of the linked record artifacts/gfx1151-2026-10-23-gemm-ab.json.",
-        "http_bench.py on loopback; 60 requests per pass, the mean of two passes' medians; the 4 \u00d7 8 \u00d7 128 and 16 \u00d7 8 \u00d7 128 rows come from a second pod after a reboot, three passes."
+        "http_bench.py on loopback; 60 requests per pass, the mean of two passes' medians; the 4 × 8 × 128 and 16 × 8 × 128 rows come from a second pod after a reboot, three passes."
       ]
     },
     "gufo-2026-10-24-2430ca42": {
@@ -71,6 +77,11 @@
       "build": "cmake-release",
       "date": "2026-10-24",
       "host": "gfx1151-linux",
+      "command": [
+        "gufo",
+        "serve",
+        "embedding"
+      ],
       "notes": [
         "Candidate of the image-support review on main 1fafd5ad; the commit is candidate_production_revision of artifacts/gfx1151-pr759-review.json.",
         "One resident warm-up, then 60 sequential HTTP requests."
@@ -82,6 +93,11 @@
       "build": "release",
       "date": "2026-10-26",
       "host": "gfx1151-linux",
+      "command": [
+        "gufo",
+        "serve",
+        "embedding"
+      ],
       "notes": [
         "Short commit as the doc and artifacts/gfx1151-2026-10-26-audio.json give it.",
         "Loopback HTTP C1 server durations of the first three requests after start; the first audio request includes lazy tower/projector loading."
@@ -334,7 +350,7 @@
         {
           "engine": "gufo",
           "params": {
-            "workload": "One 320\u00d7180 PNG + newline"
+            "workload": "One 320×180 PNG + newline"
           },
           "status": "measured",
           "run": "gufo-2026-10-24-2430ca42",

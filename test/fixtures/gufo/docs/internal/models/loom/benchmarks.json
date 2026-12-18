@@ -40,12 +40,14 @@
     "gfx1151-linux-7.0": {
       "gpuArchitecture": "gfx1151",
       "osName": "Linux",
-      "kernelRelease": "7.0"
+      "kernelRelease": "7.0",
+      "platform": "Strix Halo"
     },
     "gfx1151-windows-11": {
       "gpuArchitecture": "gfx1151",
       "osName": "Windows 11 Pro 10.0.26300",
-      "rocmVersion": "10.0.0"
+      "rocmVersion": "10.0.0",
+      "platform": "Strix Halo"
     }
   },
   "engines": {
@@ -61,6 +63,15 @@
       "build": "nix",
       "date": "2026-11-20",
       "host": "gfx1151-linux-7.0",
+      "command": [
+        "gufo",
+        "serve",
+        "llm",
+        "--model",
+        "loom-fun/<name>",
+        "--sessions",
+        "4"
+      ],
       "notes": [
         "Short commit as QUALITY.md gives it; from the extension's release 0.3.6 with Loom 0.2.0, in Docker, BIOS performance mode.",
         "src/models/loom/tools/validation/bench.py: greedy, thinking off, two repetitions."
@@ -72,6 +83,15 @@
       "build": "TheRock 10.0.0 clang-cl",
       "date": "2026-11-21",
       "host": "gfx1151-windows-11",
+      "command": [
+        "gufo",
+        "serve",
+        "llm",
+        "--sessions",
+        "4",
+        "--loom-checkpoint",
+        "<package>"
+      ],
       "notes": [
         "The doc names the branch feat/loom-in-core, not a commit.",
         "Ryzen AI Max+ 395, 96 GB Variable Graphics Memory; Loom runtime from hrx-system v0.2.0.",

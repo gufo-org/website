@@ -6,9 +6,11 @@
 // The rules are those of Gufo's tools/gufo/benchmarks/core.py, which also
 // checks every file against schemas/benchmarks.schema.json; they are written
 // out here so the sync needs no JSON Schema package. Unknown fields are ignored
-// and left out of the output, as are the free-form `evidence` blobs and the run
-// commands and notes, so the site only carries what it renders. Every problem
-// in a file is reported at once; one invalid file fails the whole sync.
+// and left out of the output, as are the free-form `evidence` blobs (in-tree
+// files keep them in artifacts/evidence/<run-id>.json, which the sync does not
+// read) and the run commands and notes, so the site only carries what it
+// renders. Every problem in a file is reported at once; one invalid file fails
+// the whole sync.
 
 // The schema major the site renders, and the migrations that bring the previous
 // major up to it. A new major adds a migration from the old one here, so files
@@ -31,6 +33,38 @@ const UNIT_DIMENSIONS = { s: 'time', ms: 'time', us: 'time', B: 'bytes', KiB: 'b
 const converts = (from, to) => from === to || (UNIT_DIMENSIONS[from] !== undefined && UNIT_DIMENSIONS[from] === UNIT_DIMENSIONS[to]);
 const isCount = (v) => Number.isInteger(v) && v >= 0;
 const isScalar = (v) => typeof v === 'string' || typeof v === 'boolean' || isNumber(v);
+
+// Platforms, as core.py's PLATFORM_RULES derive them from a host fingerprint
+// (the first match wins). Results are compared only within one platform; a
+// result's platform is its run's host's, else the model's default.
+export const DEFAULT_PLATFORM = 'Strix Halo';
+const PLATFORM_RULES = [
+  ['cpuModel', /\bRyzen AI Max\+? (?:PRO )?3\d\d\b/i, 'Strix Halo'],
+  ['cpuModel', /\bRyzen AI Max\+? (?:PRO )?4\d\d\b/i, 'Gorgon Halo'],
+  ['cpuModel', /\bRyzen AI 9 (?:HX )?3[67]\d\b/i, 'Strix Point'],
+  ['gpuName', /\bRadeon 80[56]0S\b/i, 'Strix Halo'],
+  ['gpuName', /\bRadeon 8065S\b/i, 'Gorgon Halo'],
+  ['gpuName', /\bRadeon 8[89]0M\b/i, 'Strix Point'],
+  // Python's `$` also matches before a final newline.
+  ['gpuArchitecture', /^gfx1150\n?$/i, 'Strix Point'],
+];
+export const PLATFORMS = [...new Set(PLATFORM_RULES.map(([, , p]) => p))];
+/** The platform of a host fingerprint, or null for hardware no rule names. */
+export function platformFor(host) {
+  for (const [field, pattern, platform] of PLATFORM_RULES) if (typeof host?.[field] === 'string' && pattern.test(host[field])) return platform;
+  return null;
+}
+/** A platform as Gufo's marker suffix: `Strix Halo` -> `strix-halo`. */
+export const platformSlug = (platform) => platform.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const own = (object, key) => isObject(object) && typeof key === 'string' && Object.hasOwn(object, key) ? object[key] : undefined;
+const defaultPlatform = (doc) => (isText(doc?.model?.platform) ? doc.model.platform : DEFAULT_PLATFORM);
+// A stored host's platform: its field, else derived; null when neither is known.
+const hostPlatform = (host) => (!isObject(host) ? null : isText(host.platform) ? host.platform : platformFor(host));
+// The platform a raw result was measured on: its run's host's, else the model's default.
+const resultPlatform = (doc, r) => {
+  const run = own(doc.runs, r?.run);
+  return hostPlatform(own(doc.hosts, isObject(run) ? run.host : undefined)) ?? defaultPlatform(doc);
+};
 
 /**
  * A whole number written with a fraction or exponent (`2048.0`, `2e3`) in a
@@ -195,7 +229,7 @@ function checkValue(value, where) {
   return problems;
 }
 
-function checkSuite(s, where, registry, engines, runs, variants, problems) {
+function checkSuite(s, where, registry, engines, runs, variants, problems, platformOf) {
   const { parameters } = registry;
   if (!isText(s.title)) problems.push(`${where}.title: required non-empty string`);
   if ('description' in s && typeof s.description !== 'string') problems.push(`${where}.description: must be a string`);
@@ -248,8 +282,10 @@ function checkSuite(s, where, registry, engines, runs, variants, problems) {
     for (const [key, value] of Object.entries(params)) {
       if (parameters[key] && !typed(value, parameters[key].type)) problems.push(`${at}.params.${key}: must be a ${parameters[key].type}`);
     }
-    const identity = JSON.stringify([r.engine, Object.entries(params).sort()]);
-    if (seen.has(identity)) problems.push(`${at}: duplicate result for engine ${JSON.stringify(r.engine)} and params ${JSON.stringify(params)}`);
+    // One engine may hold a result at the same params on each platform.
+    const platform = platformOf(r);
+    const identity = JSON.stringify([r.engine, Object.entries(params).sort(), platform]);
+    if (seen.has(identity)) problems.push(`${at}: duplicate result for engine ${JSON.stringify(r.engine)} and params ${JSON.stringify(params)} on ${platform}`);
     seen.add(identity);
     if (!STATUSES.has(r.status)) problems.push(`${at}.status: must be one of ${[...STATUSES].join(', ')}`);
     // An unsupported result may name the run that found it unmeasurable.
@@ -258,6 +294,8 @@ function checkSuite(s, where, registry, engines, runs, variants, problems) {
       else if (runs[r.run].engine !== r.engine) problems.push(`${at}.run: run ${r.run} measured engine ${JSON.stringify(runs[r.run].engine)}`);
     } else if ('run' in r) problems.push(`${at}.run: ${r.status} results carry no run`);
     if ('reason' in r && typeof r.reason !== 'string') problems.push(`${at}.reason: must be a string`);
+    // A reference cell declared unmeasurable by hand (`model-bench declare`).
+    if ('declared' in r && (r.declared !== true || r.status !== 'unsupported' || 'run' in r)) problems.push(`${at}.declared: only true, on an unsupported result without a run`);
     if ('evidence' in r && !isObject(r.evidence)) problems.push(`${at}.evidence: must be an object`);
     let values = r.metrics ?? {};
     if (!isObject(values)) {
@@ -281,10 +319,32 @@ function checkSuite(s, where, registry, engines, runs, variants, problems) {
       params: Object.fromEntries(axes.map((a) => [a, params[a]])),
       status: r.status,
       ...pick(r, ['run', 'reason']),
+      ...(r.declared === true ? { declared: true } : {}),
       ...(Object.keys(kept).length ? { metrics: kept } : {}),
     });
   }
+  checkComparePlatforms(s, where, engines, platformOf, problems);
   return { fixed, axes, metrics, results, ...(display ? { display } : {}) };
+}
+
+// A subject result and its `compare` reference at the same params share a platform.
+function checkComparePlatforms(s, where, engines, platformOf, problems) {
+  const reference = s.compare;
+  if (typeof reference !== 'string' || !engines[reference]) return;
+  const measured = new Map();
+  for (const r of s.results) {
+    if (!isObject(r) || !isObject(r.params) || (r.status !== 'measured' && r.status !== 'inconclusive')) continue;
+    const side = r.engine === reference ? 'reference' : typeof r.engine === 'string' && engines[r.engine]?.role === 'subject' ? 'subject' : null;
+    if (!side) continue;
+    const key = JSON.stringify(Object.entries(r.params).sort());
+    if (!measured.has(key)) measured.set(key, { subject: new Set(), reference: new Set() });
+    measured.get(key)[side].add(platformOf(r));
+  }
+  for (const [key, sides] of measured) {
+    if (sides.subject.size && sides.reference.size && ![...sides.subject].some((p) => sides.reference.has(p))) {
+      problems.push(`${where}: params ${JSON.stringify(Object.fromEntries(JSON.parse(key)))}: the subject ran on ${[...sides.subject].sort().join(', ')} and ${JSON.stringify(reference)} on ${[...sides.reference].sort().join(', ')}; compare within one platform`);
+    }
+  }
 }
 
 // Presentation of a suite: an axis as column groups, a ratio between two of its
@@ -335,8 +395,11 @@ function checkDisplay(display, where, axes, metrics, registry, problems) {
  * block publication.
  *
  * - `id`: the directory name the file was read from, which must equal model.id.
- * - `extension`: results an extension publishes: model.sources is optional,
- *   and every run of the subject engine names the extension build.
+ * - `extension`: results an extension publishes, checked like core.py's
+ *   `require_sources=False` (and not `in_tree`): model.sources is optional,
+ *   hosts may leave `platform` to their fingerprint, and every run of the
+ *   subject engine names the extension build. Otherwise the file is checked
+ *   as Gufo's repository check does (`in_tree=True`).
  */
 export function validateBenchmarks(input, registry, { file = 'benchmarks.json', id, extension = false } = {}) {
   if (!isObject(input)) throw new BenchmarkError(file, ['must be an object']);
@@ -360,10 +423,11 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
   if (!extension && isText(model.summary) && model.summary.trimStart().toUpperCase().startsWith('TODO')) problems.push('model.summary: still the TODO placeholder; describe the model and the measured build');
   for (const field of ['short', 'format']) if (field in model && !isText(model[field])) problems.push(`model.${field}: must be a non-empty string`);
   if ('notes' in model && !isStrings(model.notes)) problems.push('model.notes: must be a list of Markdown strings');
+  if ('platform' in model && !isText(model.platform)) problems.push('model.platform: must be a non-empty platform name');
   if (typeof model.id !== 'string' || !MODEL_ID.test(model.id)) problems.push("model.id: required, lower-case letters, digits, '.', '_' and '-'");
   else if (id !== undefined && model.id !== id) problems.push(`model.id: ${JSON.stringify(model.id)} must equal its directory ${JSON.stringify(id)}`);
   if (!registry.profiles[model.category]) problems.push(`model.category: unknown profile ${JSON.stringify(model.category)}`);
-  if (model.sources === undefined) {
+  if (model.sources === undefined || model.sources === null) {
     if (!extension) problems.push('model.sources: required for models in this repository');
   } else if (!Array.isArray(model.sources) || !model.sources.every(isText) || new Set(model.sources).size !== model.sources.length) {
     problems.push('model.sources: must be a list of unique path globs');
@@ -383,7 +447,15 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
     if (!isText(h.gpuArchitecture)) problems.push(`hosts.${key}.gpuArchitecture: required non-empty string`);
     if ('memoryTotalBytes' in h && !(Number.isInteger(h.memoryTotalBytes) && h.memoryTotalBytes >= 0)) problems.push(`hosts.${key}.memoryTotalBytes: must be a non-negative integer`);
     for (const field of ['gpuName', 'cpuModel', 'kernelRelease', 'rocmVersion', 'osName']) if (field in h && typeof h[field] !== 'string') problems.push(`hosts.${key}.${field}: must be a string`);
+    if ('platform' in h) {
+      if (!isText(h.platform)) problems.push(`hosts.${key}.platform: must be a non-empty platform name`);
+      else if (platformFor(h) !== null && platformFor(h) !== h.platform) problems.push(`hosts.${key}.platform: ${JSON.stringify(h.platform)}, but the fingerprint is ${JSON.stringify(platformFor(h))}`);
+    } else if (!extension) problems.push(`hosts.${key}.platform: required (Strix Halo, Gorgon Halo, Strix Point, ...)`);
     hosts[key] = Object.fromEntries(Object.entries(h).filter(([, v]) => ['string', 'number', 'boolean'].includes(typeof v)));
+    // The site reads every host's platform from this field; an extension's may come from the fingerprint.
+    const platform = hostPlatform(h);
+    if (platform) hosts[key].platform = platform;
+    else delete hosts[key].platform;
   }
 
   // Engines.
@@ -431,7 +503,7 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
     if (typeof s.id !== 'string' || !KEY.test(s.id)) problems.push(`${where}.id: required key`);
     else if (seen.has(s.id)) problems.push(`${where}: duplicate suite id`);
     seen.add(s.id);
-    const checked = checkSuite(s, where, registry, engines, runs, variants, problems);
+    const checked = checkSuite(s, where, registry, engines, runs, variants, problems, (r) => resultPlatform(doc, r));
     suites.push({ id: s.id, title: s.title, ...pick(s, ['description', 'variant']), ...checked, ...pick(s, ['compare']) });
   }
 
@@ -444,14 +516,17 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
     const suite = suites.find((s) => s.id === h.suite);
     if (!suite) { problems.push(`${where}.suite: unknown suite ${JSON.stringify(h.suite)}`); continue; }
     if (!suite.metrics.includes(h.metric)) problems.push(`${where}.metric: ${JSON.stringify(h.metric)} is not a metric of ${JSON.stringify(suite.id)}`);
+    if ('platform' in h && !isText(h.platform)) { problems.push(`${where}.platform: must be a non-empty platform name`); continue; }
+    // A highlight shows one platform: its own, else the model's default.
+    const platform = h.platform ?? defaultPlatform(doc);
     // Like core.py, a null engine matches any result; a non-list `results` was reported above.
     const raw = doc.suites.find((s) => s?.id === h.suite);
     const rawResults = Array.isArray(raw.results) ? raw.results : [];
-    if (!isObject(h.params) || !rawResults.some((r) => isObject(r?.params) && same(r.params, h.params) && (h.engine == null || r.engine === h.engine))) {
-      problems.push(`${where}.params: no result of ${JSON.stringify(suite.id)} has params ${JSON.stringify(h.params)}`);
+    if (!isObject(h.params) || !rawResults.some((r) => isObject(r?.params) && same(r.params, h.params) && (h.engine == null || r.engine === h.engine) && resultPlatform(doc, r) === platform)) {
+      problems.push(`${where}.params: no result of ${JSON.stringify(suite.id)} has params ${JSON.stringify(h.params)} on ${platform}`);
       continue;
     }
-    highlights.push({ suite: h.suite, params: h.params, metric: h.metric, label: h.label, ...pick(h, ['engine']) });
+    highlights.push({ suite: h.suite, params: h.params, metric: h.metric, label: h.label, ...pick(h, ['engine']), platform });
   }
 
   // Every run and host is referenced, as Gufo's prune() leaves them.
@@ -477,9 +552,12 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
         ...pick(model, ['short']),
         category: model.category,
         summary: model.summary,
+        platform: defaultPlatform(doc),
         ...pick(model, ['format']),
         ...(Object.keys(variants).length ? { variants } : {}),
         ...(isStrings(model.notes) && model.notes.length ? { notes: model.notes } : {}),
+        // The code paths the model runs on, which link core extensions to their panel.
+        ...(!extension && Array.isArray(model.sources) && model.sources.length ? { sources: model.sources } : {}),
         highlights,
       },
       hosts,

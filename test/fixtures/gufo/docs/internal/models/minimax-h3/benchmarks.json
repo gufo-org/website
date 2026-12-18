@@ -19,7 +19,8 @@
   "hosts": {
     "gfx1151-linux": {
       "gpuArchitecture": "gfx1151",
-      "osName": "Linux"
+      "osName": "Linux",
+      "platform": "Strix Halo"
     }
   },
   "engines": {
@@ -35,6 +36,10 @@
       "build": "nix-release",
       "date": "2026-09-21",
       "host": "gfx1151-linux",
+      "command": [
+        "gufo",
+        "serve"
+      ],
       "notes": [
         "The doc records no Gufo commit for this run; `version` is what the doc says.",
         "Loading control: metadata-only HTTP readiness."

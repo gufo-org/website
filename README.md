@@ -71,7 +71,11 @@ Don't edit `benchmarks.json` by hand. The **Sync Gufo benchmarks** workflow
 `main` changes those files, or on a manual run, then checks, builds and merges
 it like the docs. The validator in `scripts/lib/benchmarks.mjs` accepts the
 current schema major and the previous one once a migration exists, ignores
-unknown fields, drops `evidence` and fails on any invalid file. Locally:
+unknown fields, drops `evidence` (Gufo keeps it in per-run
+`artifacts/evidence/` files the sync does not fetch) and fails on any invalid
+file. Results are grouped by their host's `platform` (Strix Halo, Gorgon Halo,
+Strix Point): the model's default platform first, every other one in its own
+tables, charts and gains, never mixed. Locally:
 
 ```sh
 node scripts/sync-benchmarks.mjs --ref main          # fetch gufo-org/gufo
@@ -79,7 +83,9 @@ node scripts/sync-benchmarks.mjs --gufo-dir ../gufo  # a local checkout
 pnpm test                                            # validator and fixtures
 ```
 
-`test/fixtures/gufo` is a Gufo-shaped tree with the Qwen3.8 results;
+`test/fixtures/gufo` is a Gufo-shaped tree with every model's results at the
+revision in `test/fixtures/gufo/REVISION`, which `src/data/benchmarks.json`
+matches until the first sync;
 `test/fixtures/gufo-example` adds an invented speech model that exercises every
 result status.
 

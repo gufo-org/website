@@ -89,14 +89,15 @@ test('sync reads a local checkout and fails without the schema', () => {
 
 test('variant suites meet the profile and the committed placeholder matches the fixtures', () => {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bench-sync-')), 'out.json');
-  execFileSync('node', ['scripts/sync-benchmarks.mjs', '--gufo-dir', 'test/fixtures/gufo', '--label', 'placeholder', '--out', out], { cwd: root, stdio: 'pipe' });
+  execFileSync('node', ['scripts/sync-benchmarks.mjs', '--gufo-dir', 'test/fixtures/gufo', '--label', 'fixture', '--out', out], { cwd: root, stdio: 'pipe' });
   const synced = JSON.parse(fs.readFileSync(out, 'utf8'));
   const q27 = synced.models.find((m) => m.model.id === 'qwen3.8-27b');
   assert.ok(q27.suites.some((s) => s.id === 'memory-q4' && s.variant === 'q4'));
-  // Until the first dispatch sync replaces it, src/data/benchmarks.json is this placeholder.
-  const committed = path.join(root, 'src/data/benchmarks.json');
-  if (fs.existsSync(committed) && JSON.parse(fs.readFileSync(committed, 'utf8')).gufo.ref === 'placeholder') {
-    assert.equal(fs.readFileSync(out, 'utf8'), fs.readFileSync(committed, 'utf8'));
+  // Until the first dispatch sync replaces it, src/data/benchmarks.json is synced
+  // from the Gufo revision the fixtures were copied from (test/fixtures/gufo/REVISION).
+  const committed = JSON.parse(fs.readFileSync(path.join(root, 'src/data/benchmarks.json'), 'utf8'));
+  if (committed.gufo.ref === fs.readFileSync(path.join(fixtures, 'gufo/REVISION'), 'utf8').trim()) {
+    assert.deepEqual({ ...synced, gufo: committed.gufo }, committed);
   }
 });
 
@@ -229,4 +230,56 @@ test('highlights follow core.py: a null engine matches any result, and bad resul
   const found = problems(broken).join('\n');
   assert.match(found, /results: required list/);
   assert.match(found, /model\.highlights\[0\]\.params: no result/);
+});
+
+test('platforms follow core.py: hosts name theirs, and a comparison stays within one', () => {
+  const doc = example();
+  const [hostKey] = Object.keys(doc.hosts);
+  // In-tree hosts record their platform; an extension's may leave it to the fingerprint.
+  delete doc.hosts[hostKey].platform;
+  assert.match(problems(doc).join('\n'), /hosts\..*\.platform: required/);
+  for (const run of Object.values(doc.runs)) if (run.engine === 'gufo') run.extension = { name: 'x', version: '1.0.0', revision: 'abc' };
+  delete doc.model.sources;
+  const { doc: out } = validateBenchmarks(doc, registry, { extension: true });
+  assert.equal(out.hosts[hostKey].platform, 'Strix Halo');
+  assert.equal(out.model.platform, 'Strix Halo');
+
+  const wrong = example();
+  wrong.hosts[hostKey].platform = 'Gorgon Halo';
+  assert.match(problems(wrong).join('\n'), /platform: "Gorgon Halo", but the fingerprint is "Strix Halo"/);
+
+  // The same results on a Gorgon Halo host are a second platform, not duplicates.
+  const two = example();
+  two.hosts.gorgon = { gpuArchitecture: 'gfx1151', cpuModel: 'AMD RYZEN AI MAX+ 495', platform: 'Gorgon Halo' };
+  for (const [key, run] of Object.entries(structuredClone(two.runs))) two.runs[`${key}-gorgon`] = { ...run, host: 'gorgon' };
+  for (const s of two.suites) for (const r of [...s.results]) if (r.run) s.results.push({ ...structuredClone(r), run: `${r.run}-gorgon` });
+  const valid = validateBenchmarks(two, registry).doc;
+  assert.equal(valid.hosts.gorgon.platform, 'Gorgon Halo');
+  two.model.highlights[0].platform = 'Gorgon Halo';
+  assert.equal(validateBenchmarks(two, registry).doc.model.highlights[0].platform, 'Gorgon Halo');
+  two.model.highlights[0].platform = 'Strix Point';
+  assert.match(problems(two).join('\n'), /highlights\[0\]\.params: no result .* on Strix Point/);
+
+  // A subject result compared with a reference measured on another platform fails.
+  const cross = example();
+  cross.hosts.gorgon = { gpuArchitecture: 'gfx1151', gpuName: 'AMD Radeon 8065S', platform: 'Gorgon Halo' };
+  for (const run of Object.values(cross.runs)) if (run.engine === 'gufo') run.host = 'gorgon';
+  delete cross.hosts[hostKey].platform;
+  cross.hosts[hostKey].platform = 'Strix Halo';
+  cross.model.platform = 'Gorgon Halo';
+  const found = problems(cross).join('\n');
+  assert.match(found, /the subject ran on Gorgon Halo and "audio\.cpp" on Strix Halo; compare within one platform/);
+});
+
+test('a declared unsupported cell carries no run', () => {
+  const doc = example();
+  const cell = doc.suites.flatMap((s) => s.results).find((r) => r.status === 'unsupported' && !r.run);
+  cell.declared = true;
+  const out = validateBenchmarks(doc, registry).doc;
+  assert.ok(out.suites.flatMap((s) => s.results).some((r) => r.declared === true));
+  cell.declared = false;
+  assert.match(problems(doc).join('\n'), /declared: only true, on an unsupported result without a run/);
+  const measured = example();
+  measured.suites[0].results.find((r) => r.status === 'measured').declared = true;
+  assert.match(problems(measured).join('\n'), /declared: only true/);
 });

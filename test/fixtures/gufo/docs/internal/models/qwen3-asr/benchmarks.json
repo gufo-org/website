@@ -39,16 +39,19 @@
     "gfx1151-linux-rocm7.2.3": {
       "gpuArchitecture": "gfx1151",
       "osName": "Linux",
-      "rocmVersion": "7.2.3"
+      "rocmVersion": "7.2.3",
+      "platform": "Strix Halo"
     },
     "gfx1151-linux-rocm10.1": {
       "gpuArchitecture": "gfx1151",
       "osName": "Linux",
-      "rocmVersion": "10.1"
+      "rocmVersion": "10.1",
+      "platform": "Strix Halo"
     },
     "gfx1151-linux": {
       "gpuArchitecture": "gfx1151",
-      "osName": "Linux"
+      "osName": "Linux",
+      "platform": "Strix Halo"
     }
   },
   "engines": {
@@ -64,6 +67,13 @@
       "build": "nix-release",
       "date": "2026-09-21",
       "host": "gfx1151-linux-rocm7.2.3",
+      "command": [
+        "benchmark.py",
+        "--warmup",
+        "1",
+        "--repeat",
+        "3"
+      ],
       "notes": [
         "The doc records no Gufo commit for this run; `version` is what the doc says.",
         "The doc names the production binary by SHA-256 prefix ce73ab914d06; the full hash and ROCm 7.2.3 come from artifacts/native-convolution.json.",
@@ -76,6 +86,11 @@
       "build": "release",
       "date": "2026-12-08",
       "host": "gfx1151-linux-rocm10.1",
+      "command": [
+        "gufo",
+        "serve",
+        "asr"
+      ],
       "notes": [
         "The doc records no Gufo commit for this run; `version` is what the doc says.",
         "Defaults (--context 1024, 256 tokens per piece), the 10 s clear-english-voice.wav, C identical requests per burst; one warmup, three bursts per C, two alternating legs per binary, medians."
@@ -86,6 +101,11 @@
       "version": "unrecorded",
       "date": "2026-11-13",
       "host": "gfx1151-linux",
+      "command": [
+        "gufo",
+        "transcribe",
+        "--npu"
+      ],
       "notes": [
         "The doc records no Gufo commit for this run; `version` is what the doc says.",
         "GPU and NPU on the same build; the NPU rows with HIP_VISIBLE_DEVICES=-1."
