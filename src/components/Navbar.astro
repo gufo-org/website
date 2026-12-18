@@ -4,6 +4,7 @@ import { docsUrl, latest } from '../lib/docs';
 
 const github = 'https://github.com/gufo-org/gufo';
 const huggingface = 'https://huggingface.co/gufo-org';
+const x = 'https://x.com/gufoengine';
 // Docs links go straight to the latest version, skipping the /docs redirect page.
 const navItems = [
   { name: 'Docs', href: docsUrl(latest.version, ''), section: '/docs' },
@@ -32,6 +33,10 @@ const current = (section: string) => (Astro.url.pathname.startsWith(section) ? '
       <a href={huggingface} target="_blank" rel="noopener noreferrer" class="inline-flex h-10 items-center gap-2 text-ink hover:text-forest transition-colors">
         <img src="/images/huggingface.svg" alt="" class="w-5 h-5" />
         Hugging Face
+      </a>
+      <a href={x} target="_blank" rel="noopener noreferrer" class="inline-flex h-10 items-center gap-2 text-ink hover:text-forest transition-colors">
+        <img src="/images/x.svg" alt="" class="w-4 h-4" />
+        X
       </a>
       <a href={github} target="_blank" rel="noopener noreferrer" class="inline-flex h-10 items-center gap-2 text-ink hover:text-forest transition-colors">
         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
@@ -74,6 +79,7 @@ const current = (section: string) => (Astro.url.pathname.startsWith(section) ? '
   </nav>
   <div class="p-4 border-t border-line shrink-0 space-y-2">
     <a href={huggingface} target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 h-10 rounded-full border border-line text-ink hover:bg-paper"><img src="/images/huggingface.svg" alt="" class="w-5 h-5" />Hugging Face</a>
+    <a href={x} target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 h-10 rounded-full border border-line text-ink hover:bg-paper"><img src="/images/x.svg" alt="" class="w-4 h-4" />X</a>
     <a href={github} target="_blank" rel="noopener noreferrer" class="flex items-center justify-center h-10 rounded-full bg-ink text-ivory">View on GitHub</a>
   </div>
 </dialog>
