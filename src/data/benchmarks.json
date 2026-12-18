@@ -1,10 +1,10 @@
 {
   "gufo": {
     "repository": "gufo-org/gufo",
-    "ref": "50f23c7eaa07f32f7e875a3999651db9791a6579",
+    "ref": "0fd1108322a8fd6af674df6620760a394abf7dec",
     "date": "2026-12-18"
   },
-  "schema": "gufo-benchmarks/1",
+  "schema": "gufo-benchmarks/2",
   "registry": {
     "metrics": {
       "prefill_tok_s": {
@@ -238,7 +238,16 @@
       "mode": {
         "label": "Decoding mode",
         "type": "string",
-        "description": "ar, or the speculative mode (mtp, dflash2, dspark)."
+        "values": [
+          "ar",
+          "drafter"
+        ],
+        "description": "ar, or drafter: speculative decoding with the suite's drafter (`fixed.drafter`)."
+      },
+      "drafter": {
+        "label": "Drafter",
+        "type": "string",
+        "description": "The speculative drafter a drafter suite measures, such as mtp, dflash2 or dspark: an attribute of the suite, not an axis, so drafter suites of one category compare whatever their drafter."
       },
       "workload": {
         "label": "Workload",
@@ -356,7 +365,204 @@
           "loading",
           "memory"
         ],
-        "description": "Tracks single-user prefill and decode over context depth (pp2048/tg128), summed decode of 1 to 8 concurrent users, cold loading time and peak device memory, for AR and the model's speculative mode, against llama.cpp. Re-measure when the model's kernels, scheduling or serving path change, and on a new reference build. Measured over HTTP on release binaries with tools/bench/model-bench.py. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes."
+        "description": "Tracks single-user prefill and decode (pp2048/tg128) over the canonical depth grid, 0 to 1,048,576 tokens: every grid depth whose turn fits the model's `max_context` with its 0.5% depth tolerance free, plus the deepest 4,096-aligned depth that still fits. Also summed decode of 1 to 8 concurrent users, cold loading time and peak device memory, for AR and, when the model serves a drafter (`model.drafter`), the same with that drafter (`single-drafter`, `multi-drafter`; another drafter the model supports goes in `single-drafter-<drafter>`, outside the comparison), against llama.cpp. The headline is the prefill and decode curves over depth, decode at 8 users and the drafter decode curve. Re-measure when the model's kernels, scheduling or serving path change, and on a new reference build. Measured over HTTP on release binaries with tools/bench/model-bench.py. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+        "drafter": [
+          "single-drafter",
+          "multi-drafter"
+        ],
+        "suites": {
+          "single-ar": {
+            "axes": [
+              "depth"
+            ],
+            "metrics": [
+              "prefill_tok_s",
+              "decode_tok_s"
+            ],
+            "fixed": {
+              "prompt_tokens": 2048,
+              "output_tokens": 128,
+              "concurrency": 1,
+              "mode": "ar"
+            },
+            "grid": {
+              "depth": [
+                0,
+                4096,
+                8192,
+                16384,
+                32768,
+                65536,
+                131072,
+                262144,
+                524288,
+                1048576
+              ]
+            },
+            "context_fit": {
+              "axis": "depth",
+              "limit": "max_context",
+              "align": 4096
+            }
+          },
+          "single-drafter": {
+            "axes": [
+              "depth",
+              "workload"
+            ],
+            "metrics": [
+              "prefill_tok_s",
+              "decode_tok_s"
+            ],
+            "fixed": {
+              "prompt_tokens": 2048,
+              "output_tokens": 128,
+              "concurrency": 1,
+              "mode": "drafter"
+            },
+            "grid": {
+              "depth": [
+                0,
+                4096,
+                8192,
+                16384,
+                32768,
+                65536,
+                131072,
+                262144,
+                524288,
+                1048576
+              ],
+              "workload": [
+                "mixed",
+                "repetitive"
+              ]
+            },
+            "context_fit": {
+              "axis": "depth",
+              "limit": "max_context",
+              "align": 4096
+            }
+          },
+          "multi-ar": {
+            "axes": [
+              "concurrency"
+            ],
+            "metrics": [
+              "aggregate_decode_tok_s"
+            ],
+            "fixed": {
+              "prompt_tokens": 2048,
+              "output_tokens": 128,
+              "context": 4096,
+              "mode": "ar"
+            },
+            "grid": {
+              "concurrency": [
+                1,
+                2,
+                4,
+                6,
+                8
+              ]
+            }
+          },
+          "multi-drafter": {
+            "axes": [
+              "concurrency",
+              "workload",
+              "mode"
+            ],
+            "metrics": [
+              "aggregate_decode_tok_s"
+            ],
+            "fixed": {
+              "prompt_tokens": 2048,
+              "output_tokens": 128,
+              "context": 4096
+            },
+            "grid": {
+              "concurrency": [
+                1,
+                2,
+                4,
+                6,
+                8
+              ],
+              "workload": [
+                "mixed",
+                "repetitive"
+              ],
+              "mode": [
+                "ar",
+                "drafter"
+              ]
+            }
+          },
+          "loading": {
+            "axes": [
+              "model_variant"
+            ],
+            "metrics": [
+              "load_ready_s"
+            ],
+            "fixed": {
+              "concurrency": 1
+            },
+            "grid": {
+              "model_variant": "$variants"
+            }
+          },
+          "memory": {
+            "axes": [
+              "workload"
+            ],
+            "metrics": [
+              "peak_device_memory_bytes"
+            ],
+            "fixed": {
+              "mode": "ar",
+              "concurrency": 1
+            },
+            "grid": {
+              "workload": [
+                "pp2048 + tg128",
+                "16K prefix, pp4096 + tg128"
+              ]
+            }
+          }
+        },
+        "highlights": [
+          {
+            "suite": "single-ar",
+            "metric": "prefill_tok_s",
+            "over": "depth",
+            "label": "Prefill"
+          },
+          {
+            "suite": "single-ar",
+            "metric": "decode_tok_s",
+            "over": "depth",
+            "label": "Decode"
+          },
+          {
+            "suite": "multi-ar",
+            "metric": "aggregate_decode_tok_s",
+            "params": {
+              "concurrency": 8
+            },
+            "label": "Decode, 8 users"
+          },
+          {
+            "suite": "single-drafter",
+            "metric": "decode_tok_s",
+            "over": "depth",
+            "params": {
+              "workload": "mixed"
+            },
+            "label": "Drafter decode"
+          }
+        ]
       },
       "embedding": {
         "label": "Embeddings",
@@ -365,7 +571,114 @@
           "loading",
           "memory"
         ],
-        "description": "Tracks request latency and input token throughput over concurrency, inputs per request and input length, plus image inputs where supported, loading time and peak memory. Re-measure when the encoder kernels, batching or the embeddings route change. Measured over HTTP on release binaries with fresh servers. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes."
+        "description": "Tracks request latency and input token throughput over concurrency, inputs per request and input length, plus image inputs where supported, loading time and peak memory. Re-measure when the encoder kernels, batching or the embeddings route change. Measured over HTTP on release binaries with fresh servers. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+        "suites": {
+          "requests": {
+            "axes": [
+              "concurrency",
+              "inputs",
+              "input_words"
+            ],
+            "metrics": [
+              "request_median_s",
+              "request_p95_s",
+              "input_tok_s"
+            ],
+            "points": [
+              {
+                "concurrency": 1,
+                "inputs": 1,
+                "input_words": 16
+              },
+              {
+                "concurrency": 1,
+                "inputs": 1,
+                "input_words": 128
+              },
+              {
+                "concurrency": 1,
+                "inputs": 1,
+                "input_words": 512
+              },
+              {
+                "concurrency": 1,
+                "inputs": 8,
+                "input_words": 128
+              },
+              {
+                "concurrency": 1,
+                "inputs": 32,
+                "input_words": 128
+              },
+              {
+                "concurrency": 4,
+                "inputs": 1,
+                "input_words": 128
+              },
+              {
+                "concurrency": 4,
+                "inputs": 8,
+                "input_words": 128
+              },
+              {
+                "concurrency": 16,
+                "inputs": 1,
+                "input_words": 128
+              },
+              {
+                "concurrency": 16,
+                "inputs": 8,
+                "input_words": 128
+              }
+            ]
+          },
+          "loading": {
+            "axes": [
+              "model_variant"
+            ],
+            "metrics": [
+              "load_ready_s"
+            ],
+            "grid": {
+              "model_variant": "$variants"
+            }
+          },
+          "memory": {
+            "axes": [
+              "workload"
+            ],
+            "metrics": [
+              "peak_device_memory_bytes"
+            ],
+            "grid": {
+              "workload": [
+                "text"
+              ]
+            }
+          }
+        },
+        "highlights": [
+          {
+            "suite": "requests",
+            "metric": "request_median_s",
+            "params": {
+              "concurrency": 1,
+              "inputs": 1,
+              "input_words": 128
+            },
+            "label": "One 128-word input"
+          },
+          {
+            "suite": "requests",
+            "metric": "input_tok_s",
+            "params": {
+              "concurrency": 1,
+              "inputs": 32,
+              "input_words": 128
+            },
+            "label": "32 inputs per request"
+          }
+        ]
       },
       "reranker": {
         "label": "Reranking",
@@ -374,7 +687,62 @@
           "loading",
           "memory"
         ],
-        "description": "Tracks the wall time and input token throughput of served rerank requests over documents per request and concurrency, against llama.cpp, plus loading time and peak memory. Re-measure when the scoring path, its kernels or batching change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes."
+        "description": "Tracks the wall time and input token throughput of served rerank requests over documents per request and concurrency, against llama.cpp, plus loading time and peak memory. Re-measure when the scoring path, its kernels or batching change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+        "suites": {
+          "requests": {
+            "axes": [
+              "documents",
+              "concurrency"
+            ],
+            "metrics": [
+              "wall_s",
+              "input_tok_s"
+            ],
+            "grid": {
+              "documents": [
+                40
+              ],
+              "concurrency": [
+                1
+              ]
+            }
+          },
+          "loading": {
+            "axes": [
+              "model_variant"
+            ],
+            "metrics": [
+              "load_ready_s"
+            ],
+            "grid": {
+              "model_variant": "$variants"
+            }
+          },
+          "memory": {
+            "axes": [
+              "workload"
+            ],
+            "metrics": [
+              "peak_device_memory_bytes"
+            ],
+            "grid": {
+              "workload": [
+                "40 documents"
+              ]
+            }
+          }
+        },
+        "highlights": [
+          {
+            "suite": "requests",
+            "metric": "wall_s",
+            "params": {
+              "documents": 40,
+              "concurrency": 1
+            },
+            "label": "40-document request"
+          }
+        ]
       },
       "asr": {
         "label": "Speech recognition",
@@ -384,7 +752,92 @@
           "loading",
           "memory"
         ],
-        "description": "Tracks single-request wall time, real-time factor and encoder/text stage times for fixed clips, concurrent request latency with extra GTT, loading time and peak memory, on GPU and NPU where supported. Re-measure when the encoder, decoder, audio decode or batching change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes."
+        "description": "Tracks single-request wall time, real-time factor and encoder/text stage times for fixed clips, concurrent request latency with extra GTT, loading time and peak memory, on GPU and NPU where supported. Re-measure when the encoder, decoder, audio decode or batching change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+        "suites": {
+          "single-request": {
+            "axes": [
+              "audio_s"
+            ],
+            "metrics": [
+              "request_median_s",
+              "rtf",
+              "realtime_speed_x",
+              "audio_encode_s",
+              "text_generation_s"
+            ],
+            "fixed": {
+              "concurrency": 1
+            },
+            "grid": {
+              "audio_s": [
+                15.05125
+              ]
+            }
+          },
+          "multi-request": {
+            "axes": [
+              "concurrency"
+            ],
+            "metrics": [
+              "request_median_s",
+              "gtt_peak_extra_bytes",
+              "gtt_idle_extra_bytes"
+            ],
+            "fixed": {
+              "audio_s": 10
+            },
+            "grid": {
+              "concurrency": [
+                1,
+                2,
+                4,
+                8
+              ]
+            }
+          },
+          "loading": {
+            "axes": [
+              "model_variant"
+            ],
+            "metrics": [
+              "load_ready_s"
+            ],
+            "grid": {
+              "model_variant": "$variants"
+            }
+          },
+          "memory": {
+            "axes": [
+              "workload"
+            ],
+            "metrics": [
+              "peak_device_memory_bytes"
+            ],
+            "grid": {
+              "workload": [
+                "15 s clip"
+              ]
+            }
+          }
+        },
+        "highlights": [
+          {
+            "suite": "single-request",
+            "metric": "rtf",
+            "params": {
+              "audio_s": 15.05125
+            },
+            "label": "Real-time factor, 15 s clip"
+          },
+          {
+            "suite": "multi-request",
+            "metric": "request_median_s",
+            "params": {
+              "concurrency": 8
+            },
+            "label": "8 concurrent requests"
+          }
+        ]
       },
       "tts": {
         "label": "Speech synthesis",
@@ -394,7 +847,156 @@
           "loading",
           "memory"
         ],
-        "description": "Tracks per-variant loading, buffered and streamed request time, real-time factor and first audio per transport, concurrent wall time and aggregate real-time speed with extra GTT, and peak memory. Re-measure when the talker, code predictor, codec decoder, streaming or batching change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes."
+        "description": "Tracks per-variant loading, buffered and streamed request time, real-time factor and first audio per transport, concurrent wall time and aggregate real-time speed with extra GTT, and peak memory. Re-measure when the talker, code predictor, codec decoder, streaming or batching change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+        "suites": {
+          "single-request": {
+            "axes": [
+              "model_variant"
+            ],
+            "metrics": [
+              "wall_s",
+              "rtf"
+            ],
+            "fixed": {
+              "frames": 64,
+              "transport": "WAV",
+              "concurrency": 1
+            },
+            "grid": {
+              "model_variant": "$variants"
+            }
+          },
+          "streaming": {
+            "axes": [
+              "model_variant"
+            ],
+            "metrics": [
+              "first_audio_s",
+              "wall_s"
+            ],
+            "fixed": {
+              "frames": 64,
+              "transport": "PCM HTTP",
+              "concurrency": 1
+            },
+            "grid": {
+              "model_variant": "$variants"
+            }
+          },
+          "transports": {
+            "axes": [
+              "transport"
+            ],
+            "metrics": [
+              "first_audio_s",
+              "wall_s"
+            ],
+            "fixed": {
+              "frames": 64,
+              "concurrency": 1
+            },
+            "grid": {
+              "transport": [
+                "PCM HTTP",
+                "SSE",
+                "WebSocket"
+              ]
+            }
+          },
+          "multi-request": {
+            "axes": [
+              "model_variant",
+              "concurrency"
+            ],
+            "metrics": [
+              "wall_s",
+              "realtime_speed_x"
+            ],
+            "fixed": {
+              "frames": 64
+            },
+            "grid": {
+              "model_variant": "$variants",
+              "concurrency": [
+                1,
+                2,
+                4,
+                8
+              ]
+            }
+          },
+          "gtt": {
+            "axes": [
+              "concurrency"
+            ],
+            "metrics": [
+              "gtt_peak_extra_bytes",
+              "gtt_idle_extra_bytes"
+            ],
+            "fixed": {
+              "frames": 64
+            },
+            "grid": {
+              "concurrency": [
+                1,
+                2,
+                4,
+                8
+              ]
+            }
+          },
+          "loading": {
+            "axes": [
+              "model_variant"
+            ],
+            "metrics": [
+              "load_ready_s"
+            ],
+            "grid": {
+              "model_variant": "$variants"
+            }
+          },
+          "memory": {
+            "axes": [
+              "workload"
+            ],
+            "metrics": [
+              "peak_device_memory_bytes"
+            ],
+            "grid": {
+              "workload": [
+                "64 frames"
+              ]
+            }
+          }
+        },
+        "highlights": [
+          {
+            "suite": "single-request",
+            "metric": "rtf",
+            "params": {
+              "model_variant": "$variant"
+            },
+            "label": "Real-time factor"
+          },
+          {
+            "suite": "streaming",
+            "metric": "first_audio_s",
+            "params": {
+              "model_variant": "$variant"
+            },
+            "label": "First audio"
+          },
+          {
+            "suite": "multi-request",
+            "metric": "realtime_speed_x",
+            "params": {
+              "model_variant": "$variant",
+              "concurrency": 8
+            },
+            "label": "8 users"
+          }
+        ]
       },
       "music": {
         "label": "Music generation",
@@ -403,7 +1005,56 @@
           "loading",
           "memory"
         ],
-        "description": "Tracks per-stage times (plan, semantic, acoustic, audio decode) and total wall time of one fixed song, loading time and peak memory. Re-measure when any stage's kernels or the sampler change. Measured on release binaries with a fixed seed and score. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint."
+        "description": "Tracks per-stage times (plan, semantic, acoustic, audio decode) and total wall time of one fixed song, loading time and peak memory. Re-measure when any stage's kernels or the sampler change. Measured on release binaries with a fixed seed and score. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint.",
+        "suites": {
+          "single-request": {
+            "axes": [
+              "workload"
+            ],
+            "metrics": [
+              "wall_s"
+            ],
+            "grid": {
+              "workload": [
+                "examples/song.json with examples/score.abc"
+              ]
+            }
+          },
+          "loading": {
+            "axes": [
+              "model_variant"
+            ],
+            "metrics": [
+              "load_ready_s"
+            ],
+            "grid": {
+              "model_variant": "$variants"
+            }
+          },
+          "memory": {
+            "axes": [
+              "workload"
+            ],
+            "metrics": [
+              "peak_resident_bytes"
+            ],
+            "grid": {
+              "workload": [
+                "examples/song.json with examples/score.abc"
+              ]
+            }
+          }
+        },
+        "highlights": [
+          {
+            "suite": "single-request",
+            "metric": "wall_s",
+            "params": {
+              "workload": "examples/song.json with examples/score.abc"
+            },
+            "label": "One song"
+          }
+        ]
       },
       "image": {
         "label": "Image generation",
@@ -412,7 +1063,73 @@
           "loading",
           "memory"
         ],
-        "description": "Tracks prompt, denoising, VAE and total time of single generation and edit requests over output size and steps, loading time and peak memory. Re-measure when the DiT, text encoder, VAE kernels or scheduling change. Measured over HTTP on release binaries with a fixed seed. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint."
+        "description": "Tracks prompt, denoising, VAE and total time of single generation and edit requests over output size, loading time and peak memory. Steps stay a per-model setting: each image model is compared at its recommended steps (an axis of its suites, not of the canonical cells). Re-measure when the DiT, text encoder, VAE kernels or scheduling change. Measured over HTTP on release binaries with a fixed seed. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint.",
+        "suites": {
+          "single-request": {
+            "axes": [
+              "task",
+              "width",
+              "height"
+            ],
+            "metrics": [
+              "prompt_encode_s",
+              "denoise_s",
+              "vae_s",
+              "wall_s"
+            ],
+            "fixed": {
+              "concurrency": 1
+            },
+            "points": [
+              {
+                "task": "Generation",
+                "width": 1024,
+                "height": 1024
+              },
+              {
+                "task": "Edit, one reference",
+                "width": 1024,
+                "height": 1024
+              }
+            ]
+          },
+          "loading": {
+            "axes": [
+              "model_variant"
+            ],
+            "metrics": [
+              "load_ready_s"
+            ],
+            "grid": {
+              "model_variant": "$variants"
+            }
+          },
+          "memory": {
+            "axes": [
+              "workload"
+            ],
+            "metrics": [
+              "peak_resident_bytes"
+            ],
+            "grid": {
+              "workload": [
+                "1024×1024 generation"
+              ]
+            }
+          }
+        },
+        "highlights": [
+          {
+            "suite": "single-request",
+            "metric": "wall_s",
+            "params": {
+              "task": "Generation",
+              "width": 1024,
+              "height": 1024
+            },
+            "label": "1024×1024 generation"
+          }
+        ]
       },
       "video": {
         "label": "Video generation",
@@ -421,7 +1138,64 @@
           "loading",
           "memory"
         ],
-        "description": "Tracks single-request wall time and per-stage times per preset and output size, loading time and peak resident memory. Re-measure when the DiT, encoders, VAEs or scheduling change. Measured on release binaries with a fixed seed. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint."
+        "description": "Tracks single-request wall time and per-stage times per preset and output size, loading time and peak resident memory. Re-measure when the DiT, encoders, VAEs or scheduling change. Measured on release binaries with a fixed seed. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint.",
+        "suites": {
+          "single-request": {
+            "axes": [
+              "preset"
+            ],
+            "metrics": [
+              "wall_s"
+            ],
+            "grid": {
+              "preset": [
+                "exact, 512x512",
+                "exact-1344x768",
+                "fast",
+                "aggressive",
+                "dev, selected frames"
+              ]
+            }
+          },
+          "loading": {
+            "axes": [
+              "model_variant"
+            ],
+            "metrics": [
+              "load_ready_s"
+            ],
+            "grid": {
+              "model_variant": "$variants"
+            }
+          },
+          "memory": {
+            "axes": [
+              "preset"
+            ],
+            "metrics": [
+              "peak_resident_bytes"
+            ],
+            "grid": {
+              "preset": [
+                "exact, 512x512",
+                "exact-1344x768",
+                "fast",
+                "aggressive",
+                "dev, selected frames"
+              ]
+            }
+          }
+        },
+        "highlights": [
+          {
+            "suite": "single-request",
+            "metric": "wall_s",
+            "params": {
+              "preset": "exact-1344x768"
+            },
+            "label": "1344×768 video"
+          }
+        ]
       },
       "3d": {
         "label": "3D generation",
@@ -430,13 +1204,62 @@
           "loading",
           "memory"
         ],
-        "description": "Tracks single-request wall time and per-stage times per preset, loading time and peak resident memory. Re-measure when the generator's kernels or scheduling change. Measured on release binaries with a fixed seed. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint."
+        "description": "Tracks single-request wall time and per-stage times per preset, loading time and peak resident memory. Re-measure when the generator's kernels or scheduling change. Measured on release binaries with a fixed seed. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint.",
+        "suites": {
+          "single-request": {
+            "axes": [
+              "preset"
+            ],
+            "metrics": [
+              "wall_s"
+            ],
+            "grid": {
+              "preset": [
+                "default"
+              ]
+            }
+          },
+          "loading": {
+            "axes": [
+              "model_variant"
+            ],
+            "metrics": [
+              "load_ready_s"
+            ],
+            "grid": {
+              "model_variant": "$variants"
+            }
+          },
+          "memory": {
+            "axes": [
+              "preset"
+            ],
+            "metrics": [
+              "peak_resident_bytes"
+            ],
+            "grid": {
+              "preset": [
+                "default"
+              ]
+            }
+          }
+        },
+        "highlights": [
+          {
+            "suite": "single-request",
+            "metric": "wall_s",
+            "params": {
+              "preset": "default"
+            },
+            "label": "One asset"
+          }
+        ]
       }
     }
   },
   "models": [
     {
-      "schema": "gufo-benchmarks/1",
+      "schema": "gufo-benchmarks/2",
       "model": {
         "id": "deepseek-v4.1-flash",
         "name": "DeepSeek V4.1 Flash",
@@ -453,35 +1276,8 @@
         "sources": [
           "src/models/deepseek41flash/**"
         ],
-        "highlights": [
-          {
-            "suite": "single-ar",
-            "params": {
-              "depth": 0
-            },
-            "metric": "prefill_tok_s",
-            "label": "Prefill, depth 0",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "single-ar",
-            "params": {
-              "depth": 0
-            },
-            "metric": "decode_tok_s",
-            "label": "Decode, depth 0",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "multi-ar",
-            "params": {
-              "concurrency": 8
-            },
-            "metric": "aggregate_decode_tok_s",
-            "label": "Decode, 8 users",
-            "platform": "Strix Halo"
-          }
-        ]
+        "max_context": 1048576,
+        "drafter": "dspark"
       },
       "hosts": {
         "de492be50f8763a75871ca886b7fefe6d8db3548211d7dbbd8883618ac4abeab": {
@@ -835,13 +1631,14 @@
           "compare": "llama.cpp"
         },
         {
-          "id": "single-dspark",
+          "id": "single-drafter",
           "title": "Single user, DSpark",
           "fixed": {
             "prompt_tokens": 2048,
             "output_tokens": 128,
             "concurrency": 1,
-            "mode": "dspark"
+            "mode": "drafter",
+            "drafter": "dspark"
           },
           "axes": [
             "depth",
@@ -1486,12 +2283,13 @@
           "compare": "llama.cpp"
         },
         {
-          "id": "multi-dspark",
+          "id": "multi-drafter",
           "title": "Multiple users, DSpark",
           "fixed": {
             "prompt_tokens": 2048,
             "output_tokens": 128,
-            "context": 4096
+            "context": 4096,
+            "drafter": "dspark"
           },
           "axes": [
             "concurrency",
@@ -1507,7 +2305,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-04-1947d567-multi-mixed-dspark",
@@ -1523,7 +2321,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-04-1947d567-multi-repetition-dspark",
@@ -1539,7 +2337,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-04-1947d567-multi-mixed-dspark",
@@ -1555,7 +2353,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-04-1947d567-multi-repetition-dspark",
@@ -1571,7 +2369,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-04-1947d567-multi-mixed-dspark",
@@ -1587,7 +2385,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-04-1947d567-multi-repetition-dspark",
@@ -1603,7 +2401,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-04-1947d567-multi-mixed-dspark",
@@ -1619,7 +2417,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-04-1947d567-multi-repetition-dspark",
@@ -1635,7 +2433,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-04-1947d567-multi-mixed-dspark",
@@ -1651,7 +2449,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-04-1947d567-multi-repetition-dspark",
@@ -1667,7 +2465,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
@@ -1678,7 +2476,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
@@ -1689,7 +2487,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
@@ -1700,7 +2498,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
@@ -1711,7 +2509,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
@@ -1722,7 +2520,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
@@ -1733,7 +2531,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
@@ -1744,7 +2542,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
@@ -1755,7 +2553,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
@@ -1766,7 +2564,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 59b716523 (ROCm, gfx1151) aborts on the benchmark prompts: MUL_MAT_ID fails with \"no kernel image is available for execution on the device\" on a 7,800-word prompt. On shorter prompts it runs with -cmoe, mmap and a 90 GiB MoE cache, but prefill stays under 5 tok/s (a 2,048-token prompt unfinished after 7 minutes): the 154 GiB backbone does not fit 128 GiB, and prefill batches read their experts from the SSD.",
@@ -1881,7 +2679,7 @@
       "doc": "docs/internal/models/deepseek-v4.1-flash/BENCHMARKS.md"
     },
     {
-      "schema": "gufo-benchmarks/1",
+      "schema": "gufo-benchmarks/2",
       "model": {
         "id": "embeddinggemma-2",
         "name": "EmbeddingGemma 2",
@@ -1897,32 +2695,6 @@
         },
         "sources": [
           "src/models/embedding_gemma2/**"
-        ],
-        "highlights": [
-          {
-            "suite": "requests",
-            "params": {
-              "concurrency": 1,
-              "inputs": 1,
-              "input_words": 128,
-              "input_tokens": 404
-            },
-            "metric": "request_median_s",
-            "label": "One 128-word input",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "requests",
-            "params": {
-              "concurrency": 1,
-              "inputs": 32,
-              "input_words": 128,
-              "input_tokens": 15670
-            },
-            "metric": "input_tok_s",
-            "label": "32 inputs per request",
-            "platform": "Strix Halo"
-          }
         ]
       },
       "hosts": {
@@ -2471,13 +3243,13 @@
       "doc": "docs/internal/models/embeddinggemma-2/BENCHMARKS.md"
     },
     {
-      "schema": "gufo-benchmarks/1",
+      "schema": "gufo-benchmarks/2",
       "model": {
         "id": "inkling-2-mini",
         "name": "Inkling 2 Mini",
         "short": "Inkling 2 Mini",
         "category": "llm",
-        "summary": "Inkling 2 Mini served by Gufo with its DSpark drafter, against llama.cpp on the same weights; llama.cpp cannot load the drafter, so speculative comparisons are N/A.",
+        "summary": "Inkling 2 Mini served by Gufo with its DFlash2 drafter, against llama.cpp on the same weights; llama.cpp cannot load the drafter, so speculative comparisons are N/A. The DSpark results are retired history.",
         "platform": "Strix Halo",
         "format": "Unsloth UD-Q4_K_XL GGUF, Q8_0 DSpark drafter",
         "variants": {
@@ -2488,35 +3260,8 @@
         "sources": [
           "src/models/inkling2/**"
         ],
-        "highlights": [
-          {
-            "suite": "single-ar",
-            "params": {
-              "depth": 0
-            },
-            "metric": "prefill_tok_s",
-            "label": "Prefill, depth 0",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "single-ar",
-            "params": {
-              "depth": 0
-            },
-            "metric": "decode_tok_s",
-            "label": "Decode, depth 0",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "multi-ar",
-            "params": {
-              "concurrency": 8
-            },
-            "metric": "aggregate_decode_tok_s",
-            "label": "Decode, 8 users",
-            "platform": "Strix Halo"
-          }
-        ]
+        "max_context": 1048576,
+        "drafter": "dflash2"
       },
       "hosts": {
         "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b": {
@@ -3236,7 +3981,8 @@
             "prompt_tokens": 2048,
             "output_tokens": 128,
             "concurrency": 1,
-            "mode": "dspark"
+            "mode": "drafter",
+            "drafter": "dspark"
           },
           "axes": [
             "depth",
@@ -3712,6 +4458,191 @@
               "declared": true
             }
           ],
+          "compare": "llama.cpp",
+          "retired": {
+            "reason": "Gufo removed the DSpark drafter for Inkling 2 Mini on 2026-12-02 (#1573); DFlash2 is its only drafter. Kept as history, outside the comparison."
+          }
+        },
+        {
+          "id": "single-drafter",
+          "title": "Single user, DFlash2",
+          "fixed": {
+            "prompt_tokens": 2048,
+            "output_tokens": 128,
+            "concurrency": 1,
+            "mode": "drafter",
+            "drafter": "dflash2"
+          },
+          "axes": [
+            "depth",
+            "workload"
+          ],
+          "metrics": [
+            "prefill_tok_s",
+            "decode_tok_s"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 0,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 0,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 4096,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 4096,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 8192,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 8192,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 16384,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 16384,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 32768,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 32768,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 65536,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 65536,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 131072,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 131072,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 262144,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 262144,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 524288,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 524288,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 1040384,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 1040384,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            }
+          ],
           "compare": "llama.cpp"
         },
         {
@@ -3949,7 +4880,8 @@
           "fixed": {
             "prompt_tokens": 2048,
             "output_tokens": 128,
-            "context": 4096
+            "context": 4096,
+            "drafter": "dspark"
           },
           "axes": [
             "concurrency",
@@ -3981,7 +4913,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-11-26-1d61903a-multi-mixed-dspark",
@@ -4013,7 +4945,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-11-26-1d61903a-multi-repetition-dspark",
@@ -4029,7 +4961,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-11-26-1d61903a-multi-mixed-dspark",
@@ -4045,7 +4977,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-11-26-1d61903a-multi-repetition-dspark",
@@ -4061,7 +4993,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-11-26-1d61903a-multi-mixed-dspark",
@@ -4077,7 +5009,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-11-26-1d61903a-multi-repetition-dspark",
@@ -4093,7 +5025,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-11-26-1d61903a-multi-mixed-dspark",
@@ -4109,7 +5041,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-11-26-1d61903a-multi-repetition-dspark",
@@ -4125,7 +5057,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-11-26-1d61903a-multi-mixed-dspark",
@@ -4141,7 +5073,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-11-26-1d61903a-multi-repetition-dspark",
@@ -4157,7 +5089,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
@@ -4168,7 +5100,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
@@ -4179,7 +5111,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
@@ -4190,7 +5122,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
@@ -4201,7 +5133,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
@@ -4212,7 +5144,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
@@ -4223,7 +5155,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
@@ -4234,7 +5166,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
@@ -4245,7 +5177,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "mixed",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
@@ -4256,11 +5188,215 @@
               "params": {
                 "concurrency": 8,
                 "workload": "repetitive",
-                "mode": "dspark"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "reason": "llama.cpp 4c92c5bfb cannot load the DSpark drafter (joint_proj.weight 5120x768 vs 2816x768 expected; Inkling DSpark support, llama.cpp #32218, is unmerged).",
               "declared": true
+            }
+          ],
+          "compare": "llama.cpp",
+          "retired": {
+            "reason": "Gufo removed the DSpark drafter for Inkling 2 Mini on 2026-12-02 (#1573); DFlash2 is its only drafter. Kept as history, outside the comparison."
+          }
+        },
+        {
+          "id": "multi-drafter",
+          "title": "Multiple users, DFlash2",
+          "fixed": {
+            "prompt_tokens": 2048,
+            "output_tokens": 128,
+            "context": 4096,
+            "drafter": "dflash2"
+          },
+          "axes": [
+            "concurrency",
+            "workload",
+            "mode"
+          ],
+          "metrics": [
+            "aggregate_decode_tok_s"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
             }
           ],
           "compare": "llama.cpp"
@@ -4405,7 +5541,7 @@
       "doc": "docs/internal/models/inkling-2-mini/BENCHMARKS.md"
     },
     {
-      "schema": "gufo-benchmarks/1",
+      "schema": "gufo-benchmarks/2",
       "model": {
         "id": "loom",
         "name": "Loom packages",
@@ -4422,28 +5558,7 @@
         "sources": [
           "src/models/loom/**"
         ],
-        "highlights": [
-          {
-            "suite": "packages",
-            "params": {
-              "model_variant": "qwen3-0.6b",
-              "os": "Linux"
-            },
-            "metric": "decode_tok_s",
-            "label": "Decode, Linux",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "packages",
-            "params": {
-              "model_variant": "qwen3-0.6b",
-              "os": "Linux"
-            },
-            "metric": "aggregate_decode_tok_s",
-            "label": "4 streams, Linux",
-            "platform": "Strix Halo"
-          }
-        ]
+        "max_context": 40960
       },
       "hosts": {
         "gfx1151-linux-7.0": {
@@ -4638,7 +5753,7 @@
             {
               "engine": "gufo",
               "params": {
-                "workload": "pp2048+tg128"
+                "workload": "pp2048 + tg128"
               },
               "status": "todo",
               "reason": "Not measured yet."
@@ -4649,7 +5764,7 @@
       "doc": "docs/internal/models/loom/BENCHMARKS.md"
     },
     {
-      "schema": "gufo-benchmarks/1",
+      "schema": "gufo-benchmarks/2",
       "model": {
         "id": "minimax-h3",
         "name": "MiniMax H3",
@@ -4665,8 +5780,7 @@
         },
         "sources": [
           "src/models/minimax_h3/**"
-        ],
-        "highlights": []
+        ]
       },
       "hosts": {
         "gfx1151-linux": {
@@ -4828,7 +5942,7 @@
       "doc": "docs/internal/models/minimax-h3/BENCHMARKS.md"
     },
     {
-      "schema": "gufo-benchmarks/1",
+      "schema": "gufo-benchmarks/2",
       "model": {
         "id": "qwen-image-2.1",
         "name": "Qwen-Image-2.1",
@@ -4848,32 +5962,6 @@
         "sources": [
           "src/models/qwen_image_21/**",
           "src/families/qwen/eager/**"
-        ],
-        "highlights": [
-          {
-            "suite": "single-request",
-            "params": {
-              "task": "Generation",
-              "width": 1024,
-              "height": 1024,
-              "steps": 40
-            },
-            "metric": "wall_s",
-            "label": "1024×1024, 40 steps",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "single-request-turbo",
-            "params": {
-              "task": "Generation",
-              "width": 1024,
-              "height": 1024,
-              "steps": 8
-            },
-            "metric": "wall_s",
-            "label": "Turbo 1024×1024, 8 steps",
-            "platform": "Strix Halo"
-          }
         ]
       },
       "hosts": {
@@ -5228,7 +6316,7 @@
       "doc": "docs/internal/models/qwen-image-2.1/BENCHMARKS.md"
     },
     {
-      "schema": "gufo-benchmarks/1",
+      "schema": "gufo-benchmarks/2",
       "model": {
         "id": "qwen3-asr",
         "name": "Qwen3-ASR",
@@ -5245,26 +6333,6 @@
         "sources": [
           "src/models/qwen3_asr/**",
           "src/families/qwen/npu/**"
-        ],
-        "highlights": [
-          {
-            "suite": "single-request",
-            "params": {
-              "audio_s": 15.05125
-            },
-            "metric": "rtf",
-            "label": "Real-time factor, 15 s clip",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "multi-request",
-            "params": {
-              "concurrency": 8
-            },
-            "metric": "request_median_s",
-            "label": "8 concurrent requests",
-            "platform": "Strix Halo"
-          }
         ]
       },
       "hosts": {
@@ -5470,7 +6538,7 @@
           ]
         },
         {
-          "id": "npu",
+          "id": "devices",
           "title": "GPU and NPU",
           "fixed": {},
           "axes": [
@@ -5601,7 +6669,7 @@
       "doc": "docs/internal/models/qwen3-asr/BENCHMARKS.md"
     },
     {
-      "schema": "gufo-benchmarks/1",
+      "schema": "gufo-benchmarks/2",
       "model": {
         "id": "qwen3-reranker-0.6b",
         "name": "Qwen3-Reranker-0.6B",
@@ -5617,18 +6685,6 @@
         },
         "sources": [
           "src/models/qwen3_reranker/**"
-        ],
-        "highlights": [
-          {
-            "suite": "requests",
-            "params": {
-              "documents": 40,
-              "concurrency": 1
-            },
-            "metric": "wall_s",
-            "label": "40-document request",
-            "platform": "Strix Halo"
-          }
         ]
       },
       "hosts": {
@@ -5755,7 +6811,7 @@
       "doc": "docs/internal/models/qwen3-reranker-0.6b/BENCHMARKS.md"
     },
     {
-      "schema": "gufo-benchmarks/1",
+      "schema": "gufo-benchmarks/2",
       "model": {
         "id": "qwen3-tts",
         "name": "Qwen3-TTS",
@@ -5784,36 +6840,6 @@
           "src/families/qwen/kernels/prefill_gemm.hip",
           "src/families/qwen/kernels/sample.hip",
           "src/families/qwen/kernels/hipblas_gemm.hip"
-        ],
-        "highlights": [
-          {
-            "suite": "single-request",
-            "params": {
-              "model_variant": "customvoice"
-            },
-            "metric": "rtf",
-            "label": "Real-time factor, CustomVoice",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "streaming",
-            "params": {
-              "model_variant": "customvoice"
-            },
-            "metric": "first_audio_s",
-            "label": "First audio, CustomVoice",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "multi-request",
-            "params": {
-              "concurrency": 8,
-              "model_variant": "customvoice"
-            },
-            "metric": "realtime_speed_x",
-            "label": "8 users, CustomVoice",
-            "platform": "Strix Halo"
-          }
         ]
       },
       "hosts": {
@@ -6386,7 +7412,7 @@
           ]
         },
         {
-          "id": "npu",
+          "id": "devices",
           "title": "GPU and NPU",
           "fixed": {},
           "axes": [
@@ -6462,7 +7488,7 @@
       "doc": "docs/internal/models/qwen3-tts/BENCHMARKS.md"
     },
     {
-      "schema": "gufo-benchmarks/1",
+      "schema": "gufo-benchmarks/2",
       "model": {
         "id": "qwen3.8-27b",
         "name": "Qwen3.8 27B",
@@ -6486,64 +7512,8 @@
           "src/families/qwen/hip_common/**",
           "src/families/qwen/kernels/**"
         ],
-        "highlights": [
-          {
-            "suite": "single-ar-q4",
-            "params": {
-              "depth": 0
-            },
-            "metric": "prefill_tok_s",
-            "label": "Q4 prefill, depth 0",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "single-ar-q4",
-            "params": {
-              "depth": 0
-            },
-            "metric": "decode_tok_s",
-            "label": "Q4 decode, depth 0",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "single-dflash2-q4",
-            "params": {
-              "depth": 0,
-              "workload": "mixed"
-            },
-            "metric": "decode_tok_s",
-            "label": "Q4 DFlash2 decode, mixed",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "single-dflash2-q4",
-            "params": {
-              "depth": 0,
-              "workload": "repetitive"
-            },
-            "metric": "decode_tok_s",
-            "label": "Q4 DFlash2 decode, repetitive",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "multi-ar-q4",
-            "params": {
-              "concurrency": 8
-            },
-            "metric": "aggregate_decode_tok_s",
-            "label": "Q4 decode, 8 users",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "loading",
-            "params": {
-              "model_variant": "q4"
-            },
-            "metric": "load_ready_s",
-            "label": "Q4 ready",
-            "platform": "Strix Halo"
-          }
-        ]
+        "max_context": 262144,
+        "drafter": "dflash2"
       },
       "hosts": {
         "fe5929d418cfe1f7e3aa4a09199012c1fa064859f1fc762a8cbcda970358f158": {
@@ -7940,14 +8910,15 @@
           "compare": "llama.cpp"
         },
         {
-          "id": "single-dflash2-q4",
+          "id": "single-drafter-q4",
           "title": "Single user, DFlash2",
           "variant": "q4",
           "fixed": {
             "prompt_tokens": 2048,
             "output_tokens": 128,
             "concurrency": 1,
-            "mode": "dflash2"
+            "mode": "drafter",
+            "drafter": "dflash2"
           },
           "axes": [
             "depth",
@@ -8874,14 +9845,15 @@
           "compare": "llama.cpp"
         },
         {
-          "id": "single-dflash2-q8",
+          "id": "single-drafter-q8",
           "title": "Single user, DFlash2",
           "variant": "q8",
           "fixed": {
             "prompt_tokens": 2048,
             "output_tokens": 128,
             "concurrency": 1,
-            "mode": "dflash2"
+            "mode": "drafter",
+            "drafter": "dflash2"
           },
           "axes": [
             "depth",
@@ -9892,12 +10864,13 @@
           "compare": "llama.cpp"
         },
         {
-          "id": "multi-dflash2-q4",
+          "id": "multi-drafter-q4",
           "title": "Multiple users, DFlash2",
           "variant": "q4",
           "fixed": {
             "output_tokens": 128,
-            "context": 4096
+            "context": 4096,
+            "drafter": "dflash2"
           },
           "axes": [
             "concurrency",
@@ -9929,7 +10902,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-multi-mixed-q4-dflash2",
@@ -9961,7 +10934,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-multi-repetition-q4-dflash2",
@@ -9977,7 +10950,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-multi-mixed-q4-dflash2-2",
@@ -9993,7 +10966,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-multi-repetition-q4-dflash2-2",
@@ -10009,7 +10982,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-multi-mixed-q4-dflash2-3",
@@ -10025,7 +10998,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-multi-repetition-q4-dflash2-3",
@@ -10041,7 +11014,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-multi-mixed-q4-dflash2-4",
@@ -10057,7 +11030,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-multi-repetition-q4-dflash2-4",
@@ -10073,7 +11046,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-multi-mixed-q4-dflash2-5",
@@ -10089,7 +11062,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-multi-repetition-q4-dflash2-5",
@@ -10105,7 +11078,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-mixed-q4-dflash2",
@@ -10121,7 +11094,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-repetition-q4-dflash2",
@@ -10137,7 +11110,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-mixed-q4-dflash2",
@@ -10153,7 +11126,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-repetition-q4-dflash2",
@@ -10169,7 +11142,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-mixed-q4-dflash2",
@@ -10185,7 +11158,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-repetition-q4-dflash2",
@@ -10201,7 +11174,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-mixed-q4-dflash2",
@@ -10217,7 +11190,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-repetition-q4-dflash2",
@@ -10233,7 +11206,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-mixed-q4-dflash2",
@@ -10249,7 +11222,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-repetition-q4-dflash2",
@@ -10281,7 +11254,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-gorgon-halo-multi-mixed-q4-dflash2",
@@ -10313,7 +11286,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-gorgon-halo-multi-repetition-q4-dflash2",
@@ -10329,7 +11302,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-gorgon-halo-multi-mixed-q4-dflash2-2",
@@ -10345,7 +11318,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-gorgon-halo-multi-repetition-q4-dflash2-2",
@@ -10361,7 +11334,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-gorgon-halo-multi-mixed-q4-dflash2-3",
@@ -10377,7 +11350,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-gorgon-halo-multi-repetition-q4-dflash2-3",
@@ -10393,7 +11366,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-gorgon-halo-multi-mixed-q4-dflash2-4",
@@ -10409,7 +11382,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-gorgon-halo-multi-repetition-q4-dflash2-4",
@@ -10425,7 +11398,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-gorgon-halo-multi-mixed-q4-dflash2-5",
@@ -10441,7 +11414,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-18-04e41f8a-gorgon-halo-multi-repetition-q4-dflash2-5",
@@ -10456,12 +11429,13 @@
           "compare": "llama.cpp"
         },
         {
-          "id": "multi-dflash2-q8",
+          "id": "multi-drafter-q8",
           "title": "Multiple users, DFlash2",
           "variant": "q8",
           "fixed": {
             "output_tokens": 128,
-            "context": 4096
+            "context": 4096,
+            "drafter": "dflash2"
           },
           "axes": [
             "concurrency",
@@ -10493,7 +11467,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-19-11813e51-multi-mixed-q8-dflash2",
@@ -10525,7 +11499,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-19-11813e51-multi-repetition-q8-dflash2",
@@ -10541,7 +11515,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-19-11813e51-multi-mixed-q8-dflash2",
@@ -10557,7 +11531,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-19-11813e51-multi-repetition-q8-dflash2",
@@ -10573,7 +11547,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-19-11813e51-multi-mixed-q8-dflash2",
@@ -10589,7 +11563,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-19-11813e51-multi-repetition-q8-dflash2",
@@ -10605,7 +11579,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-19-11813e51-multi-mixed-q8-dflash2",
@@ -10621,7 +11595,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-19-11813e51-multi-repetition-q8-dflash2",
@@ -10637,7 +11611,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-19-11813e51-multi-mixed-q8-dflash2",
@@ -10653,7 +11627,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-19-11813e51-multi-repetition-q8-dflash2",
@@ -10669,7 +11643,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-mixed-q8-dflash2",
@@ -10685,7 +11659,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-repetition-q8-dflash2",
@@ -10701,7 +11675,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-mixed-q8-dflash2",
@@ -10717,7 +11691,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-repetition-q8-dflash2",
@@ -10733,7 +11707,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-mixed-q8-dflash2",
@@ -10749,7 +11723,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-repetition-q8-dflash2",
@@ -10765,7 +11739,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-mixed-q8-dflash2",
@@ -10781,7 +11755,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-repetition-q8-dflash2",
@@ -10797,7 +11771,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "mixed",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-mixed-q8-dflash2",
@@ -10813,7 +11787,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "repetitive",
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-68d9053a-multi-repetition-q8-dflash2",
@@ -11091,7 +12065,8 @@
             "prompt_tokens": 2048,
             "output_tokens": 128,
             "concurrency": 1,
-            "depth": 0
+            "depth": 0,
+            "drafter": "dflash2"
           },
           "axes": [
             "mode"
@@ -11140,7 +12115,7 @@
             {
               "engine": "gufo",
               "params": {
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-12-10-pr682",
@@ -11158,7 +12133,7 @@
             {
               "engine": "llama.cpp",
               "params": {
-                "mode": "dflash2"
+                "mode": "drafter"
               },
               "status": "unsupported",
               "run": "llama.cpp-2026-12-10-b11069",
@@ -11171,13 +12146,13 @@
       "doc": "docs/internal/models/qwen3.8-27b/BENCHMARKS.md"
     },
     {
-      "schema": "gufo-benchmarks/1",
+      "schema": "gufo-benchmarks/2",
       "model": {
         "id": "qwen3.8-flash-next",
         "name": "Qwen3.8 Flash-Next",
         "short": "Flash-Next",
         "category": "llm",
-        "summary": "Qwen3.8 Flash-Next, a hybrid DeltaNet/attention mixture of experts, served by Gufo with its multi-token-prediction (MTP) drafter, against llama.cpp on the same weights.",
+        "summary": "Qwen3.8 Flash-Next, a hybrid DeltaNet/attention mixture of experts, served by Gufo with its DFlash2 drafter by default (MTP optional), against llama.cpp on the same weights; the measured drafter tables are MTP, and DFlash2 is TODO.",
         "platform": "Strix Halo",
         "format": "Unsloth UD-Q4_K_XL GGUF, shared-Q8_0 MTP sidecar",
         "variants": {
@@ -11192,72 +12167,8 @@
           "src/families/qwen/qwen4exp_mmq/**",
           "src/families/qwen/qwen4exp_model/**"
         ],
-        "highlights": [
-          {
-            "suite": "single-ar",
-            "params": {
-              "depth": 0
-            },
-            "metric": "prefill_tok_s",
-            "label": "Prefill, depth 0",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "single-ar",
-            "params": {
-              "depth": 0
-            },
-            "metric": "decode_tok_s",
-            "label": "Decode, depth 0",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "single-ar",
-            "params": {
-              "depth": 131072
-            },
-            "metric": "prefill_tok_s",
-            "label": "Prefill, depth 128K",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "single-ar",
-            "params": {
-              "depth": 131072
-            },
-            "metric": "decode_tok_s",
-            "label": "Decode, depth 128K",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "single-mtp",
-            "params": {
-              "depth": 0,
-              "workload": "repetitive"
-            },
-            "metric": "decode_tok_s",
-            "label": "MTP decode, repetitive",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "multi-ar",
-            "params": {
-              "concurrency": 8
-            },
-            "metric": "aggregate_decode_tok_s",
-            "label": "Decode, 8 users",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "loading",
-            "params": {
-              "model_variant": "default"
-            },
-            "metric": "load_ready_s",
-            "label": "Ready",
-            "platform": "Strix Halo"
-          }
-        ]
+        "max_context": 262144,
+        "drafter": "dflash2"
       },
       "hosts": {
         "fe5929d418cfe1f7e3aa4a09199012c1fa064859f1fc762a8cbcda970358f158": {
@@ -11916,13 +12827,164 @@
           "compare": "llama.cpp"
         },
         {
-          "id": "single-mtp",
+          "id": "single-drafter",
+          "title": "Single user, DFlash2",
+          "fixed": {
+            "prompt_tokens": 2048,
+            "output_tokens": 128,
+            "concurrency": 1,
+            "mode": "drafter",
+            "drafter": "dflash2"
+          },
+          "axes": [
+            "depth",
+            "workload"
+          ],
+          "metrics": [
+            "prefill_tok_s",
+            "decode_tok_s"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 0,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 0,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 4096,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 4096,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 8192,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 8192,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 16384,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 16384,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 32768,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 32768,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 65536,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 65536,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 131072,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 131072,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 258048,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 258048,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            }
+          ],
+          "compare": "llama.cpp"
+        },
+        {
+          "id": "single-drafter-mtp",
           "title": "Single user, MTP",
           "fixed": {
             "prompt_tokens": 2048,
             "output_tokens": 128,
             "concurrency": 1,
-            "mode": "mtp"
+            "mode": "drafter",
+            "drafter": "mtp"
           },
           "axes": [
             "depth",
@@ -12718,12 +13780,214 @@
           "compare": "llama.cpp"
         },
         {
-          "id": "multi-mtp",
+          "id": "multi-drafter",
+          "title": "Multiple users, DFlash2",
+          "fixed": {
+            "prompt_tokens": 2048,
+            "output_tokens": 128,
+            "context": 4096,
+            "drafter": "dflash2"
+          },
+          "axes": [
+            "concurrency",
+            "workload",
+            "mode"
+          ],
+          "metrics": [
+            "aggregate_decode_tok_s"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            }
+          ],
+          "compare": "llama.cpp"
+        },
+        {
+          "id": "multi-drafter-mtp",
           "title": "Multiple users, MTP",
           "fixed": {
             "prompt_tokens": 2048,
             "output_tokens": 128,
-            "context": 4096
+            "context": 4096,
+            "drafter": "mtp"
           },
           "axes": [
             "concurrency",
@@ -12755,7 +14019,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "mixed",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-18-fec4759d-multi-mixed-mtp",
@@ -12787,7 +14051,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "repetitive",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-18-fec4759d-multi-repetition-mtp",
@@ -12803,7 +14067,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "mixed",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-18-fec4759d-multi-mixed-mtp",
@@ -12819,7 +14083,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "repetitive",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-18-fec4759d-multi-repetition-mtp",
@@ -12835,7 +14099,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "mixed",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-18-fec4759d-multi-mixed-mtp",
@@ -12851,7 +14115,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "repetitive",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-18-fec4759d-multi-repetition-mtp",
@@ -12867,7 +14131,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "mixed",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-18-fec4759d-multi-mixed-mtp",
@@ -12883,7 +14147,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "repetitive",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-18-fec4759d-multi-repetition-mtp",
@@ -12899,7 +14163,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "mixed",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-18-fec4759d-multi-mixed-mtp",
@@ -12915,7 +14179,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "repetitive",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "gufo-2026-10-18-fec4759d-multi-repetition-mtp",
@@ -12931,7 +14195,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "mixed",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-6fcaa16f-multi-mixed-mtp",
@@ -12947,7 +14211,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "repetitive",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-6fcaa16f-multi-repetition-mtp",
@@ -12963,7 +14227,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "mixed",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-6fcaa16f-multi-mixed-mtp",
@@ -12979,7 +14243,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "repetitive",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-6fcaa16f-multi-repetition-mtp",
@@ -12995,7 +14259,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "mixed",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-6fcaa16f-multi-mixed-mtp",
@@ -13011,7 +14275,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "repetitive",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-6fcaa16f-multi-repetition-mtp",
@@ -13027,7 +14291,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "mixed",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-6fcaa16f-multi-mixed-mtp",
@@ -13043,7 +14307,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "repetitive",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-6fcaa16f-multi-repetition-mtp",
@@ -13059,7 +14323,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "mixed",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-6fcaa16f-multi-mixed-mtp",
@@ -13075,7 +14339,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "repetitive",
-                "mode": "mtp"
+                "mode": "drafter"
               },
               "status": "measured",
               "run": "llama.cpp-2026-09-23-6fcaa16f-multi-repetition-mtp",
@@ -13473,6 +14737,15 @@
               "engine": "gufo",
               "params": {
                 "depth": 258048,
+                "tp_ranks": 1
+              },
+              "status": "unsupported",
+              "reason": "One host cannot hold a 262,144-token context; with twice the memory, only the pair reaches this depth."
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 258048,
                 "tp_ranks": 2
               },
               "status": "measured",
@@ -13491,13 +14764,14 @@
           ]
         },
         {
-          "id": "single-mtp-tp2",
+          "id": "single-drafter-mtp-tp2",
           "title": "Single user, MTP, one host and RDMA",
           "fixed": {
             "prompt_tokens": 2048,
             "output_tokens": 128,
             "concurrency": 1,
-            "mode": "mtp"
+            "mode": "drafter",
+            "drafter": "mtp"
           },
           "axes": [
             "depth",
@@ -14034,6 +15308,16 @@
               "params": {
                 "depth": 258048,
                 "workload": "mixed",
+                "tp_ranks": 1
+              },
+              "status": "unsupported",
+              "reason": "One host cannot hold a 262,144-token context; with twice the memory, only the pair reaches this depth."
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 258048,
+                "workload": "mixed",
                 "tp_ranks": 2
               },
               "status": "measured",
@@ -14048,6 +15332,16 @@
                   "n": 1
                 }
               }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 258048,
+                "workload": "repetitive",
+                "tp_ranks": 1
+              },
+              "status": "unsupported",
+              "reason": "One host cannot hold a 262,144-token context; with twice the memory, only the pair reaches this depth."
             },
             {
               "engine": "gufo",
@@ -14241,12 +15535,13 @@
           ]
         },
         {
-          "id": "multi-mtp-tp2",
+          "id": "multi-drafter-mtp-tp2",
           "title": "Multiple users, MTP, one host and RDMA",
           "fixed": {
             "prompt_tokens": 2048,
             "output_tokens": 128,
-            "context": 4096
+            "context": 4096,
+            "drafter": "mtp"
           },
           "axes": [
             "concurrency",
@@ -14297,7 +15592,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "mixed",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 1
               },
               "status": "measured",
@@ -14314,7 +15609,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "mixed",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 2
               },
               "status": "measured",
@@ -14365,7 +15660,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "repetitive",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 1
               },
               "status": "measured",
@@ -14382,7 +15677,7 @@
               "params": {
                 "concurrency": 1,
                 "workload": "repetitive",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 2
               },
               "status": "measured",
@@ -14399,7 +15694,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "mixed",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 1
               },
               "status": "measured",
@@ -14416,7 +15711,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "mixed",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 2
               },
               "status": "measured",
@@ -14433,7 +15728,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "repetitive",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 1
               },
               "status": "measured",
@@ -14450,7 +15745,7 @@
               "params": {
                 "concurrency": 2,
                 "workload": "repetitive",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 2
               },
               "status": "measured",
@@ -14467,7 +15762,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "mixed",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 1
               },
               "status": "measured",
@@ -14484,7 +15779,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "mixed",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 2
               },
               "status": "measured",
@@ -14501,7 +15796,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "repetitive",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 1
               },
               "status": "measured",
@@ -14518,7 +15813,7 @@
               "params": {
                 "concurrency": 4,
                 "workload": "repetitive",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 2
               },
               "status": "measured",
@@ -14535,7 +15830,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "mixed",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 1
               },
               "status": "measured",
@@ -14552,7 +15847,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "mixed",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 2
               },
               "status": "measured",
@@ -14569,7 +15864,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "repetitive",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 1
               },
               "status": "measured",
@@ -14586,7 +15881,7 @@
               "params": {
                 "concurrency": 6,
                 "workload": "repetitive",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 2
               },
               "status": "measured",
@@ -14603,7 +15898,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "mixed",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 1
               },
               "status": "measured",
@@ -14620,7 +15915,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "mixed",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 2
               },
               "status": "measured",
@@ -14637,7 +15932,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "repetitive",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 1
               },
               "status": "measured",
@@ -14654,7 +15949,7 @@
               "params": {
                 "concurrency": 8,
                 "workload": "repetitive",
-                "mode": "mtp",
+                "mode": "drafter",
                 "tp_ranks": 2
               },
               "status": "measured",
@@ -14672,13 +15967,13 @@
       "doc": "docs/internal/models/qwen3.8-flash-next/BENCHMARKS.md"
     },
     {
-      "schema": "gufo-benchmarks/1",
+      "schema": "gufo-benchmarks/2",
       "model": {
         "id": "qwen4-35b-a3b",
         "name": "Qwen4 35B-A3B",
         "short": "Qwen4 35B-A3B",
         "category": "llm",
-        "summary": "Qwen4 35B-A3B (UD-Q4_K_XL and UD-Q8_K_XL) with its built-in MTP head, measured with `gufo bench` against `llama-bench`.",
+        "summary": "Qwen4 35B-A3B (UD-Q4_K_XL and UD-Q8_K_XL), served with its DFlash2 drafter by default (the built-in MTP head optional), measured with `gufo bench` against `llama-bench`; the measured drafter table is MTP, and DFlash2 is TODO.",
         "platform": "Strix Halo",
         "format": "Unsloth UD-Q4_K_XL / UD-Q8_K_XL GGUF",
         "variants": {
@@ -14693,26 +15988,8 @@
           "src/models/qwen4_35b_a3b/**",
           "src/families/qwen/qwen4exp_*/**"
         ],
-        "highlights": [
-          {
-            "suite": "single-ar-q4",
-            "params": {
-              "depth": 0
-            },
-            "metric": "prefill_tok_s",
-            "label": "Prefill, depth 0",
-            "platform": "Strix Halo"
-          },
-          {
-            "suite": "single-ar-q4",
-            "params": {
-              "depth": 0
-            },
-            "metric": "decode_tok_s",
-            "label": "Decode, depth 0",
-            "platform": "Strix Halo"
-          }
-        ]
+        "max_context": 1048576,
+        "drafter": "dflash2"
       },
       "hosts": {
         "gfx1151-linux-rocm10.1": {
@@ -15023,14 +16300,381 @@
           "compare": "llama.cpp"
         },
         {
-          "id": "single-mtp-q8",
+          "id": "single-drafter-q4",
+          "title": "Single user, DFlash2",
+          "variant": "q4",
+          "fixed": {
+            "prompt_tokens": 2048,
+            "output_tokens": 128,
+            "concurrency": 1,
+            "mode": "drafter",
+            "drafter": "dflash2"
+          },
+          "axes": [
+            "depth",
+            "workload"
+          ],
+          "metrics": [
+            "prefill_tok_s",
+            "decode_tok_s"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 0,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 0,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 4096,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 4096,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 8192,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 8192,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 16384,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 16384,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 32768,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 32768,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 65536,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 65536,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 131072,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 131072,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 262144,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 262144,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 524288,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 524288,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 1040384,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 1040384,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            }
+          ],
+          "compare": "llama.cpp"
+        },
+        {
+          "id": "single-drafter-q8",
+          "title": "Single user, DFlash2",
+          "variant": "q8",
+          "fixed": {
+            "prompt_tokens": 2048,
+            "output_tokens": 128,
+            "concurrency": 1,
+            "mode": "drafter",
+            "drafter": "dflash2"
+          },
+          "axes": [
+            "depth",
+            "workload"
+          ],
+          "metrics": [
+            "prefill_tok_s",
+            "decode_tok_s"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 0,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 0,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 4096,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 4096,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 8192,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 8192,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 16384,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 16384,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 32768,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 32768,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 65536,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 65536,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 131072,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 131072,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 262144,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 262144,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 524288,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 524288,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 1040384,
+                "workload": "mixed"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "depth": 1040384,
+                "workload": "repetitive"
+              },
+              "status": "todo"
+            }
+          ],
+          "compare": "llama.cpp"
+        },
+        {
+          "id": "single-drafter-mtp-q8",
           "title": "Single user, built-in MTP head, UD-Q8_K_XL",
           "variant": "q8",
           "fixed": {
             "prompt_tokens": 2048,
             "output_tokens": 128,
             "concurrency": 1,
-            "mode": "mtp"
+            "mode": "drafter",
+            "drafter": "mtp"
           },
           "axes": [
             "depth"
@@ -15110,6 +16754,814 @@
           ]
         },
         {
+          "id": "multi-drafter-q4",
+          "title": "Multiple users, DFlash2",
+          "variant": "q4",
+          "fixed": {
+            "prompt_tokens": 2048,
+            "output_tokens": 128,
+            "context": 4096,
+            "drafter": "dflash2"
+          },
+          "axes": [
+            "concurrency",
+            "workload",
+            "mode"
+          ],
+          "metrics": [
+            "aggregate_decode_tok_s"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            }
+          ],
+          "compare": "llama.cpp"
+        },
+        {
+          "id": "multi-drafter-q8",
+          "title": "Multiple users, DFlash2",
+          "variant": "q8",
+          "fixed": {
+            "prompt_tokens": 2048,
+            "output_tokens": 128,
+            "context": 4096,
+            "drafter": "dflash2"
+          },
+          "axes": [
+            "concurrency",
+            "workload",
+            "mode"
+          ],
+          "metrics": [
+            "aggregate_decode_tok_s"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            }
+          ],
+          "compare": "llama.cpp"
+        },
+        {
+          "id": "multi-drafter-mtp-q4",
+          "title": "Multiple users, MTP",
+          "variant": "q4",
+          "fixed": {
+            "prompt_tokens": 2048,
+            "output_tokens": 128,
+            "context": 4096,
+            "drafter": "mtp"
+          },
+          "axes": [
+            "concurrency",
+            "workload",
+            "mode"
+          ],
+          "metrics": [
+            "aggregate_decode_tok_s"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            }
+          ],
+          "compare": "llama.cpp"
+        },
+        {
+          "id": "multi-drafter-mtp-q8",
+          "title": "Multiple users, MTP",
+          "variant": "q8",
+          "fixed": {
+            "prompt_tokens": 2048,
+            "output_tokens": 128,
+            "context": 4096,
+            "drafter": "mtp"
+          },
+          "axes": [
+            "concurrency",
+            "workload",
+            "mode"
+          ],
+          "metrics": [
+            "aggregate_decode_tok_s"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 6,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "mixed",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "mixed",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "repetitive",
+                "mode": "ar"
+              },
+              "status": "todo"
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "workload": "repetitive",
+                "mode": "drafter"
+              },
+              "status": "todo"
+            }
+          ],
+          "compare": "llama.cpp"
+        },
+        {
           "id": "loading",
           "title": "Loading time",
           "fixed": {},
@@ -15164,7 +17616,7 @@
       "doc": "docs/internal/models/qwen4-35b-a3b/BENCHMARKS.md"
     },
     {
-      "schema": "gufo-benchmarks/1",
+      "schema": "gufo-benchmarks/2",
       "model": {
         "id": "yue2",
         "name": "YuE2",
@@ -15184,8 +17636,7 @@
           "src/families/qwen/kernels/prefill_embed.hip",
           "src/families/qwen/kernels/prefill_gemm.hip",
           "src/families/qwen/kernels/hipblas_gemm.hip"
-        ],
-        "highlights": []
+        ]
       },
       "hosts": {},
       "engines": {
