@@ -1,7 +1,7 @@
 {
   "gufo": {
     "repository": "gufo-org/gufo",
-    "ref": "0fd1108322a8fd6af674df6620760a394abf7dec",
+    "ref": "f39fc259d063d32dd882741ed5826e8db9c09f57",
     "date": "2026-12-18"
   },
   "schema": "gufo-benchmarks/2",
@@ -396,7 +396,7 @@
                 131072,
                 262144,
                 524288,
-                1048576
+                1000000
               ]
             },
             "context_fit": {
@@ -431,7 +431,7 @@
                 131072,
                 262144,
                 524288,
-                1048576
+                1000000
               ],
               "workload": [
                 "mixed",
