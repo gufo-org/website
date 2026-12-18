@@ -7,7 +7,7 @@
 //   which scripts/sync-extensions.mjs rewrites on every registry merge; only
 //   their display titles live here.
 import registry from './registry.json';
-import { deriveModel, type BenchDoc, type BenchModel, type BenchRegistry } from './benchmarks';
+import { benchmarkFor, deriveModel, type BenchDoc, type BenchModel, type BenchRegistry } from './benchmarks';
 
 export type Capability = 'text' | 'embeddings' | 'rerank' | 'asr' | 'tts' | 'image' | 'video' | 'decision' | 'audio' | 'upscale' | 'object';
 
@@ -100,7 +100,7 @@ export interface Extension {
   path?: string;
   /** Model guide under docs/models/ in gufo-org/gufo. */
   docPath?: string;
-  /** Section of /benchmarks, when the model is measured there. */
+  /** Section of /benchmarks, when its model has a panel there (derived from the panel's code paths). */
   benchmarks?: string;
   /** Results the maintainer publishes with the newest release, when it names a benchmarks file. */
   reportedBenchmarks?: ReportedBenchmarks;
@@ -143,7 +143,6 @@ const core: Omit<Extension, 'worksWith' | 'key'>[] = [
     repo: gufo,
     path: 'src/models/qwen',
     docPath: 'docs/models/qwen3.8-27b.md',
-    benchmarks: 'qwen3.8-27b',
     license: 'MIT',
   },
   {
@@ -163,7 +162,6 @@ const core: Omit<Extension, 'worksWith' | 'key'>[] = [
     repo: gufo,
     path: 'src/models/qwen38_flash_next',
     docPath: 'docs/models/qwen3.8-flash-next.md',
-    benchmarks: 'qwen3.8-flash-next',
     license: 'MIT',
   },
   {
@@ -440,6 +438,10 @@ const community: Extension[] = registry.extensions.map((r) => {
 });
 
 export const extensions: Extension[] = [
-  ...core.map((e) => ({ ...e, key: e.name, worksWith: gufoVersions.map((g) => g.version) })),
+  // A core extension links to the /benchmarks panel of the model whose code it is.
+  ...core.map((e) => {
+    const benchmarks = e.repo === gufo && e.path ? benchmarkFor(e.path) : undefined;
+    return { ...e, ...(benchmarks ? { benchmarks } : {}), key: e.name, worksWith: gufoVersions.map((g) => g.version) };
+  }),
   ...community,
 ];

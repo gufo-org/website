@@ -708,8 +708,15 @@ interface SyncedBenchmarks {
 
 const synced = data as unknown as SyncedBenchmarks;
 
-/** The Gufo revision the page shows, and its commit date when known. */
-export const benchmarksSource = synced.gufo;
+/**
+ * The Gufo revision the page shows: a commit as its short hash with a link,
+ * or the label a local sync gave it, with the commit date when known.
+ */
+export const benchmarksSource = {
+  ...synced.gufo,
+  label: synced.gufo.ref && COMMIT.test(synced.gufo.ref) ? synced.gufo.ref.slice(0, 7) : synced.gufo.ref,
+  url: synced.gufo.ref && COMMIT.test(synced.gufo.ref) ? `${GUFO_REPO}/commit/${synced.gufo.ref}` : undefined,
+};
 
 // Models open in this order; others follow by category, then name.
 const featured = ['qwen3.8-flash-next', 'qwen3.8-27b'];
@@ -718,6 +725,15 @@ const rank = (d: BenchDoc) => {
   const f = featured.indexOf(d.model.id);
   return f === -1 ? featured.length + profileOrder.indexOf(d.model.category) : f;
 };
+
+/**
+ * The /benchmarks panel (model id) of the Gufo code under `dir`, e.g.
+ * `src/models/qwen`: the model whose `sources` globs lie in that directory.
+ */
+export function benchmarkFor(dir: string): string | undefined {
+  const prefix = `${dir.replace(/\/+$/, '')}/`;
+  return synced.models.find((d) => d.model.sources?.some((glob) => glob.startsWith(prefix)))?.model.id;
+}
 
 export const benchmarks: BenchModel[] = [...synced.models]
   .sort((a, b) => rank(a) - rank(b) || a.model.name.localeCompare(b.model.name))

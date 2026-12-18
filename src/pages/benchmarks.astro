@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import BenchmarkSuite from '../components/BenchmarkSuite.astro';
-import { benchmarks, inlineMarkdown } from '../data/benchmarks';
+import { benchmarks, benchmarksSource, inlineMarkdown } from '../data/benchmarks';
 ---
 
 <Layout
@@ -21,6 +21,17 @@ import { benchmarks, inlineMarkdown } from '../data/benchmarks';
       <h1 class="text-4xl sm:text-5xl text-ink">
         Benchmarks
       </h1>
+      {benchmarksSource.label && (
+        <p class="text-[11px] text-ink-4 font-mono">
+          synced from gufo{' '}
+          {benchmarksSource.url ? (
+            <a href={benchmarksSource.url} target="_blank" rel="noopener noreferrer" class="text-ink-3 hover:text-ink hover:underline">{benchmarksSource.label}</a>
+          ) : (
+            <span class="text-ink-3">{benchmarksSource.label}</span>
+          )}
+          {benchmarksSource.date && ` · ${benchmarksSource.date}`}
+        </p>
+      )}
     </div>
 
     <!-- Horizontal model bar -->
