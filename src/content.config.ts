@@ -27,6 +27,9 @@ const docs = defineCollection({
     summary: z.string(),
     // Path of the page in the Gufo repository, for the source link.
     source: z.string(),
+    // On a section index (docs/<dir>/README.md): old #anchor -> URL of the page that
+    // has it now, for links made before a page became a section.
+    anchors: z.record(z.string()).optional(),
   }),
 });
 

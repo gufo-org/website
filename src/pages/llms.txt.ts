@@ -4,12 +4,13 @@ import { docsUrl, getDocs, latest } from '../lib/docs';
 export const GET: APIRoute = async () => {
   // Every page of the latest docs version, in the order of its navigation.
   const entries = new Map((await getDocs()).map((entry) => [entry.id, entry]));
+  const line = (item: { title: string; slug: string }, indent = '') => {
+    const entry = entries.get(`${latest.version}/${item.slug}`) ?? entries.get(`${latest.version}/${item.slug}/index`);
+    return `${indent}- [${item.title}](https://gufo.blog${docsUrl(latest.version, item.slug)}): ${entry?.data.summary ?? ''}`;
+  };
   const docs = latest.nav
     .flatMap((group) => group.items)
-    .map((item) => {
-      const entry = entries.get(`${latest.version}/${item.slug}`) ?? entries.get(`${latest.version}/${item.slug}/index`);
-      return `- [${item.title}](https://gufo.blog${docsUrl(latest.version, item.slug)}): ${entry?.data.summary ?? ''}`;
-    })
+    .flatMap((item) => [line(item), ...(item.children ?? []).map((child) => line(child, '  '))])
     .join('\n');
 
   return new Response(
