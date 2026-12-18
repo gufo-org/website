@@ -81,12 +81,28 @@ jobs:
           bot_id="$(gh api "/users/${bot}" --jq .id)"
           git config user.name "$bot"
           git config user.email "${bot_id}+${bot}@users.noreply.github.com"
-          branch="benchmarks/sync-$GITHUB_RUN_ID"
-          git switch -c "$branch"
+          # One branch for every sync: a newer run replaces a pull request that has
+          # not merged yet, so two syncs never race on the same file.
+          branch="benchmarks/sync"
+          # Start from the newest main, so a sync that merged meanwhile is the base.
+          synced="$(mktemp)"
+          cp src/data/benchmarks.json "$synced"
+          git checkout -- src/data/benchmarks.json
+          git fetch origin main
+          git switch -C "$branch" origin/main
+          cp "$synced" src/data/benchmarks.json
+          if git diff --quiet -- src/data/benchmarks.json; then
+            echo "Main already has these data."
+            exit 0
+          fi
           git add src/data/benchmarks.json
           git commit -m "chore(benchmarks): sync benchmarks from gufo ${REVISION:0:7}"
-          git push origin "$branch"
-          gh pr create --base main --head "$branch" \
-            --title "chore(benchmarks): sync benchmarks from gufo ${REVISION:0:7}" \
-            --body "Synced by the \`Sync Gufo benchmarks\` workflow from gufo-org/gufo \`$REVISION\`. The site checked and built in [the workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          git push --force origin "$branch"
+          if [[ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]]; then
+            gh pr edit "$branch" --title "$(git log -1 --format=%s)"
+          else
+            gh pr create --base main --head "$branch" \
+              --title "chore(benchmarks): sync benchmarks from gufo ${REVISION:0:7}" \
+              --body "Synced by the \`Sync Gufo benchmarks\` workflow from gufo-org/gufo \`$REVISION\`. The site checked and built in [the workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          fi
           gh pr merge "$branch" --auto --squash --delete-branch

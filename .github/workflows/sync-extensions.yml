@@ -91,12 +91,28 @@ jobs:
           bot_id="$(gh api "/users/${bot}" --jq .id)"
           git config user.name "$bot"
           git config user.email "${bot_id}+${bot}@users.noreply.github.com"
-          branch="extensions/sync-$GITHUB_RUN_ID"
-          git switch -c "$branch"
+          # One branch for every sync: a newer run replaces a pull request that has
+          # not merged yet, so two syncs never race on the same file.
+          branch="extensions/sync"
+          # Start from the newest main, so a sync that merged meanwhile is the base.
+          synced="$(mktemp)"
+          cp src/data/registry.json "$synced"
+          git checkout -- src/data/registry.json
+          git fetch origin main
+          git switch -C "$branch" origin/main
+          cp "$synced" src/data/registry.json
+          if git diff --quiet -- src/data/registry.json; then
+            echo "Main already has these data."
+            exit 0
+          fi
           git add src/data/registry.json
           git commit -m "chore(extensions): sync reviewed extensions from gufo-extension ${REVISION:0:7}"
-          git push origin "$branch"
-          gh pr create --base main --head "$branch" \
-            --title "chore(extensions): sync reviewed extensions from gufo-extension ${REVISION:0:7}" \
-            --body "Synced by the \`Sync reviewed extensions\` workflow from gufo-org/gufo-extension \`$REVISION\`. The site checked and built in [the workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          git push --force origin "$branch"
+          if [[ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]]; then
+            gh pr edit "$branch" --title "$(git log -1 --format=%s)"
+          else
+            gh pr create --base main --head "$branch" \
+              --title "chore(extensions): sync reviewed extensions from gufo-extension ${REVISION:0:7}" \
+              --body "Synced by the \`Sync reviewed extensions\` workflow from gufo-org/gufo-extension \`$REVISION\`. The site checked and built in [the workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          fi
           gh pr merge "$branch" --auto --squash --delete-branch
