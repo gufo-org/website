@@ -30,11 +30,11 @@ const current = (section: string) => (Astro.url.pathname.startsWith(section) ? '
     </div>
 
     <div class="hidden md:flex items-center gap-1">
-      <a href={huggingface} target="_blank" rel="noopener noreferrer" aria-label="Hugging Face" title="Hugging Face" class="inline-flex w-10 h-10 items-center justify-center rounded text-ink hover:text-forest hover:bg-paper transition-colors">
-        <img src="/images/huggingface.svg" alt="" class="w-5 h-5" />
-      </a>
       <a href={x} target="_blank" rel="noopener noreferrer" aria-label="X" title="X" class="inline-flex w-10 h-10 items-center justify-center rounded text-ink hover:text-forest hover:bg-paper transition-colors">
         <img src="/images/x.svg" alt="" class="w-4 h-4" />
+      </a>
+      <a href={huggingface} target="_blank" rel="noopener noreferrer" aria-label="Hugging Face" title="Hugging Face" class="inline-flex w-10 h-10 items-center justify-center rounded text-ink hover:text-forest hover:bg-paper transition-colors">
+        <img src="/images/huggingface.svg" alt="" class="w-5 h-5" />
       </a>
       <a href={github} target="_blank" rel="noopener noreferrer" aria-label="GitHub" title="GitHub" class="inline-flex w-10 h-10 items-center justify-center rounded text-ink hover:text-forest hover:bg-paper transition-colors">
         <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
