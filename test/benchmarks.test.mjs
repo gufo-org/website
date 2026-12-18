@@ -169,3 +169,51 @@ test('patterns do not accept a trailing newline', () => {
   const found = problems(doc).join('\n');
   for (const expected of [/model\.id: required/, /date: required ISO date/, /patch_id: must be a 40-digit/, /\.id: required key/]) assert.match(found, expected);
 });
+
+test('an invalid extension benchmarks file skips only its results', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ext-sync-'));
+  const git = (cwd, ...argv) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'init.defaultBranch=main', ...argv], { cwd, encoding: 'utf8', stdio: 'pipe' }).trim();
+  const repo = (dir, files) => {
+    fs.mkdirSync(dir);
+    git(dir, 'init', '-q');
+    for (const [name, content] of Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+      fs.writeFileSync(path.join(dir, name), content);
+    }
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-qm', 'x');
+    return git(dir, 'rev-parse', 'HEAD');
+  };
+  repo(path.join(tmp, 'gufo'), {
+    'schemas/benchmarks.schema.json': fs.readFileSync(path.join(fixtures, 'gufo/schemas/benchmarks.schema.json'), 'utf8'),
+    'schemas/benchmark-metrics.json': fs.readFileSync(path.join(fixtures, 'gufo/schemas/benchmark-metrics.json'), 'utf8'),
+  });
+  const bench = example();
+  delete bench.model.sources;
+  for (const r of Object.values(bench.runs)) if (r.engine === 'gufo') r.extension = { name: 'x', version: '0.1.0', revision: 'abc' };
+  const broken = structuredClone(bench);
+  broken.suites[0].results[0].run = 'missing';
+  const index = { schema: 1, extensions: {} };
+  for (const [name, doc] of [['good', bench], ['bad', broken]]) {
+    const revision = repo(path.join(tmp, name), {
+      'extension.json': JSON.stringify({ name, version: '0.1.0', providers: [{ id: name, capability: 'speech_synthesis', keys: [`gguf:${name}`], model_ids: [name] }] }),
+      'bench.json': JSON.stringify(doc),
+    });
+    index.extensions[name] = {
+      description: name, homepage: 'https://example.invalid', source: path.join(tmp, name), base_model: name, quantization: ['F16'],
+      drafting: [], image_input: false, license: 'MIT', releases: [{ version: '0.1.0', revision, digest: 'sha256:0', api_version: '>= 0.3.0', platforms: ['linux'], benchmarks: 'bench.json' }],
+    };
+  }
+  fs.mkdirSync(path.join(tmp, 'registry'));
+  fs.writeFileSync(path.join(tmp, 'registry/index.json'), JSON.stringify(index));
+  const summary = path.join(tmp, 'summary.md');
+  const out = path.join(tmp, 'registry.json');
+  execFileSync('node', ['scripts/sync-extensions.mjs', '--registry', path.join(tmp, 'registry'), '--ref', 'test', '--gufo', path.join(tmp, 'gufo'), '--out', out], {
+    cwd: root, stdio: 'pipe', env: { ...process.env, GITHUB_STEP_SUMMARY: summary },
+  });
+  const synced = JSON.parse(fs.readFileSync(out, 'utf8'));
+  const byName = Object.fromEntries(synced.extensions.map((e) => [e.name, e]));
+  assert.ok(byName.good.benchmarks);
+  assert.equal(byName.bad.benchmarks, undefined);
+  assert.match(fs.readFileSync(summary, 'utf8'), /\*\*bad\*\*: benchmarks not published[\s\S]*need a known run/);
+});

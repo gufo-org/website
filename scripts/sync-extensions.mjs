@@ -9,13 +9,18 @@
 // from its source at the reviewed revision, so the catalogue shows exactly what
 // `gufo extension install <name>` builds. --gufo, a Git clone of gufo-org/gufo
 // (blobless is enough), adds the extension API version of its newest releases
-// and of its HEAD, so the catalogue can say which Gufo runs each release. The
-// output has no timestamps: unchanged inputs give an unchanged file.
+// and of its HEAD, so the catalogue can say which Gufo runs each release. A
+// newest release that names a `benchmarks` file has it read at its revision,
+// validated against the benchmark schema of Gufo's HEAD and copied in, so the
+// details sheet can show the maintainer's results; an invalid file only drops
+// those results, with a warning in the job summary. The output has no
+// timestamps: unchanged inputs give an unchanged file.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
+import { checkSchemaFile, parseJson, readRegistry, registryFor, validateBenchmarks } from './lib/benchmarks.mjs';
 
 const { values: args } = parseArgs({
   options: {
@@ -51,14 +56,61 @@ if (index.schema !== 1) throw new Error(`unsupported registry schema ${index.sch
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'gufo-registry-'));
 const git = (cwd, ...argv) => execFileSync('git', argv, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
 
-// Read one file of a source at an exact commit, fetching only that commit.
+// Read one file of a source at an exact commit, fetching only that commit once.
+const fetched = new Map();
 function readAt(source, revision, file) {
-  const dir = path.join(scratch, revision);
-  fs.mkdirSync(dir);
-  git(dir, 'init', '--quiet', '--bare');
-  git(dir, 'remote', 'add', 'origin', source);
-  git(dir, 'fetch', '--quiet', '--depth', '1', '--filter=blob:none', 'origin', revision);
-  return git(dir, 'show', `${revision}:${file}`);
+  const key = `${source} ${revision}`;
+  if (!fetched.has(key)) {
+    const dir = path.join(scratch, String(fetched.size));
+    fs.mkdirSync(dir);
+    git(dir, 'init', '--quiet', '--bare');
+    git(dir, 'remote', 'add', 'origin', source);
+    git(dir, 'fetch', '--quiet', '--depth', '1', '--filter=blob:none', 'origin', revision);
+    fetched.set(key, dir);
+  }
+  return git(fetched.get(key), 'show', `${revision}:${file}`);
+}
+
+// The benchmark schema and metric registry of Gufo's HEAD, read on first use.
+let benchmarkRegistry;
+function gufoBenchmarkRegistry(name) {
+  if (benchmarkRegistry) return benchmarkRegistry;
+  const show = (file) => {
+    if (!git(args.gufo, 'ls-tree', '--name-only', 'HEAD', file).trim()) {
+      throw new Error(`${name} publishes benchmarks, but Gufo's HEAD has no ${file}`);
+    }
+    return JSON.parse(git(args.gufo, 'show', `HEAD:${file}`));
+  };
+  checkSchemaFile(show('schemas/benchmarks.schema.json'));
+  benchmarkRegistry = readRegistry(show('schemas/benchmark-metrics.json'));
+  return benchmarkRegistry;
+}
+
+// A problem with one extension's benchmarks: a GitHub Actions warning and a
+// line in the job summary. The extension stays listed, without its results.
+function skipBenchmarks(name, message) {
+  const text = `${name}: benchmarks not published: ${message}`;
+  console.warn(process.env.GITHUB_ACTIONS ? `::warning title=${name} benchmarks::${text.replace(/\n/g, '%0A')}` : `warning: ${text}`);
+  if (process.env.GITHUB_STEP_SUMMARY) {
+    fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, `- **${name}**: benchmarks not published\n\n  \`\`\`\n  ${message.replace(/\n/g, '\n  ')}\n  \`\`\`\n`);
+  }
+  return undefined;
+}
+
+// The benchmarks.json a release names, validated like Gufo's own. Unlike
+// Gufo's files, an invalid one skips only that extension's results.
+function releaseBenchmarks(name, entry, release) {
+  if (!args.gufo) throw new Error(`${name} publishes benchmarks: pass --gufo to validate them`);
+  const file = `${entry.source}@${release.revision.slice(0, 7)}:${release.benchmarks}`;
+  try {
+    const registry = gufoBenchmarkRegistry(name);
+    const doc = parseJson(readAt(entry.source, release.revision, release.benchmarks));
+    const { doc: valid, warnings } = validateBenchmarks(doc, registry, { file, extension: true });
+    for (const w of warnings) console.warn(`warning: ${w}`);
+    return { release: release.version, path: release.benchmarks, ...valid, registry: registryFor(valid, registry) };
+  } catch (error) {
+    return skipBenchmarks(name, error.message.startsWith(file) ? error.message : `${file}: ${error.message}`);
+  }
 }
 
 // Model IDs are matched case-insensitively, so keep the first spelling of each.
@@ -113,6 +165,7 @@ try {
         };
       }),
       options: (manifest.options ?? []).map((o) => ({ name: o.name, ...(o.help ? { help: o.help } : {}) })),
+      ...(latest.benchmarks ? { benchmarks: releaseBenchmarks(name, entry, latest) } : {}),
     });
   }
 } finally {
