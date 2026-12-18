@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "021604966365c14294da43da2854ffb051c1e30e"
+    "revision": "3a7992af08f816ed1914386fd6a07a3fdecccd93"
   },
   "gufo": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "version": "development",
-      "api": "0.3.113"
+      "api": "0.3.114"
     }
   ],
   "extensions": [
@@ -2519,6 +2519,48 @@
           "help": "Weight precision: q8_0 (text-trunk linears quantized to Q8_0 at load; served as qwen3-reranker-8b-q8) or bf16 (the official weights as they are; served as qwen3-reranker-8b). Default: bf16"
         }
       ]
+    },
+    {
+      "name": "qwen3_reranker_q8",
+      "description": "Qwen3-Reranker 0.6B cross-encoder reranking on AMD Strix Halo, Q8_0 GGUF with tokenizer from model metadata",
+      "homepage": "https://github.com/twstagg/qwen3-reranker-gufo-extension",
+      "source": "https://github.com/twstagg/qwen3-reranker-gufo-extension",
+      "baseModel": "Qwen3-Reranker 0.6B",
+      "variantOf": "qwen3_reranker",
+      "quantization": [
+        "Q8_0"
+      ],
+      "drafting": [],
+      "imageInput": false,
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@twstagg"
+      ],
+      "releases": [
+        {
+          "version": "0.1.0",
+          "revision": "09b636e060ab2b50b61a4a691556c701b798af60",
+          "digest": "sha256:b93f0ed2429c7cbf77cf54262d285af4a81ad4cfbc87fea7a0d8c3a413f67e2b",
+          "apiVersion": ">= 0.3.94",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Qwen3-Reranker 0.6B served from the ggml-org Q8_0 GGUF as a single installed file, with the tokenizer read from model metadata, which requires the GGUF pre-tokenizer mapping merged as gufo-org/gufo#1970. Weights stay packed in device memory at row pitch (cols/32)*34 and decode inside the GEMM, so quantization recovers device bytes rather than trading host memory for nothing. The block scale is an fp16 field and is decoded as fp16 at both device sites, which is what had been collapsing every linear output to a constant vector. Core keeps the bf16 checkpoint, so this extension declares only the quantized id, and the served model name stays qwen3-reranker-0.6b so precision is not part of the consumer contract. A directory holding both model.safetensors and a .gguf is refused at load naming both files, and the loader reports the format it loaded, the path and the device byte total. Host tests cover the install set, the probe, the Q8 block geometry and the mixed-format refusal. Measured on a 128 GB Strix Halo host at this commit, one installed file, device_bytes 633073984 against 1235593216 for bf16, 298 prompt tokens on an identical request to both precisions, and relevance 0.999705 against 0.99968326 on the relevant document with ranking unchanged. No throughput figure is claimed."
+        }
+      ],
+      "providers": [
+        {
+          "id": "qwen3-reranker-q8",
+          "capability": "rerank",
+          "keys": [
+            "gguf:qwen3_reranker_q8"
+          ],
+          "modelIds": [
+            "qwen3-reranker-0.6b-q8_0"
+          ]
+        }
+      ],
+      "options": []
     },
     {
       "name": "qwen3_vl_retrieval",
