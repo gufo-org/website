@@ -37,10 +37,10 @@ const spark = (h: BenchHighlight) => {
     {highlights.map((h) => (
       <li class:list={['rounded-md border border-line bg-ivory flex flex-col', compact ? 'px-2.5 py-2 gap-0.5' : 'px-4 py-3 gap-1']}>
         <p class:list={['text-ink-3', compact ? 'text-[10px]' : 'text-[11px]']}>{h.label}</p>
-        <p class:list={['font-mono', h.pending ? 'text-ink-4' : 'font-semibold text-ink', compact ? (h.pending ? 'text-xs' : 'text-sm') : h.pending ? 'text-sm py-1' : 'text-xl']}>
+        <p class:list={['font-mono', h.pending ? 'text-ink-4' : 'font-semibold text-ink whitespace-nowrap', compact ? (h.pending ? 'text-xs' : 'text-sm') : h.pending ? 'text-sm py-1' : 'text-xl']}>
           {h.value}
         </p>
-        {h.at && <p class:list={['-mt-0.5 text-ink-4', compact ? 'text-[10px]' : 'text-[11px]']}>{h.at}</p>}
+        {h.at && <p class:list={['-mt-0.5 text-ink-4 whitespace-nowrap', compact ? 'text-[10px]' : 'text-[11px]']}>{h.at}</p>}
         {h.curve && (() => {
           const s = spark(h);
           return (
@@ -68,7 +68,12 @@ const spark = (h: BenchHighlight) => {
             </figure>
           );
         })()}
-        {h.note && <p class:list={['text-ink-4 font-mono', compact ? 'text-[10px]' : 'text-[11px]']}>{h.note}</p>}
+        {h.note && (
+          <p class:list={['text-ink-4 font-mono', compact ? 'text-[10px]' : 'text-[11px]']}>
+            {/* Lines break between parts, never inside "128K: 1,557.18 tok/s". */}
+            {h.note.split(' · ').map((part, i) => <>{i > 0 && ' · '}<span class="whitespace-nowrap">{part}</span></>)}
+          </p>
+        )}
       </li>
     ))}
   </ul>
