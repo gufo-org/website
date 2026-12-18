@@ -1,0 +1,92 @@
+name: Sync Gufo benchmarks
+
+# Gufo sends `gufo-benchmarks` with the pushed commit after a push to main
+# changes docs/internal/models/*/benchmarks.json or schemas/benchmark*.json.
+# A manual run syncs any Gufo ref, main by default.
+on:
+  repository_dispatch:
+    types: [gufo-benchmarks]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Gufo branch, tag or commit
+        default: main
+
+# The release app's token pushes, opens and merges the pull request, so its
+# merge triggers the Pages deploy like any other push to main.
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-benchmarks
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create app token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: website
+          permission-contents: write
+          permission-pull-requests: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # Fetches only the schema files and each model's benchmarks.json at the ref.
+      - name: Read the benchmarks
+        id: sync
+        env:
+          REF: ${{ github.event.action == 'gufo-benchmarks' && github.event.client_payload.ref || inputs.ref || 'main' }}
+        run: |
+          set -euo pipefail
+          node scripts/sync-benchmarks.mjs --ref "$REF"
+          echo "revision=$(node -p "require('./src/data/benchmarks.json').gufo.ref")" >> "$GITHUB_OUTPUT"
+
+      - name: Check and build the site
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm astro check
+          pnpm build
+
+      - name: Merge the benchmarks through a pull request
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+          REVISION: ${{ steps.sync.outputs.revision }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$(git status --porcelain -- src/data/benchmarks.json)" ]]; then
+            echo "The benchmarks already match Gufo at $REVISION."
+            exit 0
+          fi
+          bot="${APP_SLUG}[bot]"
+          bot_id="$(gh api "/users/${bot}" --jq .id)"
+          git config user.name "$bot"
+          git config user.email "${bot_id}+${bot}@users.noreply.github.com"
+          branch="benchmarks/sync-$GITHUB_RUN_ID"
+          git switch -c "$branch"
+          git add src/data/benchmarks.json
+          git commit -m "chore(benchmarks): sync benchmarks from gufo ${REVISION:0:7}"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "chore(benchmarks): sync benchmarks from gufo ${REVISION:0:7}" \
+            --body "Synced by the \`Sync Gufo benchmarks\` workflow from gufo-org/gufo \`$REVISION\`. The site checked and built in [the workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)."
+          gh pr merge "$branch" --auto --squash --delete-branch
