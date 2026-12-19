@@ -35,6 +35,7 @@ const companion: Slot[] = [
   { label: 'Reranking', tone: 'teal', models: [{ name: 'Qwen3-Reranker 0.6B', href: doc('models/qwen3-reranker-0.6b') }] },
   { label: 'Speech to text', tone: 'teal', models: [{ name: 'Qwen3-ASR 1.7B', href: doc('models/qwen3-asr'), npu: true }] },
   { label: 'Text to speech', tone: 'teal', models: [{ name: 'Qwen3-TTS 1.7B', href: doc('models/qwen3-tts'), npu: true }] },
+  { label: 'Decision', tone: 'muted', note: 'In progress', models: [], pending: true },
 ];
 
 const studio: Slot[] = [
@@ -46,7 +47,7 @@ const studio: Slot[] = [
 
 const groups = [
   { head: 'Text classes', sub: 'one slot each', slots: text, cols: 'sm:grid-cols-2 lg:grid-cols-3' },
-  { head: 'Companion', sub: 'a slot per task, run beside a text model', slots: companion, cols: 'sm:grid-cols-2 lg:grid-cols-4' },
+  { head: 'Companion', sub: 'a slot per task, run beside a text model', slots: companion, cols: 'sm:grid-cols-2 lg:grid-cols-5' },
   { head: 'Studio', sub: 'a slot per task, usually on its own', slots: studio, cols: 'sm:grid-cols-2 lg:grid-cols-4' },
 ];
 ---
