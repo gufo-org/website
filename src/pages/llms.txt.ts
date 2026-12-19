@@ -31,7 +31,7 @@ export const GET: APIRoute = async () => {
 
 > Gufo is the open source AI engine for AMD Ryzen AI machines with unified memory: Strix Halo and Gorgon Halo (\`gfx1151\`), Strix Point and Gorgon Point (\`gfx1150\`), from 32 to 192 GiB; Krackan Point (\`gfx1152\`) is in progress. It runs text, vision and speech models locally as a single C++ binary with an OpenAI-compatible server; image and video generation are in progress.
 
-Gufo supports at most two models per slot of each class (frontier, large MoE, medium dense, medium MoE, small dense, small MoE; companion and studio have a slot per task, such as speech to text or image), and the class says how much memory a model takes and what fits beside it. Kernels are tuned on Strix Halo. Each model has a quality report, and speed optimizations must not change output quality.
+Gufo supports at most two models per slot of each class (frontier, large MoE, medium dense, medium MoE, small dense, small MoE; companion and studio have a slot per task, such as speech to text, image or 3D), and the class says how much memory a model takes and what fits beside it. Kernels are tuned on Strix Halo. Each model has a quality report, and speed optimizations must not change output quality.
 
 ## Docs
 

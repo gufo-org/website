@@ -41,12 +41,13 @@ const studio: Slot[] = [
   { label: 'Image', tone: 'plum', models: [{ name: 'Qwen-Image-2.1 & Turbo', href: 'https://github.com/gufo-org/gufo/blob/main/docs/models/qwen-image-2.1.md' }] },
   { label: 'Video', tone: 'plum', models: [{ name: 'MiniMax H3', href: doc('models/minimax-h3') }] },
   { label: 'Music', tone: 'plum', models: [{ name: 'YuE2 3B', href: doc('models/yue2') }] },
+  { label: '3D', tone: 'muted', note: 'In progress', models: [], pending: true },
 ];
 
 const groups = [
   { head: 'Text classes', sub: 'one slot each', slots: text, cols: 'sm:grid-cols-2 lg:grid-cols-3' },
   { head: 'Companion', sub: 'a slot per task, run beside a text model', slots: companion, cols: 'sm:grid-cols-2 lg:grid-cols-4' },
-  { head: 'Studio', sub: 'a slot per task, usually on its own', slots: studio, cols: 'sm:grid-cols-3' },
+  { head: 'Studio', sub: 'a slot per task, usually on its own', slots: studio, cols: 'sm:grid-cols-2 lg:grid-cols-4' },
 ];
 ---
 
