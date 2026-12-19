@@ -59,7 +59,7 @@ can't see the state of a server that is already running; use `/health` and
 A GPU reset leaves the process unable to use the GPU again. Gufo returns 503
 `device_lost`, logs `event=device_lost remedy=restart`, and exits with status
 75. Run it under a supervisor that restarts it; see
-[health and restarts](/docs/development/server#health-and-restarts). If generation hangs
+[health and restarts](/docs/development/server/operations#gpu-failures). If generation hangs
 instead of failing, `--stall-timeout-ms 120000` turns the hang into the same
 exit.
 

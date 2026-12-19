@@ -1251,6 +1251,10 @@
         "group": "Get started",
         "items": [
           {
+            "title": "Quickstart",
+            "slug": "quickstart"
+          },
+          {
             "title": "Install",
             "slug": "install",
             "children": [
@@ -1267,6 +1271,10 @@
                 "slug": "install/debian"
               },
               {
+                "title": "Linux archive",
+                "slug": "install/linux-archive"
+              },
+              {
                 "title": "Arch Linux",
                 "slug": "install/arch"
               },
@@ -1281,6 +1289,10 @@
               {
                 "title": "Windows",
                 "slug": "install/windows"
+              },
+              {
+                "title": "Upgrade and uninstall",
+                "slug": "install/upgrade"
               }
             ]
           },
@@ -1290,11 +1302,63 @@
           },
           {
             "title": "Command line",
-            "slug": "cli"
+            "slug": "cli",
+            "children": [
+              {
+                "title": "Serving",
+                "slug": "cli/serve"
+              },
+              {
+                "title": "Text model options",
+                "slug": "cli/text"
+              },
+              {
+                "title": "Other modalities",
+                "slug": "cli/modalities"
+              },
+              {
+                "title": "Measuring",
+                "slug": "cli/measure"
+              },
+              {
+                "title": "Model files and downloads",
+                "slug": "cli/models"
+              }
+            ]
           },
           {
             "title": "Server",
-            "slug": "server"
+            "slug": "server",
+            "children": [
+              {
+                "title": "Clients",
+                "slug": "server/clients"
+              },
+              {
+                "title": "Text API",
+                "slug": "server/text"
+              },
+              {
+                "title": "Tools and structured output",
+                "slug": "server/tools"
+              },
+              {
+                "title": "Images, video and media jobs",
+                "slug": "server/media"
+              },
+              {
+                "title": "Speech API",
+                "slug": "server/audio"
+              },
+              {
+                "title": "Embeddings and reranking",
+                "slug": "server/retrieval"
+              },
+              {
+                "title": "Health, limits and metrics",
+                "slug": "server/operations"
+              }
+            ]
           }
         ]
       },
@@ -1306,8 +1370,34 @@
             "slug": "cache"
           },
           {
+            "title": "Speculative decoding",
+            "slug": "speculative"
+          },
+          {
+            "title": "LoRA and steering",
+            "slug": "lora"
+          },
+          {
+            "title": "Run as a service",
+            "slug": "service"
+          },
+          {
             "title": "Two machines",
-            "slug": "two-machines"
+            "slug": "two-machines",
+            "children": [
+              {
+                "title": "Set up the USB4 link",
+                "slug": "two-machines/link"
+              },
+              {
+                "title": "USB4 H2H Enhancement",
+                "slug": "two-machines/h2h"
+              },
+              {
+                "title": "Troubleshooting",
+                "slug": "two-machines/troubleshooting"
+              }
+            ]
           },
           {
             "title": "Troubleshooting",
@@ -1353,64 +1443,91 @@
         "group": "Models",
         "items": [
           {
-            "title": "Small",
-            "slug": "extensions"
+            "title": "Frontier",
+            "children": [
+              {
+                "title": "DeepSeek V4.1 Flash",
+                "slug": "models/deepseek-v4.1-flash"
+              }
+            ]
+          },
+          {
+            "title": "Large MoE",
+            "children": [
+              {
+                "title": "Qwen3.8 Flash-Next",
+                "slug": "models/qwen3.8-flash-next"
+              }
+            ]
+          },
+          {
+            "title": "Medium dense",
+            "children": [
+              {
+                "title": "Qwen3.8 27B",
+                "slug": "models/qwen3.8-27b"
+              }
+            ]
+          },
+          {
+            "title": "Medium MoE",
+            "children": [
+              {
+                "title": "Inkling 2 Mini",
+                "slug": "models/inkling-2-mini"
+              },
+              {
+                "title": "Qwen4 35B-A3B",
+                "slug": "models/qwen4-35b-a3b"
+              }
+            ]
           },
           {
             "title": "Companion",
-            "slug": "extensions"
+            "children": [
+              {
+                "title": "EmbeddingGemma 2",
+                "slug": "models/embeddinggemma-2"
+              },
+              {
+                "title": "Qwen3-ASR 1.7B",
+                "slug": "models/qwen3-asr"
+              },
+              {
+                "title": "Qwen3-Reranker 0.6B",
+                "slug": "models/qwen3-reranker-0.6b"
+              },
+              {
+                "title": "Qwen3-TTS 12Hz 1.7B",
+                "slug": "models/qwen3-tts"
+              }
+            ]
           },
           {
-            "title": "DeepSeek V4.1 Flash",
-            "slug": "models/deepseek-v4.1-flash"
+            "title": "Studio",
+            "children": [
+              {
+                "title": "MiniMax H3 FL2VA",
+                "slug": "models/minimax-h3"
+              },
+              {
+                "title": "Qwen-Image-2.1",
+                "slug": "models/qwen-image-2.1"
+              },
+              {
+                "title": "YuE2 3B",
+                "slug": "models/yue2"
+              }
+            ]
           },
           {
-            "title": "EmbeddingGemma 2",
-            "slug": "models/embeddinggemma-2"
-          },
-          {
-            "title": "Inkling 2 Mini",
-            "slug": "models/inkling-2-mini"
-          },
-          {
-            "title": "Loom packages",
-            "slug": "models/loom"
-          },
-          {
-            "title": "MiniMax H3 FL2VA",
-            "slug": "models/minimax-h3"
-          },
-          {
-            "title": "Qwen-Image-2.1",
-            "slug": "models/qwen-image-2.1"
-          },
-          {
-            "title": "Qwen3-ASR 1.7B",
-            "slug": "models/qwen3-asr"
-          },
-          {
-            "title": "Qwen3-Reranker 0.6B",
-            "slug": "models/qwen3-reranker-0.6b"
-          },
-          {
-            "title": "Qwen3-TTS 12Hz 1.7B",
-            "slug": "models/qwen3-tts"
-          },
-          {
-            "title": "Qwen3.8 27B",
-            "slug": "models/qwen3.8-27b"
-          },
-          {
-            "title": "Qwen3.8 Flash-Next",
-            "slug": "models/qwen3.8-flash-next"
-          },
-          {
-            "title": "Qwen4 35B-A3B",
-            "slug": "models/qwen4-35b-a3b"
-          },
-          {
-            "title": "YuE2 3B",
-            "slug": "models/yue2"
+            "title": "Other",
+            "children": [
+              {
+                "title": "Loom packages",
+                "slug": "models/loom"
+              }
+            ]
           }
         ]
       }
