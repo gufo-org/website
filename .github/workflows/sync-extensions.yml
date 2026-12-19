@@ -83,7 +83,7 @@ jobs:
           REVISION: ${{ steps.sync.outputs.revision }}
         run: |
           set -euo pipefail
-          if [[ -z "$(git status --porcelain -- src/data/registry.json)" ]]; then
+          if [[ -z "$(git status --porcelain -- src/data/registry.json public/benchmarks/extension-samples)" ]]; then
             echo "The catalogue already matches the registry at $REVISION."
             exit 0
           fi
@@ -95,17 +95,22 @@ jobs:
           # not merged yet, so two syncs never race on the same file.
           branch="extensions/sync"
           # Start from the newest main, so a sync that merged meanwhile is the base.
-          synced="$(mktemp)"
-          cp src/data/registry.json "$synced"
+          synced="$(mktemp -d)"
+          cp src/data/registry.json "$synced/registry.json"
+          if [[ -d public/benchmarks/extension-samples ]]; then cp -r public/benchmarks/extension-samples "$synced/samples"; fi
           git checkout -- src/data/registry.json
+          git clean -fdq -- public/benchmarks/extension-samples
+          git checkout -- public/benchmarks/extension-samples 2>/dev/null || true
           git fetch origin main
           git switch -C "$branch" origin/main
-          cp "$synced" src/data/registry.json
-          if git diff --quiet -- src/data/registry.json; then
+          cp "$synced/registry.json" src/data/registry.json
+          rm -rf public/benchmarks/extension-samples
+          if [[ -d "$synced/samples" ]]; then cp -r "$synced/samples" public/benchmarks/extension-samples; fi
+          git add -A -- src/data/registry.json public/benchmarks/extension-samples
+          if git diff --cached --quiet; then
             echo "Main already has these data."
             exit 0
           fi
-          git add src/data/registry.json
           git commit -m "chore(extensions): sync reviewed extensions from gufo-extension ${REVISION:0:7}"
           git push --force origin "$branch"
           if [[ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]]; then

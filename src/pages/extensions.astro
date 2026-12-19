@@ -684,25 +684,35 @@ cmake --build --preset release`;
                 <div class="space-y-3 border-t border-line pt-4">
                   <div class="space-y-0.5">
                     <h3 class="text-[11px] font-sans font-semibold tracking-normal text-ink-4 uppercase">Benchmarks</h3>
-                    <p class="text-xs text-ink-3">
-                      Reported by the extension maintainer for v{e.reportedBenchmarks.release} ·{' '}
-                      <a href={e.reportedBenchmarks.url} target="_blank" rel="noopener noreferrer" class="text-ink-2 hover:text-ink hover:underline">source file</a>
-                    </p>
+                    <p class="text-xs text-ink-3">Reported by the extension maintainer for v{e.reportedBenchmarks[0].release}</p>
                   </div>
-                  <BenchmarkHighlights highlights={e.reportedBenchmarks.model.highlights} label={`${e.title} benchmark highlights`} compact />
-                  {e.reportedBenchmarks.model.views.map((v, i) => (
-                    <details open={i === 0} class="bench-suite">
-                      <summary class="cursor-pointer text-xs font-semibold text-ink py-1">
-                        {v.label}{v.kicker && <span class="ml-2 font-normal text-ink-4">{v.kicker}</span>}
-                      </summary>
-                      <BenchmarkSuite view={v} compact />
-                    </details>
+                  {e.reportedBenchmarks.map((r) => (
+                    <div class="space-y-3">
+                      {e.reportedBenchmarks!.length > 1 && (
+                        <p class="text-xs text-ink-2">
+                          <span class="font-semibold text-ink">{r.model.name}</span> · {r.model.category} ·{' '}
+                          <a href={r.url} target="_blank" rel="noopener noreferrer" class="text-ink-3 hover:text-ink hover:underline">source file</a>
+                        </p>
+                      )}
+                      {e.reportedBenchmarks!.length === 1 && (
+                        <p class="text-xs text-ink-3"><a href={r.url} target="_blank" rel="noopener noreferrer" class="text-ink-2 hover:text-ink hover:underline">source file</a></p>
+                      )}
+                      <BenchmarkHighlights highlights={r.model.highlights} label={`${r.model.name} benchmark highlights`} compact />
+                      {r.model.views.map((v, i) => (
+                        <details open={i === 0} class="bench-suite">
+                          <summary class="cursor-pointer text-xs font-semibold text-ink py-1">
+                            {v.label}{v.kicker && <span class="ml-2 font-normal text-ink-4">{v.kicker}</span>}
+                          </summary>
+                          <BenchmarkSuite view={v} compact />
+                        </details>
+                      ))}
+                      {r.model.notes.length > 0 && (
+                        <ul class="space-y-1 text-[11px] text-ink-3">
+                          {r.model.notes.map((n) => <li set:html={`· ${inlineMarkdown(n)}`} />)}
+                        </ul>
+                      )}
+                    </div>
                   ))}
-                  {e.reportedBenchmarks.model.notes.length > 0 && (
-                    <ul class="space-y-1 text-[11px] text-ink-3">
-                      {e.reportedBenchmarks.model.notes.map((n) => <li set:html={`· ${inlineMarkdown(n)}`} />)}
-                    </ul>
-                  )}
                 </div>
               )}
 

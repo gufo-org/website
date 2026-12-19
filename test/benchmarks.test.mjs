@@ -275,7 +275,7 @@ test('an invalid extension benchmarks file skips only its results', () => {
   fs.writeFileSync(path.join(tmp, 'registry/index.json'), JSON.stringify(index));
   const summary = path.join(tmp, 'summary.md');
   const out = path.join(tmp, 'registry.json');
-  execFileSync('node', ['scripts/sync-extensions.mjs', '--registry', path.join(tmp, 'registry'), '--ref', 'test', '--gufo', path.join(tmp, 'gufo'), '--out', out], {
+  execFileSync('node', ['scripts/sync-extensions.mjs', '--registry', path.join(tmp, 'registry'), '--ref', 'test', '--gufo', path.join(tmp, 'gufo'), '--out', out, '--samples', path.join(tmp, 'samples')], {
     cwd: root, stdio: 'pipe', env: { ...process.env, GITHUB_STEP_SUMMARY: summary },
   });
   const synced = JSON.parse(fs.readFileSync(out, 'utf8'));
@@ -283,6 +283,55 @@ test('an invalid extension benchmarks file skips only its results', () => {
   assert.ok(byName.good.benchmarks);
   assert.equal(byName.bad.benchmarks, undefined);
   assert.match(fs.readFileSync(summary, 'utf8'), /\*\*bad\*\*: benchmarks not published[\s\S]*need a known run/);
+});
+
+test('a release lists one benchmarks file per model, with the samples beside each', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ext-list-'));
+  const git = (cwd, ...argv) => execFileSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@t', '-c', 'init.defaultBranch=main', ...argv], { cwd, encoding: 'utf8', stdio: 'pipe' }).trim();
+  const repo = (dir, files) => {
+    fs.mkdirSync(dir);
+    git(dir, 'init', '-q');
+    for (const [name, content] of Object.entries(files)) {
+      fs.mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
+      fs.writeFileSync(path.join(dir, name), content);
+    }
+    git(dir, 'add', '.');
+    git(dir, 'commit', '-qm', 'x');
+    return git(dir, 'rev-parse', 'HEAD');
+  };
+  repo(path.join(tmp, 'gufo'), {
+    'schemas/benchmarks.schema.json': fs.readFileSync(path.join(fixtures, 'gufo/schemas/benchmarks.schema.json'), 'utf8'),
+    'schemas/benchmark-metrics.json': fs.readFileSync(path.join(fixtures, 'gufo/schemas/benchmark-metrics.json'), 'utf8'),
+  });
+  const doc = (id) => {
+    const bench = example();
+    bench.model.id = id;
+    delete bench.model.sources;
+    for (const r of Object.values(bench.runs)) if (r.engine === 'gufo') r.extension = { name: 'multi', version: '0.1.0', revision: 'abc' };
+    return JSON.stringify(bench);
+  };
+  const samples = { schema: 'gufo-benchmark-samples/1', samples: [{ id: 'speech-default', kind: 'speech', title: 'Reading', audio: 'speech.opus' }] };
+  const revision = repo(path.join(tmp, 'multi'), {
+    'extension.json': JSON.stringify({ name: 'multi', version: '0.1.0', providers: [{ id: 'multi', capability: 'speech_synthesis', keys: ['gguf:multi'], model_ids: ['multi'] }] }),
+    'docs/a/benchmarks.json': doc('multi-a'),
+    'docs/b/benchmarks.json': doc('multi-b'),
+    'docs/b/samples/samples.json': JSON.stringify(samples),
+    'docs/b/samples/speech.opus': 'OggS',
+  });
+  const index = { schema: 1, extensions: { multi: {
+    description: 'multi', homepage: 'https://example.invalid', source: path.join(tmp, 'multi'), base_model: 'multi', quantization: ['F16'], drafting: [], image_input: false, license: 'MIT',
+    releases: [{ version: '0.1.0', revision, digest: 'sha256:0', api_version: '>= 0.3.0', platforms: ['linux'], benchmarks: ['docs/a/benchmarks.json', 'docs/b/benchmarks.json'] }],
+  } } };
+  fs.mkdirSync(path.join(tmp, 'registry'));
+  fs.writeFileSync(path.join(tmp, 'registry/index.json'), JSON.stringify(index));
+  const out = path.join(tmp, 'registry.json');
+  const copied = path.join(tmp, 'samples');
+  execFileSync('node', ['scripts/sync-extensions.mjs', '--registry', path.join(tmp, 'registry'), '--ref', 'test', '--gufo', path.join(tmp, 'gufo'), '--out', out, '--samples', copied], { cwd: root, stdio: 'pipe' });
+  const [multi] = JSON.parse(fs.readFileSync(out, 'utf8')).extensions;
+  assert.deepEqual(multi.benchmarks.map((b) => [b.path, b.model.id]), [['docs/a/benchmarks.json', 'multi-a'], ['docs/b/benchmarks.json', 'multi-b']]);
+  assert.equal(multi.benchmarks[0].samples, undefined);
+  assert.equal(multi.benchmarks[1].samples[0].url, '/benchmarks/extension-samples/multi/multi-b/speech.opus');
+  assert.equal(fs.readFileSync(path.join(copied, 'multi/multi-b/speech.opus'), 'utf8'), 'OggS');
 });
 
 test('highlights come from the profile: /1 ones are dropped, /2 ones rejected, bad results do not crash', () => {

@@ -107,8 +107,8 @@ export interface Extension {
   docPath?: string;
   /** Gufo model id of its page under /benchmarks, when it has one (derived from the model's code paths). */
   benchmarks?: string;
-  /** Results the maintainer publishes with the newest release, when it names a benchmarks file. */
-  reportedBenchmarks?: ReportedBenchmarks;
+  /** Results the maintainer publishes with the newest release: one per model and category it names. */
+  reportedBenchmarks?: ReportedBenchmarks[];
   license?: string;
   /** Registry maintainers, as GitHub handles. */
   maintainers?: string[];
@@ -407,18 +407,18 @@ const worksWith = (requirements: string[]) =>
 
 const coreNames = new Set(core.map((e) => e.name));
 
-function reported(source: string, revision: string, synced: SyncedBenchmarks | undefined): ReportedBenchmarks | undefined {
-  if (!synced) return undefined;
+function reported(source: string, revision: string, synced: SyncedBenchmarks): ReportedBenchmarks {
   const url = `${source.replace(/\.git$/, '')}/blob/${revision}/${synced.path}`;
   return { release: synced.release, url, source, doc: synced, registry: synced.registry, model: deriveModel(synced, synced.registry, { docUrl: url, extensionSource: source }) };
 }
 
 const community: Extension[] = registry.extensions.map((r) => {
   const [latest] = r.releases;
-  const synced = 'benchmarks' in r ? (r.benchmarks as unknown as SyncedBenchmarks) : undefined;
-  const reportedBenchmarks = reported(r.source, latest.revision, synced);
+  // A list since releases name one file per model; a single file before that.
+  const value = 'benchmarks' in r ? (r.benchmarks as unknown as SyncedBenchmarks | SyncedBenchmarks[]) : [];
+  const reportedBenchmarks = (Array.isArray(value) ? value : [value]).map((synced) => reported(r.source, latest.revision, synced));
   return {
-    ...(reportedBenchmarks ? { reportedBenchmarks } : {}),
+    ...(reportedBenchmarks.length ? { reportedBenchmarks } : {}),
     name: r.name,
     // A community build can share its name with the core extension it rebuilds.
     key: coreNames.has(r.name) ? `${r.name}-community` : r.name,
