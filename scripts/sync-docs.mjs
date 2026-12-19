@@ -224,16 +224,37 @@ function navigation() {
     const children = sections.includes(slug) ? sectionChildren(slug) : [];
     group.items.push(children.length ? { title: item[1], slug, children } : { title: item[1], slug });
   }
-  // Table sections: each row's first cell names the page its row links to.
+  // Table sections: a section that lists no pages as children but links its own pages
+  // from a table (the models); each row's first cell names the page its row links to.
   const tables = [];
   for (const dir of sections) {
+    if (sectionChildren(dir).length) continue;
     const table = { group: parsePage(`docs/${dir}/README.md`).title, items: [] };
+    // With a Class column, rows group under one collapsible item per class, in table order.
+    let classColumn = -1;
+    const byClass = new Map();
     for (const line of readSource(`docs/${dir}/README.md`).split('\n')) {
       const cells = line.split('|').map((cell) => cell.trim());
+      if (!line.trim().startsWith('|') || cells.length < 4 || cells[1].startsWith('-')) continue;
       const link = line.match(/\]\(([^)#\s]+\.md)/);
-      if (!line.trim().startsWith('|') || cells.length < 4 || !link || cells[1].startsWith('-')) continue;
+      if (!link) {
+        // A row without a page link is a header (or another table): it sets the column.
+        classColumn = cells.indexOf('Class');
+        continue;
+      }
       const repoPath = path.posix.normalize(path.posix.join(`docs/${dir}`, link[1]));
-      if (pages.has(repoPath)) table.items.push({ title: plain(cells[1]), slug: pages.get(repoPath) });
+      if (!pages.has(repoPath) || !repoPath.startsWith(`docs/${dir}/`)) continue;
+      const page = { title: plain(cells[1]), slug: pages.get(repoPath) };
+      if (classColumn < 0 || !cells[classColumn]) {
+        table.items.push(page);
+        continue;
+      }
+      const name = plain(cells[classColumn]);
+      if (!byClass.has(name)) {
+        byClass.set(name, { title: name, children: [] });
+        table.items.push(byClass.get(name));
+      }
+      byClass.get(name).children.push(page);
     }
     tables.push(table);
   }
@@ -288,7 +309,7 @@ let versions = fs.existsSync(versionsFile) ? JSON.parse(fs.readFileSync(versions
 const previous = versions.find((v) => v.version === args.version);
 const entry = { version: args.version, ref: args.ref, release: args.release, date: args.date, nav: navigation() };
 versions = versions.filter((v) => v.version !== args.version);
-versions.push(unchanged && previous && previous.ref === args.ref ? previous : entry);
+versions.push(unchanged && previous && previous.ref === args.ref ? { ...entry, date: previous.date } : entry);
 const releases = versions.filter((v) => v.release).sort(newer).slice(0, Number(args.keep));
 const others = versions.filter((v) => !v.release).sort((a, b) => a.version.localeCompare(b.version));
 versions = [...releases, ...others];
