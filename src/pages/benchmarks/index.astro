@@ -28,7 +28,7 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
     <div class="space-y-3">
       <h1 class="text-4xl sm:text-5xl text-ink">Benchmarks</h1>
       <p class="text-[15px] text-ink-2 leading-relaxed">
-        Models of one category run the same canonical suites at the same cells, so they compare side by side. Pick a modality, sort the table, tick models to compare them, or open one for every suite it records.
+        Models of one category run the same canonical suites at the same cells, so they compare side by side. Pick a category, sort the table, tick models to compare them, or open one for every suite it records.
       </p>
       {reported.length > 0 && (
         <aside class="rounded-r-md border-l-2 border-amber bg-paper px-4 py-3 space-y-1" aria-label="About extension results">
@@ -149,11 +149,14 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
     return true;
   }
 
+  // Tabs that grouped several categories before each had its own: their first category's.
+  const former: Record<string, string[]> = { speech: ['asr', 'tts', 'music'], visual: ['image', 'video', '3d'] };
+
   function fromHash() {
     const hash = decodeURIComponent(location.hash.slice(1));
     if (redirects[hash]) return void location.replace(redirects[hash]);
     const [id, list = ''] = hash.split(':');
-    if (!selectModality(id)) selectModality(tabs[0].dataset.modality!);
+    if (!selectModality(id) && !(former[id] ?? []).some(selectModality)) selectModality(tabs[0].dataset.modality!);
     const wanted = new Set(list.split(',').filter(Boolean));
     for (const p of picks) p.checked = wanted.has(p.dataset.pick!);
     render();

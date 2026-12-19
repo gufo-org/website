@@ -1215,7 +1215,51 @@ export function deriveModel(
     highlights: deriveHighlights(ctx),
     views,
     notes: doc.model.notes ?? [],
-    samples: doc.samples ?? [],
+    samples: (doc.samples ?? []).map(spokenInput),
+  };
+}
+
+const token = (word: string) => word.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+
+/**
+ * Generated speech shows the text it was asked to say, each word at the time
+ * the live transcription heard it. The transcription can mishear a rare word
+ * (Qwen3-ASR hears "Gufo" as "Guppo"); a word it did not match takes the time
+ * of the next matched one, or the last heard time.
+ */
+export function alignWords(input: string, heard: { text: string; t: number }[]): { text: string; t: number }[] {
+  const words = input.split(/\s+/).filter(Boolean);
+  const a = words.map(token);
+  const b = heard.map((w) => token(w.text));
+  // Longest common subsequence of the two token lists.
+  const lcs = Array.from({ length: a.length + 1 }, () => new Array<number>(b.length + 1).fill(0));
+  for (let i = a.length - 1; i >= 0; i--) for (let j = b.length - 1; j >= 0; j--) lcs[i][j] = a[i] && a[i] === b[j] ? lcs[i + 1][j + 1] + 1 : Math.max(lcs[i + 1][j], lcs[i][j + 1]);
+  const pairs: [number, number][] = [];
+  for (let i = 0, j = 0; i < a.length && j < b.length; ) {
+    if (a[i] && a[i] === b[j]) pairs.push([i++, j++]);
+    else if (lcs[i + 1][j] >= lcs[i][j + 1]) i++;
+    else j++;
+  }
+  // Between two matches, unmatched input words take the unmatched heard words' times in order.
+  const times = new Array<number>(a.length);
+  const last = heard.length ? heard[heard.length - 1].t : 0;
+  let [pi, pj] = [-1, -1];
+  for (const [mi, mj] of [...pairs, [a.length, heard.length] as [number, number]]) {
+    const gap = heard.slice(pj + 1, mj);
+    const fallback = mj < heard.length ? heard[mj].t : last;
+    for (let i = pi + 1, k = 0; i < mi; i++, k++) times[i] = gap.length ? gap[Math.min(k, gap.length - 1)].t : fallback;
+    if (mi < a.length) times[mi] = heard[mj].t;
+    [pi, pj] = [mi, mj];
+  }
+  return words.map((text, i) => ({ text, t: times[i] }));
+}
+
+function spokenInput(sample: BenchSample): BenchSample {
+  if (sample.kind !== 'speech' || !sample.input || !sample.words?.length) return sample;
+  return {
+    ...sample,
+    words: alignWords(sample.input, sample.words),
+    captions: 'The input text, each word shown when the live transcription of the generated speech heard it, streamed at its own pace over /v1/realtime.',
   };
 }
 
@@ -1475,8 +1519,13 @@ export const benchmarkPath = (id: string) => `/benchmarks/${modelSlug(id)}`;
 /** Modalities of the benchmarks page, as the extension catalog's capability tabs. */
 const MODALITIES: { id: string; label: string; categories: string[] }[] = [
   { id: 'text', label: 'Text', categories: ['llm'] },
-  { id: 'speech', label: 'Speech & audio', categories: ['asr', 'tts', 'music'] },
-  { id: 'visual', label: 'Image, video & 3D', categories: ['image', 'video', '3d'] },
+  // Speech, audio and visual categories each have a tab: their suites share little.
+  { id: 'asr', label: 'Speech recognition', categories: ['asr'] },
+  { id: 'tts', label: 'Speech synthesis', categories: ['tts'] },
+  { id: 'music', label: 'Music', categories: ['music'] },
+  { id: 'image', label: 'Image', categories: ['image'] },
+  { id: 'video', label: 'Video', categories: ['video'] },
+  { id: '3d', label: '3D', categories: ['3d'] },
   { id: 'retrieval', label: 'Retrieval', categories: ['embedding', 'reranker'] },
 ];
 
