@@ -1,27 +1,28 @@
 ---
 title: "Gufo documentation"
-summary: "Gufo is an open-source inference engine for AMD Strix Halo that serves text, embedding, speech, image and video models over OpenAI-compatible APIs. These pages explain how to install it, run models, and extend it with your own."
+summary: "Gufo is an open-source inference engine for AMD Ryzen AI machines (Strix Halo, Gorgon Halo, Strix Point and Gorgon Point) that serves text, embedding, speech, image, video and music models over OpenAI-compatible APIs. These pages explain how to install it, run models, and extend it with your own."
 source: "docs/README.md"
 ---
 
-Gufo is an open-source inference engine for AMD Strix Halo that serves text,
-embedding, speech, image and video models over OpenAI-compatible APIs. These
-pages explain how to install it, run models, and extend it with your own.
+Gufo is an open-source inference engine for AMD Ryzen AI machines (Strix
+Halo, Gorgon Halo, Strix Point and Gorgon Point) that serves text, embedding,
+speech, image, video and music models over OpenAI-compatible APIs. These pages
+explain how to install it, run models, and extend it with your own.
 
 ## Get started
 
 1. [Install](/docs/development/install): prepare the host, then use the container,
    the Debian or Arch Linux package, Nix, a build from source or Windows.
-2. [Models](/docs/development/models): what each official model does, the files to
-   download and the speed to expect.
+2. [Models](/docs/development/models): the classes, the memory each model needs, the
+   files to download and the speed to expect.
 3. [Command line](/docs/development/cli): the `gufo` commands and their main options.
 4. [Server](/docs/development/server): the HTTP API, clients, llama-swap and exposure.
 
 ## Run it well
 
 - [Cache](/docs/development/cache): how Gufo reuses work across requests, and how to size it.
-- [Two machines](/docs/development/two-machines): serve one model from two Strix Halo machines
-  joined by USB4.
+- [Two machines](/docs/development/two-machines): serve one model from two machines joined
+  by USB4.
 - [Troubleshooting](/docs/development/troubleshooting): diagnostics, logs and common failures.
 - [Benchmarks](/docs/development/benchmarks): how the published speeds are measured.
 - [Versions](/docs/development/versions): what a release promises, where it's published and how to follow releases.
