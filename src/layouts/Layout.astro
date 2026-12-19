@@ -9,6 +9,8 @@ interface Props {
   noindex?: boolean;
   /** Canonical path when it differs from this page, such as an older docs version. */
   canonical?: string;
+  /** Schema.org JSON-LD objects describing the page (a blog post, a breadcrumb trail). */
+  structuredData?: Record<string, unknown>[];
 }
 
 const {
@@ -18,13 +20,22 @@ const {
   published,
   noindex = false,
   canonical,
+  structuredData = [],
 } = Astro.props;
 // Absolute URLs need `site` in astro.config.mjs; without it the tags fall back to root-relative paths.
 const absolute = (path: string) => (Astro.site ? new URL(path, Astro.site).href : path);
-const ogImage = absolute('/og.png');
 // With `build.format: 'file'` the built pathname is /docs.html; the public URL is /docs.
 const pagePath = Astro.url.pathname.replace(/(index)?\.html$/, '');
+// The page's own preview image, or its canonical page's (an older docs version shows the latest one's).
+const og = await ogImageFor(canonical ?? (pagePath || '/'));
+const ogImage = absolute(og.src);
+// The site and the organization behind it, on every page; pages add their own objects.
+const site = [
+  { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Gufo', url: absolute('/'), description: SITE_TAGLINE },
+  ...structuredData.map((d) => ({ '@context': 'https://schema.org', ...d })),
+];
 import Navbar from '../components/Navbar.astro';
+import { ogImageFor, SITE_TAGLINE } from '../lib/og';
 import Footer from '../components/Footer.astro';
 import sansFont from '../assets/fonts/instrument-sans-400-700.woff2?url';
 import serifFont from '../assets/fonts/source-serif-4-400-700.woff2?url';
@@ -58,12 +69,17 @@ import '../styles/global.css';
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="The Gufo owl logo beside the text: Gufo, the Open Source Strix Halo AI engine" />
+    <meta property="og:image:alt" content={og.alt} />
+    <meta property="og:image:type" content="image/png" />
+    <meta property="og:locale" content="en_US" />
     {Astro.site && <meta property="og:url" content={absolute(pagePath)} />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={og.alt} />
+    <meta name="twitter:site" content="@gufoengine" />
+    <script type="application/ld+json" set:html={JSON.stringify(site.length === 1 ? site[0] : site)} />
     <!-- Cloudflare Web Analytics -->
     <script
       is:inline

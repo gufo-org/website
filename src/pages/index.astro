@@ -8,7 +8,16 @@ import italicFont from '../assets/fonts/source-serif-4-italic-400-700.woff2?url'
 const doc = (slug: string) => docsUrl(latest.version, slug);
 ---
 
-<Layout title="Gufo: the AMD Ryzen AI inference engine">
+<Layout
+  title="Gufo: the AMD Ryzen AI inference engine"
+  structuredData={[{
+    '@type': 'SoftwareApplication', name: 'Gufo', applicationCategory: 'DeveloperApplication',
+    operatingSystem: 'Linux, Windows', license: 'https://opensource.org/licenses/MIT',
+    description: 'Open-source inference engine that runs text, embedding, speech, image, video and music models locally on AMD Ryzen AI machines (Strix Halo, Gorgon Halo, Strix Point and Gorgon Point), with OpenAI-compatible APIs.',
+    url: Astro.site?.href, downloadUrl: 'https://github.com/gufo-org/gufo/releases/latest',
+    codeRepository: 'https://github.com/gufo-org/gufo', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  }]}
+>
   <!-- The headline sets "Open Source" in italic. -->
   <link slot="head" rel="preload" href={italicFont} as="font" type="font/woff2" crossorigin />
 
