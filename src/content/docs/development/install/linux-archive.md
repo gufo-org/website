@@ -23,11 +23,9 @@ Nothing is read from `/opt/rocm` or the host's library directories, so an
 installed ROCm neither helps nor conflicts. Move or rename the extracted
 directory as a whole. `bin/gufo` is a launcher script that starts Gufo with
 the bundled libraries: to put it on `PATH`, add the `bin` directory or a
-one-line script that runs it (`exec /opt/gufo-vX.Y.Z-linux-x86_64/bin/gufo "$@"`).
-A symbolic link to `bin/gufo` does not work.
+symbolic link to `bin/gufo`, such as `ln -s "$PWD/gufo-vX.Y.Z-linux-x86_64/bin/gufo" ~/.local/bin/gufo`.
 
-The archive's `README.md` lists its contents and limitations: `gufo extension
-install` needs a [source build](/docs/development/install/source) or the container, and the README
-shows where `gufo eval` and `gufo video` find their default data. Its `licenses/`
-directory holds the license texts of every bundled component and the offer of
-their source.
+The archive's `README.md` lists its contents. `gufo extension install` needs a
+[source build](/docs/development/install/source) or the container. `licenses/` holds each bundled
+component's license texts, and `licenses/SOURCES.md` holds the written offer of
+their source, with each component's upstream source and hash.

@@ -92,7 +92,7 @@ with MTP. DFlash2 adds a fixed 62 MiB per session, whatever the context.
 
 ## Text adapters
 
-Flash-Next takes GGUF LoRA adapters and steering vectors ([LoRA and steering](/docs/development/lora)).
+Flash-Next takes [GGUF LoRA adapters and steering vectors](/docs/development/lora). You can target the language model head (`output.weight`) when it is separate from `token_embd.weight`.
 
 ## Images
 
