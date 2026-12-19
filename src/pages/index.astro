@@ -1,25 +1,11 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import ModelTree from '../components/ModelTree.astro';
 import { docsUrl, latest } from '../lib/docs';
 import italicFont from '../assets/fonts/source-serif-4-italic-400-700.woff2?url';
 
 // Docs links go straight to the latest version, skipping the /docs redirect page.
 const doc = (slug: string) => docsUrl(latest.version, slug);
-// Keep this list aligned with the official Gufo README's model list.
-const models = [
-  { name: 'DeepSeek V4.1 Flash', cls: 'Frontier', role: 'Text and images', href: doc('models/deepseek-v4.1-flash') },
-  { name: 'Qwen3.8 Flash-Next', cls: 'Large MoE', role: 'Text and images', href: doc('models/qwen3.8-flash-next') },
-  { name: 'Qwen3.8 27B', cls: 'Medium dense', role: 'Text and images', href: doc('models/qwen3.8-27b') },
-  { name: 'Qwen4 35B-A3B', cls: 'Medium MoE', role: 'Text and images', href: doc('models/qwen4-35b-a3b') },
-  { name: 'Inkling 2 Mini', cls: 'Medium MoE', role: 'Text and images', href: doc('models/inkling-2-mini') },
-  { name: 'EmbeddingGemma 2', cls: 'Companion', role: 'Multimodal embeddings', href: doc('models/embeddinggemma-2'), npu: true },
-  { name: 'Qwen3-Reranker 0.6B', cls: 'Companion', role: 'Search result reranking', href: doc('models/qwen3-reranker-0.6b') },
-  { name: 'Qwen3-ASR 1.7B', cls: 'Companion', role: 'Speech to text', href: doc('models/qwen3-asr'), npu: true },
-  { name: 'Qwen3-TTS 1.7B', cls: 'Companion', role: 'Speech and voice cloning', href: doc('models/qwen3-tts'), npu: true },
-  { name: 'Qwen-Image-2.1 & Turbo', cls: 'Studio', role: 'Image generation and editing', href: 'https://github.com/gufo-org/gufo/blob/main/docs/models/qwen-image-2.1.md' },
-  { name: 'YuE2 3B', cls: 'Studio', role: 'Song generation', href: doc('models/yue2') },
-  { name: 'MiniMax H3', cls: 'Studio', role: 'Video with sound', href: doc('models/minimax-h3') },
-];
 ---
 
 <Layout title="Gufo: the AMD Ryzen AI inference engine">
@@ -68,23 +54,10 @@ const models = [
     <section class="border-t border-line">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5 mb-8">
-          <div><p class="eyebrow mb-3">02 / MODELS</p><h2 class="text-3xl sm:text-4xl">Models built into Gufo</h2><p class="mt-4 text-ink-2 leading-relaxed">At most two models per slot of each class, each with its own implementation. The class says how much memory it takes and what fits beside it; <a href={doc('models')} class="text-forest underline decoration-line-strong hover:decoration-forest">the models page</a> shows which fit your machine.</p></div>
+          <div><p class="eyebrow mb-3">02 / MODELS</p><h2 class="text-3xl sm:text-4xl">Models built into Gufo</h2><p class="mt-4 text-ink-2 leading-relaxed">Pick your machine, then a class: it says how much memory a model takes and what fits beside it. Each model has its own implementation.</p></div>
           <a href="/extensions" class="text-sm font-semibold text-forest underline decoration-line-strong hover:decoration-forest shrink-0">Explore extensions →</a>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {models.map((model) => (
-            <a href={model.href} class="group flex flex-col min-h-32 rounded-xl border border-line p-5 hover:border-forest hover:bg-paper/50 transition-colors">
-              <span class="flex items-start justify-between gap-2">
-                <span class="text-xs font-mono uppercase tracking-wide text-forest">{model.cls} · {model.role}</span>
-                <span class="flex shrink-0 gap-1.5" aria-label={model.npu ? 'Runs on GPU or NPU' : 'Runs on GPU'}>
-                  <span class="rounded-full border border-line-strong px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-ink-2">GPU</span>
-                  {model.npu && <span class="rounded-full bg-forest/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-forest">NPU</span>}
-                </span>
-              </span>
-              <span class="mt-auto pt-5 flex items-end justify-between gap-4"><span class="text-xl font-semibold text-ink">{model.name}</span><span class="text-forest group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span></span>
-            </a>
-          ))}
-        </div>
+        <ModelTree />
       </div>
     </section>
 
