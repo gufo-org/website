@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getPosts } from '../lib/posts';
 import { docsUrl, getDocs, latest, splitId } from '../lib/docs';
+import { catalog } from '../data/benchmark-catalog';
 
 // Hand-rolled rather than @astrojs/sitemap: the site has a handful of pages.
 const pages = ['/', '/benchmarks', '/extensions', '/blog'];
@@ -9,6 +10,7 @@ export const GET: APIRoute = async ({ site }) => {
   const posts = await getPosts();
   const entries: { path: string; lastmod?: Date }[] = [
     ...pages.map((path) => ({ path })),
+    ...catalog.map((m) => ({ path: `/benchmarks/${m.slug}` })),
     // Only the latest docs version is indexed; older ones point their canonical link at it.
     ...(await getDocs())
       .map((entry) => splitId(entry.id))

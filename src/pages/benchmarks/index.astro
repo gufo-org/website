@@ -1,0 +1,167 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import BenchmarkLeaderboard from '../../components/BenchmarkLeaderboard.astro';
+import BenchmarkCompare from '../../components/BenchmarkCompare.astro';
+import { benchmarkPath, benchmarks, benchmarksSource } from '../../data/benchmarks';
+import { benchmarkClasses, catalog } from '../../data/benchmark-catalog';
+
+// Old links name a model in the hash (/benchmarks#qwen3.8-27b): the script sends them to its page.
+const reported = catalog.filter((m) => m.extension);
+const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(m.id)]));
+---
+
+<Layout
+  title="Benchmarks · Gufo"
+  description="Measured results for Gufo on AMD Strix Halo, model by model, compared with each other and with reference engines."
+>
+  <main id="main-content" data-redirects={JSON.stringify(redirects)} class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Breadcrumbs -->
+    <div class="flex items-center gap-2 text-xs text-ink-3">
+      <a href="/" class="hover:text-ink">Home</a>
+      <span>/</span>
+      <span class="text-ink">Benchmarks</span>
+    </div>
+
+    <!-- Header -->
+    <div class="space-y-3">
+      <h1 class="text-4xl sm:text-5xl text-ink">Benchmarks</h1>
+      <p class="text-[15px] text-ink-2 leading-relaxed">
+        Models of one category run the same canonical suites at the same cells, so they compare side by side. Pick a class, sort the table, tick models to compare them, or open one for every suite it records.
+      </p>
+      {reported.length > 0 && (
+        <aside class="rounded-r-md border-l-2 border-amber bg-paper px-4 py-3 space-y-1" aria-label="About extension results">
+          <p class="flex items-center gap-2 text-xs font-semibold text-ink">
+            <svg class="w-4 h-4 shrink-0 text-amber" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z" /><path d="M12 9v4" /><path d="M12 17h.01" />
+            </svg>
+            Extension results are reported, not measured by Gufo
+          </p>
+          <p class="text-xs text-ink-2 leading-relaxed">
+            Rows tagged <span class="ext-note-tag">Extension</span> are results a community extension publishes with its release
+            ({reported.map((m, i) => <>{i > 0 && ', '}<a href={`/benchmarks/${m.slug}`} class="underline decoration-line-strong hover:decoration-ink">{m.extension!.title}</a></>)}).
+            Its maintainers run <code class="font-mono">gufo bench</code> on their own hosts: Gufo's maintainers did not run them in their controlled environment, so builds, drivers and machines may differ, and they compare less strictly than Gufo's own models.
+          </p>
+        </aside>
+      )}
+      {benchmarksSource.label && (
+        <p class="text-[11px] text-ink-4 font-mono">
+          synced from gufo{' '}
+          {benchmarksSource.url ? (
+            <a href={benchmarksSource.url} target="_blank" rel="noopener noreferrer" class="text-ink-3 hover:text-ink hover:underline">{benchmarksSource.label}</a>
+          ) : (
+            <span class="text-ink-3">{benchmarksSource.label}</span>
+          )}
+          {benchmarksSource.date && ` · ${benchmarksSource.date}`}
+        </p>
+      )}
+    </div>
+
+    <!-- Class tabs, as the extension catalog's. -->
+    <nav aria-label="Class" class="cap-tabs sticky top-16 z-40 flex gap-1 overflow-x-auto bg-ivory/95 backdrop-blur">
+      {benchmarkClasses.map((c, i) => (
+        <button type="button" class="cap-tab" data-class={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+          {c.label} <span class="tab-count">{c.count}</span>
+        </button>
+      ))}
+    </nav>
+
+    {benchmarkClasses.map((c, i) => (
+      <div class="bench-class space-y-12" data-class={c.id} hidden={i !== 0}>
+        {c.categories.map((cat) => (
+          <section class="space-y-5" data-category={cat.id} aria-labelledby={`category-${cat.id}`}>
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line pb-2">
+              <h2 id={`category-${cat.id}`} class="text-2xl text-ink">{cat.label}</h2>
+              <span class="text-xs text-ink-4 font-mono">{cat.models.length} {cat.models.length === 1 ? 'model' : 'models'}</span>
+              {cat.suites.length > 0 && (
+                <details class="basis-full text-xs text-ink-3">
+                  <summary class="cursor-pointer select-none text-ink-4 hover:text-ink">What the suites measure</summary>
+                  <dl class="suite-list mt-2">
+                    {cat.suites.map((s) => (
+                      <>
+                        <dt>{s.title}{s.drafter && <span class="suite-tag">with a drafter</span>}</dt>
+                        <dd>
+                          <span class="text-ink-2">{s.measures}</span>
+                          {s.over.length > 0 && <span> · across {s.over.join(' · ')}</span>}
+                          {s.fixed.length > 0 && <span class="font-mono text-[11px] text-ink-4"> · {s.fixed.join(' · ')}</span>}
+                        </dd>
+                      </>
+                    ))}
+                  </dl>
+                </details>
+              )}
+            </div>
+            <BenchmarkLeaderboard category={cat} />
+            <BenchmarkCompare category={cat} />
+          </section>
+        ))}
+      </div>
+    ))}
+  </main>
+</Layout>
+
+<style>
+  /* Class tabs. The baseline is an inset shadow so the active underline
+     sits inside the box and never triggers the overflow scrollbar. */
+  .cap-tabs { box-shadow: inset 0 -1px 0 var(--color-line); scrollbar-width: none; }
+  .cap-tabs::-webkit-scrollbar { display: none; }
+  .cap-tab { position: relative; flex-shrink: 0; padding: 0.625rem 0.75rem; font-size: 14px; color: var(--color-ink-3); white-space: nowrap; }
+  .cap-tab:hover { color: var(--color-ink); }
+  .cap-tab[aria-pressed='true'] { color: var(--color-ink); font-weight: 600; }
+  .cap-tab[aria-pressed='true']::after { content: ''; position: absolute; inset: auto 0.5rem 0; height: 2px; background: var(--color-ink); }
+  .cap-tab:focus-visible { outline: 2px solid var(--color-forest); outline-offset: -2px; }
+  /* The category's suites, one per line: title, then what it measures. */
+  .suite-list { display: grid; grid-template-columns: minmax(10rem, max-content) 1fr; gap: 0.375rem 1.25rem; }
+  .suite-list dt { font-weight: 600; color: var(--color-ink); }
+  .suite-list dd { min-width: 0; }
+  .suite-tag { margin-left: 0.375rem; padding: 0 0.375rem; border-radius: 4px; background: var(--color-paper); font-size: 10px; font-weight: 400; color: var(--color-ink-3); }
+  @media (max-width: 640px) { .suite-list { grid-template-columns: 1fr; gap: 0.125rem; } .suite-list dd { margin-bottom: 0.5rem; } }
+  .ext-note-tag { display: inline-block; padding: 0 0.375rem; border: 1px dashed var(--color-line-strong); border-radius: 4px; font-size: 10px; font-weight: 600; line-height: 1.5; color: var(--color-ink-3); }
+  .tab-count { margin-left: 0.125rem; font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--color-ink-4); }
+</style>
+
+<script>
+  // The hash keeps the view linkable: #text, or #text:qwen3.8-27b,loom with models picked.
+  const redirects: Record<string, string> = JSON.parse(document.getElementById('main-content')!.dataset.redirects!);
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.cap-tab')];
+  const classes = [...document.querySelectorAll<HTMLElement>('.bench-class')];
+  const picks = [...document.querySelectorAll<HTMLInputElement>('[data-pick]')];
+
+  function render() {
+    const current = tabs.find((t) => t.ariaPressed === 'true')!.dataset.class!;
+    for (const section of document.querySelectorAll<HTMLElement>('[data-category]')) {
+      const picked = new Set([...section.querySelectorAll<HTMLInputElement>('[data-pick]:checked')].map((p) => p.dataset.pick!));
+      section.classList.toggle('has-picks', picked.size > 0);
+      for (const el of section.querySelectorAll<Element>('[data-series]')) el.classList.toggle('is-picked', picked.has((el as HTMLElement).dataset.series!));
+    }
+    const ids = picks.filter((p) => p.checked && p.closest<HTMLElement>('.bench-class')!.dataset.class === current).map((p) => p.dataset.pick);
+    const hash = ids.length ? `${current}:${ids.join(',')}` : current;
+    if (decodeURIComponent(location.hash.slice(1)) !== hash) history.replaceState(null, '', `#${hash}`);
+  }
+
+  function selectClass(id: string) {
+    if (!tabs.some((t) => t.dataset.class === id)) return false;
+    for (const t of tabs) t.ariaPressed = String(t.dataset.class === id);
+    for (const c of classes) c.hidden = c.dataset.class !== id;
+    return true;
+  }
+
+  function fromHash() {
+    const hash = decodeURIComponent(location.hash.slice(1));
+    if (redirects[hash]) return void location.replace(redirects[hash]);
+    const [id, list = ''] = hash.split(':');
+    if (!selectClass(id)) selectClass(tabs[0].dataset.class!);
+    const wanted = new Set(list.split(',').filter(Boolean));
+    for (const p of picks) p.checked = wanted.has(p.dataset.pick!);
+    render();
+  }
+
+  document.addEventListener('click', (event) => {
+    const tab = (event.target as Element).closest<HTMLButtonElement>('.cap-tab');
+    if (!tab) return;
+    selectClass(tab.dataset.class!);
+    render();
+  });
+  for (const p of picks) p.addEventListener('change', render);
+  addEventListener('hashchange', fromHash);
+  fromHash();
+</script>

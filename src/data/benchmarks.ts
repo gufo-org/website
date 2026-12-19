@@ -169,6 +169,10 @@ export interface BenchSeries {
   data: (number | null)[];
   color: string;
   dashed?: boolean;
+  /** The model the series draws, in a comparison across models. */
+  key?: string;
+  /** Points that are no cell of this series (past its model's context): its line runs past them instead of breaking. */
+  skip?: boolean[];
 }
 
 export interface BenchChart {
@@ -239,6 +243,12 @@ export interface BenchView {
   group: 'canonical' | 'other' | 'retired';
   /** Why a retired suite is kept as history. */
   retired?: string;
+  /**
+   * The suite split into the choices a model page offers: what it measures
+   * ("Single user"), how ("autoregressive", "DFlash2 drafter") and the
+   * model variant it ran ("Q4"); empty when there is no such choice.
+   */
+  facet: { base: string; option: string; variant: string; nodes: string };
 }
 
 /** One point of a highlight curve, along the canonical values of its axis. */
@@ -249,12 +259,22 @@ export interface HighlightPoint {
   value: number | null;
   /** Hover text: the full axis value and the value with its unit. */
   tip: string;
+  /** The value in the metric's recorded unit, so models compare on one scale; null when not measured yet. */
+  raw: number | null;
+  /** The compared reference at the same cell, in the recorded unit; null when it has no value there. */
+  refRaw?: number | null;
 }
 
 export interface BenchHighlight {
   label: string;
   /** The headline value with its unit, or what keeps it from being measured. */
   value: string;
+  /** The headline value in the metric's recorded unit, for bars and sorting across models; null when not measured. */
+  raw: number | null;
+  /** Whether a higher or a lower value is better. */
+  better: 'higher' | 'lower';
+  /** The compared reference at the headline cell, in the recorded unit. */
+  reference?: { engine: string; raw: number | null; text: string };
   /** Where the headline value is read, e.g. "at depth 0". */
   at?: string;
   note: string;
@@ -266,8 +286,13 @@ export interface BenchHighlight {
 
 export interface BenchModel {
   id: string;
+  /** The model's page under /benchmarks: its id, with dots and anything else outside [a-z0-9-] as dashes, so no path reads as a file extension. */
+  slug: string;
   name: string;
   short: string;
+  /** The category's profile key, e.g. `llm`. */
+  categoryId: string;
+  /** The category's label, e.g. "Text generation". */
   category: string;
   summary: string;
   format?: string;
@@ -280,6 +305,11 @@ export interface BenchModel {
   measured: string;
   docPath?: string;
   docUrl?: string;
+  /**
+   * Set when an extension publishes the results: its maintainers measured
+   * them, on their own hosts, not Gufo's maintainers in their controlled runs.
+   */
+  extension?: { name: string; title: string; key: string; version: string; maintainers: string[] };
   highlights: BenchHighlight[];
   views: BenchView[];
   notes: string[];
@@ -465,13 +495,52 @@ function deriveSuite(ctx: Context, s: BenchSuite, group: BenchView['group']): Be
   return { ...first, kicker, group, ...retired, others: others.map((o) => ({ ...o, group, ...retired })) };
 }
 
+// Titles of the canonical suites a model may not have recorded, as Gufo's own models title them.
+const CANONICAL_TITLES: Record<string, string> = {
+  'single-ar': 'Single user, autoregressive',
+  'single-drafter': 'Single user, drafter',
+  'multi-ar': 'Multiple users, autoregressive',
+  'multi-drafter': 'Multiple users, drafter',
+  'single-request': 'Single request',
+  'multi-request': 'Concurrency',
+  requests: 'Requests',
+  loading: 'Loading time',
+  memory: 'Memory occupation',
+};
+const titleOf = (id: string) => CANONICAL_TITLES[id] ?? `${id.charAt(0).toUpperCase()}${id.slice(1).replace(/-/g, ' ')}`;
+const capitalized = (text: string) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
+/**
+ * A suite as a model page's choices: its title's first part is what it
+ * measures, the rest how ("autoregressive", "DFlash2 drafter"), and its
+ * variant label which build. Parts that repeat the variant are dropped.
+ */
+function suiteFacet(ctx: Context, s: BenchSuite): BenchView['facet'] {
+  const variant = s.variant ? (ctx.doc.model.variants?.[s.variant]?.label.replace(/`/g, '') ?? s.variant) : '';
+  const named = drafterTitle(ctx, s);
+  const parts = named.title.split(', ').filter((p) => p !== variant);
+  // A canonical drafter suite reads "drafter" in its title: the choice names which.
+  const rest = parts.slice(1).map((p) => (named.canonical && named.drafter && p === 'drafter' ? `${named.drafter} drafter` : p));
+  const option = [...rest, ...(s.retired ? ['retired'] : [])].join(', ');
+  const facet = { base: parts[0] ?? s.id, option: option && capitalized(option), variant, nodes: '1' };
+  if (!s.axes.includes('tp_ranks')) return facet;
+  // A tensor-parallel suite (`single-ar-tp2`) is its one-node sibling's choice on more nodes: the most it ran.
+  const ranks = s.results.map((r) => Number(r.params.tp_ranks)).filter(Number.isFinite);
+  const nodes = String(ranks.length ? Math.max(...ranks) : 1);
+  const sibling = ctx.doc.suites.find((x) => x.id === s.id.replace(/-tp\d+$/, '') && !x.axes.includes('tp_ranks'));
+  return { ...facet, ...(sibling ? { option: suiteFacet(ctx, sibling).option } : {}), nodes };
+}
+
 /** A canonical suite the model has not recorded: a placeholder in its place in the category's order. */
 function placeholderView(ctx: Context, id: string, served: boolean): BenchView {
   const why = served ? NOT_MEASURED : 'No drafter served';
+  const title = titleOf(id);
+  const [base, ...rest] = title.split(', ');
   return {
-    id, platform: defaultPlatform(ctx.doc), others: [], label: id, kicker: why, heading: id,
+    id, platform: defaultPlatform(ctx.doc), others: [], label: title, kicker: why, heading: title,
     description: served ? `The category's canonical suite ${id} has no results for this model yet.` : 'The model serves no drafter, so it has no drafter suites.',
     fixed: '', pending: true, charts: [], table: { columns: [], rows: [] }, inconclusive: false, runs: [], hosts: [], reasons: [], group: 'canonical',
+    facet: { base, option: capitalized(rest.join(', ')), variant: '', nodes: '1' },
   };
 }
 
@@ -528,6 +597,7 @@ function derivePlatform(ctx: Context, s: BenchSuite, platform: string): BenchVie
     fixed,
     reasons,
     group: 'canonical' as BenchView['group'],
+    facet: suiteFacet(ctx, s),
   };
 
   // Nothing measured yet: a short note, no empty table.
@@ -565,7 +635,9 @@ function derivePlatform(ctx: Context, s: BenchSuite, platform: string): BenchVie
   }
 
   // Rows in result order, sorted along a single numeric row axis.
-  let rowResults = rowAxes.length ? distinctBy(rowAxes) : [];
+  // A skipped cell (depth 0) only the reference recorded has nothing of the subject's to show.
+  const subjectAt = (r: BenchResult) => s.results.some((x) => x.engine === subject && sameParams(x.params, r.params, rowAxes));
+  let rowResults = rowAxes.length ? distinctBy(rowAxes).filter((r) => !skipped(r.params) || subjectAt(r)) : [];
   if (rowAxes.length === 1 && isNumericAxis(registry, rowAxes[0])) rowResults = rowResults.sort((a, b) => Number(a.params[rowAxes[0]]) - Number(b.params[rowAxes[0]]));
   const rowParams = rowResults.map((r) => Object.fromEntries(rowAxes.map((a) => [a, r.params[a]])));
   // Column groups in result order when display.columns names them, else the fullest first.
@@ -779,6 +851,20 @@ export function canonicalCells(doc: BenchDoc, spec: ProfileSuite): Record<string
   return cells;
 }
 
+/**
+ * Canonical cells the site leaves out: Gufo does not run its canonical suites
+ * at depth 0, so the profile's depth grid starts at the first depth past it on
+ * every axis, card and comparison. Results a suite did record there stay in its
+ * table and chart, unless only the reference has them.
+ */
+const SKIPPED_CELLS: Record<string, ParamValue[]> = { depth: [0] };
+const skipped = (cell: Record<string, ParamValue>) => Object.entries(SKIPPED_CELLS).some(([axis, values]) => axis in cell && values.includes(cell[axis]));
+
+/** The canonical cells the site shows: `canonicalCells` without the skipped ones. */
+function shownCells(doc: BenchDoc, spec: ProfileSuite) {
+  return canonicalCells(doc, spec)?.filter((cell) => !skipped(cell)) ?? null;
+}
+
 /** The subject engines; `gufo` for a document that names none. */
 function subjectEngines(doc: BenchDoc) {
   const ids = Object.keys(doc.engines).filter((e) => doc.engines[e].role === 'subject');
@@ -871,7 +957,7 @@ export function profileHighlights(doc: BenchDoc, registry: BenchRegistry): Deriv
  */
 function withCanonicalCells(ctx: Context, s: BenchSuite, spec: ProfileSuite | undefined): BenchSuite {
   if (!spec || s.retired) return s;
-  const cells = canonicalCells(ctx.doc, spec) ?? [];
+  const cells = shownCells(ctx.doc, spec) ?? [];
   const results = [...s.results];
   for (const cell of cells) {
     if (Object.entries(cell).some(([k, v]) => !s.axes.includes(k) && s.fixed[k] !== v)) continue;
@@ -888,6 +974,8 @@ function shortValue(registry: BenchRegistry, axis: string, v: ParamValue) {
   if (registry.parameters[axis]?.unit === 'tokens' && typeof v === 'number' && v >= 1024 && v % 1024 === 0) {
     return v % 2 ** 20 === 0 ? `${v / 2 ** 20}M` : `${v / 1024}K`;
   }
+  // A round decimal million (the 1,000,000-token depth) reads 1M.
+  if (registry.parameters[axis]?.unit === 'tokens' && typeof v === 'number' && v >= 1e6 && v % 1e6 === 0) return `${v / 1e6}M`;
   return paramText(registry, axis, v);
 }
 
@@ -912,15 +1000,24 @@ function formatHighlight(ctx: Context, h: DerivedHighlight): BenchHighlight {
     drafter,
     ...Object.entries(h.params).filter(([k]) => k !== h.over && axes.length > 1).map(([k, v]) => paramText(registry, k, v)),
   ].filter(Boolean) as string[];
+  const better = info?.better ?? 'higher';
+  // The compared reference, on the same platform; never another subject.
+  const compare = s?.compare && !subjectEngines(doc).has(s.compare) ? s.compare : undefined;
+  const refAt = (params: Record<string, ParamValue>) => (compare && s ? find(s, compare, params) : undefined);
 
   if (h.over) {
     const over = h.over;
-    const points = h.points.map((p) => {
+    const shown = h.points.filter((p) => !skipped(p.params));
+    const points = shown.map((p) => {
       const value = shownOf(p.result);
       const at = `${registry.parameters[over]?.label ?? over} ${paramText(registry, over, p.params[over])}`;
-      return { label: shortValue(registry, over, p.params[over]), value, tip: `${at}: ${p.result && value !== null ? text(p.result) : NOT_MEASURED.toLowerCase()}` };
+      return {
+        label: shortValue(registry, over, p.params[over]), value, tip: `${at}: ${p.result && value !== null ? text(p.result) : NOT_MEASURED.toLowerCase()}`,
+        raw: value === null ? null : numeric(p.result!, h.metric),
+        ...(compare ? { refRaw: numeric(refAt(p.params), h.metric) } : {}),
+      };
     });
-    const measured = h.points.filter((p) => shownOf(p.result) !== null);
+    const measured = shown.filter((p) => shownOf(p.result) !== null);
     const first = measured[0];
     const last = measured[measured.length - 1];
     const missing = points.length - measured.length;
@@ -932,6 +1029,8 @@ function formatHighlight(ctx: Context, h: DerivedHighlight): BenchHighlight {
     return {
       label: h.label,
       value: first ? text(first.result!) : NOT_MEASURED,
+      raw: first ? numeric(first.result!, h.metric) : null,
+      better,
       ...(first ? { at: `at ${(registry.parameters[over]?.label ?? over).toLowerCase()} ${shortValue(registry, over, first.params[over])}` } : {}),
       note: notes.filter(Boolean).join(' · '),
       pending: !first,
@@ -940,16 +1039,18 @@ function formatHighlight(ctx: Context, h: DerivedHighlight): BenchHighlight {
   }
 
   const result = h.points[0]?.result ?? null;
-  if (!result || shownOf(result) === null) return { label: h.label, value: NOT_MEASURED, note: context.join(' · '), pending: true };
+  if (!result || shownOf(result) === null) return { label: h.label, value: NOT_MEASURED, raw: null, better, note: context.join(' · '), pending: true };
   const parts = [...context];
   if (h.platform !== defaultPlatform(doc)) parts.push(h.platform);
-  // The compared reference at the same cell, on the same platform.
-  const ref = s?.compare && !subjectEngines(doc).has(s.compare) ? find(s, s.compare, h.points[0].params) : undefined;
+  const ref = refAt(h.points[0].params);
   const mine = numeric(result, h.metric);
   const theirs = numeric(ref, h.metric);
-  if (ref && s?.compare && theirs !== null && mine !== null && info) parts.push(`${doc.engines[s.compare].name} ${text(ref)}`, gain(mine, theirs, info.better) ?? '');
-  else if (s?.compare && ref && theirs === null && ref.status !== 'todo') parts.push(`${doc.engines[s.compare].name} N/A`);
-  return { label: h.label, value: text(result), note: parts.filter(Boolean).join(' · '), pending: false };
+  if (ref && compare && theirs !== null && mine !== null && info) parts.push(`${doc.engines[compare].name} ${text(ref)}`, gain(mine, theirs, info.better) ?? '');
+  else if (compare && ref && theirs === null && ref.status !== 'todo') parts.push(`${doc.engines[compare].name} N/A`);
+  const reference = compare && ref && ref.status !== 'todo'
+    ? { reference: { engine: doc.engines[compare]?.name ?? compare, raw: theirs, text: theirs === null ? 'N/A' : text(ref) } }
+    : {};
+  return { label: h.label, value: text(result), raw: mine, better, ...reference, note: parts.filter(Boolean).join(' · '), pending: false };
 }
 
 /**
@@ -965,7 +1066,7 @@ function deriveHighlights(ctx: Context): BenchHighlight[] {
     const h = derived.find((d) => d.label === item.label && d.metric === item.metric);
     if (h) return formatHighlight(ctx, h);
     const served = !(profile?.drafter ?? []).includes(item.suite) || Boolean(ctx.doc.model.drafter);
-    return { label: item.label, value: served ? NOT_MEASURED : 'No drafter served', note: '', pending: true };
+    return { label: item.label, value: served ? NOT_MEASURED : 'No drafter served', raw: null, better: ctx.registry.metrics[item.metric]?.better ?? 'higher', note: '', pending: true };
   });
 }
 
@@ -996,6 +1097,9 @@ function deriveViews(ctx: Context): BenchView[] {
   for (const s of doc.suites) if (s.retired) views.push(deriveSuite(ctx, s, 'retired'));
   return views;
 }
+
+/** A model's page slug: its id, lower case, with dots and other characters outside [a-z0-9-] as dashes. */
+export const modelSlug = (id: string) => id.toLowerCase().replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '');
 
 /**
  * Turn one validated benchmarks.json into what the pages draw.
@@ -1033,8 +1137,10 @@ export function deriveModel(
 
   return {
     id: doc.model.id,
+    slug: modelSlug(doc.model.id),
     name: doc.model.name,
     short: doc.model.short ?? doc.model.name,
+    categoryId: doc.model.category,
     category: registry.profiles[doc.model.category]?.label ?? doc.model.category,
     summary: doc.model.summary,
     ...(doc.model.format ? { format: doc.model.format } : {}),
@@ -1051,6 +1157,189 @@ export function deriveModel(
     views,
     notes: doc.model.notes ?? [],
   };
+}
+
+// --- Comparing the models of one category -------------------------------------
+//
+// Models of one category share the profile's canonical suites and cells, so
+// their subject results line up: one chart per metric, one series per model.
+// Each model shows its default variant and, in drafter suites, the drafter it
+// serves, on its default platform, as its highlights do.
+
+/** Colors by model, in a category's order: a validated categorical order, never cycled past its end. */
+export const MODEL_COLORS = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+
+/** Node counts a comparison offers: hosts serving one model with tensor parallelism (`tp_ranks`). */
+export const NODE_COUNTS = [1, 2, 3, 4, 5, 6, 7, 8];
+
+/** One canonical suite drawn across the models of a category. */
+export interface CompareSet {
+  /** The profile suite id. */
+  id: string;
+  title: string;
+  /** What the suite measures, its title's first part ("Single user"). */
+  base: string;
+  /** How, the rest of its title ("Autoregressive", "Drafter"); empty when there is nothing more. */
+  option: string;
+  /** The axes beyond the chart's, one choice each ("Workload"); none when the suite has no such axis. */
+  axes: { id: string; label: string; values: string[] }[];
+  /**
+   * One chart group per cell of those axes and node count: `cell` names the
+   * axis values by axis id, `nodes` the hosts serving each model (1 for the
+   * canonical suites, more for their tensor-parallel counterparts).
+   */
+  facets: { label: string; cell: Record<string, string>; nodes: number; charts: BenchChart[] }[];
+}
+
+interface CompareEntry {
+  doc: BenchDoc;
+  /** The suite the model shows for the profile suite, on its default platform. */
+  suite: BenchSuite;
+  variant: string | null;
+  label: string;
+  color: string;
+}
+
+/**
+ * The suite a model shows for profile suite `id` on `nodes` hosts: the
+ * canonical suite on one, else a tensor-parallel counterpart
+ * (`<id>[-…]-tp<n>`, with a `tp_ranks` axis) that recorded that many ranks.
+ * A drafter suite holds the served drafter only, as the highlights do.
+ */
+function nodeSuite(doc: BenchDoc, id: string, nodes: number, isDrafter: boolean): { suite: BenchSuite; variant: string | null } | undefined {
+  const served = (s: BenchSuite | undefined) => (!isDrafter || (doc.model.drafter && s?.fixed.drafter === doc.model.drafter) ? s : undefined);
+  if (nodes === 1) {
+    const variant = defaultVariant(doc);
+    const suite = served(highlightSuite(doc, id, variant).suite);
+    return suite && { suite, variant };
+  }
+  const pattern = new RegExp(`^${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(-.+)?-tp\\d+$`);
+  const suite = doc.suites.find((s) => !s.retired && pattern.test(s.id) && s.axes.includes('tp_ranks') && served(s) && s.results.some((r) => r.params.tp_ranks === nodes && r.status === 'measured'));
+  return suite && { suite, variant: suite.variant ?? defaultVariant(doc) };
+}
+
+/**
+ * The canonical suites of a category drawn across its models: each metric
+ * along the suite's numeric axis (a line per model), or, without one, as bars
+ * per cell; on one node, and on each node count the models' tensor-parallel
+ * suites recorded. A chart needs two models with values; a suite without any
+ * such chart is left out. Every value is in the metric's registry display
+ * unit, so models compare on one scale whatever unit their own tables use.
+ */
+export function compareSets(docs: BenchDoc[], registry: BenchRegistry, category: string, extensions: Set<string> = new Set()): CompareSet[] {
+  const profile = Object.hasOwn(registry.profiles, category) ? registry.profiles[category] : undefined;
+  if (!profile?.suites) return [];
+  const members = docs.filter((d) => d.model.category === category);
+  const sets: CompareSet[] = [];
+  for (const [id, spec] of Object.entries(profile.suites)) {
+    const isDrafter = (profile.drafter ?? []).includes(id);
+    const metrics = spec.metrics ?? [];
+    const facets: CompareSet['facets'] = [];
+    const choices = new Map<string, Set<string>>();
+    let titled: CompareEntry | undefined;
+
+    for (const nodes of NODE_COUNTS) {
+      const entries: CompareEntry[] = [];
+      members.forEach((doc, i) => {
+        const found = nodeSuite(doc, id, nodes, isDrafter);
+        if (!found) return;
+        const many = Object.keys(doc.model.variants ?? {}).length > 1;
+        const variantLabel = found.variant && many ? doc.model.variants?.[found.variant]?.label.replace(/`/g, '') : undefined;
+        entries.push({
+          doc, variant: found.variant, suite: onPlatform(doc, found.suite, defaultPlatform(doc)),
+          // An extension's results say so wherever they are drawn.
+          label: [doc.model.short ?? doc.model.name, variantLabel, extensions.has(doc.model.id) && '(extension)'].filter(Boolean).join(' '),
+          color: MODEL_COLORS[i % MODEL_COLORS.length],
+        });
+      });
+      if (entries.length < 2) continue;
+      if (nodes === 1) titled = entries[0];
+
+      // The cells: the profile's canonical cells, across the models (depths stop at each model's context).
+      const axes = (spec.axes ?? entries[0].suite.axes).filter((a) => a !== 'model_variant');
+      const cells: Record<string, ParamValue>[] = [];
+      const seen = new Set<string>();
+      // A drafter suite's autoregressive cells are its baseline: the autoregressive suite compares those.
+      const baseline = (cell: Record<string, ParamValue>) => isDrafter && cell.mode === 'ar';
+      for (const e of entries) {
+        for (const cell of (shownCells(e.doc, spec) ?? []).filter((c) => !baseline(c))) {
+          const key = JSON.stringify(axes.map((a) => cell[a]));
+          if (!seen.has(key)) (seen.add(key), cells.push(Object.fromEntries(axes.map((a) => [a, cell[a]]))));
+        }
+      }
+      const values = (axis: string) => [...new Set(cells.map((c) => c[axis]))].filter((v) => v !== undefined);
+      const x = axes.find((a) => isNumericAxis(registry, a) && values(a).length > 1);
+      const valueText = (a: string, v: ParamValue) => paramText(registry, a, v);
+      // Axes with one value left are fixed, not a choice.
+      const others = axes.filter((a) => a !== x && values(a).length > 1);
+      // Each chart group's cell: every axis but the chart's, fixed ones included, so results match on all of them.
+      const rest = axes.filter((a) => a !== x);
+      const combos = [...new Map(cells.map((c) => [JSON.stringify(rest.map((a) => c[a])), Object.fromEntries(rest.map((a) => [a, c[a]]))])).values()];
+      const comboText = (c: Record<string, ParamValue>) => others.map((a) => valueText(a, c[a])).join(', ');
+
+      // A model's value at a cell: its subject's measured result, at its own variant and rank count.
+      const at = (e: CompareEntry, cell: Record<string, ParamValue>, metric: string, factor: number) => {
+        const full = {
+          ...cell,
+          ...((spec.axes ?? []).includes('model_variant') ? { model_variant: e.variant ?? 'default' } : {}),
+          ...(e.suite.axes.includes('tp_ranks') ? { tp_ranks: nodes } : {}),
+        };
+        const v = numeric(cellResult(e.doc, e.suite, full), metric);
+        return v === null ? null : v / factor;
+      };
+      const chartFor = (idSuffix: string, title: string, type: 'line' | 'bar', labels: string[], points: Record<string, ParamValue>[], metric: string, xTitle?: string): BenchChart | null => {
+        const info = registry.metrics[metric] ?? { label: metric, better: 'higher' as const };
+        const scale = scaleFor(registry.metrics[metric]);
+        const series = entries
+          .map((e) => {
+            // Cells of the union no canonical cell of this model names, such as depths past its context.
+            const own = new Set((shownCells(e.doc, spec) ?? []).map((c) => JSON.stringify(axes.map((a) => c[a]))));
+            const skip = points.map((p) => !own.has(JSON.stringify(axes.map((a) => p[a]))));
+            return { key: e.doc.model.id, label: e.label, color: e.color, data: points.map((p) => at(e, p, metric, scale.factor)), ...(skip.some(Boolean) ? { skip } : {}) };
+          })
+          .filter((s) => s.data.some((v) => v !== null));
+        if (series.length < 2) return null;
+        return {
+          id: `compare-${category}-${id}-n${nodes}-${idSuffix}-${metric}`, title, type, labels, series,
+          ...(xTitle ? { xTitle } : {}), yTitle: `${info.label}${unitSuffix(scale.unit)}`,
+        };
+      };
+
+      const shown = metrics.length ? metrics : entries[0].suite.metrics;
+      if (x) {
+        const xs = values(x).sort((a, b) => Number(a) - Number(b));
+        const xLabel = registry.parameters[x]?.label ?? x;
+        combos.forEach((combo, k) => {
+          const charts = shown
+            .map((m) => chartFor(String(k), `${registry.metrics[m]?.label ?? m} across ${xLabel.toLowerCase()}`, 'line', xs.map((v) => valueText(x, v)), xs.map((v) => ({ ...combo, [x]: v })), m, paramLabel(registry, x)))
+            .filter((c): c is BenchChart => c !== null);
+          if (!charts.length) return;
+          const cell = Object.fromEntries(others.map((a) => [a, capitalized(valueText(a, combo[a]))]));
+          for (const [a, v] of Object.entries(cell)) (choices.get(a) ?? choices.set(a, new Set()).get(a)!).add(v);
+          facets.push({ label: comboText(combo), cell, nodes, charts });
+        });
+      } else {
+        const labels = others.length ? combos.map(comboText) : [titleOf(id)];
+        const charts = shown
+          .map((m) => chartFor('all', registry.metrics[m]?.label ?? m, 'bar', labels, others.length ? combos : [{}], m))
+          .filter((c): c is BenchChart => c !== null);
+        if (charts.length) facets.push({ label: '', cell: {}, nodes, charts });
+      }
+    }
+    if (!facets.length) continue;
+
+    // The suite's title as the first model titles it, without its variant or drafter name.
+    let title = titleOf(id);
+    if (titled) {
+      const named = drafterTitle({ doc: titled.doc, registry, subject: '' }, titled.suite);
+      const variantLabels = Object.values(titled.doc.model.variants ?? {}).map((v) => v.label.replace(/`/g, ''));
+      title = named.title.split(', ').filter((p) => !variantLabels.includes(p)).join(', ') || title;
+    }
+    const [base, ...how] = title.split(', ');
+    const axes = [...choices].map(([a, values]) => ({ id: a, label: registry.parameters[a]?.label ?? a, values: [...values] }));
+    sets.push({ id, title, base, option: capitalized(how.join(', ')), axes, facets });
+  }
+  return sets;
 }
 
 // --- Gufo's own models --------------------------------------------------------
@@ -1083,7 +1372,7 @@ const rank = (d: BenchDoc) => {
 };
 
 /**
- * The /benchmarks panel (model id) of the Gufo code under `dir`, e.g.
+ * The model (its id, for its /benchmarks page) of the Gufo code under `dir`, e.g.
  * `src/models/qwen`: the model whose `sources` globs lie in that directory.
  */
 export function benchmarkFor(dir: string): string | undefined {
@@ -1091,6 +1380,118 @@ export function benchmarkFor(dir: string): string | undefined {
   return synced.models.find((d) => d.model.sources?.some((glob) => glob.startsWith(prefix)))?.model.id;
 }
 
-export const benchmarks: BenchModel[] = [...synced.models]
-  .sort((a, b) => rank(a) - rank(b) || a.model.name.localeCompare(b.model.name))
-  .map((d) => deriveModel(d, synced.registry, { gufoRef: synced.gufo.ref }));
+/** Gufo's own benchmark files, in page order, and the registry they validate against. */
+export const benchmarkDocs: BenchDoc[] = [...synced.models].sort((a, b) => rank(a) - rank(b) || a.model.name.localeCompare(b.model.name));
+export const benchmarkRegistry: BenchRegistry = synced.registry;
+
+export const benchmarks: BenchModel[] = benchmarkDocs.map((d) => deriveModel(d, synced.registry, { gufoRef: synced.gufo.ref }));
+
+/** The page of a Gufo model's benchmarks, by model id. */
+export const benchmarkPath = (id: string) => `/benchmarks/${modelSlug(id)}`;
+
+// --- Classes ------------------------------------------------------------------
+//
+// The benchmarks page groups categories as the extensions page groups
+// capabilities, so a reader focuses on one class; models compare only within
+// their category, which each class lists in profile order.
+
+/** Classes of the benchmarks page, as the extension catalog's capability tabs. */
+const CLASSES: { id: string; label: string; categories: string[] }[] = [
+  { id: 'text', label: 'Text', categories: ['llm'] },
+  { id: 'speech', label: 'Speech & audio', categories: ['asr', 'tts', 'music'] },
+  { id: 'visual', label: 'Image, video & 3D', categories: ['image', 'video', '3d'] },
+  { id: 'retrieval', label: 'Retrieval', categories: ['embedding', 'reranker'] },
+];
+
+/** A canonical suite of a category, in a line: what it measures, along what, and what stays fixed. */
+export interface SuiteSummary {
+  title: string;
+  /** Metric labels, e.g. "Prefill, Decode". */
+  measures: string;
+  /** What varies, e.g. "Depth 4K to 1M", "Workload: mixed, repetitive"; empty when nothing does. */
+  over: string[];
+  /** Fixed settings, e.g. "Prompt tokens 2,048". */
+  fixed: string[];
+  /** Run only by models that serve a drafter. */
+  drafter: boolean;
+}
+
+export interface BenchCategory {
+  id: string;
+  label: string;
+  description?: string;
+  /** The category's canonical suites, as a short list instead of the profile's prose. */
+  suites: SuiteSummary[];
+  models: BenchModel[];
+  compare: CompareSet[];
+}
+
+export interface BenchClass {
+  id: string;
+  label: string;
+  categories: BenchCategory[];
+  /** Models in the class. */
+  count: number;
+}
+
+/**
+ * The canonical suites of a category in a line each, titled as its first
+ * model titles them: the metrics, the axes with the values the site shows
+ * (skipped cells left out, a numeric axis as its range) and the fixed settings.
+ */
+function suiteSummaries(registry: BenchRegistry, profile: ProfileInfo | undefined, docs: BenchDoc[], models: BenchModel[]): SuiteSummary[] {
+  return Object.entries(profile?.suites ?? {}).map(([id, spec]) => {
+    const view = models.flatMap((m) => m.views).find((v) => v.group === 'canonical' && !v.pending && (v.id === id || v.id.startsWith(`${id}-`)));
+    // The mode reads in the title's case ("autoregressive"), a drafter generically: models serve different ones.
+    const mode = view?.facet.option.replace(/^\S+ drafter$/, 'drafter') ?? '';
+    const lower = /^[A-Z][a-z]/.test(mode) ? `${mode.charAt(0).toLowerCase()}${mode.slice(1)}` : mode;
+    const title = view ? [view.facet.base, lower].filter(Boolean).join(', ') : titleOf(id);
+    const cells = docs.flatMap((d) => shownCells(d, spec) ?? []);
+    const over = (spec.axes ?? []).flatMap((a) => {
+      const label = (registry.parameters[a]?.label ?? a).toLowerCase();
+      if (a === 'model_variant') return [`each ${label}`];
+      const values = [...new Set(cells.map((c) => c[a]).filter((v) => v !== undefined))];
+      if (values.length < 2) return [];
+      if (isNumericAxis(registry, a)) {
+        const sorted = values.map(Number).sort((x, y) => x - y);
+        return [`${label} ${shortValue(registry, a, sorted[0])} to ${shortValue(registry, a, sorted[sorted.length - 1])}`];
+      }
+      return [`${label}: ${values.map((v) => paramText(registry, a, v)).join(', ')}`];
+    });
+    const fixed = Object.entries(spec.fixed ?? {})
+      .filter(([k]) => k !== 'mode')
+      .map(([k, v]) => {
+        const unit = registry.parameters[k]?.unit;
+        return `${registry.parameters[k]?.label ?? k} ${shortValue(registry, k, v)}${unit && unit !== 'tokens' ? ` ${unit}` : ''}`;
+      });
+    return {
+      title, measures: (spec.metrics ?? []).map((m) => registry.metrics[m]?.label ?? m).join(', '),
+      over, fixed, drafter: (profile?.drafter ?? []).includes(id),
+    };
+  });
+}
+
+/** Classes with models, in page order; a category no class names falls in "Other". */
+export function classesOf(models: BenchModel[], docs: BenchDoc[], registry: BenchRegistry): BenchClass[] {
+  const extensions = new Set(models.filter((m) => m.extension).map((m) => m.id));
+  const named = new Set(CLASSES.flatMap((c) => c.categories));
+  const rest = [...new Set(models.map((m) => m.categoryId))].filter((c) => !named.has(c));
+  const all = [...CLASSES, ...(rest.length ? [{ id: 'other', label: 'Other', categories: rest }] : [])];
+  return all
+    .map((c) => {
+      const categories = c.categories
+        .map((id) => {
+          const list = models.filter((m) => m.categoryId === id);
+          const ordered = list.map((m) => docs.find((d) => d.model.id === m.id)!);
+          const profile = Object.hasOwn(registry.profiles, id) ? registry.profiles[id] : undefined;
+          return {
+            id, label: profile?.label ?? id, ...(profile?.description ? { description: profile.description } : {}),
+            models: list, compare: compareSets(ordered, registry, id, extensions), suites: suiteSummaries(registry, profile, ordered, list),
+          };
+        })
+        .filter((cat) => cat.models.length > 0);
+      return { id: c.id, label: c.label, categories, count: categories.reduce((n, cat) => n + cat.models.length, 0) };
+    })
+    .filter((c) => c.count > 0);
+}
+

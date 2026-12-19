@@ -1,0 +1,215 @@
+---
+// One model's benchmarks: its headline cards, then one suite at a time,
+// chosen by what it measures (single user, loading…), how (autoregressive, a
+// drafter), which variant ran and on how many nodes, rather than from one
+// long list. Every row stays in place; a choice the current suite lacks is
+// disabled.
+import Layout from '../../layouts/Layout.astro';
+import BenchmarkHighlights from '../../components/BenchmarkHighlights.astro';
+import BenchmarkSuite from '../../components/BenchmarkSuite.astro';
+import { benchmarksSource, inlineMarkdown, MODEL_COLORS, NODE_COUNTS, type BenchModel } from '../../data/benchmarks';
+import { catalog, classOf } from '../../data/benchmark-catalog';
+
+export function getStaticPaths() {
+  return catalog.map((m) => ({ params: { model: m.slug }, props: { m } }));
+}
+
+const { m } = Astro.props as { m: BenchModel };
+const cls = classOf(m);
+const category = cls.categories.find((c) => c.id === m.categoryId)!;
+const peers = category.models;
+const color = MODEL_COLORS[peers.indexOf(m) % MODEL_COLORS.length];
+
+// The choices, in the order the suites come: canonical first, as the category orders them.
+const unique = <T,>(list: T[]) => [...new Set(list)];
+const bases = unique(m.views.map((v) => v.facet.base));
+const options = unique(m.views.map((v) => v.facet.option)).filter(Boolean);
+const variants = unique(m.views.map((v) => v.facet.variant)).filter(Boolean);
+const multiNode = m.views.some((v) => v.facet.nodes !== '1');
+const first = m.views[0];
+const pressed = (on: boolean) => (on ? 'true' : 'false');
+// Whether the first suite's benchmark (and mode) offers a choice, so the page opens with the right chips enabled.
+const offers = (dim: 'option' | 'variant' | 'nodes', value: string) =>
+  m.views.some((v) => v.facet.base === first.facet.base && (dim === 'option' || v.facet.option === first.facet.option) && v.facet[dim] === value);
+---
+
+<Layout
+  title={`${m.name} benchmarks · Gufo`}
+  description={m.extension ? `Results the ${m.extension.title} extension reports for ${m.name} on Gufo: ${m.summary}` : `Measured results for ${m.name} on Gufo: ${m.summary}`}
+>
+  <main id="main-content" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Breadcrumbs -->
+    <div class="flex flex-wrap items-center gap-2 text-xs text-ink-3">
+      <a href="/" class="hover:text-ink">Home</a>
+      <span>/</span>
+      <a href="/benchmarks" class="hover:text-ink">Benchmarks</a>
+      <span>/</span>
+      <a href={`/benchmarks#${cls.id}`} class="hover:text-ink">{cls.label}</a>
+      <span>/</span>
+      <span class="text-ink">{m.short}</span>
+    </div>
+
+    <!-- Model header -->
+    <div class="space-y-3">
+      <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-line pb-3">
+        <h1 class="flex items-center gap-3 text-4xl sm:text-5xl text-ink">
+          <span class="inline-block w-3 h-3 rounded-sm shrink-0" style={`background: ${color}`} aria-hidden="true" />
+          {m.name}
+        </h1>
+        <div class="text-xs text-ink-2 bg-ivory px-2.5 py-1.5 rounded border border-line">
+          {m.reference ? (
+            <span>Reference: <span class="font-semibold text-ink">{m.reference}</span></span>
+          ) : (
+            <span class="text-ink-3">No reference engine comparison retained</span>
+          )}
+        </div>
+      </div>
+      {m.extension && (
+        <div class="rounded-r-md border-l-2 border-line-strong bg-paper px-4 py-3 space-y-1">
+          <p class="text-xs font-semibold text-ink">Community extension · results reported by its maintainers</p>
+          <p class="text-xs text-ink-2 leading-relaxed">
+            The <a href={`/extensions#${m.extension.key}`} class="underline decoration-line-strong hover:decoration-ink">{m.extension.title}</a> extension
+            publishes these results with release {m.extension.version}{m.extension.maintainers.length > 0 && <>, measured by {m.extension.maintainers.join(', ')}</>}
+            with <code class="font-mono">gufo bench</code> on their own hosts. Gufo's maintainers did not run them in their controlled environment, so they may not compare strictly with Gufo's own models.
+            {m.docUrl && <> <a href={m.docUrl} target="_blank" rel="noopener noreferrer" class="underline decoration-line-strong hover:decoration-ink">The published file</a>.</>}
+          </p>
+        </div>
+      )}
+      <p class="text-[15px] text-ink-2 leading-relaxed">{m.summary}</p>
+      <p class="text-[11px] text-ink-3 font-mono">
+        {[m.category, m.format, m.platforms.join(', '), m.measured && `measured ${m.measured}`].filter(Boolean).join(' · ')}
+      </p>
+      {benchmarksSource.label && !m.extension && (
+        <p class="text-[11px] text-ink-4 font-mono">
+          synced from gufo{' '}
+          {benchmarksSource.url ? (
+            <a href={benchmarksSource.url} target="_blank" rel="noopener noreferrer" class="text-ink-3 hover:text-ink hover:underline">{benchmarksSource.label}</a>
+          ) : (
+            <span class="text-ink-3">{benchmarksSource.label}</span>
+          )}
+          {benchmarksSource.date && ` · ${benchmarksSource.date}`}
+        </p>
+      )}
+    </div>
+
+    <BenchmarkHighlights highlights={m.highlights} label={`${m.short} highlights`} />
+
+    {peers.length > 1 && (
+      <nav class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs" aria-label={`Other ${m.category.toLowerCase()} models`}>
+        <a href={`/benchmarks#${cls.id}:${m.id}`} class="inline-flex items-center h-8 px-3.5 rounded-full border border-line-strong text-ink font-semibold hover:bg-paper">Compare with {m.category.toLowerCase()} models</a>
+        <span class="text-ink-4">or open</span>
+        {peers.filter((p) => p !== m).map((p) => (
+          <a href={`/benchmarks/${p.slug}`} class="inline-flex items-center gap-1.5 text-ink-3 hover:text-ink hover:underline">
+            <span class="inline-block w-2 h-2 rounded-sm" style={`background: ${MODEL_COLORS[peers.indexOf(p) % MODEL_COLORS.length]}`} aria-hidden="true" />
+            {p.short}{p.extension && <span class="text-ink-4"> (extension)</span>}
+          </a>
+        ))}
+      </nav>
+    )}
+
+    <!-- Suite choices -->
+    <div class="sticky top-16 z-40 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 bg-ivory/95 backdrop-blur border-b border-line space-y-2" id="suite-picker">
+      <div class="picker-row" role="group" aria-label="Benchmark">
+        <span class="picker-label">Benchmark</span>
+        {bases.map((b) => (
+          <button type="button" class="chip" data-dim="base" data-value={b} aria-pressed={pressed(b === first.facet.base)}>{b}</button>
+        ))}
+      </div>
+      {options.length > 0 && (
+        <div class="picker-row" role="group" aria-label="Mode">
+          <span class="picker-label">Mode</span>
+          {options.map((o) => (
+            <button type="button" class="chip chip-sub" data-dim="option" data-value={o} aria-pressed={pressed(o === first.facet.option)} disabled={!offers('option', o)}>{o}</button>
+          ))}
+        </div>
+      )}
+      {variants.length > 1 && (
+        <div class="picker-row" role="group" aria-label="Variant">
+          <span class="picker-label">Variant</span>
+          {variants.map((v) => (
+            <button type="button" class="chip chip-sub" data-dim="variant" data-value={v} aria-pressed={pressed(v === first.facet.variant)} disabled={!offers('variant', v)}>{v}</button>
+          ))}
+        </div>
+      )}
+      {multiNode && (
+        <div class="picker-row" role="group" aria-label="Nodes">
+          <span class="picker-label">Nodes</span>
+          {NODE_COUNTS.map((n) => (
+            <button type="button" class="chip chip-sub chip-num" data-dim="nodes" data-value={String(n)} aria-pressed={pressed(first.facet.nodes === String(n))} disabled={!offers('nodes', String(n))}>{n}</button>
+          ))}
+        </div>
+      )}
+    </div>
+
+    <div class="space-y-6">
+      {m.views.map((v, i) => (
+        <div class="view-panel" id={`suite-${v.id}`} data-view={v.id} data-base={v.facet.base} data-option={v.facet.option} data-variant={v.facet.variant} data-nodes={v.facet.nodes} hidden={i !== 0}>
+          {v.group === 'other' && <p class="mb-4 text-[11px] text-ink-3"><span class="inline-block rounded bg-paper px-1.5 py-0.5 font-semibold text-ink-2">Model-specific</span> Outside the category's canonical suites: it does not compare with other models.</p>}
+          <BenchmarkSuite view={v} />
+        </div>
+      ))}
+
+      {m.notes.length > 0 && (
+        <div class="rounded-r-md border-l-2 border-[#6a9bcc] bg-paper px-5 py-4">
+          <p class="mb-2 text-[13px] font-semibold text-ink">Notes</p>
+          <ul class="space-y-1.5 text-xs text-ink-2">
+            {m.notes.map((note) => (
+              <li class="flex items-start gap-2">
+                <span class="text-ink font-semibold">·</span>
+                <span set:html={inlineMarkdown(note)} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {m.docUrl && (
+        <a href={m.docUrl} target="_blank" rel="noopener noreferrer" class="block text-[11px] text-ink-4 font-mono break-all hover:text-ink hover:underline">
+          {m.docPath ?? 'BENCHMARKS.md'}
+        </a>
+      )}
+    </div>
+  </main>
+</Layout>
+
+<script>
+  // One suite in view. A choice moves to the suite that has it and keeps most
+  // of the other choices; a choice no suite of the current benchmark (and,
+  // below the mode, the current mode) has is disabled.
+  const panels = [...document.querySelectorAll<HTMLElement>('.view-panel')];
+  const chips = [...document.querySelectorAll<HTMLButtonElement>('#suite-picker .chip')];
+  const DIMS = ['base', 'option', 'variant', 'nodes'] as const;
+  type Dim = (typeof DIMS)[number];
+  const facet = (p: HTMLElement) => Object.fromEntries(DIMS.map((d) => [d, p.dataset[d]!])) as Record<Dim, string>;
+  const scope = (dim: Dim): Dim[] => (dim === 'base' ? [] : dim === 'option' ? ['base'] : ['base', 'option']);
+  const within = (p: HTMLElement, dim: Dim, value: string, now: Record<Dim, string>) => facet(p)[dim] === value && scope(dim).every((d) => facet(p)[d] === now[d]);
+  let current = panels.find((p) => !p.hidden) ?? panels[0];
+
+  function show(panel: HTMLElement | undefined, push = true) {
+    if (!panel) return;
+    current = panel;
+    const now = facet(panel);
+    for (const p of panels) p.hidden = p !== panel;
+    for (const chip of chips) {
+      const dim = chip.dataset.dim as Dim;
+      chip.ariaPressed = String(now[dim] === chip.dataset.value);
+      chip.disabled = dim !== 'base' && !panels.some((p) => within(p, dim, chip.dataset.value!, now));
+    }
+    if (push && decodeURIComponent(location.hash.slice(1)) !== panel.dataset.view) history.replaceState(null, '', `#${panel.dataset.view}`);
+  }
+
+  document.getElementById('suite-picker')!.addEventListener('click', (event) => {
+    const chip = (event.target as Element).closest<HTMLButtonElement>('.chip');
+    if (!chip || chip.disabled) return;
+    const dim = chip.dataset.dim as Dim;
+    const now = facet(current);
+    // Keep the mode first, then the variant, then the node count.
+    const score = (p: HTMLElement) => { const f = facet(p); return Number(f.option === now.option) * 4 + Number(f.variant === now.variant) * 2 + Number(f.nodes === now.nodes); };
+    show(panels.filter((p) => within(p, dim, chip.dataset.value!, now)).sort((a, b) => score(b) - score(a))[0]);
+  });
+
+  // Links such as /benchmarks/qwen3-8-27b#single-ar-q8 open that suite.
+  const fromHash = () => show(panels.find((p) => p.dataset.view === decodeURIComponent(location.hash.slice(1))) ?? current, false);
+  addEventListener('hashchange', fromHash);
+  fromHash();
+</script>
