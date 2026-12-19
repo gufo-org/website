@@ -30,6 +30,9 @@ const label = (v: typeof info) => (v.release ? `v${v.version}` : v.version);
 // Old #anchors of a page that became a section index, sent to the page that has them now.
 const anchors = entry.data.anchors ?? {};
 const canonical = isLatest ? undefined : docsUrl(latest.version, pagesByVersion.get(latest.version)?.has(slug) ? slug : '');
+// A section lists its pages in the sidebar only while it or one of them is open.
+const isOpen = (item: { slug?: string; children?: { slug: string }[] }) =>
+  item.slug === slug || !!item.children?.some((child) => child.slug === slug);
 ---
 
 <Layout
@@ -65,8 +68,12 @@ const canonical = isLatest ? undefined : docsUrl(latest.version, pagesByVersion.
               <ul>
                 {group.items.map((item) => (
                   <li>
-                    <a href={docsUrl(version, item.slug)} aria-current={item.slug === slug ? 'page' : undefined} class={`block py-1.5 ${item.slug === slug ? 'text-ink' : 'text-ink-2 hover:text-ink'}`}>{item.title}</a>
-                    {item.children && (
+                    {item.slug ? (
+                      <a href={docsUrl(version, item.slug)} aria-current={item.slug === slug ? 'page' : undefined} class={`block py-1.5 ${item.slug === slug ? 'text-ink' : 'text-ink-2 hover:text-ink'}`}>{item.title}</a>
+                    ) : (
+                      <div class="py-1.5 text-ink-2">{item.title}</div>
+                    )}
+                    {item.children && (!item.slug || isOpen(item)) && (
                       <ul class="ml-3 border-l border-line pl-3">
                         {item.children.map((child) => (
                           <li><a href={docsUrl(version, child.slug)} aria-current={child.slug === slug ? 'page' : undefined} class={`block py-1 ${child.slug === slug ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}>{child.title}</a></li>
@@ -97,14 +104,38 @@ const canonical = isLatest ? undefined : docsUrl(latest.version, pagesByVersion.
             <ul class="space-y-1">
               {group.items.map((item) => (
                 <li>
+                  {!item.slug ? (
+                    <details open={isOpen(item)} class="group/class">
+                      <summary class="flex cursor-pointer list-none items-center justify-between gap-2 px-2.5 py-1.5 rounded text-ink-2 hover:text-ink hover:bg-paper-2 [&::-webkit-details-marker]:hidden">
+                        <span>{item.title}</span>
+                        <svg aria-hidden="true" viewBox="0 0 16 16" class="h-3 w-3 shrink-0 transition-transform group-open/class:rotate-90"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                      </summary>
+                      <ul class="mt-1 ml-3 space-y-0.5 border-l border-line pl-2">
+                        {(item.children ?? []).map((child) => (
+                          <li>
+                            <a
+                              href={docsUrl(version, child.slug)}
+                              aria-current={child.slug === slug ? 'page' : undefined}
+                              class={`block px-2.5 py-1 rounded transition-colors ${child.slug === slug ? 'sidebar-link-active' : 'text-ink-3 hover:text-ink hover:bg-paper-2'}`}
+                            >
+                              {child.title}
+                            </a>
+                          </li>
+                        ))}
+                      </ul>
+                    </details>
+                  ) : (<>
                   <a
                     href={docsUrl(version, item.slug)}
                     aria-current={item.slug === slug ? 'page' : undefined}
-                    class={`block px-2.5 py-1.5 rounded transition-colors ${item.slug === slug ? 'sidebar-link-active' : 'text-ink-2 hover:text-ink hover:bg-paper-2'}`}
+                    class={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded transition-colors ${item.slug === slug ? 'sidebar-link-active' : 'text-ink-2 hover:text-ink hover:bg-paper-2'}`}
                   >
-                    {item.title}
+                    <span>{item.title}</span>
+                    {item.children && (
+                      <svg aria-hidden="true" viewBox="0 0 16 16" class={`h-3 w-3 shrink-0 transition-transform ${isOpen(item) ? 'rotate-90' : ''}`}><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>
+                    )}
                   </a>
-                  {item.children && (
+                  {item.children && isOpen(item) && (
                     <ul class="mt-1 ml-3 space-y-0.5 border-l border-line pl-2">
                       {item.children.map((child) => (
                         <li>
@@ -119,6 +150,7 @@ const canonical = isLatest ? undefined : docsUrl(latest.version, pagesByVersion.
                       ))}
                     </ul>
                   )}
+                  </>)}
                 </li>
               ))}
             </ul>

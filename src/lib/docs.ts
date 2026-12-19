@@ -3,8 +3,9 @@ import versionsJson from '../content/docs/versions.json';
 
 export interface NavItem {
   title: string;
-  slug: string;
-  /** Pages of a section (docs/<dir>/), listed under its index. */
+  /** Absent for a model class, which only groups its pages. */
+  slug?: string;
+  /** Pages of a section (docs/<dir>/), listed under its index, or of a model class. */
   children?: { title: string; slug: string }[];
 }
 export interface NavGroup { group: string; items: NavItem[] }

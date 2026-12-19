@@ -35,7 +35,10 @@ export const GET: APIRoute = async () => {
   const hardware = machines.map((m) => `${m.name} (\`${m.arch}\`${m.pending ? ', in progress' : m.memory ? `, ${m.memory}` : ''})`).join(', ');
   const docs = latest.nav
     .flatMap((group) => group.items)
-    .flatMap((item) => [line(item), ...(item.children ?? []).map((child) => line(child, '  '))])
+    .flatMap((item) => item.slug
+      ? [line({ title: item.title, slug: item.slug }), ...(item.children ?? []).map((child) => line(child, '  '))]
+      // A model class has no page: its title, then its pages.
+      : [`- ${item.title}:`, ...(item.children ?? []).map((child) => line(child, '  '))])
     .join('\n');
 
   return new Response(
