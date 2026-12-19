@@ -227,8 +227,10 @@ test('models of one category compare at the canonical cells', () => {
   for (const f of sets.flatMap((s) => s.facets.filter((x) => x.nodes > 1))) assert.ok(f.charts.every((c) => c.series.length >= 2));
   // Suites without a numeric axis draw bars per cell.
   assert.equal(sets.find((s) => s.id === 'memory').facets[0].charts[0].type, 'bar');
-  // A category with one model has nothing to compare.
-  assert.deepEqual(compareSets(docs, registry, 'tts'), []);
+  // A category of one model still draws its own charts, one series each.
+  const alone = compareSets(docs, registry, 'tts');
+  assert.ok(alone.length > 0);
+  assert.ok(alone.every((set) => set.facets.every((f) => f.charts.every((c) => c.series.length === 1))));
 });
 
 test('classes group categories as the extension catalog does', () => {

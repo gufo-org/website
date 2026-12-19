@@ -16,6 +16,12 @@ const { category } = Astro.props;
 const { models } = category;
 const columns = models[0]?.highlights.map((h) => ({ label: h.label, better: h.better, curve: Boolean(h.curve) })) ?? [];
 const pickable = models.length > 1;
+// A column of what each model produced, when any did: its audio to play or its images to open.
+const sampled = models.some((m) => m.samples.length > 0);
+const audioOf = (m: (typeof models)[number]) => m.samples.find((s) => s.kind === 'transcription' || s.kind === 'speech');
+const imagesOf = (m: (typeof models)[number]) =>
+  m.samples.filter((s) => s.kind === 'image').sort((a, b) => a.width! * a.height! - b.width! * b.height! || a.width! - b.width!);
+const seconds = (v: number) => (v < 1 ? `${Math.round(v * 1000)} ms` : `${v.toFixed(v < 10 ? 2 : 1)} s`);
 
 // One scale per column, from zero to the largest value any model or reference shows in it.
 const maxOf = (i: number) =>
@@ -63,6 +69,12 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
             </button>
           </th>
         ))}
+        {sampled && (
+          <th scope="col" class="lb-sample-head">
+            <span class="font-semibold text-ink-2">Sample</span>
+            <span class="lb-dir block">from the same run</span>
+          </th>
+        )}
       </tr>
     </thead>
     <tbody>
@@ -117,6 +129,39 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
               ) : null}
             </td>
           ))}
+          {sampled && (() => {
+            const a = audioOf(m);
+            const images = imagesOf(m);
+            return (
+              <td class="lb-sample">
+                {a ? (
+                  <div class="lb-audio" data-lb-audio>
+                    <audio preload="none" src={a.url} />
+                    <button type="button" class="lb-play" aria-label={`Play ${a.title.toLowerCase()}`}>
+                      <svg class="lb-icon-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z" /></svg>
+                      <svg class="lb-icon-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3.5h2.5v9H4.5zM9 3.5h2.5v9H9z" /></svg>
+                      <span>{a.kind === 'speech' ? 'Listen' : 'Play'}{a.audio_s ? ` · ${seconds(a.audio_s)}` : ''}</span>
+                    </button>
+                    {a.words?.length ? (
+                      <p class="lb-caption">{a.words.map((w, k) => <>{k > 0 && ' '}<span class="w" data-t={w.t}>{w.text}</span></>)}</p>
+                    ) : (a.text ?? a.input) && <p class="lb-caption">{a.text ?? a.input}</p>}
+                  </div>
+                ) : images.length ? (
+                  <div class="lb-thumbs">
+                    {images.map((img) => (
+                      <a href={img.url} target="_blank" rel="noopener" data-lightbox={m.id} data-prompt={img.prompt ?? img.title}
+                        data-meta={[`${m.short}`, `${img.width} × ${img.height}`, img.wall_s && `generated in ${seconds(img.wall_s)}`, img.seed !== undefined && `seed ${img.seed}`, img.steps && `${img.steps} steps`].filter(Boolean).join(' · ')}
+                        title={`${img.width} × ${img.height}${img.wall_s ? ` · ${seconds(img.wall_s)}` : ''}`}>
+                        <img src={img.url} alt={`${img.width} × ${img.height}: ${img.prompt ?? img.title}`} width={img.width} height={img.height} loading="lazy" decoding="async" />
+                      </a>
+                    ))}
+                  </div>
+                ) : (
+                  <span class="text-[11px] text-ink-4 font-mono">None yet</span>
+                )}
+              </td>
+            );
+          })()}
         </tr>
       ))}
     </tbody>
@@ -173,12 +218,65 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
   .lb-hit { fill: transparent; }
   .chart-mark:hover .lb-dot { r: 3; }
 
+  /* The sample column: a play button with live captions, or thumbnails. */
+  .lb td.lb-sample { min-width: 15rem; width: 18rem; }
+  .lb-sample-head { min-width: 15rem; }
+  .lb-play { display: inline-flex; align-items: center; gap: 0.375rem; height: 1.75rem; padding: 0 0.75rem 0 0.5rem; border: 1px solid var(--color-line-strong); border-radius: 999px; font: 11px var(--font-mono); color: var(--color-ink); background: var(--color-ivory); }
+  .lb-play:hover { background: var(--color-paper-2); }
+  .lb-play:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .lb-play svg { width: 0.75rem; height: 0.75rem; fill: var(--model); }
+  .lb-icon-pause, .is-playing .lb-icon-play { display: none; }
+  .is-playing .lb-icon-pause { display: block; }
+  /* The whole text in grey; a word turns dark and bold once the live transcription had sent it.
+     The stroke thickens a word without changing its width, so the lines never reflow. */
+  /* A table cell grows to its content, so the caption sets its own width to wrap. */
+  .lb-caption { width: 18rem; max-width: 100%; margin-top: 0.375rem; font-size: 11px; line-height: 1.45; white-space: normal; color: var(--color-ink-4); }
+  .lb-caption .w { transition: color 120ms ease; }
+  .lb-caption .w.is-heard { color: var(--color-ink); -webkit-text-stroke: 0.4px currentColor; }
+  @media (prefers-reduced-motion: reduce) { .lb-caption .w { transition: none; } }
+  .lb-thumbs { display: flex; gap: 0.25rem; align-items: flex-end; }
+  .lb-thumbs a { display: block; flex-shrink: 0; border-radius: 3px; overflow: hidden; border: 1px solid var(--color-line); }
+  .lb-thumbs a:hover { border-color: var(--color-ink-3); }
+  .lb-thumbs img { display: block; height: 2.75rem; width: auto; }
+
   .ext-tag { display: inline-block; margin-left: 0.375rem; padding: 0 0.375rem; border: 1px dashed var(--color-line-strong); border-radius: 4px; font-size: 10px; font-weight: 600; line-height: 1.5; color: var(--color-ink-3); vertical-align: 1px; }
   .lb-key-tick { position: relative; display: inline-block; top: 1px; height: 10px; margin: 0 2px; }
   .lb-key-dash { display: inline-block; width: 14px; height: 0; margin: 0 2px 3px; border-top: 1.5px dashed var(--color-ink-3); }
 </style>
 
 <script>
+  // A sample cell plays its audio in place; as it plays, each word of the text
+  // turns bold at the time the live transcription sent it.
+  for (const cell of document.querySelectorAll<HTMLElement>('[data-lb-audio]')) {
+    const audio = cell.querySelector('audio')!;
+    const button = cell.querySelector<HTMLButtonElement>('.lb-play')!;
+    const words = [...cell.querySelectorAll<HTMLElement>('.lb-caption .w')].map((el) => ({ el, t: Number(el.dataset.t) }));
+    let frame = 0;
+    const draw = () => {
+      for (const w of words) w.el.classList.toggle('is-heard', w.t <= audio.currentTime);
+      if (!audio.paused) frame = requestAnimationFrame(draw);
+    };
+    button.addEventListener('click', () => {
+      if (audio.paused) {
+        // One sample at a time on the page.
+        for (const other of document.querySelectorAll<HTMLAudioElement>('[data-lb-audio] audio')) if (other !== audio) other.pause();
+        void audio.play();
+      } else audio.pause();
+    });
+    audio.addEventListener('play', () => {
+      cell.classList.add('is-playing', 'is-started');
+      cancelAnimationFrame(frame);
+      draw();
+    });
+    audio.addEventListener('pause', () => cell.classList.remove('is-playing'));
+    audio.addEventListener('seeked', draw);
+    audio.addEventListener('ended', () => {
+      cell.classList.remove('is-playing', 'is-started');
+      for (const w of words) w.el.classList.remove('is-heard');
+      audio.currentTime = 0;
+    });
+  }
+
   // Sort by a column: best first, then worst first; models without a value stay last.
   for (const table of document.querySelectorAll<HTMLTableElement>('[data-leaderboard]')) {
     const body = table.tBodies[0];

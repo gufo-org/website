@@ -52,7 +52,8 @@ const prompt = images[0]?.prompt;
         {prompt && <figcaption class="text-xs text-ink-2"><span class="font-semibold text-ink">Prompt:</span>{" "}{prompt}.{images[0].seed !== undefined && <span class="text-ink-3"> Seed {images[0].seed}{images[0].steps ? `, ${images[0].steps} steps` : ''}.</span>}</figcaption>}
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 items-start">
           {images.map((s) => (
-            <a href={s.url} target="_blank" rel="noopener noreferrer" class="group block space-y-1.5">
+            <a href={s.url} target="_blank" rel="noopener noreferrer" class="group block space-y-1.5" data-lightbox={model} data-prompt={s.prompt ?? s.title}
+              data-meta={[`${s.width} × ${s.height}`, s.wall_s && `generated in ${seconds(s.wall_s)}`, s.seed !== undefined && `seed ${s.seed}`, s.steps && `${s.steps} steps`].filter(Boolean).join(' · ')}>
               <img src={s.url} width={s.width} height={s.height} loading="lazy" decoding="async"
                 alt={`${model} at ${s.width} × ${s.height}: ${s.prompt ?? s.title}`}
                 class="w-full h-auto rounded border border-line bg-paper group-hover:border-line-strong" />
