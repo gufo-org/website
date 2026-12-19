@@ -390,12 +390,15 @@ export const registryRevision = registry.registry.revision;
 /** Recent Gufo releases, newest first, then `development` (main), with their extension API version. */
 export const gufoVersions: { version: string; api: string }[] = registry.gufo;
 
-// Registry rule: same MAJOR.MINOR series, and a revision at least the requested one.
+// Registry rule: same MAJOR.MINOR series, a revision at least the floor and, when
+// the requirement has one (`>= 0.3.67, < 0.3.76`), below the exclusive upper bound.
 function satisfies(api: string, requirement: string) {
-  const want = requirement.match(/^>=\s*(\d+)\.(\d+)\.(\d+)$/);
+  const want = requirement.match(/^>=\s*(\d+)\.(\d+)\.(\d+)(?:\s*,\s*<\s*(\d+)\.(\d+)\.(\d+))?$/);
   const have = api.match(/^(\d+)\.(\d+)\.(\d+)$/);
   if (!want || !have) return false;
-  return want[1] === have[1] && want[2] === have[2] && Number(have[3]) >= Number(want[3]);
+  if (want[1] !== have[1] || want[2] !== have[2] || Number(have[3]) < Number(want[3])) return false;
+  if (want[4] === undefined) return true;
+  return want[4] === have[1] && want[5] === have[2] && Number(have[3]) < Number(want[6]);
 }
 
 // Core extensions ship inside Gufo; a community one runs where any reviewed release fits.
