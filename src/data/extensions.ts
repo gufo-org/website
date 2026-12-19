@@ -72,6 +72,11 @@ export interface ReportedBenchmarks {
   release: string;
   /** The file in the extension's repository, at the release revision. */
   url: string;
+  /** The extension's repository, for links to the revisions its runs name. */
+  source: string;
+  /** The file as synced, for the comparisons on /benchmarks. */
+  doc: BenchDoc;
+  registry: BenchRegistry;
   model: BenchModel;
 }
 
@@ -100,7 +105,7 @@ export interface Extension {
   path?: string;
   /** Model guide under docs/models/ in gufo-org/gufo. */
   docPath?: string;
-  /** Section of /benchmarks, when its model has a panel there (derived from the panel's code paths). */
+  /** Gufo model id of its page under /benchmarks, when it has one (derived from the model's code paths). */
   benchmarks?: string;
   /** Results the maintainer publishes with the newest release, when it names a benchmarks file. */
   reportedBenchmarks?: ReportedBenchmarks;
@@ -402,7 +407,7 @@ const coreNames = new Set(core.map((e) => e.name));
 function reported(source: string, revision: string, synced: SyncedBenchmarks | undefined): ReportedBenchmarks | undefined {
   if (!synced) return undefined;
   const url = `${source.replace(/\.git$/, '')}/blob/${revision}/${synced.path}`;
-  return { release: synced.release, url, model: deriveModel(synced, synced.registry, { docUrl: url, extensionSource: source }) };
+  return { release: synced.release, url, source, doc: synced, registry: synced.registry, model: deriveModel(synced, synced.registry, { docUrl: url, extensionSource: source }) };
 }
 
 const community: Extension[] = registry.extensions.map((r) => {
@@ -438,7 +443,7 @@ const community: Extension[] = registry.extensions.map((r) => {
 });
 
 export const extensions: Extension[] = [
-  // A core extension links to the /benchmarks panel of the model whose code it is.
+  // A core extension links to the /benchmarks page of the model whose code it is.
   ...core.map((e) => {
     const benchmarks = e.repo === gufo && e.path ? benchmarkFor(e.path) : undefined;
     return { ...e, ...(benchmarks ? { benchmarks } : {}), key: e.name, worksWith: gufoVersions.map((g) => g.version) };

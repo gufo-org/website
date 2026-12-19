@@ -2,7 +2,8 @@
 import Layout from '../layouts/Layout.astro';
 import BenchmarkSuite from '../components/BenchmarkSuite.astro';
 import BenchmarkHighlights from '../components/BenchmarkHighlights.astro';
-import { inlineMarkdown } from '../data/benchmarks';
+import { benchmarkPath, inlineMarkdown } from '../data/benchmarks';
+import { extensionBenchmarkPath } from '../data/benchmark-catalog';
 import { capabilities, extensions, gufoVersions, registryRevision, tiers, type Capability, type Extension, type Tier } from '../data/extensions';
 
 const github = 'https://github.com';
@@ -224,7 +225,7 @@ cmake --build --preset release`;
       <span class="text-ink">Extensions</span>
     </div>
 
-    <header class="max-w-3xl space-y-2">
+    <header class="space-y-2">
       <h1 class="text-4xl sm:text-5xl text-ink">Extensions</h1>
       <p class="text-[15px] text-ink-2 leading-relaxed">
         Every model in Gufo is an extension. Core ones ship with Gufo; community ones live in their authors' repositories,
@@ -713,7 +714,8 @@ cmake --build --preset release`;
                   <a href={`${registryRepo}/blob/main/extensions/${e.name}.json`} target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-9 px-4 rounded-full border border-line text-sm text-ink-2 hover:border-ink-3 hover:text-ink">Registry entry</a>
                 )}
                 {e.docPath && <a href={`/${e.docPath.replace(/\.md$/, '')}`} class="inline-flex items-center h-9 px-4 rounded-full border border-line text-sm text-ink-2 hover:border-ink-3 hover:text-ink">Guide</a>}
-                {e.benchmarks && <a href={`/benchmarks#${e.benchmarks}`} class="inline-flex items-center h-9 px-4 rounded-full border border-line text-sm text-ink-2 hover:border-ink-3 hover:text-ink">Benchmarks</a>}
+                {!e.benchmarks && e.reportedBenchmarks && extensionBenchmarkPath(e.name) && <a href={extensionBenchmarkPath(e.name)} class="inline-flex items-center h-9 px-4 rounded-full border border-line text-sm text-ink-2 hover:border-ink-3 hover:text-ink">Reported benchmarks</a>}
+                {e.benchmarks && <a href={benchmarkPath(e.benchmarks)} class="inline-flex items-center h-9 px-4 rounded-full border border-line text-sm text-ink-2 hover:border-ink-3 hover:text-ink">Benchmarks</a>}
               </div>
             </section>
           );

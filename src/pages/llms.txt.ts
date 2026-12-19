@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { benchmarks } from '../data/benchmarks';
+import { benchmarkClasses } from '../data/benchmark-catalog';
 import { docsUrl, getDocs, latest } from '../lib/docs';
 
 export const GET: APIRoute = async () => {
@@ -9,6 +9,18 @@ export const GET: APIRoute = async () => {
     const entry = entries.get(`${latest.version}/${item.slug}`) ?? entries.get(`${latest.version}/${item.slug}/index`);
     return `${indent}- [${item.title}](https://gufo.blog${docsUrl(latest.version, item.slug)}): ${entry?.data.summary ?? ''}`;
   };
+  // One line per model page, by category; an extension's results say whose they are.
+  const models = benchmarkClasses
+    .flatMap((c) => c.categories)
+    .flatMap((cat) =>
+      cat.models.map((m) => {
+        const what = m.extension
+          ? `${cat.label.toLowerCase()}, results reported by the ${m.extension.title} extension's maintainers on their own hosts, not measured by Gufo's maintainers`
+          : `${cat.label.toLowerCase()}, measured by Gufo's maintainers${m.versus ? `, compared with ${m.versus}` : ''}`;
+        return `  - [${m.name}](https://gufo.blog/benchmarks/${m.slug}): ${what}`;
+      }),
+    )
+    .join('\n');
   const docs = latest.nav
     .flatMap((group) => group.items)
     .flatMap((item) => [line(item), ...(item.children ?? []).map((child) => line(child, '  '))])
@@ -25,7 +37,8 @@ Gufo targets one machine only and supports only the best model in each class, so
 
 - [Documentation](https://gufo.blog/docs): install, models, command line, server API, cache, troubleshooting and extensions
 ${docs}
-- [Benchmarks](https://gufo.blog/benchmarks): measured results for ${benchmarks.map((m) => m.name).join(', ')}, compared with reference engines
+- [Benchmarks](https://gufo.blog/benchmarks): results by class (${benchmarkClasses.map((c) => c.label).join('; ')}); models of one category run the same canonical suites, compared side by side and with reference engines, one page per model
+${models}
 - [Extensions](https://gufo.blog/extensions): catalogue of core and community model extensions, with their capabilities, artifact keys, options and build commands
 
 ## Source

@@ -10,12 +10,21 @@ import { readRegistry, registryFor, validateBenchmarks } from '../scripts/lib/be
 import { caseDocument, highlightRecord, materialize } from '../scripts/lib/core-parity.mjs';
 
 registerHooks({
+  // Site modules import each other without an extension, as Vite resolves them.
+  resolve(specifier, context, next) {
+    try {
+      return next(specifier, context);
+    } catch (error) {
+      if (!specifier.startsWith('.') || /\.\w+$/.test(specifier)) throw error;
+      return next(`${specifier}.ts`, context);
+    }
+  },
   load(url, context, next) {
     if (!url.endsWith('.json')) return next(url, context);
     return { format: 'module', source: `export default ${fs.readFileSync(new URL(url), 'utf8')};`, shortCircuit: true };
   },
 });
-const { deriveModel, profileHighlights } = await import('../src/data/benchmarks.ts');
+const { classesOf, compareSets, deriveModel, modelSlug, profileHighlights } = await import('../src/data/benchmarks.ts');
 
 const fixtures = path.join(path.dirname(path.dirname(new URL(import.meta.url).pathname)), 'test/fixtures');
 const json = (file) => JSON.parse(fs.readFileSync(path.join(fixtures, file), 'utf8'));
@@ -85,18 +94,18 @@ test('models of one category show the same cards and canonical suites, in the sa
 test('LLM cards draw the depth curves, with unmeasured depths as gaps', () => {
   const flash = models['qwen3.8-flash-next'].model;
   const [prefill, decode, users, drafter] = flash.highlights;
-  // 262,144-token context: 0 to 128K, then the deepest 4,096-aligned depth that fits pp2048 + tg128.
-  assert.deepEqual(prefill.curve.points.map((p) => p.label), ['0', '4K', '8K', '16K', '32K', '64K', '128K', '252K']);
-  assert.equal(prefill.value, '1,801.01 tok/s');
-  assert.equal(prefill.at, 'at depth 0');
+  // 262,144-token context: 4K to 128K (depth 0 is not run), then the deepest 4,096-aligned depth that fits pp2048 + tg128.
+  assert.deepEqual(prefill.curve.points.map((p) => p.label), ['4K', '8K', '16K', '32K', '64K', '128K', '252K']);
+  assert.equal(prefill.value, '1,727.95 tok/s');
+  assert.equal(prefill.at, 'at depth 4K');
   assert.equal(prefill.curve.points.at(-1).value, null);
   assert.match(prefill.curve.points.at(-1).tip, /258,048: not measured yet/);
-  assert.match(prefill.note, /1 of 8 not measured yet/);
+  assert.match(prefill.note, /1 of 7 not measured yet/);
   assert.ok(decode.curve && !decode.pending);
   assert.equal(users.curve, undefined);
   assert.match(users.note, /llama\.cpp .* \+\d/);
   // It serves DFlash2, not yet measured; its MTP suites are outside the comparison.
-  assert.match(drafter.note, /^dflash2 · mixed · 8 of 8 not measured yet$/);
+  assert.match(drafter.note, /^dflash2 · mixed · 7 of 7 not measured yet$/);
   assert.ok(drafter.pending);
 
   // Inkling serves DFlash2, measured nowhere yet; its DSpark suites are history.
@@ -146,4 +155,103 @@ test('highlights of the parity cases match core.py', () => {
     const mine = JSON.parse(JSON.stringify(profileHighlights(caseDocument(c), readRegistry(c.registry)).map(highlightRecord)));
     assert.deepEqual(mine, expected[c.key], c.key);
   }
+});
+
+test('a model page splits its suites into benchmark, mode and variant', () => {
+  const qwen4 = models['qwen4-35b-a3b'].model;
+  const facet = (id) => qwen4.views.find((v) => v.id === id).facet;
+  assert.deepEqual(facet('single-ar-q8'), { base: 'Single user', option: 'Autoregressive', variant: 'UD-Q8_K_XL', nodes: '1' });
+  // A canonical drafter suite names the drafter it holds; another drafter's suite keeps its own name.
+  assert.deepEqual(facet('single-drafter-q4'), { base: 'Single user', option: 'DFlash2 drafter', variant: 'UD-Q4_K_XL', nodes: '1' });
+  assert.equal(facet('multi-drafter-mtp-q4').option, 'MTP drafter');
+  assert.deepEqual(facet('loading'), { base: 'Loading time', option: '', variant: '', nodes: '1' });
+  // A tensor-parallel suite is its one-node sibling's choice, on the most nodes it ran.
+  const flash = models['qwen3.8-flash-next'].model;
+  const tp = flash.views.find((v) => v.id === 'single-ar-tp2');
+  if (tp) assert.deepEqual(tp.facet, { ...flash.views.find((v) => v.id === 'single-ar').facet, nodes: '2' });
+  // Every suite is reachable: no two share all three choices.
+  for (const { model } of Object.values(models)) {
+    const keys = model.views.map((v) => JSON.stringify(v.facet));
+    assert.equal(new Set(keys).size, keys.length, model.id);
+  }
+  // Retired suites say so; placeholders read as the canonical title, not the id.
+  assert.equal(models['inkling-2-mini'].model.views.find((v) => v.id === 'single-dspark').facet.option, 'DSpark, retired');
+  assert.deepEqual(models.loom.model.views.find((v) => v.id === 'single-drafter').facet, { base: 'Single user', option: 'Drafter', variant: '', nodes: '1' });
+});
+
+test('slugs read as path segments, never as file extensions', () => {
+  assert.equal(modelSlug('qwen3.8-27b'), 'qwen3-8-27b');
+  assert.equal(models['qwen3.8-27b'].model.slug, 'qwen3-8-27b');
+  for (const { model } of Object.values(models)) assert.match(model.slug, /^[a-z0-9-]+$/);
+});
+
+test('cards carry raw values on one scale, with the reference at the same cell', () => {
+  const users = models['qwen3.8-flash-next'].model.highlights.find((h) => h.label === 'Decode, 8 users');
+  assert.equal(typeof users.raw, 'number');
+  assert.equal(users.better, 'higher');
+  assert.equal(users.reference.engine, 'llama.cpp');
+  assert.equal(typeof users.reference.raw, 'number');
+  const prefill = models['qwen3.8-flash-next'].model.highlights[0];
+  assert.equal(prefill.raw, prefill.curve.points.find((p) => p.raw !== null).raw);
+  assert.ok(prefill.curve.points.some((p) => typeof p.refRaw === 'number'));
+});
+
+test('models of one category compare at the canonical cells', () => {
+  const docs = Object.values(models).map(({ doc }) => doc);
+  const sets = compareSets(docs, registry, 'llm');
+  const single = sets.find((s) => s.id === 'single-ar');
+  assert.equal(single.title, 'Single user, autoregressive');
+  const [prefill] = single.facets[0].charts;
+  assert.equal(prefill.type, 'line');
+  assert.equal(prefill.yTitle, 'Prefill (tok/s)');
+  // Gufo does not run the canonical suites at depth 0: the axis starts past it.
+  assert.equal(prefill.labels[0], '4,096');
+  // One series per model with a value, keyed by model; at least two to compare.
+  assert.ok(prefill.series.length >= 2);
+  assert.ok(prefill.series.every((s) => docs.some((d) => d.model.id === s.key)));
+  assert.equal(new Set(prefill.series.map((s) => s.color)).size, prefill.series.length);
+  // Depths past a model's context are no cell of it: its line runs past them.
+  const loomless = prefill.series.find((s) => s.skip);
+  if (loomless) assert.equal(loomless.skip.length, prefill.labels.length);
+  // A drafter suite splits by its other axes.
+  assert.deepEqual(sets.find((s) => s.id === 'single-drafter').facets.map((f) => f.label), ['mixed', 'repetitive']);
+  // Suites pick as a model page does: what they measure, then how, then each other axis.
+  assert.deepEqual(sets.map((s) => [s.base, s.option]), [
+    ['Single user', 'Autoregressive'], ['Single user', 'Drafter'], ['Multiple users', 'Autoregressive'], ['Multiple users', 'Drafter'], ['Loading time', ''], ['Memory occupation', ''],
+  ]);
+  // A drafter suite's autoregressive cells are its baseline, left to the autoregressive suite.
+  const multi = sets.find((s) => s.id === 'multi-drafter');
+  assert.deepEqual(multi.axes, [{ id: 'workload', label: 'Workload', values: ['Mixed', 'Repetitive'] }]);
+  assert.deepEqual(multi.facets.filter((f) => f.nodes === 1).map((f) => f.cell), [{ workload: 'Mixed' }, { workload: 'Repetitive' }]);
+  // Canonical suites run on one node; a chart group on more draws the models' tensor-parallel suites.
+  for (const f of sets.flatMap((s) => s.facets.filter((x) => x.nodes > 1))) assert.ok(f.charts.every((c) => c.series.length >= 2));
+  // Suites without a numeric axis draw bars per cell.
+  assert.equal(sets.find((s) => s.id === 'memory').facets[0].charts[0].type, 'bar');
+  // A category with one model has nothing to compare.
+  assert.deepEqual(compareSets(docs, registry, 'tts'), []);
+});
+
+test('classes group categories as the extension catalog does', () => {
+  const docs = Object.values(models).map(({ doc }) => doc);
+  const classes = classesOf(Object.values(models).map(({ model }) => model), docs, registry);
+  assert.deepEqual(classes.map((c) => c.id), ['text', 'speech', 'visual', 'retrieval']);
+  assert.equal(classes.reduce((n, c) => n + c.count, 0), docs.length);
+  assert.deepEqual(classes.find((c) => c.id === 'retrieval').categories.map((c) => c.id), ['embedding', 'reranker']);
+});
+
+test('extension results join their category, marked as reported by the extension', async () => {
+  const { catalog, benchmarkClasses, extensionBenchmarkPath } = await import('../src/data/benchmark-catalog.ts');
+  const reported = catalog.filter((m) => m.extension);
+  for (const m of reported) {
+    // Their own ids and pages, apart from Gufo's models.
+    assert.ok(m.id.endsWith('-extension'), m.id);
+    assert.equal(extensionBenchmarkPath(m.extension.name), `/benchmarks/${m.slug}`);
+    const category = benchmarkClasses.flatMap((c) => c.categories).find((c) => c.id === m.categoryId);
+    assert.ok(category.models.includes(m));
+    // Gufo's own models come first; every series that draws the extension says so.
+    assert.ok(category.models.indexOf(m) >= category.models.filter((x) => !x.extension).length);
+    const series = category.compare.flatMap((s) => s.facets.flatMap((f) => f.charts.flatMap((c) => c.series))).filter((s) => s.key === m.id);
+    assert.ok(series.every((s) => s.label.endsWith('(extension)')));
+  }
+  assert.equal(extensionBenchmarkPath('no-such-extension'), undefined);
 });

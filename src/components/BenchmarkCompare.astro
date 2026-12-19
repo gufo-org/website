@@ -1,0 +1,142 @@
+---
+// The canonical suites of one category drawn across its models, one chart
+// group at a time, picked as on a model page: what the suite measures
+// ("Single user"), how ("Autoregressive", "Drafter"), each axis the charts do
+// not draw ("Workload") and the hosts serving the model ("Nodes"). Every row
+// stays in place; a choice the current suite lacks is disabled. A line or bar
+// per model, in the model's color from the leaderboard; picking models there
+// fades the others, so the axes never move.
+import Chart from './Chart.astro';
+import { NODE_COUNTS, type BenchCategory } from '../data/benchmarks';
+
+interface Props {
+  category: BenchCategory;
+}
+
+const { category } = Astro.props;
+const sets = category.compare;
+const unique = <T,>(list: T[]) => [...new Set(list)];
+const bases = unique(sets.map((s) => s.base));
+const options = unique(sets.map((s) => s.option)).filter(Boolean);
+// Each axis any suite offers, with every value any suite offers.
+const axes = [...new Map(sets.flatMap((s) => s.axes).map((a) => [a.id, a])).values()].map((a) => ({
+  ...a, values: unique(sets.flatMap((s) => s.axes.filter((x) => x.id === a.id).flatMap((x) => x.values))),
+}));
+const groups = sets.flatMap((s) => s.facets.map((f) => ({ set: s, facet: f })));
+const first = groups[0];
+const pressed = (on: boolean) => (on ? 'true' : 'false');
+// What the first group offers, so the page opens with the right chips enabled.
+const offers = (test: (g: (typeof groups)[number]) => boolean) => groups.some((g) => g.set.base === first?.set.base && test(g));
+---
+
+{groups.length > 0 && (
+  <section class="cmp space-y-5" data-compare={category.id} aria-label={`${category.label} compared`}>
+    <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+      <h3 class="text-sm font-semibold text-ink">Compare</h3>
+      <p class="text-[11px] text-ink-4">Tick models in the table to bring them forward.</p>
+    </div>
+
+    <div class="cmp-picker space-y-2 border-y border-line py-3">
+      <div class="picker-row" role="group" aria-label="Benchmark">
+        <span class="picker-label">Benchmark</span>
+        {bases.map((b) => (
+          <button type="button" class="chip" data-dim="base" data-value={b} aria-pressed={pressed(b === first.set.base)}>{b}</button>
+        ))}
+      </div>
+      {options.length > 0 && (
+        <div class="picker-row" role="group" aria-label="Mode">
+          <span class="picker-label">Mode</span>
+          {options.map((o) => (
+            <button type="button" class="chip chip-sub" data-dim="option" data-value={o} aria-pressed={pressed(o === first.set.option)} disabled={!offers((g) => g.set.option === o)}>{o}</button>
+          ))}
+        </div>
+      )}
+      {axes.map((a) => (
+        <div class="picker-row" role="group" aria-label={a.label}>
+          <span class="picker-label">{a.label}</span>
+          {a.values.map((v) => (
+            <button type="button" class="chip chip-sub" data-dim={`cell:${a.id}`} data-value={v} aria-pressed={pressed(first.facet.cell[a.id] === v)} disabled={!offers((g) => g.set === first.set && g.facet.cell[a.id] === v)}>{v}</button>
+          ))}
+        </div>
+      ))}
+      <div class="picker-row" role="group" aria-label="Nodes">
+        <span class="picker-label">Nodes</span>
+        {NODE_COUNTS.map((n) => (
+          <button type="button" class="chip chip-sub chip-num" data-dim="nodes" data-value={String(n)} aria-pressed={pressed(first.facet.nodes === n)} disabled={!offers((g) => g.set === first.set && g.facet.nodes === n)}>{n}</button>
+        ))}
+      </div>
+    </div>
+
+    {groups.map(({ set, facet }, k) => (
+      <div
+        class="cmp-facet grid grid-cols-1 lg:grid-cols-2 gap-x-8 gap-y-6"
+        data-base={set.base}
+        data-option={set.option}
+        data-nodes={String(facet.nodes)}
+        data-cell={JSON.stringify(facet.cell)}
+        hidden={k !== 0}
+      >
+        {facet.charts.map((c) => (
+          <div class="min-w-0 space-y-2">
+            <h4 class="text-xs font-semibold text-ink-2">{c.title}{facet.nodes > 1 && <span class="font-normal text-ink-4"> · {facet.nodes} nodes</span>}</h4>
+            <Chart chart={c} />
+          </div>
+        ))}
+      </div>
+    ))}
+
+    <p class="text-[11px] text-ink-4 leading-relaxed">
+      Gufo's results at the category's canonical cells: each model at its default variant, drafter suites with the drafter it serves, on its default platform. More nodes are the models' tensor-parallel runs, at the variant each ran. A gap is a cell not measured yet, or past the model's context.
+      {category.models.some((m) => m.extension) && <> Series marked "(extension)" are results an extension's maintainers report from their own hosts, not Gufo's controlled runs.</>}
+    </p>
+  </section>
+)}
+
+<script>
+  // Each comparison keeps one chart group in view. A choice moves to the
+  // group that has it and keeps most of the other choices; a choice no group
+  // of the current benchmark and mode has is disabled.
+  for (const root of document.querySelectorAll<HTMLElement>('[data-compare]')) {
+    const groups = [...root.querySelectorAll<HTMLElement>('.cmp-facet')];
+    const chips = [...root.querySelectorAll<HTMLButtonElement>('.cmp-picker .chip')];
+    type Choice = Record<string, string>;
+    // A group's choices, keyed as the chips' data-dim.
+    const choiceOf = (g: HTMLElement): Choice => ({
+      base: g.dataset.base!, option: g.dataset.option!, nodes: g.dataset.nodes!,
+      ...Object.fromEntries(Object.entries(JSON.parse(g.dataset.cell!) as Choice).map(([a, v]) => [`cell:${a}`, v])),
+    });
+    const choices = new Map(groups.map((g) => [g, choiceOf(g)]));
+    let current = groups.find((g) => !g.hidden) ?? groups[0];
+
+    // Which choices narrow which: the benchmark, then the mode, then the rest within both.
+    const scope = (dim: string, now: Choice) => (dim === 'base' ? [] : dim === 'option' ? ['base'] : ['base', 'option']).map((d) => [d, now[d]]);
+    const offers = (dim: string, value: string, now: Choice) =>
+      groups.some((g) => choices.get(g)![dim] === value && scope(dim, now).every(([d, v]) => choices.get(g)![d] === v));
+
+    function show(group: HTMLElement) {
+      current = group;
+      const now = choices.get(group)!;
+      for (const g of groups) g.hidden = g !== group;
+      for (const chip of chips) {
+        const dim = chip.dataset.dim!;
+        chip.ariaPressed = String(now[dim] === chip.dataset.value);
+        chip.disabled = dim !== 'base' && !offers(dim, chip.dataset.value!, now);
+      }
+    }
+
+    root.querySelector('.cmp-picker')!.addEventListener('click', (event) => {
+      const chip = (event.target as Element).closest<HTMLButtonElement>('.chip');
+      if (!chip || chip.disabled) return;
+      const dim = chip.dataset.dim!;
+      const now = choices.get(current)!;
+      const pool = groups.filter((g) => choices.get(g)![dim] === chip.dataset.value && scope(dim, now).every(([d, v]) => choices.get(g)![d] === v));
+      // Keep the mode first, then one node, then each other choice.
+      const score = (g: HTMLElement) => {
+        const c = choices.get(g)!;
+        return Number(c.option === now.option) * 1000 + Number(c.nodes === now.nodes) * 100 + Object.keys(c).filter((d) => d.startsWith('cell:') && c[d] === now[d]).length;
+      };
+      const next = pool.sort((a, b) => score(b) - score(a))[0];
+      if (next) show(next);
+    });
+  }
+</script>

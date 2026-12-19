@@ -1,0 +1,204 @@
+---
+// The models of one category side by side: a row per model, a column per
+// highlight of the category's profile. Every column draws its values on one
+// scale, so a bar or curve reads against the other models': bars for one
+// value, with the compared reference as a tick on the same scale, and
+// sparklines for a curve, the reference dashed. Headers sort the rows; the
+// checkboxes pick models for the comparison charts below.
+import ChartTip from './ChartTip.astro';
+import { MODEL_COLORS, type BenchCategory, type BenchHighlight } from '../data/benchmarks';
+
+interface Props {
+  category: BenchCategory;
+}
+
+const { category } = Astro.props;
+const { models } = category;
+const columns = models[0]?.highlights.map((h) => ({ label: h.label, better: h.better, curve: Boolean(h.curve) })) ?? [];
+const pickable = models.length > 1;
+
+// One scale per column, from zero to the largest value any model or reference shows in it.
+const maxOf = (i: number) =>
+  Math.max(
+    0,
+    ...models.flatMap((m) => {
+      const h = m.highlights[i];
+      if (!h) return [];
+      const values = h.curve ? h.curve.points.flatMap((p) => [p.raw, p.refRaw ?? null]) : [h.raw, h.reference?.raw ?? null];
+      return values.filter((v): v is number => v !== null && v > 0);
+    }),
+  );
+const maxima = columns.map((_, i) => maxOf(i));
+// A bar needs something to read against: another model, or the reference.
+const values = (i: number) => models.flatMap((m) => [m.highlights[i]?.raw ?? null, m.highlights[i]?.reference?.raw ?? null]).filter((v) => v !== null && v > 0).length;
+const barred = columns.map((_, i) => values(i) > 1);
+const pct = (v: number, i: number) => (maxima[i] > 0 ? Math.max(1, (100 * v) / maxima[i]) : 0);
+
+// Sparkline coordinates; the SVG scales to its cell.
+const W = 120;
+const H = 32;
+const pad = 3;
+const spark = (h: BenchHighlight, i: number) => {
+  const points = h.curve!.points;
+  const x = (k: number) => (points.length === 1 ? W / 2 : pad + ((W - 2 * pad) * k) / (points.length - 1));
+  const y = (v: number) => H - pad - (maxima[i] > 0 ? ((H - 2 * pad) * v) / maxima[i] : 0);
+  // A gap in the measurements breaks the line.
+  const line = (values: (number | null)[]) =>
+    values.map((v, k) => (v === null ? '' : `${values[k - 1] == null ? 'M' : 'L'}${x(k).toFixed(1)} ${y(v).toFixed(1)}`)).join('');
+  return { points, x, y, d: line(points.map((p) => p.raw)), ref: line(points.map((p) => p.refRaw ?? null)), hasRef: points.some((p) => p.refRaw != null) };
+};
+const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.engine).find(Boolean) ?? models.find((m) => m.highlights[i]?.curve?.points.some((p) => p.refRaw != null))?.versus;
+---
+
+<div class="lb-wrap overflow-x-auto">
+  <table class="lb w-full text-left text-xs" data-leaderboard={category.id}>
+    <thead>
+      <tr>
+        <th scope="col" class="lb-model">Model</th>
+        {columns.map((c, i) => (
+          <th scope="col" aria-sort="none">
+            <button type="button" class="lb-sort" data-col={i} data-better={c.better}>
+              <span class="font-semibold text-ink-2">{c.label}</span>
+              <span class="lb-dir">{c.better === 'higher' ? 'higher is better' : 'lower is better'}{c.curve && ', at first depth'}</span>
+            </button>
+          </th>
+        ))}
+      </tr>
+    </thead>
+    <tbody>
+      {models.map((m, row) => (
+        <tr data-model={m.id} data-order={row} style={`--model: ${MODEL_COLORS[row % MODEL_COLORS.length]}`}>
+          <th scope="row" class="lb-model">
+            <div class="flex items-start gap-2.5">
+              {pickable ? (
+                <label class="lb-pick" title={`Compare ${m.short}`}>
+                  <input type="checkbox" class="sr-only" data-pick={m.id} />
+                  <span class="lb-swatch" aria-hidden="true" />
+                  <span class="sr-only">Compare {m.name}</span>
+                </label>
+              ) : (
+                <span class="lb-swatch lb-swatch-static" aria-hidden="true" />
+              )}
+              <div class="min-w-0">
+                <a href={`/benchmarks/${m.slug}`} class="font-semibold text-sm text-ink hover:underline">{m.name}</a>
+                {m.extension && <span class="ext-tag" title="Reported by the extension's maintainers, not measured by Gufo's maintainers">Extension</span>}
+                <p class="mt-0.5 text-[11px] font-normal text-ink-4 font-mono">{[m.extension && `${m.extension.name} ${m.extension.version}`, m.versus && `vs ${m.versus}`, m.measured].filter(Boolean).join(' · ')}</p>
+              </div>
+            </div>
+          </th>
+          {m.highlights.map((h, i) => (
+            <td data-sort={h.raw ?? ''}>
+              <p class:list={['font-mono whitespace-nowrap', h.pending ? 'text-ink-4' : 'text-ink font-semibold']}>{h.value}</p>
+              {h.curve && !h.pending ? (() => {
+                const s = spark(h, i);
+                return (
+                  <svg class="lb-spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${m.short} ${h.label.toLowerCase()} across ${h.curve.axis.toLowerCase()}: ${s.points.map((p) => p.tip).join('; ')}`}>
+                    <line x1={0} x2={W} y1={H - pad} y2={H - pad} class="lb-base" />
+                    {s.hasRef && <path d={s.ref} class="lb-refline" />}
+                    <path d={s.d} class="lb-line" />
+                    {s.points.map((p, k) => (
+                      <g class="chart-mark" data-tip={p.tip}>
+                        {p.raw !== null && <circle cx={s.x(k)} cy={s.y(p.raw)} r={1.75} class="lb-dot" />}
+                        <rect x={s.x(k) - 5} y={0} width={10} height={H} class="lb-hit" />
+                      </g>
+                    ))}
+                  </svg>
+                );
+              })() : !h.curve && barred[i] && h.raw !== null && h.raw > 0 && (
+                <div class="lb-bar" aria-hidden="true">
+                  <span style={`width: ${pct(h.raw, i)}%`} />
+                  {h.reference?.raw != null && h.reference.raw > 0 && <i style={`left: ${pct(h.reference.raw, i)}%`} />}
+                </div>
+              )}
+              {h.reference ? (
+                <p class="lb-note">{h.reference.engine} {h.reference.text}</p>
+              ) : h.at ? (
+                <p class="lb-note">{h.at}</p>
+              ) : null}
+            </td>
+          ))}
+        </tr>
+      ))}
+    </tbody>
+  </table>
+</div>
+{columns.some((_, i) => refName(i)) && (
+  <p class="mt-2 text-[11px] text-ink-4">
+    <span class="lb-key-tick" aria-hidden="true" /> and <span class="lb-key-dash" aria-hidden="true" /> mark the reference engine at the same cell, on the same scale. Values are Gufo's, on each model's default variant and platform.
+  </p>
+)}
+{models.some((m) => m.extension) && (
+  <p class="mt-2 text-[11px] text-ink-3 leading-relaxed">
+    <span class="ext-tag ml-0 mr-1">Extension</span>
+    Rows so marked are results a community extension publishes with its release, measured by its maintainers with <code class="font-mono">gufo bench</code> on their own hosts. Gufo's maintainers did not run them in their controlled environment, so they compare less strictly than the rest.
+  </p>
+)}
+<ChartTip />
+
+<style>
+  .lb { border-collapse: collapse; }
+  .lb th, .lb td { padding: 0.75rem 0.875rem; vertical-align: top; border-bottom: 1px solid var(--color-line); }
+  .lb thead th { border-top: 1px solid var(--color-line); font-weight: 400; vertical-align: bottom; }
+  .lb td { min-width: 9.5rem; }
+  .lb tbody tr { transition: background-color 150ms; }
+  .lb tbody tr:hover { background: var(--color-paper); }
+  /* The model column stays in view while the values scroll sideways. */
+  .lb-model { position: sticky; left: 0; z-index: 1; min-width: 12rem; background: var(--color-ivory); }
+  .lb tbody tr:hover .lb-model { background: var(--color-paper); }
+  .lb-sort { display: flex; flex-direction: column; align-items: flex-start; gap: 0.125rem; text-align: left; }
+  .lb-sort:hover .text-ink-2 { color: var(--color-ink); }
+  .lb-dir { font-size: 10px; color: var(--color-ink-4); white-space: nowrap; }
+  th[aria-sort='descending'] .lb-sort .text-ink-2::after { content: ' ↓'; }
+  th[aria-sort='ascending'] .lb-sort .text-ink-2::after { content: ' ↑'; }
+  .lb-sort:focus-visible, .lb-pick:has(input:focus-visible) { outline: 2px solid var(--color-forest); outline-offset: 2px; border-radius: 4px; }
+
+  /* The swatch is the model's color in every chart; checked, it fills. */
+  .lb-pick { display: inline-flex; cursor: pointer; margin-top: 0.2rem; }
+  .lb-swatch { display: inline-block; flex-shrink: 0; width: 0.875rem; height: 0.875rem; border-radius: 3px; border: 2px solid var(--model); background: transparent; transition: background-color 150ms; }
+  .lb-pick:hover .lb-swatch { background: color-mix(in srgb, var(--model) 35%, transparent); }
+  .lb-pick:has(input:checked) .lb-swatch { background: var(--model); }
+  .lb-pick:has(input:checked) .lb-swatch::after { content: ''; display: block; width: 4px; height: 7px; margin: 0 auto; border: solid var(--color-ivory); border-width: 0 2px 2px 0; rotate: 45deg; }
+  .lb-swatch-static { margin-top: 0.2rem; background: var(--model); }
+
+  .lb-bar { position: relative; height: 6px; margin: 0.375rem 0 0.25rem; border-radius: 3px; background: var(--color-paper-2); }
+  .lb-bar span { display: block; height: 100%; border-radius: 3px; background: var(--model); }
+  .lb-bar i, .lb-key-tick { position: absolute; top: -3px; width: 2px; height: 12px; margin-left: -1px; background: var(--color-ink-2); }
+  .lb-note { font: 10px var(--font-mono); color: var(--color-ink-4); white-space: nowrap; }
+
+  .lb-spark { display: block; width: 100%; max-width: 9rem; height: auto; margin: 0.25rem 0 0.125rem; overflow: visible; }
+  .lb-base { stroke: var(--color-line-strong); stroke-width: 1; }
+  .lb-line { fill: none; stroke: var(--model); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+  .lb-refline { fill: none; stroke: var(--color-ink-3); stroke-width: 1.25; stroke-dasharray: 3 2; }
+  .lb-dot { fill: var(--model); }
+  .lb-hit { fill: transparent; }
+  .chart-mark:hover .lb-dot { r: 3; }
+
+  .ext-tag { display: inline-block; margin-left: 0.375rem; padding: 0 0.375rem; border: 1px dashed var(--color-line-strong); border-radius: 4px; font-size: 10px; font-weight: 600; line-height: 1.5; color: var(--color-ink-3); vertical-align: 1px; }
+  .lb-key-tick { position: relative; display: inline-block; top: 1px; height: 10px; margin: 0 2px; }
+  .lb-key-dash { display: inline-block; width: 14px; height: 0; margin: 0 2px 3px; border-top: 1.5px dashed var(--color-ink-3); }
+</style>
+
+<script>
+  // Sort by a column: best first, then worst first; models without a value stay last.
+  for (const table of document.querySelectorAll<HTMLTableElement>('[data-leaderboard]')) {
+    const body = table.tBodies[0];
+    const headers = [...table.querySelectorAll<HTMLTableCellElement>('thead th[aria-sort]')];
+    table.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('.lb-sort');
+      if (!button) return;
+      const col = Number(button.dataset.col);
+      const th = button.closest('th')!;
+      const best = button.dataset.better === 'higher' ? 'descending' : 'ascending';
+      const worst = best === 'descending' ? 'ascending' : 'descending';
+      const next = th.getAttribute('aria-sort') === best ? worst : best;
+      for (const h of headers) h.setAttribute('aria-sort', h === th ? next : 'none');
+      const value = (row: HTMLTableRowElement) => row.cells[col + 1].dataset.sort ?? '';
+      const rows = [...body.rows].sort((a, b) => {
+        const [x, y] = [value(a), value(b)];
+        if (x === '' || y === '') return Number(x === '') - Number(y === '') || Number(a.dataset.order) - Number(b.dataset.order);
+        return next === 'descending' ? Number(y) - Number(x) : Number(x) - Number(y);
+      });
+      body.append(...rows);
+    });
+  }
+</script>
