@@ -1312,7 +1312,9 @@ export function compareSets(docs: BenchDoc[], registry: BenchRegistry, category:
           color: MODEL_COLORS[i % MODEL_COLORS.length],
         });
       });
-      if (entries.length < 2) continue;
+      // One model still draws its charts: a category of one shows its curves until a second model arrives.
+      const fewest = members.length > 1 ? 2 : 1;
+      if (entries.length < fewest) continue;
       if (nodes === 1) titled = entries[0];
 
       // The cells: the profile's canonical cells, across the models (depths stop at each model's context).
@@ -1328,14 +1330,21 @@ export function compareSets(docs: BenchDoc[], registry: BenchRegistry, category:
         }
       }
       const values = (axis: string) => [...new Set(cells.map((c) => c[axis]))].filter((v) => v !== undefined);
-      const x = axes.find((a) => isNumericAxis(registry, a) && values(a).length > 1);
+      // An output size (width and height) reads "W × H" on one bar each, never a line across one side.
+      const sized = axes.includes('width') && axes.includes('height');
+      const x = sized ? undefined : axes.find((a) => isNumericAxis(registry, a) && values(a).length > 1);
       const valueText = (a: string, v: ParamValue) => paramText(registry, a, v);
       // Axes with one value left are fixed, not a choice.
       const others = axes.filter((a) => a !== x && values(a).length > 1);
       // Each chart group's cell: every axis but the chart's, fixed ones included, so results match on all of them.
       const rest = axes.filter((a) => a !== x);
       const combos = [...new Map(cells.map((c) => [JSON.stringify(rest.map((a) => c[a])), Object.fromEntries(rest.map((a) => [a, c[a]]))])).values()];
-      const comboText = (c: Record<string, ParamValue>) => others.map((a) => valueText(a, c[a])).join(', ');
+      const comboText = (c: Record<string, ParamValue>) => {
+        if (!sized) return others.map((a) => valueText(a, c[a])).join(', ');
+        // The size first; another axis only where it differs from the first cell's ("1024 × 1024, edit, one reference").
+        const parts = others.filter((a) => a !== 'width' && a !== 'height' && c[a] !== cells[0][a]).map((a) => valueText(a, c[a]).toLowerCase());
+        return [`${c.width} × ${c.height}`, ...parts].join(', ');
+      };
 
       // A model's value at a cell: its subject's measured result, at its own variant and rank count.
       const at = (e: CompareEntry, cell: Record<string, ParamValue>, metric: string, factor: number) => {
@@ -1358,7 +1367,9 @@ export function compareSets(docs: BenchDoc[], registry: BenchRegistry, category:
             return { key: e.doc.model.id, label: e.label, color: e.color, data: points.map((p) => at(e, p, metric, scale.factor)), ...(skip.some(Boolean) ? { skip } : {}) };
           })
           .filter((s) => s.data.some((v) => v !== null));
-        if (series.length < 2) return null;
+        if (series.length < fewest) return null;
+        // Alone, a model's chart needs a curve or a row of bars: one value is already in the table.
+        if (fewest === 1 && series[0].data.filter((v) => v !== null).length < 2) return null;
         return {
           id: `compare-${category}-${id}-n${nodes}-${idSuffix}-${metric}`, title, type, labels, series,
           ...(xTitle ? { xTitle } : {}), yTitle: `${info.label}${unitSuffix(scale.unit)}`,

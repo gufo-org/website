@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import BenchmarkLeaderboard from '../../components/BenchmarkLeaderboard.astro';
 import BenchmarkCompare from '../../components/BenchmarkCompare.astro';
+import Lightbox from '../../components/Lightbox.astro';
 import { benchmarkPath, benchmarks, benchmarksSource } from '../../data/benchmarks';
 import { benchmarkModalities, catalog } from '../../data/benchmark-catalog';
 
@@ -96,6 +97,7 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
         ))}
       </div>
     ))}
+    <Lightbox />
   </main>
 </Layout>
 

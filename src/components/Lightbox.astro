@@ -1,0 +1,97 @@
+---
+// One image viewer for the page: a link marked data-lightbox="<group>" opens
+// its image here instead of a new page, with the other images of its group a
+// click or an arrow key away. The page stays behind, blurred; a click outside
+// the image, the cross or Escape closes it. Without JavaScript the links still
+// open the image.
+---
+
+<dialog class="lightbox" aria-label="Image viewer">
+  <figure class="lb-figure">
+    <img class="lb-image" alt="" />
+    <figcaption class="lb-caption-box">
+      <span class="lb-prompt"></span>
+      <span class="lb-meta"></span>
+    </figcaption>
+  </figure>
+  <button type="button" class="lb-close" aria-label="Close">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+  </button>
+  <button type="button" class="lb-nav lb-prev" aria-label="Previous image">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+  </button>
+  <button type="button" class="lb-nav lb-next" aria-label="Next image">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+  </button>
+  <p class="lb-count" aria-live="polite"></p>
+</dialog>
+
+<style>
+  .lightbox { position: fixed; inset: 0; width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; color: #f5f3ee; }
+  .lightbox[open] { display: flex; align-items: center; justify-content: center; }
+  /* Where there is no image, the page shows through blurred. */
+  .lightbox::backdrop { background: rgb(20 20 18 / 0.55); backdrop-filter: blur(14px) saturate(0.9); -webkit-backdrop-filter: blur(14px) saturate(0.9); }
+  .lb-figure { display: flex; flex-direction: column; align-items: center; gap: 0.75rem; max-width: min(92vw, 1400px); margin: 0; }
+  .lb-image { display: block; max-width: 100%; max-height: calc(100vh - 9rem); width: auto; height: auto; border-radius: 6px; box-shadow: 0 20px 60px rgb(0 0 0 / 0.45); }
+  .lb-caption-box { max-width: 48rem; text-align: center; font-size: 13px; line-height: 1.5; text-shadow: 0 1px 2px rgb(0 0 0 / 0.5); }
+  .lb-meta { display: block; margin-top: 0.125rem; font: 11px var(--font-mono); opacity: 0.75; }
+  .lb-close, .lb-nav { position: absolute; display: grid; place-items: center; border-radius: 999px; background: rgb(20 20 18 / 0.45); color: inherit; transition: background-color 150ms; }
+  .lb-close:hover, .lb-nav:hover { background: rgb(20 20 18 / 0.75); }
+  .lb-close:focus-visible, .lb-nav:focus-visible { outline: 2px solid #f5f3ee; outline-offset: 2px; }
+  .lb-close svg, .lb-nav svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .lb-close { top: 1rem; right: 1rem; width: 2.5rem; height: 2.5rem; }
+  .lb-close svg { width: 1.25rem; height: 1.25rem; }
+  .lb-nav { top: 50%; width: 3rem; height: 3rem; translate: 0 -50%; }
+  .lb-nav svg { width: 1.5rem; height: 1.5rem; }
+  .lb-prev { left: 1rem; }
+  .lb-next { right: 1rem; }
+  .lb-nav[hidden] { display: none; }
+  .lb-count { position: absolute; top: 1.5rem; left: 50%; translate: -50% 0; font: 11px var(--font-mono); opacity: 0.75; }
+  @media (max-width: 640px) { .lb-nav { top: auto; bottom: 1rem; translate: none; } }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('dialog.lightbox')!;
+  const image = dialog.querySelector<HTMLImageElement>('.lb-image')!;
+  const prompt = dialog.querySelector<HTMLElement>('.lb-prompt')!;
+  const meta = dialog.querySelector<HTMLElement>('.lb-meta')!;
+  const count = dialog.querySelector<HTMLElement>('.lb-count')!;
+  const [prev, next] = [dialog.querySelector<HTMLButtonElement>('.lb-prev')!, dialog.querySelector<HTMLButtonElement>('.lb-next')!];
+  let group: HTMLAnchorElement[] = [];
+  let index = 0;
+
+  function show(k: number) {
+    index = (k + group.length) % group.length;
+    const link = group[index];
+    image.src = link.href;
+    image.alt = link.querySelector('img')?.alt ?? '';
+    prompt.textContent = link.dataset.prompt ?? '';
+    meta.textContent = link.dataset.meta ?? '';
+    count.textContent = group.length > 1 ? `${index + 1} / ${group.length}` : '';
+    prev.hidden = next.hidden = group.length < 2;
+  }
+
+  document.addEventListener('click', (event) => {
+    const link = (event.target as Element).closest<HTMLAnchorElement>('a[data-lightbox]');
+    if (!link || event.metaKey || event.ctrlKey || event.shiftKey) return;
+    event.preventDefault();
+    // A group can appear twice on a page (table and section): cycle each image once.
+    const seen = new Set<string>();
+    group = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-lightbox="${CSS.escape(link.dataset.lightbox!)}"]`)].filter((a) => !seen.has(a.href) && seen.add(a.href));
+    show(group.findIndex((a) => a.href === link.href));
+    dialog.showModal();
+  });
+
+  prev.addEventListener('click', () => show(index - 1));
+  next.addEventListener('click', () => show(index + 1));
+  dialog.querySelector('.lb-close')!.addEventListener('click', () => dialog.close());
+  // A click on anything but the image, its caption or a control closes the viewer.
+  dialog.addEventListener('click', (event) => {
+    if (!(event.target as Element).closest('.lb-image, .lb-caption-box, button')) dialog.close();
+  });
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowLeft') show(index - 1);
+    else if (event.key === 'ArrowRight') show(index + 1);
+  });
+  dialog.addEventListener('close', () => image.removeAttribute('src'));
+</script>

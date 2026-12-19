@@ -6,12 +6,14 @@ import type { BenchChart } from '../data/benchmarks';
 
 interface Props {
   chart: BenchChart;
+  /** A shorter plot, for grids of many charts. */
+  compact?: boolean;
 }
 
 const { labels, series, type, title, xTitle, yTitle } = Astro.props.chart;
 
 const W = 720;
-const H = 320;
+const H = Astro.props.compact ? 240 : 320;
 const left = 64;
 const right = 16;
 const top = 12;
