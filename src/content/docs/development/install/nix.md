@@ -47,7 +47,7 @@ Only the calendar timer starts sync; activation and boot do not start it or
 catch up missed runs. It installs missing models and calls `gufo model update`
 for installed ones, following the files pinned by their local extensions. It
 never installs extensions or starts Gufo; `clean = true;` makes a fully
-successful run also [delete what `models` does not need](/docs/development/cli#cleaning-model-files).
+successful run also [delete what `models` does not need](/docs/development/cli/models#cleaning-model-files).
 The default account is `gufo` and the model directory is `/var/lib/gufo/models`.
 Set `user`, `group` and `directory` to share readable files with your inference
 process; give that process the same `GUFO_MODELS_DIR`.
@@ -75,6 +75,6 @@ models = [ "qwen27-q4" ]; }` returns the same executable without a service or ti
 ```
 
 By default the module patches the kernel, so the first switch builds it
-locally. [Set up the link on NixOS](/docs/development/two-machines#set-up-the-link-on-nixos)
+locally. [Set up the link on NixOS](/docs/development/two-machines/link#on-nixos)
 covers the options, including `ringfix.enable` to skip that build, the tools and
 H2H.

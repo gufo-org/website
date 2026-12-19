@@ -1,26 +1,35 @@
 ---
 title: "Gufo documentation"
-summary: "Gufo is an open-source inference engine for AMD Ryzen AI machines (Strix Halo, Gorgon Halo, Strix Point and Gorgon Point) that serves text, embedding, speech, image, video and music models over OpenAI-compatible APIs. These pages explain how to install it, run models, and extend it with your own."
+summary: "Gufo is an open-source inference engine for AMD Ryzen AI machines (Strix Halo, Gorgon Halo, Strix Point and Gorgon Point) that serves language and vision, embedding, reranking, speech recognition, speech synthesis, image, video and music models over OpenAI-compatible APIs. These pages explain how to install it, run models, and extend it with your own."
 source: "docs/README.md"
 ---
 
 Gufo is an open-source inference engine for AMD Ryzen AI machines (Strix
-Halo, Gorgon Halo, Strix Point and Gorgon Point) that serves text, embedding,
-speech, image, video and music models over OpenAI-compatible APIs. These pages
-explain how to install it, run models, and extend it with your own.
+Halo, Gorgon Halo, Strix Point and Gorgon Point) that serves language and
+vision, embedding, reranking, speech recognition, speech synthesis, image,
+video and music models over OpenAI-compatible APIs. These pages explain how to
+install it, run models, and extend it with your own.
 
 ## Get started
 
-1. [Install](/docs/development/install): prepare the host, then use the container,
+1. [Quickstart](/docs/development/quickstart): from a fresh machine to a first answer in
+   five steps.
+2. [Install](/docs/development/install): prepare the host, then use the container,
    the Debian or Arch Linux package, Nix, a build from source or Windows.
-2. [Models](/docs/development/models): the classes, the memory each model needs, the
+3. [Models](/docs/development/models): the classes, the memory each model needs, the
    files to download and the speed to expect.
-3. [Command line](/docs/development/cli): the `gufo` commands and their main options.
-4. [Server](/docs/development/server): the HTTP API, clients, llama-swap and exposure.
+4. [Command line](/docs/development/cli): the `gufo` commands and their main options.
+5. [Server](/docs/development/server): the HTTP API, clients, llama-swap and exposure.
 
 ## Run it well
 
 - [Cache](/docs/development/cache): how Gufo reuses work across requests, and how to size it.
+- [Speculative decoding](/docs/development/speculative): let a drafter guess tokens so text
+  models answer faster, and check how many guesses they keep.
+- [LoRA and steering](/docs/development/lora): adapt a text or image model at run time and
+  pick adapters per request.
+- [Run as a service](/docs/development/service): keep a server running across reboots and
+  GPU failures with systemd, in a container or from a package.
 - [Two machines](/docs/development/two-machines): serve one model from two machines joined
   by USB4.
 - [Troubleshooting](/docs/development/troubleshooting): diagnostics, logs and common failures.

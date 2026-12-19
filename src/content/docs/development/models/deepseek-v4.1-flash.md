@@ -32,15 +32,13 @@ well.
 
 Sizes match
 [Unsloth's requirements](https://unsloth.ai/docs/models/deepseek-v4.1-flash#deepseek-v4.1-flash-1214-requirements-1).
-**Engram** is an n-gram memory the model reads from the SSD a few rows per
-token, so it takes no model memory; it is the last shard, or shard 8 in
-`UD-Q4_K_XL` ([ROCm notes](https://github.com/gufo-org/gufo/blob/main/docs/internal/models/deepseek-v4.1-flash/ROCM.md#engram)).
+**Engram** is an n-gram memory the model reads from the SSD, 24 rows per token,
+so it takes no model memory. It is the last shard, or shard 8 in `UD-Q4_K_XL`;
+to use Unsloth's 189 GiB `MXFP8` table with `UD-IQ2_XXS`, link it there ([ROCm notes](https://github.com/gufo-org/gufo/blob/main/docs/internal/models/deepseek-v4.1-flash/ROCM.md#engram)).
 
 ```sh
-gufo model install deepseek41-q2  # any model ID from the table
+gufo model install deepseek41-q2  # any model ID; adds DSpark and the image projector, prints paths
 ```
-
-It installs the weights, DSpark drafter and image projector, and prints paths.
 
 The backbone is larger than a 128 GiB system's memory, so Gufo keeps its dense
 weights resident and reads routed experts from the SSD into a cache that fills
@@ -83,27 +81,29 @@ gufo serve llm --model $M --stream-experts --sessions 1 --speculative dspark \
 ```
 
 Add `--mmproj` with the installed `mmproj-BF16.gguf` for images, `--cache-disk ./cache`
-to keep prompt-cache checkpoints across restarts, and
-[`--lora`](/docs/development/cli#text-models) for GGUF text adapters.
-
-With **DSpark** the drafter proposes tokens and the model keeps only the ones
-it agrees with; **AR**, the default, produces one token per step.
+to keep prompt-cache checkpoints across restarts, and [`--lora`](/docs/development/lora) for GGUF
+text adapters. With **DSpark** the drafter proposes tokens and the model keeps only the
+ones it agrees with; **AR**, the default, produces one token per step.
 
 ## Thinking
 
 Thinking is on with `high` effort, as in the
 [DeepSeek API](https://api-docs.deepseek.com/guides/thinking_mode). `--think off`
 turns it off and `--reasoning-effort low` shortens it; the
-[reasoning controls](/docs/development/server#reasoning-controls) set both per request.
+[reasoning controls](/docs/development/server/text#reasoning) set both per request.
 
 ## Limits
 
 - Linux is tested. On Windows, a Strix Halo with 96 GiB of BIOS Variable
   Graphics Memory keeps the expert cache there (77 GiB), not in Windows' RAM.
 - A streaming server's first requests are slower while the expert cache warms up.
-- Prompts run the decoder layers only over their last 140 tokens, as DeepSeek's
-  own inference engine does; the
-  [quality report](https://github.com/gufo-org/gufo/blob/main/docs/internal/models/deepseek-v4.1-flash/QUALITY.md) measures the difference.
+
+As of December 4, 2026, `UD-IQ2_XXS` matches an independent port of the official
+model within 0.01 nats per token, with the same top token at 93 to 95% of
+positions, and DSpark's greedy output equals AR's. Prompts run the decoder layers
+only over their last 140 tokens, as DeepSeek's own inference engine does; on three
+8K to 24K-token prompts this changes next-token loss by at most 0.0077 nats
+([quality report](https://github.com/gufo-org/gufo/blob/main/docs/internal/models/deepseek-v4.1-flash/QUALITY.md)).
 
 ## Performance
 
