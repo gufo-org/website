@@ -36,6 +36,14 @@ const offers = (dim: 'option' | 'variant' | 'nodes', value: string) =>
 <Layout
   title={`${m.name} benchmarks · Gufo`}
   description={m.extension ? `Results the ${m.extension.title} extension reports for ${m.name} on Gufo: ${m.summary}` : `Measured results for ${m.name} on Gufo: ${m.summary}`}
+  structuredData={[{
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Benchmarks', item: new URL('/benchmarks', Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: m.name, item: new URL(`/benchmarks/${m.slug}`, Astro.site).href },
+    ],
+  }]}
 >
   <main id="main-content" class="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
     <!-- Breadcrumbs -->

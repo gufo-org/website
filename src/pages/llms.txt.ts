@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { benchmarkModalities } from '../data/benchmark-catalog';
 import { docsUrl, getDocs, latest } from '../lib/docs';
+import { groups, machines } from '../data/model-tree';
 
 export const GET: APIRoute = async () => {
   // Every page of the latest docs version, in the order of its navigation.
@@ -21,6 +22,17 @@ export const GET: APIRoute = async () => {
       }),
     )
     .join('\n');
+  // The built-in models by class and slot, as the homepage tree shows them.
+  const absolute = (href: string) => (href.startsWith('/') ? `https://gufo.blog${href}` : href);
+  const classes = groups
+    .map((g) => [
+      `- ${g.head} (${g.sub}):`,
+      ...g.slots.map((slot) => `  - ${slot.label}: ${slot.models.length
+        ? slot.models.map((m) => `[${m.name}](${absolute(m.href)})`).join(', ')
+        : 'in progress'}${slot.note && !slot.pending ? `; ${slot.note.toLowerCase()}` : ''}`),
+    ].join('\n'))
+    .join('\n');
+  const hardware = machines.map((m) => `${m.name} (\`${m.arch}\`${m.pending ? ', in progress' : m.memory ? `, ${m.memory}` : ''})`).join(', ');
   const docs = latest.nav
     .flatMap((group) => group.items)
     .flatMap((item) => [line(item), ...(item.children ?? []).map((child) => line(child, '  '))])
@@ -29,9 +41,15 @@ export const GET: APIRoute = async () => {
   return new Response(
     `# Gufo
 
-> Gufo is the open source AI engine for AMD Ryzen AI machines with unified memory: Strix Halo and Gorgon Halo (\`gfx1151\`), Strix Point and Gorgon Point (\`gfx1150\`), from 32 to 192 GiB; Krackan Point (\`gfx1152\`) is in progress. It runs text, vision and speech models locally as a single C++ binary with an OpenAI-compatible server; image and video generation are in progress.
+> Gufo is the open-source AI engine for AMD Ryzen AI machines with unified memory, from 32 to 192 GiB: ${hardware}. It runs text, embedding, reranking, speech, image, video and music models locally from a single C++ binary, behind OpenAI-compatible APIs (plus Anthropic Messages and llama-server routes), with a cache built for coding agents and model extensions. It runs on Linux and Windows.
 
-Gufo supports at most two models per slot of each class (frontier, large MoE, medium dense, medium MoE, small; companion and studio have a slot per task, such as speech to text, decision, image or 3D), and the class says how much memory a model takes and what fits beside it. Kernels are tuned on Strix Halo. Each model has a quality report, and speed optimizations must not change output quality.
+Each model has a class, its size and architecture, which says how much memory it takes and what fits beside it; each class has slots of at most two models: one per text class, one per task for companions (run beside a text model) and studio models (generation, usually run alone). Kernels are tuned on Strix Halo. Each model has a quality report against an independent reference, and speed optimizations must not change output quality. A large model can run across two machines joined by USB4.
+
+## Models
+
+${classes}
+
+[Models](https://gufo.blog${docsUrl(latest.version, 'models')}) lists the memory each model needs. [Extensions](https://gufo.blog/extensions) add more models; [Loom packages](https://gufo.blog${docsUrl(latest.version, 'models/loom')}) run loom-fun text packages on AMD's Loom kernels.
 
 ## Docs
 

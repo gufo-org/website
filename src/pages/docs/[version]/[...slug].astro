@@ -32,7 +32,19 @@ const anchors = entry.data.anchors ?? {};
 const canonical = isLatest ? undefined : docsUrl(latest.version, pagesByVersion.get(latest.version)?.has(slug) ? slug : '');
 ---
 
-<Layout title={`${entry.data.title} · Gufo docs`} description={entry.data.summary} canonical={canonical}>
+<Layout
+  title={`${entry.data.title} · Gufo docs`}
+  description={entry.data.summary}
+  canonical={canonical}
+  structuredData={isLatest ? [{
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: new URL('/', Astro.site).href },
+      { '@type': 'ListItem', position: 2, name: 'Docs', item: new URL(docsUrl(version, ''), Astro.site).href },
+      ...(slug ? [{ '@type': 'ListItem', position: 3, name: entry.data.title, item: new URL(docsUrl(version, slug), Astro.site).href }] : []),
+    ],
+  }] : []}
+>
   <div class="w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
     <div class="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
       <details id="toc-mobile" class="lg:hidden border-y border-line text-sm">

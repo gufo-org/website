@@ -16,7 +16,17 @@ const words = (post.body ?? '').split(/\s+/).filter(Boolean).length;
 const minutes = Math.max(1, Math.round(words / 230));
 ---
 
-<Layout title={`${title} · Gufo`} description={summary} type="article" published={date}>
+<Layout
+  title={`${title} · Gufo`}
+  description={summary}
+  type="article"
+  published={date}
+  structuredData={[{
+    '@type': 'BlogPosting', headline: title, description: summary, datePublished: date.toISOString(),
+    url: new URL(`/blog/${post.id}`, Astro.site).href, keywords: tags?.join(', '),
+    publisher: { '@type': 'Organization', name: 'Gufo', url: Astro.site?.href },
+  }]}
+>
   <main id="main-content" class="flex-1">
     <article class="max-w-3xl mx-auto px-4 sm:px-6 pt-12 sm:pt-20 pb-24">
       <nav class="flex gap-3 text-sm text-ink-3 mb-10" aria-label="Breadcrumb">
