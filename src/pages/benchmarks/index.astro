@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import BenchmarkLeaderboard from '../../components/BenchmarkLeaderboard.astro';
 import BenchmarkCompare from '../../components/BenchmarkCompare.astro';
 import { benchmarkPath, benchmarks, benchmarksSource } from '../../data/benchmarks';
-import { benchmarkClasses, catalog } from '../../data/benchmark-catalog';
+import { benchmarkModalities, catalog } from '../../data/benchmark-catalog';
 
 // Old links name a model in the hash (/benchmarks#qwen3.8-27b): the script sends them to its page.
 const reported = catalog.filter((m) => m.extension);
@@ -26,7 +26,7 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
     <div class="space-y-3">
       <h1 class="text-4xl sm:text-5xl text-ink">Benchmarks</h1>
       <p class="text-[15px] text-ink-2 leading-relaxed">
-        Models of one category run the same canonical suites at the same cells, so they compare side by side. Pick a class, sort the table, tick models to compare them, or open one for every suite it records.
+        Models of one category run the same canonical suites at the same cells, so they compare side by side. Pick a modality, sort the table, tick models to compare them, or open one for every suite it records.
       </p>
       {reported.length > 0 && (
         <aside class="rounded-r-md border-l-2 border-amber bg-paper px-4 py-3 space-y-1" aria-label="About extension results">
@@ -56,17 +56,17 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
       )}
     </div>
 
-    <!-- Class tabs, as the extension catalog's. -->
-    <nav aria-label="Class" class="cap-tabs sticky top-16 z-40 flex gap-1 overflow-x-auto bg-ivory/95 backdrop-blur">
-      {benchmarkClasses.map((c, i) => (
-        <button type="button" class="cap-tab" data-class={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+    <!-- Modality tabs, as the extension catalog's. -->
+    <nav aria-label="Modality" class="cap-tabs sticky top-16 z-40 flex gap-1 overflow-x-auto bg-ivory/95 backdrop-blur">
+      {benchmarkModalities.map((c, i) => (
+        <button type="button" class="cap-tab" data-modality={c.id} aria-pressed={i === 0 ? 'true' : 'false'}>
           {c.label} <span class="tab-count">{c.count}</span>
         </button>
       ))}
     </nav>
 
-    {benchmarkClasses.map((c, i) => (
-      <div class="bench-class space-y-12" data-class={c.id} hidden={i !== 0}>
+    {benchmarkModalities.map((c, i) => (
+      <div class="bench-modality space-y-12" data-modality={c.id} hidden={i !== 0}>
         {c.categories.map((cat) => (
           <section class="space-y-5" data-category={cat.id} aria-labelledby={`category-${cat.id}`}>
             <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line pb-2">
@@ -100,7 +100,7 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
 </Layout>
 
 <style>
-  /* Class tabs. The baseline is an inset shadow so the active underline
+  /* Modality tabs. The baseline is an inset shadow so the active underline
      sits inside the box and never triggers the overflow scrollbar. */
   .cap-tabs { box-shadow: inset 0 -1px 0 var(--color-line); scrollbar-width: none; }
   .cap-tabs::-webkit-scrollbar { display: none; }
@@ -123,25 +123,25 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
   // The hash keeps the view linkable: #text, or #text:qwen3.8-27b,loom with models picked.
   const redirects: Record<string, string> = JSON.parse(document.getElementById('main-content')!.dataset.redirects!);
   const tabs = [...document.querySelectorAll<HTMLButtonElement>('.cap-tab')];
-  const classes = [...document.querySelectorAll<HTMLElement>('.bench-class')];
+  const modalities = [...document.querySelectorAll<HTMLElement>('.bench-modality')];
   const picks = [...document.querySelectorAll<HTMLInputElement>('[data-pick]')];
 
   function render() {
-    const current = tabs.find((t) => t.ariaPressed === 'true')!.dataset.class!;
+    const current = tabs.find((t) => t.ariaPressed === 'true')!.dataset.modality!;
     for (const section of document.querySelectorAll<HTMLElement>('[data-category]')) {
       const picked = new Set([...section.querySelectorAll<HTMLInputElement>('[data-pick]:checked')].map((p) => p.dataset.pick!));
       section.classList.toggle('has-picks', picked.size > 0);
       for (const el of section.querySelectorAll<Element>('[data-series]')) el.classList.toggle('is-picked', picked.has((el as HTMLElement).dataset.series!));
     }
-    const ids = picks.filter((p) => p.checked && p.closest<HTMLElement>('.bench-class')!.dataset.class === current).map((p) => p.dataset.pick);
+    const ids = picks.filter((p) => p.checked && p.closest<HTMLElement>('.bench-modality')!.dataset.modality === current).map((p) => p.dataset.pick);
     const hash = ids.length ? `${current}:${ids.join(',')}` : current;
     if (decodeURIComponent(location.hash.slice(1)) !== hash) history.replaceState(null, '', `#${hash}`);
   }
 
-  function selectClass(id: string) {
-    if (!tabs.some((t) => t.dataset.class === id)) return false;
-    for (const t of tabs) t.ariaPressed = String(t.dataset.class === id);
-    for (const c of classes) c.hidden = c.dataset.class !== id;
+  function selectModality(id: string) {
+    if (!tabs.some((t) => t.dataset.modality === id)) return false;
+    for (const t of tabs) t.ariaPressed = String(t.dataset.modality === id);
+    for (const c of modalities) c.hidden = c.dataset.modality !== id;
     return true;
   }
 
@@ -149,7 +149,7 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
     const hash = decodeURIComponent(location.hash.slice(1));
     if (redirects[hash]) return void location.replace(redirects[hash]);
     const [id, list = ''] = hash.split(':');
-    if (!selectClass(id)) selectClass(tabs[0].dataset.class!);
+    if (!selectModality(id)) selectModality(tabs[0].dataset.modality!);
     const wanted = new Set(list.split(',').filter(Boolean));
     for (const p of picks) p.checked = wanted.has(p.dataset.pick!);
     render();
@@ -158,7 +158,7 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
   document.addEventListener('click', (event) => {
     const tab = (event.target as Element).closest<HTMLButtonElement>('.cap-tab');
     if (!tab) return;
-    selectClass(tab.dataset.class!);
+    selectModality(tab.dataset.modality!);
     render();
   });
   for (const p of picks) p.addEventListener('change', render);

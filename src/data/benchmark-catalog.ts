@@ -3,7 +3,7 @@
 // extensions that publish results with a release. An extension's results are
 // its maintainers' own, on their own hosts: every page that shows one says so.
 // A module of its own, since extensions.ts derives from benchmarks.ts.
-import { benchmarkDocs, benchmarkRegistry, benchmarks, classesOf, modelSlug, deriveModel, type BenchClass, type BenchDoc, type BenchModel } from './benchmarks';
+import { benchmarkDocs, benchmarkRegistry, benchmarks, modalitiesOf, modelSlug, deriveModel, type BenchModality, type BenchDoc, type BenchModel } from './benchmarks';
 import { extensions } from './extensions';
 
 /** An extension's model id on the benchmarks pages, apart from Gufo's own ids. */
@@ -26,10 +26,10 @@ const extensionModels: BenchModel[] = reported.map((e, i) => {
 export const catalog: BenchModel[] = [...benchmarks, ...extensionModels];
 const docs = [...benchmarkDocs, ...extensionDocs];
 
-export const benchmarkClasses: BenchClass[] = classesOf(catalog, docs, benchmarkRegistry);
+export const benchmarkModalities: BenchModality[] = modalitiesOf(catalog, docs, benchmarkRegistry);
 
 /** The class a model belongs to. */
-export const classOf = (model: BenchModel) => benchmarkClasses.find((c) => c.categories.some((cat) => cat.id === model.categoryId))!;
+export const modalityOf = (model: BenchModel) => benchmarkModalities.find((c) => c.categories.some((cat) => cat.id === model.categoryId))!;
 
 /** The benchmarks page of an extension that publishes results, by extension name. */
 export const extensionBenchmarkPath = (name: string) =>

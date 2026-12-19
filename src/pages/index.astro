@@ -7,32 +7,32 @@ import italicFont from '../assets/fonts/source-serif-4-italic-400-700.woff2?url'
 const doc = (slug: string) => docsUrl(latest.version, slug);
 // Keep this list aligned with the official Gufo README's model list.
 const models = [
-  { name: 'Qwen3.8 Flash-Next', role: 'Text and images', href: doc('models/qwen3.8-flash-next') },
-  { name: 'Qwen3.8 27B', role: 'Text and images', href: doc('models/qwen3.8-27b') },
-  { name: 'Qwen4 35B-A3B', role: 'Text and images', href: doc('models/qwen4-35b-a3b') },
-  { name: 'Inkling 2 Mini', role: 'Text and images', href: doc('models/inkling-2-mini') },
-  { name: 'DeepSeek V4.1 Flash', role: 'Text and images', href: doc('models/deepseek-v4.1-flash') },
-  { name: 'EmbeddingGemma 2', role: 'Multimodal embeddings', href: doc('models/embeddinggemma-2'), npu: true },
-  { name: 'Qwen3-Reranker 0.6B', role: 'Search result reranking', href: doc('models/qwen3-reranker-0.6b') },
-  { name: 'Qwen3-ASR 1.7B', role: 'Speech to text', href: doc('models/qwen3-asr'), npu: true },
-  { name: 'Qwen3-TTS 1.7B', role: 'Speech and voice cloning', href: doc('models/qwen3-tts'), npu: true },
-  { name: 'Qwen-Image-2.1 & Turbo', role: 'Image generation and editing', href: 'https://github.com/gufo-org/gufo/blob/main/docs/models/qwen-image-2.1.md' },
-  { name: 'YuE2 3B', role: 'Song generation', href: doc('models/yue2') },
-  { name: 'MiniMax H3', role: 'Video with sound', href: doc('models/minimax-h3') },
+  { name: 'DeepSeek V4.1 Flash', cls: 'Frontier', role: 'Text and images', href: doc('models/deepseek-v4.1-flash') },
+  { name: 'Qwen3.8 Flash-Next', cls: 'Large MoE', role: 'Text and images', href: doc('models/qwen3.8-flash-next') },
+  { name: 'Qwen3.8 27B', cls: 'Medium dense', role: 'Text and images', href: doc('models/qwen3.8-27b') },
+  { name: 'Qwen4 35B-A3B', cls: 'Medium MoE', role: 'Text and images', href: doc('models/qwen4-35b-a3b') },
+  { name: 'Inkling 2 Mini', cls: 'Medium MoE', role: 'Text and images', href: doc('models/inkling-2-mini') },
+  { name: 'EmbeddingGemma 2', cls: 'Companion', role: 'Multimodal embeddings', href: doc('models/embeddinggemma-2'), npu: true },
+  { name: 'Qwen3-Reranker 0.6B', cls: 'Companion', role: 'Search result reranking', href: doc('models/qwen3-reranker-0.6b') },
+  { name: 'Qwen3-ASR 1.7B', cls: 'Companion', role: 'Speech to text', href: doc('models/qwen3-asr'), npu: true },
+  { name: 'Qwen3-TTS 1.7B', cls: 'Companion', role: 'Speech and voice cloning', href: doc('models/qwen3-tts'), npu: true },
+  { name: 'Qwen-Image-2.1 & Turbo', cls: 'Studio', role: 'Image generation and editing', href: 'https://github.com/gufo-org/gufo/blob/main/docs/models/qwen-image-2.1.md' },
+  { name: 'YuE2 3B', cls: 'Studio', role: 'Song generation', href: doc('models/yue2') },
+  { name: 'MiniMax H3', cls: 'Studio', role: 'Video with sound', href: doc('models/minimax-h3') },
 ];
 ---
 
-<Layout title="Gufo: the Strix Halo inference engine">
+<Layout title="Gufo: the AMD Ryzen AI inference engine">
   <!-- The headline sets "Open Source" in italic. -->
   <link slot="head" rel="preload" href={italicFont} as="font" type="font/woff2" crossorigin />
 
   <main id="main-content" class="flex-1">
     <header class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-14 sm:pt-16 sm:pb-16">
       <h1 class="text-4xl sm:text-5xl lg:text-[3.5rem] text-ink leading-[1.1] text-balance">
-        Gufo, the <em class="text-forest">Open Source</em> Strix Halo AI Engine
+        Gufo, the <em class="text-forest">Open Source</em> AMD Ryzen AI Engine
       </h1>
       <p class="mt-5 max-w-2xl text-lg sm:text-xl text-ink-2 leading-relaxed">
-        Run text, vision and audio models locally, with extensions and <a href="https://huggingface.co/loom-fun" target="_blank" rel="noopener noreferrer" class="text-forest underline decoration-forest/40 hover:decoration-forest">Loom</a>.
+        Run text, vision and audio models locally on Strix Point, Gorgon Point, Strix Halo and Gorgon Halo, from 32 to 192 GiB of memory, with extensions and <a href="https://huggingface.co/loom-fun" target="_blank" rel="noopener noreferrer" class="text-forest underline decoration-forest/40 hover:decoration-forest">Loom</a>.
       </p>
       <div class="mt-7 flex flex-wrap items-center gap-3">
         <a href={doc('')} class="inline-flex items-center h-12 px-6 rounded-full bg-forest text-ivory text-sm font-semibold hover:bg-forest-dark transition-colors">Get started <span class="ml-3" aria-hidden="true">→</span></a>
@@ -68,14 +68,14 @@ const models = [
     <section class="border-t border-line">
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-5 mb-8">
-          <div><p class="eyebrow mb-3">02 / MODELS</p><h2 class="text-3xl sm:text-4xl">Models built into Gufo</h2><p class="mt-4 text-ink-2 leading-relaxed">Explore text, vision and audio models, each with its own implementation.</p></div>
+          <div><p class="eyebrow mb-3">02 / MODELS</p><h2 class="text-3xl sm:text-4xl">Models built into Gufo</h2><p class="mt-4 text-ink-2 leading-relaxed">At most two models per slot of each class, each with its own implementation. The class says how much memory it takes and what fits beside it; <a href={doc('models')} class="text-forest underline decoration-line-strong hover:decoration-forest">the models page</a> shows which fit your machine.</p></div>
           <a href="/extensions" class="text-sm font-semibold text-forest underline decoration-line-strong hover:decoration-forest shrink-0">Explore extensions →</a>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {models.map((model) => (
             <a href={model.href} class="group flex flex-col min-h-32 rounded-xl border border-line p-5 hover:border-forest hover:bg-paper/50 transition-colors">
               <span class="flex items-start justify-between gap-2">
-                <span class="text-xs font-mono uppercase tracking-wide text-forest">{model.role}</span>
+                <span class="text-xs font-mono uppercase tracking-wide text-forest">{model.cls} · {model.role}</span>
                 <span class="flex shrink-0 gap-1.5" aria-label={model.npu ? 'Runs on GPU or NPU' : 'Runs on GPU'}>
                   <span class="rounded-full border border-line-strong px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-ink-2">GPU</span>
                   {model.npu && <span class="rounded-full bg-forest/10 px-2 py-0.5 font-mono text-[10px] font-semibold tracking-wide text-forest">NPU</span>}
