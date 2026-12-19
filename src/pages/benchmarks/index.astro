@@ -7,7 +7,8 @@ import { benchmarkPath, benchmarks, benchmarksSource } from '../../data/benchmar
 import { benchmarkModalities, catalog } from '../../data/benchmark-catalog';
 
 // Old links name a model in the hash (/benchmarks#qwen3.8-27b): the script sends them to its page.
-const reported = catalog.filter((m) => m.extension);
+// One link per extension: to its first model's page, when it publishes several.
+const reported = catalog.filter((m, i, all) => m.extension && all.findIndex((o) => o.extension?.name === m.extension!.name) === i);
 const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(m.id)]));
 ---
 

@@ -10,17 +10,19 @@
 // `gufo extension install <name>` builds. --gufo, a Git clone of gufo-org/gufo
 // (blobless is enough), adds the extension API version of its newest releases
 // and of its HEAD, so the catalogue can say which Gufo runs each release. A
-// newest release that names a `benchmarks` file has it read at its revision,
-// validated against the benchmark schema of Gufo's HEAD and copied in, so the
-// details sheet can show the maintainer's results; an invalid file only drops
-// those results, with a warning in the job summary. The output has no
+// newest release that names `benchmarks` files (one path or a list, one per
+// model and category) has each read at its revision, validated against the
+// benchmark schema of Gufo's HEAD and copied in, so the details sheet can show
+// the maintainer's results; an invalid file only drops its results, with a
+// warning in the job summary. The samples beside a file (`samples/`, as
+// model-bench writes them) are copied under --samples. The output has no
 // timestamps: unchanged inputs give an unchanged file.
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { checkSchemaFile, parseJson, readRegistry, registryFor, validateBenchmarks } from './lib/benchmarks.mjs';
+import { checkSchemaFile, parseJson, readRegistry, registryFor, validateBenchmarks, validateSamples } from './lib/benchmarks.mjs';
 
 const { values: args } = parseArgs({
   options: {
@@ -29,6 +31,7 @@ const { values: args } = parseArgs({
     gufo: { type: 'string' },
     releases: { type: 'string', default: '5' },
     out: { type: 'string', default: 'src/data/registry.json' },
+    samples: { type: 'string', default: 'public/benchmarks/extension-samples' },
   },
 });
 for (const name of ['registry', 'ref']) {
@@ -71,6 +74,21 @@ function readAt(source, revision, file) {
   return git(fetched.get(key), 'show', `${revision}:${file}`);
 }
 
+// The bytes of a file readAt already fetched the commit of, or undefined when absent.
+function bytesAt(source, revision, file) {
+  readAt(source, revision, 'extension.json');
+  const dir = fetched.get(`${source} ${revision}`);
+  try {
+    return execFileSync('git', ['show', `${revision}:${file}`], { cwd: dir, stdio: ['ignore', 'pipe', 'ignore'], maxBuffer: 64 << 20 });
+  } catch {
+    return undefined;
+  }
+}
+
+// Per model, like Gufo's own samples.
+const SAMPLES_MAX_BYTES = 4 << 20;
+fs.rmSync(args.samples, { recursive: true, force: true });
+
 // The benchmark schema and metric registry of Gufo's HEAD, read on first use.
 let benchmarkRegistry;
 function gufoBenchmarkRegistry(name) {
@@ -97,20 +115,51 @@ function skipBenchmarks(name, message) {
   return undefined;
 }
 
-// The benchmarks.json a release names, validated like Gufo's own. Unlike
-// Gufo's files, an invalid one skips only that extension's results.
+// The samples model-bench wrote beside a benchmarks file, copied under
+// --samples/<extension>/<model>/; none when the directory has no manifest.
+function releaseSamples(name, entry, release, benchmarks, model) {
+  const dir = path.posix.join(path.posix.dirname(benchmarks), 'samples');
+  const manifest = bytesAt(entry.source, release.revision, `${dir}/samples.json`);
+  if (!manifest) return undefined;
+  const file = `${entry.source}@${release.revision.slice(0, 7)}:${dir}/samples.json`;
+  const files = new Map();
+  const samples = validateSamples(parseJson(manifest.toString('utf8')), file, (sample) => {
+    const bytes = bytesAt(entry.source, release.revision, `${dir}/${sample}`);
+    if (bytes) files.set(sample, bytes);
+    return bytes !== undefined;
+  });
+  const size = [...files.values()].reduce((sum, b) => sum + b.length, 0);
+  if (size > SAMPLES_MAX_BYTES) throw new Error(`${dir}: ${size} bytes of samples, above ${SAMPLES_MAX_BYTES}`);
+  const target = path.join(args.samples, name, model);
+  fs.mkdirSync(target, { recursive: true });
+  for (const [sample, bytes] of files) fs.writeFileSync(path.join(target, sample), bytes);
+  return samples.map(({ audio, image, ...sample }) => ({ ...sample, url: `/benchmarks/extension-samples/${name}/${model}/${audio ?? image}` }));
+}
+
+// The benchmarks.json files a release names, each validated like Gufo's own.
+// Unlike Gufo's files, an invalid one skips only its own results.
 function releaseBenchmarks(name, entry, release) {
   if (!args.gufo) throw new Error(`${name} publishes benchmarks: pass --gufo to validate them`);
-  const file = `${entry.source}@${release.revision.slice(0, 7)}:${release.benchmarks}`;
-  try {
-    const registry = gufoBenchmarkRegistry(name);
-    const doc = parseJson(readAt(entry.source, release.revision, release.benchmarks));
-    const { doc: valid, warnings } = validateBenchmarks(doc, registry, { file, extension: true });
-    for (const w of warnings) console.warn(`warning: ${w}`);
-    return { release: release.version, path: release.benchmarks, ...valid, registry: registryFor(valid, registry) };
-  } catch (error) {
-    return skipBenchmarks(name, error.message.startsWith(file) ? error.message : `${file}: ${error.message}`);
-  }
+  const paths = Array.isArray(release.benchmarks) ? release.benchmarks : [release.benchmarks];
+  return paths.flatMap((benchmarks) => {
+    const file = `${entry.source}@${release.revision.slice(0, 7)}:${benchmarks}`;
+    try {
+      const registry = gufoBenchmarkRegistry(name);
+      const doc = parseJson(readAt(entry.source, release.revision, benchmarks));
+      const { doc: valid, warnings } = validateBenchmarks(doc, registry, { file, extension: true });
+      for (const w of warnings) console.warn(`warning: ${w}`);
+      let samples;
+      try {
+        samples = releaseSamples(name, entry, release, benchmarks, valid.model.id);
+      } catch (error) {
+        console.warn(`warning: ${name}: samples of ${benchmarks} not published: ${error.message}`);
+      }
+      return [{ release: release.version, path: benchmarks, ...valid, ...(samples ? { samples } : {}), registry: registryFor(valid, registry) }];
+    } catch (error) {
+      skipBenchmarks(name, error.message.startsWith(file) ? error.message : `${file}: ${error.message}`);
+      return [];
+    }
+  });
 }
 
 // Model IDs are matched case-insensitively, so keep the first spelling of each.
@@ -133,6 +182,7 @@ try {
     for (const field of ['base_model', 'quantization', 'drafting', 'image_input']) {
       if (!(field in entry)) throw new Error(`${name}: the registry entry has no ${field}`);
     }
+    const published = latest.benchmarks ? releaseBenchmarks(name, entry, latest) : [];
     extensions.push({
       name,
       description: entry.description,
@@ -165,7 +215,7 @@ try {
         };
       }),
       options: (manifest.options ?? []).map((o) => ({ name: o.name, ...(o.help ? { help: o.help } : {}) })),
-      ...(latest.benchmarks ? { benchmarks: releaseBenchmarks(name, entry, latest) } : {}),
+      ...(published.length ? { benchmarks: published } : {}),
     });
   }
 } finally {
