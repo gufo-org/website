@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "e28d3f4d3e1924b7eb00dbce5f6af9a701b563a2"
+    "revision": "01c0f9ec958c9e0e22c0d3f6d46e903ee095148e"
   },
   "gufo": [
     {
@@ -2805,14 +2805,16 @@
     },
     {
       "name": "muse_glimmer",
-      "description": "Meta Muse-Glimmer-30B text generation on AMD gfx1151 (HIP): unsloth's UD-Q4_K_XL and UD-Q6_K_XL GGUF files with the DFlash drafter for speculative decoding and the K-quant vision projector, the official BF16 weights with image input, and the Jacobian lens (eyes-ml) as a decision provider on the BF16 engine",
+      "description": "Meta Muse Glimmer 1.5 and 1.0 on Strix Halo (HIP). Text and still images, DFlash-2 with GGUF models, W4A8 for 1.5 INT4, and the 1.0 Jacobian lens.",
       "homepage": "https://github.com/mecattaf/muse-glimmer-gufo-extension",
       "source": "https://github.com/mecattaf/muse-glimmer-gufo-extension",
-      "baseModel": "Muse-Glimmer 30B",
+      "baseModel": "Muse Glimmer 1.5 and 1.0 30B",
       "quantization": [
         "BF16",
+        "INT4 Q4_K",
         "UD-Q4_K_XL",
-        "UD-Q6_K_XL"
+        "UD-Q6_K_XL",
+        "Q8_0"
       ],
       "drafting": [
         "dflash2"
@@ -2823,6 +2825,16 @@
         "@mecattaf"
       ],
       "releases": [
+        {
+          "version": "0.5.0",
+          "revision": "0d2c869a340f5b42c1cb808a8da3defaa659b69a",
+          "digest": "sha256:5530908506b1a2a1f043abe07c33198e08cec898d0043baf11e6e58e1b5cd02a",
+          "apiVersion": ">= 0.3.111, < 0.3.118",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Adds Muse Glimmer 1.5 30B text and still images, Meta INT4 Q4_K, Unsloth UD-Q4_K_XL and Q8_0, BF16, and DFlash-2 for the GGUF profiles. Retains the 1.0 models and lens. On Linux gfx1151 use a matching HIP SDK and fetch the locked tokenizer crates first. Gufo e9410e0c includes both CLI fixes. On v0.43.0 use HTTP for reasoning effort and --muse-draft-max 0 for undrafted GGUF runs."
+        },
         {
           "version": "0.4.1",
           "revision": "9f41c79d15168fabde67a6b1d28a1e636478e40d",
@@ -2892,6 +2904,7 @@
             "safetensors:MuseGlimmerForConditionalGeneration"
           ],
           "modelIds": [
+            "muse-glimmer-1.5-30b",
             "muse-glimmer-30b"
           ]
         },
@@ -2912,9 +2925,12 @@
             "gguf:muse-glimmer"
           ],
           "modelIds": [
+            "muse-glimmer-1.5-30b-int4-q4-k",
             "muse-glimmer-30b-ud-q4-k-xl",
             "muse-glimmer-30b-ud-q6-k-xl",
-            "muse-glimmer-30b-gguf"
+            "muse-glimmer-30b-gguf",
+            "muse-glimmer-1.5-30b-ud-q4-k-xl",
+            "muse-glimmer-1.5-30b-q8-0"
           ],
           "speculative": [
             "dflash2"
@@ -2924,7 +2940,7 @@
       "options": [
         {
           "name": "--muse-ctx",
-          "help": "Context tokens for Muse-Glimmer-30B (default: 8192, maximum: 32768). The key and value cache takes 52 KiB per token"
+          "help": "Context tokens for Muse-Glimmer-30B (default: 8192, maximum: 32768). The default target key and value cache takes 52 KiB per token"
         },
         {
           "name": "--muse-lens",
@@ -2947,8 +2963,16 @@
           "help": "Most draft tokens per round, 0 to 15 (default: the host's draft tokens with --speculative dflash2, else 4 when a drafter is present). 0 turns drafting off. Use 15 for tool-calling turns, 3 to 4 for prose"
         },
         {
+          "name": "--muse-q4-kv",
+          "help": "Experimental 4-bit key and value cache for the 13 global layers of the 1.5 GGUF target. Sliding layers and the drafter retain FP16."
+        },
+        {
+          "name": "--muse-w4a8",
+          "help": "Experimental per-token INT8 activations on the 1.5 INT4 Q4_K target only. Changes model arithmetic. Off by default."
+        },
+        {
           "name": "--muse-draft-adaptive",
-          "help": "After a round that accepted a drafts, draft at most min(--muse-draft-max, 2a + 3) in the next round (default off). The output is the same; only the rows each round computes change"
+          "help": "Use DFlash-2 confidence to choose how many proposals to verify on 1.5 INT4. Other paths limit the next draft to twice the previous accepted count plus three. Both respect --muse-draft-max. Off by default."
         }
       ]
     },
