@@ -770,3 +770,31 @@ export function registryFor(doc, registry) {
     profiles: only(registry.profiles, new Set([doc.model.category])),
   };
 }
+
+// samples/samples.json beside a model's benchmarks.json: what its benchmark run produced.
+export const SAMPLES_SCHEMA = 'gufo-benchmark-samples/1';
+const SAMPLE_FILES = { transcription: ['audio', '.opus'], speech: ['audio', '.opus'], image: ['image', '.webp'] };
+
+/** The samples of a manifest, checked; `exists(name)` says whether a file is in its folder. */
+export function validateSamples(manifest, file, exists = () => true) {
+  const problems = [];
+  if (manifest?.schema !== SAMPLES_SCHEMA) problems.push(`schema must be ${SAMPLES_SCHEMA}`);
+  const samples = Array.isArray(manifest?.samples) ? manifest.samples : [];
+  const ids = new Set();
+  samples.forEach((s, i) => {
+    const at = `samples[${i}]`;
+    const [field, suffix] = SAMPLE_FILES[s?.kind] ?? [];
+    if (!field) return problems.push(`${at}.kind: one of ${Object.keys(SAMPLE_FILES).join(', ')}`);
+    if (typeof s.id !== 'string' || ids.has(s.id)) problems.push(`${at}.id: a unique string`);
+    ids.add(s.id);
+    if (typeof s.title !== 'string') problems.push(`${at}.title: a string`);
+    const name = s[field];
+    if (typeof name !== 'string' || name.includes('/') || !name.endsWith(suffix)) problems.push(`${at}.${field}: a ${suffix} file name`);
+    else if (!exists(name)) problems.push(`${at}.${field}: ${name} is missing`);
+    if (s.words !== undefined && !(Array.isArray(s.words) && s.words.every((w) => typeof w?.text === 'string' && typeof w?.t === 'number'))) {
+      problems.push(`${at}.words: a list of { text, t }`);
+    }
+  });
+  if (problems.length) throw new BenchmarkError(file, problems);
+  return samples;
+}

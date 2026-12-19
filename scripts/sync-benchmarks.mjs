@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { BenchmarkError, CURRENT_MAJOR, checkSchemaFile, parseJson, readRegistry, validateBenchmarks } from './lib/benchmarks.mjs';
+import { BenchmarkError, CURRENT_MAJOR, checkSchemaFile, parseJson, readRegistry, validateBenchmarks, validateSamples } from './lib/benchmarks.mjs';
 
 const { values: args } = parseArgs({
   options: {
@@ -26,6 +26,7 @@ const { values: args } = parseArgs({
     label: { type: 'string' },
     repository: { type: 'string', default: 'https://github.com/gufo-org/gufo' },
     out: { type: 'string', default: 'src/data/benchmarks.json' },
+    samples: { type: 'string', default: 'public/benchmarks/samples' },
   },
 });
 if (!args.ref === !args['gufo-dir']) throw new Error('pass exactly one of --ref and --gufo-dir');
@@ -55,7 +56,7 @@ try {
     root = scratch;
     git(root, 'init', '--quiet');
     git(root, 'remote', 'add', 'origin', args.repository);
-    git(root, 'sparse-checkout', 'set', '--no-cone', `/${SCHEMA}`, `/${REGISTRY}`, `/${MODELS}/*/benchmarks.json`, `/${MODELS}/*/BENCHMARKS.md`);
+    git(root, 'sparse-checkout', 'set', '--no-cone', `/${SCHEMA}`, `/${REGISTRY}`, `/${MODELS}/*/benchmarks.json`, `/${MODELS}/*/BENCHMARKS.md`, `/${MODELS}/*/samples/`);
     git(root, 'fetch', '--quiet', '--depth', '1', '--filter=blob:none', 'origin', args.ref);
     git(root, 'checkout', '--quiet', 'FETCH_HEAD');
     gufo = revisionOf(root);
@@ -86,6 +87,22 @@ try {
     : [];
   if (!dirs.length) throw new Error(`no ${MODELS}/*/benchmarks.json at ${gufo.ref ?? root}`);
 
+  // Each model's samples are copied under --samples, replacing what an older sync left.
+  fs.rmSync(args.samples, { recursive: true, force: true });
+  const samplesOf = (id) => {
+    const dir = path.join(root, MODELS, id, 'samples');
+    const file = `${MODELS}/${id}/samples/samples.json`;
+    if (!fs.existsSync(path.join(dir, 'samples.json'))) return undefined;
+    const samples = validateSamples(read(file), file, (name) => fs.existsSync(path.join(dir, name)));
+    const target = path.join(args.samples, id);
+    fs.mkdirSync(target, { recursive: true });
+    return samples.map(({ audio, image, ...sample }) => {
+      const name = audio ?? image;
+      fs.copyFileSync(path.join(dir, name), path.join(target, name));
+      return { ...sample, url: `/benchmarks/samples/${id}/${name}` };
+    });
+  };
+
   // Collect every file's problems before failing, so one run lists them all.
   const models = [];
   const failures = [];
@@ -96,7 +113,8 @@ try {
       const result = validateBenchmarks(read(file), registry, { file, id });
       warnings.push(...result.warnings);
       const doc = `${MODELS}/${id}/BENCHMARKS.md`;
-      models.push({ ...result.doc, doc: fs.existsSync(path.join(root, doc)) ? doc : null });
+      const samples = samplesOf(id);
+      models.push({ ...result.doc, doc: fs.existsSync(path.join(root, doc)) ? doc : null, ...(samples ? { samples } : {}) });
     } catch (error) {
       if (!(error instanceof BenchmarkError)) throw error;
       failures.push(error.message);

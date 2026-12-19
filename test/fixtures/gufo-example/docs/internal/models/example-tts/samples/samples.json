@@ -1,0 +1,6 @@
+{
+  "schema": "gufo-benchmark-samples/1",
+  "samples": [
+    { "id": "speech", "kind": "speech", "title": "Reading a text", "audio": "speech.opus", "input": "Hello.", "words": [{ "text": "Hello.", "t": 0.4 }] }
+  ]
+}

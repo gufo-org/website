@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { checkSchemaFile, parseJson, platformFor, readRegistry, upgradeFromV1, validateBenchmarks } from '../scripts/lib/benchmarks.mjs';
+import { checkSchemaFile, parseJson, platformFor, readRegistry, upgradeFromV1, validateBenchmarks, SAMPLES_SCHEMA, validateSamples } from '../scripts/lib/benchmarks.mjs';
 import { isV1, materialize, siteVerdict, upgradeRecord } from '../scripts/lib/core-parity.mjs';
 
 const root = path.dirname(path.dirname(new URL(import.meta.url).pathname));
@@ -137,11 +137,16 @@ test('extension results need the extension build and no sources', () => {
 });
 
 test('sync reads a local checkout and fails without the schema', () => {
-  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bench-sync-')), 'out.json');
-  const sync = (dir) => execFileSync('node', ['scripts/sync-benchmarks.mjs', '--gufo-dir', dir, '--label', 'fixture', '--out', out], { cwd: root, stdio: 'pipe' });
+  const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-sync-'));
+  const out = path.join(scratch, 'out.json');
+  const samples = path.join(scratch, 'samples');
+  const sync = (dir) => execFileSync('node', ['scripts/sync-benchmarks.mjs', '--gufo-dir', dir, '--label', 'fixture', '--out', out, '--samples', samples], { cwd: root, stdio: 'pipe' });
   sync('test/fixtures/gufo-example');
   const data = JSON.parse(fs.readFileSync(out, 'utf8'));
   assert.deepEqual(data.models.map((m) => m.model.id), ['example-tts']);
+  // Samples are copied under --samples and linked from the model.
+  assert.deepEqual(data.models[0].samples.map((s) => s.url), ['/benchmarks/samples/example-tts/speech.opus']);
+  assert.ok(fs.existsSync(path.join(samples, 'example-tts', 'speech.opus')));
   assert.ok(!fs.readFileSync(out, 'utf8').includes('evidence'));
   assert.equal(data.gufo.ref, 'fixture');
   const empty = fs.mkdtempSync(path.join(os.tmpdir(), 'bench-empty-'));
@@ -150,7 +155,7 @@ test('sync reads a local checkout and fails without the schema', () => {
 
 test('variant suites meet the profile and the committed placeholder matches the fixtures', () => {
   const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'bench-sync-')), 'out.json');
-  execFileSync('node', ['scripts/sync-benchmarks.mjs', '--gufo-dir', 'test/fixtures/gufo', '--label', 'fixture', '--out', out], { cwd: root, stdio: 'pipe' });
+  execFileSync('node', ['scripts/sync-benchmarks.mjs', '--gufo-dir', 'test/fixtures/gufo', '--label', 'fixture', '--out', out, '--samples', path.join(path.dirname(out), 'samples')], { cwd: root, stdio: 'pipe' });
   const synced = JSON.parse(fs.readFileSync(out, 'utf8'));
   const q27 = synced.models.find((m) => m.model.id === 'qwen3.8-27b');
   assert.ok(q27.suites.some((s) => s.id === 'memory-q4' && s.variant === 'q4'));
@@ -363,4 +368,18 @@ test('a model names a class of the registry and how many machines serve it', () 
   // A registry before the field has no classes, so a file naming one is rejected only there.
   assert.equal(registry.classes, undefined);
   assert.throws(() => readRegistry({ ...json('gufo/schemas/benchmark-metrics.json'), classes: { x: { label: 'X' } } }), /classes\.x/);
+});
+
+test('samples manifests are checked before the site copies their files', () => {
+  const manifest = {
+    schema: SAMPLES_SCHEMA,
+    samples: [
+      { id: 'transcription', kind: 'transcription', title: 'Live', audio: 'transcription.opus', words: [{ text: 'It', t: 1.8 }] },
+      { id: 'image-turbo-512x512', kind: 'image', title: '512 × 512', image: 'image-turbo-512x512.webp', width: 512, height: 512 },
+    ],
+  };
+  assert.equal(validateSamples(manifest, 'samples.json').length, 2);
+  assert.throws(() => validateSamples(manifest, 'samples.json', (name) => name !== 'transcription.opus'), /transcription\.opus is missing/);
+  const bad = { schema: SAMPLES_SCHEMA, samples: [{ id: 'a', kind: 'speech', title: 'x', audio: '../a.wav', words: [{ text: 1 }] }] };
+  assert.throws(() => validateSamples(bad, 'samples.json'), /\.opus file name[\s\S]*\{ text, t \}/);
 });

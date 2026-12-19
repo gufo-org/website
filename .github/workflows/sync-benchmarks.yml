@@ -73,7 +73,9 @@ jobs:
           REVISION: ${{ steps.sync.outputs.revision }}
         run: |
           set -euo pipefail
-          if [[ -z "$(git status --porcelain -- src/data/benchmarks.json)" ]]; then
+          # The data and the samples' files move together.
+          paths=(src/data/benchmarks.json public/benchmarks/samples)
+          if [[ -z "$(git status --porcelain -- "${paths[@]}")" ]]; then
             echo "The benchmarks already match Gufo at $REVISION."
             exit 0
           fi
@@ -85,17 +87,21 @@ jobs:
           # not merged yet, so two syncs never race on the same file.
           branch="benchmarks/sync"
           # Start from the newest main, so a sync that merged meanwhile is the base.
-          synced="$(mktemp)"
-          cp src/data/benchmarks.json "$synced"
-          git checkout -- src/data/benchmarks.json
+          synced="$(mktemp -d)"
+          cp src/data/benchmarks.json "$synced/benchmarks.json"
+          rm -rf "$synced/samples"; [[ -d public/benchmarks/samples ]] && cp -r public/benchmarks/samples "$synced/samples"
+          git checkout -- "${paths[@]}" 2>/dev/null || true
+          git clean -fdq -- public/benchmarks/samples
           git fetch origin main
           git switch -C "$branch" origin/main
-          cp "$synced" src/data/benchmarks.json
-          if git diff --quiet -- src/data/benchmarks.json; then
+          cp "$synced/benchmarks.json" src/data/benchmarks.json
+          rm -rf public/benchmarks/samples
+          [[ -d "$synced/samples" ]] && mkdir -p public/benchmarks && cp -r "$synced/samples" public/benchmarks/samples
+          git add -A -- "${paths[@]}"
+          if git diff --cached --quiet; then
             echo "Main already has these data."
             exit 0
           fi
-          git add src/data/benchmarks.json
           git commit -m "chore(benchmarks): sync benchmarks from gufo ${REVISION:0:7}"
           git push --force origin "$branch"
           if [[ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]]; then
