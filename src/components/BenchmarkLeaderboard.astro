@@ -253,7 +253,8 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
     const words = [...cell.querySelectorAll<HTMLElement>('.lb-caption .w')].map((el) => ({ el, t: Number(el.dataset.t) }));
     let frame = 0;
     const draw = () => {
-      for (const w of words) w.el.classList.toggle('is-heard', w.t <= audio.currentTime);
+      // Live captions send the last words after the audio ends: at the end, all are heard.
+      for (const w of words) w.el.classList.toggle('is-heard', audio.ended || w.t <= audio.currentTime);
       if (!audio.paused) frame = requestAnimationFrame(draw);
     };
     button.addEventListener('click', () => {
@@ -270,10 +271,11 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
     });
     audio.addEventListener('pause', () => cell.classList.remove('is-playing'));
     audio.addEventListener('seeked', draw);
+    // The text stays bold once played; the next play starts again from the start.
     audio.addEventListener('ended', () => {
-      cell.classList.remove('is-playing', 'is-started');
-      for (const w of words) w.el.classList.remove('is-heard');
-      audio.currentTime = 0;
+      cancelAnimationFrame(frame);
+      cell.classList.remove('is-playing');
+      draw();
     });
   }
 

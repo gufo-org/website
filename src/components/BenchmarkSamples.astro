@@ -78,12 +78,13 @@ const prompt = images[0]?.prompt;
       const now = audio.currentTime;
       let last: HTMLElement | null = null;
       for (const w of words) {
-        const heard = w.t <= now;
+        // Live captions send the last words after the audio ends: at the end, all are heard.
+        const heard = audio.ended || w.t <= now;
         w.el.classList.toggle('is-heard', heard);
         w.el.classList.remove('is-now');
         if (heard) last = w.el;
       }
-      last?.classList.add('is-now');
+      if (!audio.ended) last?.classList.add('is-now');
       sample.classList.toggle('is-started', now > 0 || !audio.paused);
     };
     const loop = () => {
@@ -96,7 +97,8 @@ const prompt = images[0]?.prompt;
     });
     audio.addEventListener('seeked', draw);
     audio.addEventListener('ended', () => {
-      for (const w of words) w.el.classList.add('is-heard');
+      cancelAnimationFrame(frame);
+      draw();
     });
   }
 </script>

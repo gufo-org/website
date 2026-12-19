@@ -233,10 +233,13 @@ test('models of one category compare at the canonical cells', () => {
   assert.ok(alone.every((set) => set.facets.every((f) => f.charts.every((c) => c.series.length === 1))));
 });
 
-test('classes group categories as the extension catalog does', () => {
+test('speech, audio and visual categories have a tab each; retrieval groups two', () => {
   const docs = Object.values(models).map(({ doc }) => doc);
   const classes = modalitiesOf(Object.values(models).map(({ model }) => model), docs, registry);
-  assert.deepEqual(classes.map((c) => c.id), ['text', 'speech', 'visual', 'retrieval']);
+  const present = new Set(docs.map((d) => d.model.category));
+  const expected = ['text', 'asr', 'tts', 'music', 'image', 'video', '3d', 'retrieval'].filter((id) =>
+    id === 'text' ? present.has('llm') : id === 'retrieval' ? present.has('embedding') || present.has('reranker') : present.has(id));
+  assert.deepEqual(classes.map((c) => c.id), expected);
   assert.equal(classes.reduce((n, c) => n + c.count, 0), docs.length);
   assert.deepEqual(classes.find((c) => c.id === 'retrieval').categories.map((c) => c.id), ['embedding', 'reranker']);
 });
@@ -247,7 +250,9 @@ test('extension results join their category, marked as reported by the extension
   for (const m of reported) {
     // Their own ids and pages, apart from Gufo's models.
     assert.ok(m.id.endsWith('-extension'), m.id);
-    assert.equal(extensionBenchmarkPath(m.extension.name), `/benchmarks/${m.slug}`);
+    // An extension that publishes several models links to the first one's page.
+    const first = reported.find((o) => o.extension.name === m.extension.name);
+    assert.equal(extensionBenchmarkPath(m.extension.name), `/benchmarks/${first.slug}`);
     const category = benchmarkModalities.flatMap((c) => c.categories).find((c) => c.id === m.categoryId);
     assert.ok(category.models.includes(m));
     // Gufo's own models come first; every series that draws the extension says so.
@@ -256,4 +261,15 @@ test('extension results join their category, marked as reported by the extension
     assert.ok(series.every((s) => s.label.endsWith('(extension)')));
   }
   assert.equal(extensionBenchmarkPath('no-such-extension'), undefined);
+});
+
+test('generated speech captions show the input, timed by the words heard', async () => {
+  const { alignWords } = await import('../src/data/benchmarks.ts');
+  const heard = [{ text: 'Guppo', t: 0.5 }, { text: 'runs', t: 0.9 }, { text: 'speech', t: 1.2 }, { text: 'models.', t: 1.6 }];
+  assert.deepEqual(alignWords('Gufo runs speech models.', heard), [
+    { text: 'Gufo', t: 0.5 }, { text: 'runs', t: 0.9 }, { text: 'speech', t: 1.2 }, { text: 'models.', t: 1.6 },
+  ]);
+  assert.deepEqual(alignWords('One two', []).map((w) => w.t), [0, 0]);
+  // A dropped word takes the next heard time; a trailing one the last.
+  assert.deepEqual(alignWords('a b c d', [{ text: 'a', t: 1 }, { text: 'c', t: 3 }]).map((w) => w.t), [1, 3, 3, 3]);
 });
