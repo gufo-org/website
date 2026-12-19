@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "2b48d7d344bd75a3ccfa0f91889dfbc50f211df3"
+    "revision": "6b7c001717b1e4e93915092db9074d820073f2e4"
   },
   "gufo": [
     {
@@ -79,6 +79,53 @@
         {
           "name": "--ace-step-lm",
           "help": "5 Hz planner: none, 0.6b, 1.7b, 4b (lm-<size>.safetensors) or a file; default lm.safetensors when present"
+        }
+      ]
+    },
+    {
+      "name": "call_diarization",
+      "description": "NVIDIA Nemotron 3.5 Transcribe 30B-A4B on Strix Halo: speaker-attributed transcription with word times and overlapping speakers, on Vulkan",
+      "homepage": "https://github.com/mecattaf/call-diarization-gufo-extension",
+      "source": "https://github.com/mecattaf/call-diarization-gufo-extension",
+      "baseModel": "Nemotron 3.5 Transcribe",
+      "quantization": [
+        "IQ4_NL",
+        "F16"
+      ],
+      "drafting": [],
+      "imageInput": false,
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "releases": [
+        {
+          "version": "0.1.4",
+          "revision": "538e585588781d7048f382c91ff1adda3610e2d3",
+          "digest": "sha256:aa45c89bd492f84bc408fdcc105f32aa3ece5114fa5e0d6df73791af2c0f33f5",
+          "apiVersion": ">= 0.3.110",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Nemotron 3.5 Transcribe on Vulkan returns timed words and overlapping speaker activity. Rebuild the patched NeMo-Speech.cpp SDK from this release even with an older ABI 3 installation. Gufo with #2147 reports invalid requests as HTTP 400. One active request, no drafting. Longest recording tested was 1,049 seconds."
+        }
+      ],
+      "providers": [
+        {
+          "id": "nemotron-transcribe",
+          "capability": "asr",
+          "keys": [
+            "gguf:nemotron_h_moe:transcribe"
+          ],
+          "modelIds": [
+            "nemotron-3.5-transcribe"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--nemotron-speaker-segments",
+          "help": "Native speaker activity postprocessing: callhome (default, NeMo hysteresis/padding) or native (original 0.5-threshold intervals). Words and speaker labels are unchanged."
         }
       ]
     },
