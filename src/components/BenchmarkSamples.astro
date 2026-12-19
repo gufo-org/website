@@ -1,0 +1,111 @@
+---
+// What a model's benchmark run produced: a transcribed recording or generated
+// speech with live captions, and generated images with their timings. Captions
+// light up word by word as the audio plays, at the times Gufo's live
+// transcription sent each word, so the delay a listener sees is the one
+// measured.
+import type { BenchSample } from '../data/benchmarks';
+
+interface Props {
+  samples: BenchSample[];
+  model: string;
+}
+
+const { samples, model } = Astro.props;
+const audio = samples.filter((s) => s.kind === 'transcription' || s.kind === 'speech');
+const images = samples.filter((s) => s.kind === 'image').sort((a, b) => (a.width! * a.height!) - (b.width! * b.height!) || a.width! - b.width!);
+const seconds = (s: number) => (s < 1 ? `${Math.round(s * 1000)} ms` : `${s.toFixed(s < 10 ? 2 : 1)} s`);
+const prompt = images[0]?.prompt;
+---
+
+{samples.length > 0 && (
+  <section class="space-y-4" aria-labelledby="samples-heading">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2">
+      <h2 id="samples-heading" class="text-2xl text-ink">Samples</h2>
+      <p class="text-xs text-ink-3">From the same run as the numbers below.</p>
+    </div>
+
+    {audio.map((s) => (
+      <figure class="sample rounded-md border border-line bg-paper p-4 space-y-3" data-sample>
+        <figcaption class="flex flex-wrap items-baseline justify-between gap-2">
+          <span class="text-sm font-semibold text-ink">{s.title}</span>
+          <span class="text-[11px] text-ink-3 font-mono">
+            {[s.audio_s && `${s.audio_s.toFixed(1)} s of audio`, s.first_audio_s && `first audio ${seconds(s.first_audio_s)}`, s.wall_s && `generated in ${seconds(s.wall_s)}`].filter(Boolean).join(' · ')}
+          </span>
+        </figcaption>
+        {s.input && (
+          <p class="text-xs text-ink-2"><span class="font-semibold text-ink">Asked to say:</span>{" "}{s.input}{s.voice && <span class="text-ink-3"> Voice: {s.voice}.</span>}</p>
+        )}
+        <audio controls preload="none" src={s.url} class="w-full" aria-label={`${model}: ${s.title}`} />
+        {s.words && s.words.length > 0 && (
+          <p class="captions text-[15px] leading-relaxed" aria-live="off">
+            {s.words.map((w) => <span class="word" data-t={w.t}>{w.text}</span>)}
+          </p>
+        )}
+        {s.captions && <p class="text-[11px] text-ink-3">{s.captions}</p>}
+        {s.source && <p class="text-[11px] text-ink-4">Recording: {s.source}.</p>}
+      </figure>
+    ))}
+
+    {images.length > 0 && (
+      <figure class="space-y-3">
+        {prompt && <figcaption class="text-xs text-ink-2"><span class="font-semibold text-ink">Prompt:</span>{" "}{prompt}.{images[0].seed !== undefined && <span class="text-ink-3"> Seed {images[0].seed}{images[0].steps ? `, ${images[0].steps} steps` : ''}.</span>}</figcaption>}
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 items-start">
+          {images.map((s) => (
+            <a href={s.url} target="_blank" rel="noopener noreferrer" class="group block space-y-1.5">
+              <img src={s.url} width={s.width} height={s.height} loading="lazy" decoding="async"
+                alt={`${model} at ${s.width} × ${s.height}: ${s.prompt ?? s.title}`}
+                class="w-full h-auto rounded border border-line bg-paper group-hover:border-line-strong" />
+              <span class="block text-[11px] text-ink-3 font-mono">{s.width} × {s.height}{s.wall_s ? ` · ${seconds(s.wall_s)}` : ''}</span>
+            </a>
+          ))}
+        </div>
+      </figure>
+    )}
+  </section>
+)}
+
+<script>
+  // Each sample's captions follow its audio: words sent by then are shown, the latest marked.
+  for (const sample of document.querySelectorAll<HTMLElement>('[data-sample]')) {
+    const audio = sample.querySelector('audio');
+    const words = [...sample.querySelectorAll<HTMLElement>('.word')].map((el) => ({ el, t: Number(el.dataset.t) }));
+    if (!audio || !words.length) continue;
+    sample.classList.add('has-captions');
+    let frame = 0;
+    const draw = () => {
+      const now = audio.currentTime;
+      let last: HTMLElement | null = null;
+      for (const w of words) {
+        const heard = w.t <= now;
+        w.el.classList.toggle('is-heard', heard);
+        w.el.classList.remove('is-now');
+        if (heard) last = w.el;
+      }
+      last?.classList.add('is-now');
+      sample.classList.toggle('is-started', now > 0 || !audio.paused);
+    };
+    const loop = () => {
+      draw();
+      if (!audio.paused) frame = requestAnimationFrame(loop);
+    };
+    audio.addEventListener('play', () => {
+      cancelAnimationFrame(frame);
+      loop();
+    });
+    audio.addEventListener('seeked', draw);
+    audio.addEventListener('ended', () => {
+      for (const w of words) w.el.classList.add('is-heard');
+    });
+  }
+</script>
+
+<style>
+  .captions .word { margin-right: 0.28em; transition: color 120ms ease; }
+  /* Before playback the transcript reads whole; once started, words appear as they were sent. */
+  .has-captions.is-started .captions .word:not(.is-heard) { color: transparent; }
+  .captions .word.is-now { color: var(--color-forest, #2f5d3a); }
+  @media (prefers-reduced-motion: reduce) {
+    .captions .word { transition: none; }
+  }
+</style>

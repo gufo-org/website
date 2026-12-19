@@ -7,6 +7,7 @@
 import Layout from '../../layouts/Layout.astro';
 import BenchmarkHighlights from '../../components/BenchmarkHighlights.astro';
 import BenchmarkSuite from '../../components/BenchmarkSuite.astro';
+import BenchmarkSamples from '../../components/BenchmarkSamples.astro';
 import { benchmarksSource, inlineMarkdown, MODEL_COLORS, NODE_COUNTS, type BenchModel } from '../../data/benchmarks';
 import { catalog, modalityOf } from '../../data/benchmark-catalog';
 
@@ -107,6 +108,8 @@ const offers = (dim: 'option' | 'variant' | 'nodes', value: string) =>
     </div>
 
     <BenchmarkHighlights highlights={m.highlights} label={`${m.short} highlights`} />
+
+    <BenchmarkSamples samples={m.samples} model={m.short} />
 
     {peers.length > 1 && (
       <nav class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs" aria-label={`Other ${m.category.toLowerCase()} models`}>

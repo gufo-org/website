@@ -166,6 +166,36 @@ export interface BenchDoc {
   suites: BenchSuite[];
   /** Path of the model's BENCHMARKS.md in Gufo, when it has one. */
   doc?: string | null;
+  /** What the benchmark run produced (samples/samples.json in Gufo), its files under /benchmarks/samples/. */
+  samples?: BenchSample[];
+}
+
+/** One sample of a run: a transcribed recording, generated speech or a generated image. */
+export interface BenchSample {
+  id: string;
+  kind: 'transcription' | 'speech' | 'image';
+  title: string;
+  /** The file's URL on this site. */
+  url: string;
+  variant?: string;
+  audio_s?: number;
+  /** The text a transcription heard, or the words Qwen3-ASR heard in generated speech. */
+  text?: string;
+  /** Live captions: each word at the time, from the start of the audio, the live transcription sent it. */
+  words?: { text: string; t: number }[];
+  captions?: string;
+  /** Generated speech: the text it was asked to say, and its voice. */
+  input?: string;
+  voice?: string;
+  first_audio_s?: number;
+  wall_s?: number;
+  source?: string;
+  /** Generated images. */
+  width?: number;
+  height?: number;
+  prompt?: string;
+  seed?: number;
+  steps?: number | null;
 }
 
 // --- What the pages draw ------------------------------------------------------
@@ -323,6 +353,7 @@ export interface BenchModel {
   highlights: BenchHighlight[];
   views: BenchView[];
   notes: string[];
+  samples: BenchSample[];
 }
 
 const GUFO = '#e8891c';
@@ -662,6 +693,13 @@ function derivePlatform(ctx: Context, s: BenchSuite, platform: string): BenchVie
   const pivotText = (p: Record<string, ParamValue>) =>
     pivotAxes.map((a) => (isNumericAxis(registry, a) ? `${display.labels?.[a] ?? registry.parameters[a]?.label ?? a} ${paramText(registry, a, p[a])}` : valueText(a, p[a]))).join(', ');
   const rowText = (row: Record<string, ParamValue>) => rowAxes.map((a) => valueText(a, row[a])).join(', ');
+  // An output size reads "W × H"; a chart labels its bars with only the axes that vary.
+  const sized = rowAxes.includes('width') && rowAxes.includes('height');
+  const varying = rowAxes.filter((a) => new Set(rowParams.map((r) => JSON.stringify(r[a]))).size > 1);
+  const chartText = (row: Record<string, ParamValue>) => {
+    const parts = varying.filter((a) => !(sized && (a === 'width' || a === 'height'))).map((a) => valueText(a, row[a]));
+    return (sized ? [...parts, `${row.width} × ${row.height}`] : parts).join(', ') || rowText(row);
+  };
 
   const metricInfo = (m: string) => registry.metrics[m] ?? { label: m, better: 'higher' as const };
   const scales = Object.fromEntries(
@@ -724,10 +762,10 @@ function derivePlatform(ctx: Context, s: BenchSuite, platform: string): BenchVie
   // Suites with several row axes, or a single value to draw, keep to the table.
   const line = rowAxes.length === 1 && isNumericAxis(registry, rowAxes[0]);
   const points = rowParams.length ? rowParams : [{}];
-  const labels = rowParams.length ? rowParams.map(rowText) : [variant ?? s.title];
+  const labels = rowParams.length ? rowParams.map(sized ? chartText : rowText) : [variant ?? s.title];
   const rowTitle = rowAxes.map((a) => registry.parameters[a]?.label.toLowerCase() ?? a).join(', ');
   const charts: BenchChart[] = [];
-  if (rowAxes.length <= 1 && points.length <= 16) {
+  if ((rowAxes.length <= 1 || sized) && points.length <= 16) {
     for (const m of s.metrics) {
       const info = metricInfo(m);
       const series: BenchSeries[] = [];
@@ -750,7 +788,7 @@ function derivePlatform(ctx: Context, s: BenchSuite, platform: string): BenchVie
       if (drawn.reduce((n, x) => n + x.data.filter((v) => v !== null).length, 0) < 2) continue;
       charts.push({
         id: `${doc.model.id}-${s.id}${platform === defaultPlatform(doc) ? '' : `-${platformSlug(platform)}`}-${m}`,
-        title: line ? `${info.label} across ${rowTitle}` : rowAxes.length ? `${info.label} by ${rowTitle}` : info.label,
+        title: line ? `${info.label} across ${rowTitle}` : sized ? `${info.label} by output size` : rowAxes.length ? `${info.label} by ${rowTitle}` : info.label,
         type: line ? 'line' : 'bar',
         labels,
         series: drawn,
@@ -1089,7 +1127,9 @@ function deriveViews(ctx: Context): BenchView[] {
   const { doc } = ctx;
   const profile = profileOf(doc, ctx.registry);
   const canonical = profile?.suites ?? {};
-  const order = Object.keys(doc.model.variants ?? {});
+  // Variant suites in the model's order, its default variant first, so the page opens on what the highlights show.
+  const preferred = defaultVariant(doc);
+  const order = Object.keys(doc.model.variants ?? {}).sort((a, b) => Number(b === preferred) - Number(a === preferred));
   const at = (s: BenchSuite) => (s.variant && order.includes(s.variant) ? order.indexOf(s.variant) : -1);
   const used = new Set<string>();
   const views: BenchView[] = [];
@@ -1175,6 +1215,7 @@ export function deriveModel(
     highlights: deriveHighlights(ctx),
     views,
     notes: doc.model.notes ?? [],
+    samples: doc.samples ?? [],
   };
 }
 
