@@ -361,6 +361,16 @@ export function readRegistry(registry, file = 'schemas/benchmark-metrics.json') 
     };
   }
   if (problems.length) throw new BenchmarkError(file, problems);
+  // Model classes are optional: registries before the field have none.
+  if ('classes' in registry && !isObject(registry.classes)) problems.push('classes: must be an object');
+  else if (isObject(registry.classes)) {
+    out.classes = {};
+    for (const [id, c] of Object.entries(registry.classes)) {
+      if (!KEY.test(id) || !isObject(c) || !isText(c.label) || !isText(c.description)) { problems.push(`classes.${id}: needs a key id, a label and a description`); continue; }
+      out.classes[id] = pick(c, ['label', 'description']);
+    }
+  }
+  if (problems.length) throw new BenchmarkError(file, problems);
   return out;
 }
 
@@ -615,6 +625,8 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
   if (typeof model.id !== 'string' || !MODEL_ID.test(model.id)) problems.push("model.id: required, lower-case letters, digits, '.', '_' and '-'");
   else if (id !== undefined && model.id !== id) problems.push(`model.id: ${JSON.stringify(model.id)} must equal its directory ${JSON.stringify(id)}`);
   if (!registry.profiles[model.category]) problems.push(`model.category: unknown profile ${JSON.stringify(model.category)}`);
+  if ('class' in model && !own(registry.classes ?? {}, model.class)) problems.push(`model.class: unknown class ${JSON.stringify(model.class)}`);
+  if ('max_nodes' in model && !(Number.isInteger(model.max_nodes) && model.max_nodes >= 1)) problems.push('model.max_nodes: must be a positive integer (machines)');
   if (model.sources === undefined || model.sources === null) {
     if (!extension) problems.push('model.sources: required for models in this repository');
   } else if (!Array.isArray(model.sources) || !model.sources.every(isText) || new Set(model.sources).size !== model.sources.length) {
@@ -732,7 +744,7 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
         // The code paths the model runs on, which link core extensions to their panel.
         ...(!extension && Array.isArray(model.sources) && model.sources.length ? { sources: model.sources } : {}),
         // What the category's canonical cells, drafter suites and highlights depend on.
-        ...pick(model, ['max_context', 'drafter', 'default_variant']),
+        ...pick(model, ['max_context', 'drafter', 'default_variant', 'class', 'max_nodes']),
       },
       hosts,
       engines,

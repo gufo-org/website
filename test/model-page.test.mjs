@@ -24,7 +24,7 @@ registerHooks({
     return { format: 'module', source: `export default ${fs.readFileSync(new URL(url), 'utf8')};`, shortCircuit: true };
   },
 });
-const { classesOf, compareSets, deriveModel, modelSlug, profileHighlights } = await import('../src/data/benchmarks.ts');
+const { modalitiesOf, compareSets, deriveModel, modelSlug, profileHighlights } = await import('../src/data/benchmarks.ts');
 
 const fixtures = path.join(path.dirname(path.dirname(new URL(import.meta.url).pathname)), 'test/fixtures');
 const json = (file) => JSON.parse(fs.readFileSync(path.join(fixtures, file), 'utf8'));
@@ -233,20 +233,20 @@ test('models of one category compare at the canonical cells', () => {
 
 test('classes group categories as the extension catalog does', () => {
   const docs = Object.values(models).map(({ doc }) => doc);
-  const classes = classesOf(Object.values(models).map(({ model }) => model), docs, registry);
+  const classes = modalitiesOf(Object.values(models).map(({ model }) => model), docs, registry);
   assert.deepEqual(classes.map((c) => c.id), ['text', 'speech', 'visual', 'retrieval']);
   assert.equal(classes.reduce((n, c) => n + c.count, 0), docs.length);
   assert.deepEqual(classes.find((c) => c.id === 'retrieval').categories.map((c) => c.id), ['embedding', 'reranker']);
 });
 
 test('extension results join their category, marked as reported by the extension', async () => {
-  const { catalog, benchmarkClasses, extensionBenchmarkPath } = await import('../src/data/benchmark-catalog.ts');
+  const { catalog, benchmarkModalities, extensionBenchmarkPath } = await import('../src/data/benchmark-catalog.ts');
   const reported = catalog.filter((m) => m.extension);
   for (const m of reported) {
     // Their own ids and pages, apart from Gufo's models.
     assert.ok(m.id.endsWith('-extension'), m.id);
     assert.equal(extensionBenchmarkPath(m.extension.name), `/benchmarks/${m.slug}`);
-    const category = benchmarkClasses.flatMap((c) => c.categories).find((c) => c.id === m.categoryId);
+    const category = benchmarkModalities.flatMap((c) => c.categories).find((c) => c.id === m.categoryId);
     assert.ok(category.models.includes(m));
     // Gufo's own models come first; every series that draws the extension says so.
     assert.ok(category.models.indexOf(m) >= category.models.filter((x) => !x.extension).length);

@@ -72,6 +72,8 @@ export interface BenchRegistry {
   metrics: Record<string, MetricInfo>;
   parameters: Record<string, ParameterInfo>;
   profiles: Record<string, ProfileInfo>;
+  /** Model classes (frontier, large MoE, ...), in page order; absent in registries older than the field. */
+  classes?: Record<string, { label: string; description: string }>;
 }
 
 type ParamValue = string | number | boolean;
@@ -153,6 +155,10 @@ export interface BenchDoc {
     drafter?: string;
     /** The variant every highlight shows (a key of variants); the first listed when absent. */
     default_variant?: string;
+    /** The model's class, a key of the registry's `classes`; absent when the file spans classes. */
+    class?: string;
+    /** The most machines one instance is served across with tensor parallelism; 1 when absent. */
+    max_nodes?: number;
   };
   hosts: Record<string, Record<string, string | number | boolean>>;
   engines: Record<string, { name: string; role: 'subject' | 'reference'; homepage?: string }>;
@@ -294,6 +300,10 @@ export interface BenchModel {
   categoryId: string;
   /** The category's label, e.g. "Text generation". */
   category: string;
+  /** The model's class, e.g. "Large MoE", with what it leaves room for; null when none is named. */
+  modelClass: { id: string; label: string; description: string } | null;
+  /** The most machines one instance runs across (1 without tensor parallelism). */
+  maxNodes: number;
   summary: string;
   format?: string;
   /** Platforms with results, the default first. */
@@ -1105,6 +1115,13 @@ export const modelSlug = (id: string) => id.toLowerCase().replace(/[^a-z0-9-]+/g
  * Turn one validated benchmarks.json into what the pages draw.
  * `docUrl` overrides the link to the model's report, e.g. an extension's file.
  */
+/** A model's class from the registry; null when the file names none or the registry predates classes. */
+function modelClassOf(doc: BenchDoc, registry: BenchRegistry): BenchModel['modelClass'] {
+  const id = doc.model.class;
+  const info = id && registry.classes && Object.hasOwn(registry.classes, id) ? registry.classes[id] : undefined;
+  return id && info ? { id, label: info.label, description: info.description } : null;
+}
+
 export function deriveModel(
   doc: BenchDoc,
   registry: BenchRegistry,
@@ -1142,6 +1159,8 @@ export function deriveModel(
     short: doc.model.short ?? doc.model.name,
     categoryId: doc.model.category,
     category: registry.profiles[doc.model.category]?.label ?? doc.model.category,
+    modelClass: modelClassOf(doc, registry),
+    maxNodes: doc.model.max_nodes ?? 1,
     summary: doc.model.summary,
     ...(doc.model.format ? { format: doc.model.format } : {}),
     platforms: platforms.length ? platforms : [defaultPlatform(doc)],
@@ -1371,17 +1390,22 @@ const rank = (d: BenchDoc) => {
   return f === -1 ? featured.length + profileOrder.indexOf(d.model.category) : f;
 };
 
+// Loom is a runtime that runs Loom packages in Gufo, not a model: its file
+// measures one package, so the benchmarks pages leave it out.
+const RUNTIMES = new Set(['loom']);
+const shownModels = synced.models.filter((d) => !RUNTIMES.has(d.model.id));
+
 /**
  * The model (its id, for its /benchmarks page) of the Gufo code under `dir`, e.g.
  * `src/models/qwen`: the model whose `sources` globs lie in that directory.
  */
 export function benchmarkFor(dir: string): string | undefined {
   const prefix = `${dir.replace(/\/+$/, '')}/`;
-  return synced.models.find((d) => d.model.sources?.some((glob) => glob.startsWith(prefix)))?.model.id;
+  return shownModels.find((d) => d.model.sources?.some((glob) => glob.startsWith(prefix)))?.model.id;
 }
 
 /** Gufo's own benchmark files, in page order, and the registry they validate against. */
-export const benchmarkDocs: BenchDoc[] = [...synced.models].sort((a, b) => rank(a) - rank(b) || a.model.name.localeCompare(b.model.name));
+export const benchmarkDocs: BenchDoc[] = [...shownModels].sort((a, b) => rank(a) - rank(b) || a.model.name.localeCompare(b.model.name));
 export const benchmarkRegistry: BenchRegistry = synced.registry;
 
 export const benchmarks: BenchModel[] = benchmarkDocs.map((d) => deriveModel(d, synced.registry, { gufoRef: synced.gufo.ref }));
@@ -1389,14 +1413,15 @@ export const benchmarks: BenchModel[] = benchmarkDocs.map((d) => deriveModel(d, 
 /** The page of a Gufo model's benchmarks, by model id. */
 export const benchmarkPath = (id: string) => `/benchmarks/${modelSlug(id)}`;
 
-// --- Classes ------------------------------------------------------------------
+// --- Modalities ---------------------------------------------------------------
 //
-// The benchmarks page groups categories as the extensions page groups
-// capabilities, so a reader focuses on one class; models compare only within
-// their category, which each class lists in profile order.
+// The benchmarks page groups categories by modality, as the extensions page
+// groups capabilities, so a reader focuses on one; models compare only within
+// their category, which each modality lists in profile order. A model's class
+// (frontier, large MoE, ...) is a property of the model, from the registry.
 
-/** Classes of the benchmarks page, as the extension catalog's capability tabs. */
-const CLASSES: { id: string; label: string; categories: string[] }[] = [
+/** Modalities of the benchmarks page, as the extension catalog's capability tabs. */
+const MODALITIES: { id: string; label: string; categories: string[] }[] = [
   { id: 'text', label: 'Text', categories: ['llm'] },
   { id: 'speech', label: 'Speech & audio', categories: ['asr', 'tts', 'music'] },
   { id: 'visual', label: 'Image, video & 3D', categories: ['image', 'video', '3d'] },
@@ -1426,11 +1451,11 @@ export interface BenchCategory {
   compare: CompareSet[];
 }
 
-export interface BenchClass {
+export interface BenchModality {
   id: string;
   label: string;
   categories: BenchCategory[];
-  /** Models in the class. */
+  /** Models in the modality. */
   count: number;
 }
 
@@ -1471,12 +1496,12 @@ function suiteSummaries(registry: BenchRegistry, profile: ProfileInfo | undefine
   });
 }
 
-/** Classes with models, in page order; a category no class names falls in "Other". */
-export function classesOf(models: BenchModel[], docs: BenchDoc[], registry: BenchRegistry): BenchClass[] {
+/** Modalities with models, in page order; a category no modality names falls in "Other". */
+export function modalitiesOf(models: BenchModel[], docs: BenchDoc[], registry: BenchRegistry): BenchModality[] {
   const extensions = new Set(models.filter((m) => m.extension).map((m) => m.id));
-  const named = new Set(CLASSES.flatMap((c) => c.categories));
+  const named = new Set(MODALITIES.flatMap((c) => c.categories));
   const rest = [...new Set(models.map((m) => m.categoryId))].filter((c) => !named.has(c));
-  const all = [...CLASSES, ...(rest.length ? [{ id: 'other', label: 'Other', categories: rest }] : [])];
+  const all = [...MODALITIES, ...(rest.length ? [{ id: 'other', label: 'Other', categories: rest }] : [])];
   return all
     .map((c) => {
       const categories = c.categories

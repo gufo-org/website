@@ -1,0 +1,118 @@
+---
+// The models built into Gufo as the tree of Gufo's models page figure
+// (docs/figures/model-classes.svg): the machines, then the classes and their
+// slots, each slot holding at most two models. Every model links to its page.
+// Keep it aligned with the README's model table and that figure.
+import { docsUrl, latest } from '../lib/docs';
+
+const doc = (slug: string) => docsUrl(latest.version, slug);
+
+interface Model { name: string; href: string; npu?: boolean }
+interface Slot { label: string; models: Model[]; note?: string; tone: string; pending?: boolean }
+
+const machines = [
+  { name: 'Strix Halo', arch: 'gfx1151', memory: 'up to 128 GiB' },
+  { name: 'Gorgon Halo', arch: 'gfx1151', memory: 'up to 192 GiB' },
+  { name: 'Strix Point', arch: 'gfx1150' },
+  { name: 'Gorgon Point', arch: 'gfx1150' },
+  { name: 'Krackan Point', arch: 'gfx1152', memory: 'in progress', pending: true },
+];
+
+const text: Slot[] = [
+  { label: 'Frontier', tone: 'rose', note: 'Beside it: nothing', models: [{ name: 'DeepSeek V4.1 Flash', href: doc('models/deepseek-v4.1-flash') }] },
+  { label: 'Large MoE', tone: 'amber', note: 'Beside it: companions', models: [{ name: 'Qwen3.8 Flash-Next', href: doc('models/qwen3.8-flash-next') }] },
+  { label: 'Medium dense', tone: 'blue', note: 'Beside it: another medium model', models: [{ name: 'Qwen3.8 27B', href: doc('models/qwen3.8-27b') }] },
+  {
+    label: 'Medium MoE', tone: 'blue', note: 'Beside it: another medium model',
+    models: [{ name: 'Inkling 2 Mini', href: doc('models/inkling-2-mini') }, { name: 'Qwen4 35B-A3B', href: doc('models/qwen4-35b-a3b') }],
+  },
+  { label: 'Small', tone: 'muted', note: 'Dense or MoE, in progress', models: [], pending: true },
+];
+
+const companion: Slot[] = [
+  { label: 'Embedding', tone: 'teal', models: [{ name: 'EmbeddingGemma 2', href: doc('models/embeddinggemma-2'), npu: true }] },
+  { label: 'Reranking', tone: 'teal', models: [{ name: 'Qwen3-Reranker 0.6B', href: doc('models/qwen3-reranker-0.6b') }] },
+  { label: 'Speech to text', tone: 'teal', models: [{ name: 'Qwen3-ASR 1.7B', href: doc('models/qwen3-asr'), npu: true }] },
+  { label: 'Text to speech', tone: 'teal', models: [{ name: 'Qwen3-TTS 1.7B', href: doc('models/qwen3-tts'), npu: true }] },
+  { label: 'Decision', tone: 'muted', note: 'In progress', models: [], pending: true },
+];
+
+const studio: Slot[] = [
+  { label: 'Image', tone: 'plum', models: [{ name: 'Qwen-Image-2.1 & Turbo', href: 'https://github.com/gufo-org/gufo/blob/main/docs/models/qwen-image-2.1.md' }] },
+  { label: 'Video', tone: 'plum', models: [{ name: 'MiniMax H3', href: doc('models/minimax-h3') }] },
+  { label: 'Music', tone: 'plum', models: [{ name: 'YuE2 3B', href: doc('models/yue2') }] },
+  { label: '3D', tone: 'muted', note: 'In progress', models: [], pending: true },
+];
+
+const groups = [
+  { head: 'Text classes', sub: 'one slot each', slots: text, cols: 'sm:grid-cols-2 lg:grid-cols-3' },
+  { head: 'Companion', sub: 'a slot per task, run beside a text model', slots: companion, cols: 'sm:grid-cols-2 lg:grid-cols-5' },
+  { head: 'Studio', sub: 'a slot per task, usually on its own', slots: studio, cols: 'sm:grid-cols-2 lg:grid-cols-4' },
+];
+---
+
+<div class="tree space-y-8">
+  <div>
+    <p class="tree-head">Machines <span>32 to 192 GiB of memory</span></p>
+    <ul class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+      {machines.map((m) => (
+        <li class:list={['tree-box', m.pending ? 'tone-muted' : 'tone-blue']}>
+          <span class="block font-semibold text-ink">{m.name}</span>
+          <span class="block mt-1 font-mono text-[11px] text-ink-3">{[m.arch, m.memory].filter(Boolean).join(' · ')}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  {groups.map((g) => (
+    <div>
+      <p class="tree-head">{g.head} <span>{g.sub}</span></p>
+      <ul class:list={['grid grid-cols-1 gap-3', g.cols]}>
+        {g.slots.map((s) => (
+          <li class:list={['tree-box flex flex-col', `tone-${s.tone}`]}>
+            <span class="flex items-center justify-between gap-2">
+              <span class="text-xs font-mono uppercase tracking-wide text-ink-2">{s.label}</span>
+              <span class="slots" role="img" aria-label={`${s.models.length} of 2 models`}>
+                {[0, 1].map((k) => <span class:list={['slot', k < s.models.length && 'is-filled']} />)}
+              </span>
+            </span>
+            <span class="mt-3 flex flex-col gap-1.5">
+              {s.models.map((m) => (
+                <a href={m.href} class="group flex items-center justify-between gap-3 text-[15px] font-semibold text-ink hover:text-forest">
+                  <span class="flex flex-col items-start gap-1"><span class="whitespace-nowrap">{m.name}</span>{m.npu && <span class="npu" title="Runs on GPU or NPU">NPU</span>}</span>
+                  <span class="text-forest group-hover:translate-x-1 transition-transform" aria-hidden="true">→</span>
+                </a>
+              ))}
+              {s.models.length === 0 && (
+                <a href="/extensions" class="text-sm text-ink-3 underline decoration-line-strong hover:text-ink">See extensions</a>
+              )}
+            </span>
+            {s.note && <span class="mt-auto pt-3 text-xs text-ink-3">{s.note}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  ))}
+
+  <p class="text-sm text-ink-3">
+    Each slot holds at most two models; a hollow dot is room for one more.
+    <a href={doc('models')} class="text-forest underline decoration-line-strong hover:decoration-forest">The models page</a> lists the memory each needs and what fits beside it.
+  </p>
+</div>
+
+<style>
+  .tree-head { margin-bottom: 0.75rem; font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--color-ink-3); }
+  .tree-head span { margin-left: 0.5rem; text-transform: none; letter-spacing: 0; font-family: var(--font-sans); font-style: italic; }
+  .tree-box { border: 1.4px solid var(--tone-line); background: var(--tone-fill); border-radius: 0.75rem; padding: 0.875rem 1rem; }
+  /* The figure palette (docs/figures/style.css). */
+  .tone-rose { --tone-fill: #f6e7ed; --tone-line: #b8336a; }
+  .tone-amber { --tone-fill: #f8efe6; --tone-line: #c27a2c; }
+  .tone-blue { --tone-fill: #eaf0f6; --tone-line: #4f86b8; }
+  .tone-teal { --tone-fill: #e8f1f1; --tone-line: #3d8a8a; }
+  .tone-plum { --tone-fill: #f3ebf1; --tone-line: #9a5c8a; }
+  .tone-muted { --tone-fill: #e2e5db; --tone-line: #c0c5b8; }
+  .slots { display: inline-flex; gap: 4px; }
+  .slot { width: 9px; height: 9px; border-radius: 9999px; border: 1.4px solid #c0c5b8; background: #e2e5db; }
+  .slot.is-filled { border-color: #545a54; background: #545a54; }
+  .npu { border-radius: 9999px; padding: 0.05rem 0.45rem; font-family: var(--font-mono); font-size: 10px; font-weight: 600; letter-spacing: 0.04em; background: color-mix(in srgb, var(--color-forest) 10%, transparent); color: var(--color-forest); }
+</style>

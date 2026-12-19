@@ -8,15 +8,15 @@ import Layout from '../../layouts/Layout.astro';
 import BenchmarkHighlights from '../../components/BenchmarkHighlights.astro';
 import BenchmarkSuite from '../../components/BenchmarkSuite.astro';
 import { benchmarksSource, inlineMarkdown, MODEL_COLORS, NODE_COUNTS, type BenchModel } from '../../data/benchmarks';
-import { catalog, classOf } from '../../data/benchmark-catalog';
+import { catalog, modalityOf } from '../../data/benchmark-catalog';
 
 export function getStaticPaths() {
   return catalog.map((m) => ({ params: { model: m.slug }, props: { m } }));
 }
 
 const { m } = Astro.props as { m: BenchModel };
-const cls = classOf(m);
-const category = cls.categories.find((c) => c.id === m.categoryId)!;
+const modality = modalityOf(m);
+const category = modality.categories.find((c) => c.id === m.categoryId)!;
 const peers = category.models;
 const color = MODEL_COLORS[peers.indexOf(m) % MODEL_COLORS.length];
 
@@ -44,7 +44,7 @@ const offers = (dim: 'option' | 'variant' | 'nodes', value: string) =>
       <span>/</span>
       <a href="/benchmarks" class="hover:text-ink">Benchmarks</a>
       <span>/</span>
-      <a href={`/benchmarks#${cls.id}`} class="hover:text-ink">{cls.label}</a>
+      <a href={`/benchmarks#${modality.id}`} class="hover:text-ink">{modality.label}</a>
       <span>/</span>
       <span class="text-ink">{m.short}</span>
     </div>
@@ -76,6 +76,12 @@ const offers = (dim: 'option' | 'variant' | 'nodes', value: string) =>
         </div>
       )}
       <p class="text-[15px] text-ink-2 leading-relaxed">{m.summary}</p>
+      {m.modelClass && (
+        <p class="text-xs text-ink-2 leading-relaxed">
+          <span class="font-semibold text-ink">{m.modelClass.label}.</span> {m.modelClass.description}
+          {m.maxNodes >= 2 ? `Serves across up to ${m.maxNodes} machines.` : null}
+        </p>
+      )}
       <p class="text-[11px] text-ink-3 font-mono">
         {[m.category, m.format, m.platforms.join(', '), m.measured && `measured ${m.measured}`].filter(Boolean).join(' · ')}
       </p>
@@ -96,7 +102,7 @@ const offers = (dim: 'option' | 'variant' | 'nodes', value: string) =>
 
     {peers.length > 1 && (
       <nav class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs" aria-label={`Other ${m.category.toLowerCase()} models`}>
-        <a href={`/benchmarks#${cls.id}:${m.id}`} class="inline-flex items-center h-8 px-3.5 rounded-full border border-line-strong text-ink font-semibold hover:bg-paper">Compare with {m.category.toLowerCase()} models</a>
+        <a href={`/benchmarks#${modality.id}:${m.id}`} class="inline-flex items-center h-8 px-3.5 rounded-full border border-line-strong text-ink font-semibold hover:bg-paper">Compare with {m.category.toLowerCase()} models</a>
         <span class="text-ink-4">or open</span>
         {peers.filter((p) => p !== m).map((p) => (
           <a href={`/benchmarks/${p.slug}`} class="inline-flex items-center gap-1.5 text-ink-3 hover:text-ink hover:underline">

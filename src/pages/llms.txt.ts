@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { benchmarkClasses } from '../data/benchmark-catalog';
+import { benchmarkModalities } from '../data/benchmark-catalog';
 import { docsUrl, getDocs, latest } from '../lib/docs';
 
 export const GET: APIRoute = async () => {
@@ -10,7 +10,7 @@ export const GET: APIRoute = async () => {
     return `${indent}- [${item.title}](https://gufo.blog${docsUrl(latest.version, item.slug)}): ${entry?.data.summary ?? ''}`;
   };
   // One line per model page, by category; an extension's results say whose they are.
-  const models = benchmarkClasses
+  const models = benchmarkModalities
     .flatMap((c) => c.categories)
     .flatMap((cat) =>
       cat.models.map((m) => {
@@ -29,15 +29,15 @@ export const GET: APIRoute = async () => {
   return new Response(
     `# Gufo
 
-> Gufo is the open source AI engine for AMD Strix Halo (Ryzen AI MAX+ 395, Radeon 8060S \`gfx1151\`, up to 128 GiB of unified memory). It runs text, vision and speech models locally as a single C++ binary with an OpenAI-compatible server; image and video generation are in progress.
+> Gufo is the open source AI engine for AMD Ryzen AI machines with unified memory: Strix Halo and Gorgon Halo (\`gfx1151\`), Strix Point and Gorgon Point (\`gfx1150\`), from 32 to 192 GiB; Krackan Point (\`gfx1152\`) is in progress. It runs text, vision and speech models locally as a single C++ binary with an OpenAI-compatible server; image and video generation are in progress.
 
-Gufo targets one machine only and supports only the best model in each class, so every kernel is tuned for \`gfx1151\`. Each model has a quality report, and speed optimizations must not change output quality.
+Gufo supports at most two models per slot of each class (frontier, large MoE, medium dense, medium MoE, small; companion and studio have a slot per task, such as speech to text, decision, image or 3D), and the class says how much memory a model takes and what fits beside it. Kernels are tuned on Strix Halo. Each model has a quality report, and speed optimizations must not change output quality.
 
 ## Docs
 
 - [Documentation](https://gufo.blog/docs): install, models, command line, server API, cache, troubleshooting and extensions
 ${docs}
-- [Benchmarks](https://gufo.blog/benchmarks): results by class (${benchmarkClasses.map((c) => c.label).join('; ')}); models of one category run the same canonical suites, compared side by side and with reference engines, one page per model
+- [Benchmarks](https://gufo.blog/benchmarks): results by modality (${benchmarkModalities.map((c) => c.label).join('; ')}); models of one category run the same canonical suites, compared side by side and with reference engines, one page per model
 ${models}
 - [Extensions](https://gufo.blog/extensions): catalogue of core and community model extensions, with their capabilities, artifact keys, options and build commands
 

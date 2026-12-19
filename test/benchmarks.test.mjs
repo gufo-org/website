@@ -346,3 +346,21 @@ test('a declared unsupported cell carries no run', () => {
   measured.suites[0].results.find((r) => r.status === 'measured').declared = true;
   assert.match(problems(measured).join('\n'), /declared: only true/);
 });
+
+test('a model names a class of the registry and how many machines serve it', () => {
+  const classes = { 'large-moe': { label: 'Large MoE', description: 'Leaves room for companions.' } };
+  const withClasses = readRegistry({ ...json('gufo/schemas/benchmark-metrics.json'), classes });
+  assert.deepEqual(withClasses.classes, classes);
+  const doc = { ...example(), model: { ...example().model, class: 'large-moe', max_nodes: 2 } };
+  const out = validateBenchmarks(doc, withClasses, { id: 'example-tts' }).doc;
+  assert.equal(out.model.class, 'large-moe');
+  assert.equal(out.model.max_nodes, 2);
+  const failing = (model) => {
+    try { validateBenchmarks({ ...doc, model: { ...doc.model, ...model } }, withClasses, { id: 'example-tts' }); return []; } catch (error) { return error.problems; }
+  };
+  assert.ok(failing({ class: 'huge' }).some((p) => p.startsWith('model.class')));
+  assert.ok(failing({ max_nodes: 0 }).some((p) => p.startsWith('model.max_nodes')));
+  // A registry before the field has no classes, so a file naming one is rejected only there.
+  assert.equal(registry.classes, undefined);
+  assert.throws(() => readRegistry({ ...json('gufo/schemas/benchmark-metrics.json'), classes: { x: { label: 'X' } } }), /classes\.x/);
+});

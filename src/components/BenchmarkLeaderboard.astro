@@ -82,7 +82,7 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
               <div class="min-w-0">
                 <a href={`/benchmarks/${m.slug}`} class="font-semibold text-sm text-ink hover:underline">{m.name}</a>
                 {m.extension && <span class="ext-tag" title="Reported by the extension's maintainers, not measured by Gufo's maintainers">Extension</span>}
-                <p class="mt-0.5 text-[11px] font-normal text-ink-4 font-mono">{[m.extension && `${m.extension.name} ${m.extension.version}`, m.versus && `vs ${m.versus}`, m.measured].filter(Boolean).join(' · ')}</p>
+                <p class="mt-0.5 text-[11px] font-normal text-ink-4 font-mono">{[m.modelClass?.label, m.extension && `${m.extension.name} ${m.extension.version}`, m.versus && `vs ${m.versus}`, m.measured].filter(Boolean).join(' · ')}</p>
               </div>
             </div>
           </th>
