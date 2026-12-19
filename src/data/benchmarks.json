@@ -1,7 +1,7 @@
 {
   "gufo": {
     "repository": "gufo-org/gufo",
-    "ref": "ad4b485e542c6da31b68afa6160def7b4c51c31e",
+    "ref": "c7f01ee06f8688aa28f96613800f1b0bc1dbfba4",
     "date": "2026-12-19"
   },
   "schema": "gufo-benchmarks/2",
@@ -1255,6 +1255,36 @@
           }
         ]
       }
+    },
+    "classes": {
+      "frontier": {
+        "label": "Frontier",
+        "description": "The largest open text models one machine can serve. One fills a 128 GiB machine, streaming experts from SSD, and leaves no room for another model; 192 GiB or two machines hold more of it in memory."
+      },
+      "large-moe": {
+        "label": "Large MoE",
+        "description": "Large mixtures of experts that read a few billion parameters per token. One takes most of a 128 GiB machine and leaves room for companions."
+      },
+      "medium-dense": {
+        "label": "Medium dense",
+        "description": "Dense text models that fit in 64 GiB. Every weight is read for every token, so they decode slower than a mixture of experts of the same size. A 128 GiB machine holds a second medium or small model beside one, with companions."
+      },
+      "medium-moe": {
+        "label": "Medium MoE",
+        "description": "Mixtures of experts that fit in 64 GiB and read a few billion parameters per token, so they decode faster than a medium dense model. They leave the same room as a medium dense model."
+      },
+      "small": {
+        "label": "Small",
+        "description": "Dense models and mixtures of experts of a few billion parameters, for 32 GiB machines or for several instances on one larger machine."
+      },
+      "companion": {
+        "label": "Companion",
+        "description": "Embedding, reranking, speech recognition, speech synthesis and decision models of a few GiB, run beside a text model to add search, voice or decisions. Each task (embedding, reranking, speech to text, text to speech, decision) is a slot of at most two models."
+      },
+      "studio": {
+        "label": "Studio",
+        "description": "Image, video, music and 3D generation: long jobs that take a large share of memory while they run, usually on a machine of their own. Each task (image, video, music, 3D) is a slot of at most two models."
+      }
     }
   },
   "models": [
@@ -1281,7 +1311,9 @@
           "src/models/deepseek41flash/**"
         ],
         "max_context": 1048576,
-        "drafter": "dspark"
+        "drafter": "dspark",
+        "class": "frontier",
+        "max_nodes": 2
       },
       "hosts": {
         "3d1e98858b80067bff3a2e3637a480ccc1fc3e3a4b10c34852e0fa8a6c08c4e9": {
@@ -5174,7 +5206,8 @@
         },
         "sources": [
           "src/models/embedding_gemma2/**"
-        ]
+        ],
+        "class": "companion"
       },
       "hosts": {
         "gfx1151-linux": {
@@ -5740,7 +5773,8 @@
           "src/models/inkling2/**"
         ],
         "max_context": 1048576,
-        "drafter": "dflash2"
+        "drafter": "dflash2",
+        "class": "medium-moe"
       },
       "hosts": {
         "3fcf92f8dd18973504c217987816f8b05b87a86f30533006c31337b79a56978b": {
@@ -8870,7 +8904,8 @@
         },
         "sources": [
           "src/models/minimax_h3/**"
-        ]
+        ],
+        "class": "studio"
       },
       "hosts": {
         "gfx1151-linux": {
@@ -9052,7 +9087,8 @@
         "sources": [
           "src/models/qwen_image_21/**",
           "src/families/qwen/eager/**"
-        ]
+        ],
+        "class": "studio"
       },
       "hosts": {
         "gfx1151-linux-rocm10.1": {
@@ -9423,7 +9459,8 @@
         "sources": [
           "src/models/qwen3_asr/**",
           "src/families/qwen/npu/**"
-        ]
+        ],
+        "class": "companion"
       },
       "hosts": {
         "gfx1151-linux-rocm7.2.3": {
@@ -9775,7 +9812,8 @@
         },
         "sources": [
           "src/models/qwen3_reranker/**"
-        ]
+        ],
+        "class": "companion"
       },
       "hosts": {
         "gfx1151-linux-rocm10.1": {
@@ -9930,7 +9968,8 @@
           "src/families/qwen/kernels/prefill_gemm.hip",
           "src/families/qwen/kernels/sample.hip",
           "src/families/qwen/kernels/hipblas_gemm.hip"
-        ]
+        ],
+        "class": "companion"
       },
       "hosts": {
         "gfx1151-linux": {
@@ -10603,7 +10642,8 @@
           "src/families/qwen/kernels/**"
         ],
         "max_context": 262144,
-        "drafter": "dflash2"
+        "drafter": "dflash2",
+        "class": "medium-dense"
       },
       "hosts": {
         "fe5929d418cfe1f7e3aa4a09199012c1fa064859f1fc762a8cbcda970358f158": {
@@ -15236,7 +15276,9 @@
           "src/families/qwen/qwen4exp_model/**"
         ],
         "max_context": 262144,
-        "drafter": "dflash2"
+        "drafter": "dflash2",
+        "class": "large-moe",
+        "max_nodes": 2
       },
       "hosts": {
         "fe5929d418cfe1f7e3aa4a09199012c1fa064859f1fc762a8cbcda970358f158": {
@@ -20353,7 +20395,8 @@
           "src/families/qwen/qwen4exp_*/**"
         ],
         "max_context": 1048576,
-        "drafter": "dflash2"
+        "drafter": "dflash2",
+        "class": "medium-moe"
       },
       "hosts": {
         "gfx1151-linux-rocm10.1": {
@@ -25413,7 +25456,8 @@
           "src/families/qwen/kernels/prefill_embed.hip",
           "src/families/qwen/kernels/prefill_gemm.hip",
           "src/families/qwen/kernels/hipblas_gemm.hip"
-        ]
+        ],
+        "class": "studio"
       },
       "hosts": {},
       "engines": {
