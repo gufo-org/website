@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "07413629bef0e5473714a54e6008101b50604cc4"
+    "revision": "fb04d11c3cdb764a880cce86bbac235980f92c66"
   },
   "gufo": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "version": "development",
-      "api": "0.3.114"
+      "api": "0.3.116"
     }
   ],
   "extensions": [
@@ -1243,6 +1243,17 @@
       ],
       "releases": [
         {
+          "version": "0.8.0",
+          "revision": "565c0e23d3dcbc21496b7fde6f6779de9b5acaf0",
+          "digest": "sha256:f759661773d90961285b8fde1733eb0e2864aa84ca53db9498d4676f6022c220",
+          "apiVersion": ">= 0.3.65",
+          "platforms": [
+            "linux",
+            "windows"
+          ],
+          "notes": "Builds against current Gufo (the GGUF block-size helpers moved to gufo::core), speaks replies when tools are set and honours per-reply instructions, tool_choice none and out-of-band replies, and publishes LFM3 1.7B benchmarks on Strix Halo and Gorgon Halo."
+        },
+        {
           "version": "0.7.0",
           "revision": "cd7b8514bfced4d125a32dc990d6e0df71eaa9da",
           "digest": "sha256:bb7ce2caad53ad48998518157fc5f15c5d1fdc3c1b4aca2e8f62657449ec28ab",
@@ -1345,7 +1356,1129 @@
           "name": "--npu",
           "help": "Run the LFM3 backbone on the XDNA NPU (npu/README.md)"
         }
-      ]
+      ],
+      "benchmarks": {
+        "release": "0.8.0",
+        "path": "docs/benchmarks.json",
+        "schema": "gufo-benchmarks/2",
+        "model": {
+          "id": "lfm3",
+          "name": "LFM3 1.7B Q8_0",
+          "category": "llm",
+          "summary": "LFM3 1.7B, served through the lfm3 extension from the official Q8_0 GGUF.",
+          "platform": "Strix Halo",
+          "format": "Official Q8_0 GGUF",
+          "variants": {
+            "default": {
+              "label": "Q8_0"
+            }
+          },
+          "max_context": 262144
+        },
+        "hosts": {
+          "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6": {
+            "cppStandard": "C++20",
+            "cpuArchitecture": "x86_64",
+            "cpuLogicalCores": 32,
+            "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+            "cpuPhysicalCores": 16,
+            "cxxCompiler": "GCC 16.2.0",
+            "gpuArchitecture": "gfx1151",
+            "gpuComputeUnits": 40,
+            "gpuDriver": "amdgpu",
+            "gpuName": "AMD Radeon 8060S Graphics",
+            "gpuPciId": "1002:1586",
+            "kernelRelease": "7.3.7",
+            "memoryTotalBytes": 134304509952,
+            "memoryType": "LPDDR5X (Unified)",
+            "rocmVersion": "10.1.0",
+            "schemaVersion": "1.0.0",
+            "platform": "Strix Halo"
+          },
+          "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0": {
+            "cppStandard": "C++20",
+            "cpuArchitecture": "x86_64",
+            "cpuLogicalCores": 32,
+            "cpuModel": "AMD Ryzen AI Max+ PRO 495 w/ Radeon 8065S",
+            "cpuPhysicalCores": 16,
+            "cxxCompiler": "GCC 16.2.0",
+            "gpuArchitecture": "gfx1151",
+            "gpuComputeUnits": 40,
+            "gpuDriver": "amdgpu",
+            "gpuName": "AMD Radeon 8065S",
+            "gpuPciId": "1002:1586",
+            "kernelRelease": "7.3.7",
+            "memoryTotalBytes": 201730826240,
+            "memoryType": "LPDDR5X (Unified)",
+            "rocmVersion": "10.1.0",
+            "schemaVersion": "1.0.0",
+            "platform": "Gorgon Halo"
+          }
+        },
+        "engines": {
+          "gufo": {
+            "name": "Gufo",
+            "role": "subject"
+          },
+          "llama.cpp": {
+            "name": "llama.cpp",
+            "role": "reference",
+            "homepage": "https://github.com/ggml-org/llama.cpp"
+          }
+        },
+        "runs": {
+          "gufo-2026-12-18-66364852-single-ar": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": true,
+            "build": "nix-release",
+            "date": "2026-12-18",
+            "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-18-66364852-multi-ar-ar": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": true,
+            "build": "nix-release",
+            "date": "2026-12-18",
+            "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-18-66364852-multi-ar-ar-2": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": true,
+            "build": "nix-release",
+            "date": "2026-12-18",
+            "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-18-66364852-multi-ar-ar-3": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": true,
+            "build": "nix-release",
+            "date": "2026-12-18",
+            "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-18-66364852-multi-ar-ar-4": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": true,
+            "build": "nix-release",
+            "date": "2026-12-18",
+            "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-18-66364852-multi-ar-ar-5": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": true,
+            "build": "nix-release",
+            "date": "2026-12-18",
+            "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-18-66364852-loading": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": true,
+            "build": "nix-release",
+            "date": "2026-12-18",
+            "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-18-66364852-memory": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": true,
+            "build": "nix-release",
+            "date": "2026-12-18",
+            "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-19-8cfa8604-single-ar": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": false,
+            "build": "nix-release",
+            "date": "2026-12-19",
+            "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-19-8cfa8604-multi-ar-ar": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": false,
+            "build": "nix-release",
+            "date": "2026-12-19",
+            "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-19-8cfa8604-multi-ar-ar-2": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": false,
+            "build": "nix-release",
+            "date": "2026-12-19",
+            "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-19-8cfa8604-multi-ar-ar-3": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": false,
+            "build": "nix-release",
+            "date": "2026-12-19",
+            "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-19-8cfa8604-multi-ar-ar-4": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": false,
+            "build": "nix-release",
+            "date": "2026-12-19",
+            "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-19-8cfa8604-multi-ar-ar-5": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": false,
+            "build": "nix-release",
+            "date": "2026-12-19",
+            "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-19-8cfa8604-memory": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": false,
+            "build": "nix-release",
+            "date": "2026-12-19",
+            "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          },
+          "gufo-2026-12-19-8cfa8604-loading": {
+            "engine": "gufo",
+            "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
+            "dirty": false,
+            "build": "nix-release",
+            "date": "2026-12-19",
+            "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
+            "extension": {
+              "name": "lfm3",
+              "version": "0.8.0",
+              "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+            }
+          }
+        },
+        "suites": [
+          {
+            "id": "single-ar",
+            "title": "Single user, autoregressive",
+            "fixed": {
+              "prompt_tokens": 2048,
+              "output_tokens": 128,
+              "concurrency": 1,
+              "mode": "ar"
+            },
+            "axes": [
+              "depth"
+            ],
+            "metrics": [
+              "prefill_tok_s",
+              "decode_tok_s"
+            ],
+            "results": [
+              {
+                "engine": "gufo",
+                "params": {
+                  "depth": 4096
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-single-ar",
+                "metrics": {
+                  "prefill_tok_s": {
+                    "value": 8229.3,
+                    "n": 1
+                  },
+                  "decode_tok_s": {
+                    "value": 106.06,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "depth": 4096
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-single-ar",
+                "metrics": {
+                  "prefill_tok_s": {
+                    "value": 8410.41,
+                    "n": 1
+                  },
+                  "decode_tok_s": {
+                    "value": 108.2,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "depth": 8192
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-single-ar",
+                "metrics": {
+                  "prefill_tok_s": {
+                    "value": 7784.8,
+                    "n": 1
+                  },
+                  "decode_tok_s": {
+                    "value": 103.42,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "depth": 8192
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-single-ar",
+                "metrics": {
+                  "prefill_tok_s": {
+                    "value": 8022.09,
+                    "n": 1
+                  },
+                  "decode_tok_s": {
+                    "value": 105.48,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "depth": 12288
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-single-ar",
+                "metrics": {
+                  "prefill_tok_s": {
+                    "value": 7431.27,
+                    "n": 1
+                  },
+                  "decode_tok_s": {
+                    "value": 100.72,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "depth": 12288
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-single-ar",
+                "metrics": {
+                  "prefill_tok_s": {
+                    "value": 7672.01,
+                    "n": 1
+                  },
+                  "decode_tok_s": {
+                    "value": 102.64,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "depth": 16384
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-single-ar",
+                "metrics": {
+                  "prefill_tok_s": {
+                    "value": 7111.72,
+                    "n": 1
+                  },
+                  "decode_tok_s": {
+                    "value": 98.37,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "depth": 16384
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-single-ar",
+                "metrics": {
+                  "prefill_tok_s": {
+                    "value": 7335.42,
+                    "n": 1
+                  },
+                  "decode_tok_s": {
+                    "value": 100.41,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "depth": 32768
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-single-ar",
+                "metrics": {
+                  "prefill_tok_s": {
+                    "value": 6110.18,
+                    "n": 1
+                  },
+                  "decode_tok_s": {
+                    "value": 90.11,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "depth": 32768
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-single-ar",
+                "metrics": {
+                  "prefill_tok_s": {
+                    "value": 6375.47,
+                    "n": 1
+                  },
+                  "decode_tok_s": {
+                    "value": 91.77,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "depth": 65536
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-single-ar",
+                "metrics": {
+                  "prefill_tok_s": {
+                    "value": 4769.68,
+                    "n": 1
+                  },
+                  "decode_tok_s": {
+                    "value": 77.57,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "depth": 65536
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-single-ar",
+                "metrics": {
+                  "prefill_tok_s": {
+                    "value": 4881.8,
+                    "n": 1
+                  },
+                  "decode_tok_s": {
+                    "value": 78.95,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "depth": 131072
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-single-ar",
+                "metrics": {
+                  "prefill_tok_s": {
+                    "value": 3291.49,
+                    "n": 1
+                  },
+                  "decode_tok_s": {
+                    "value": 60.45,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "depth": 131072
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-single-ar",
+                "metrics": {
+                  "prefill_tok_s": {
+                    "value": 3464.89,
+                    "n": 1
+                  },
+                  "decode_tok_s": {
+                    "value": 61.53,
+                    "n": 1
+                  }
+                }
+              }
+            ],
+            "compare": "llama.cpp"
+          },
+          {
+            "id": "multi-ar",
+            "title": "Multiple users, autoregressive",
+            "fixed": {
+              "prompt_tokens": 2048,
+              "output_tokens": 128,
+              "context": 4096,
+              "mode": "ar"
+            },
+            "axes": [
+              "concurrency"
+            ],
+            "metrics": [
+              "aggregate_decode_tok_s"
+            ],
+            "results": [
+              {
+                "engine": "gufo",
+                "params": {
+                  "concurrency": 1
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-multi-ar-ar",
+                "metrics": {
+                  "aggregate_decode_tok_s": {
+                    "value": 109.07916752422346,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "concurrency": 2
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-multi-ar-ar-2",
+                "metrics": {
+                  "aggregate_decode_tok_s": {
+                    "value": 197.48027250103937,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "concurrency": 4
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-multi-ar-ar-3",
+                "metrics": {
+                  "aggregate_decode_tok_s": {
+                    "value": 347.84740661021004,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "concurrency": 6
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-multi-ar-ar-4",
+                "metrics": {
+                  "aggregate_decode_tok_s": {
+                    "value": 466.1991400182285,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "concurrency": 8
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-multi-ar-ar-5",
+                "metrics": {
+                  "aggregate_decode_tok_s": {
+                    "value": 551.9722764822266,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "concurrency": 1
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-multi-ar-ar",
+                "metrics": {
+                  "aggregate_decode_tok_s": {
+                    "value": 111.25365766064512,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "concurrency": 2
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-multi-ar-ar-2",
+                "metrics": {
+                  "aggregate_decode_tok_s": {
+                    "value": 199.09908641076936,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "concurrency": 4
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-multi-ar-ar-3",
+                "metrics": {
+                  "aggregate_decode_tok_s": {
+                    "value": 351.21292809655654,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "concurrency": 6
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-multi-ar-ar-4",
+                "metrics": {
+                  "aggregate_decode_tok_s": {
+                    "value": 469.1313622719952,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "concurrency": 8
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-multi-ar-ar-5",
+                "metrics": {
+                  "aggregate_decode_tok_s": {
+                    "value": 558.6307353707,
+                    "n": 1
+                  }
+                }
+              }
+            ],
+            "compare": "llama.cpp"
+          },
+          {
+            "id": "loading",
+            "title": "Loading time",
+            "fixed": {
+              "context": 262144,
+              "concurrency": 1
+            },
+            "axes": [
+              "model_variant"
+            ],
+            "metrics": [
+              "load_ready_s"
+            ],
+            "results": [
+              {
+                "engine": "gufo",
+                "params": {
+                  "model_variant": "default"
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-loading",
+                "metrics": {
+                  "load_ready_s": {
+                    "value": 0.874,
+                    "n": 1
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "model_variant": "default"
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-loading",
+                "metrics": {
+                  "load_ready_s": {
+                    "value": 1.434,
+                    "n": 1
+                  }
+                }
+              }
+            ],
+            "compare": "llama.cpp"
+          },
+          {
+            "id": "memory",
+            "title": "Memory occupation",
+            "fixed": {
+              "context": 133121,
+              "mode": "ar",
+              "concurrency": 1
+            },
+            "axes": [
+              "workload"
+            ],
+            "metrics": [
+              "peak_device_memory_bytes"
+            ],
+            "results": [
+              {
+                "engine": "gufo",
+                "params": {
+                  "workload": "16K prefix, pp4096 + tg128"
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-memory",
+                "metrics": {
+                  "peak_device_memory_bytes": {
+                    "value": 9577777070.08
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "workload": "pp2048 + tg128"
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-18-66364852-memory",
+                "metrics": {
+                  "peak_device_memory_bytes": {
+                    "value": 9309341614.08
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "workload": "16K prefix, pp4096 + tg128"
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-memory",
+                "metrics": {
+                  "peak_device_memory_bytes": {
+                    "value": 4466765987.84
+                  }
+                }
+              },
+              {
+                "engine": "gufo",
+                "params": {
+                  "workload": "pp2048 + tg128"
+                },
+                "status": "measured",
+                "run": "gufo-2026-12-19-8cfa8604-memory",
+                "metrics": {
+                  "peak_device_memory_bytes": {
+                    "value": 4466765987.84
+                  }
+                }
+              }
+            ],
+            "compare": "llama.cpp"
+          }
+        ],
+        "registry": {
+          "metrics": {
+            "prefill_tok_s": {
+              "label": "Prefill",
+              "unit": "tok/s",
+              "better": "higher",
+              "description": "New prompt tokens processed per second of server prefill time, for one request."
+            },
+            "decode_tok_s": {
+              "label": "Decode",
+              "unit": "tok/s",
+              "better": "higher",
+              "description": "Generated tokens per second of server decode time, for one request."
+            },
+            "aggregate_decode_tok_s": {
+              "label": "Aggregate decode",
+              "unit": "tok/s",
+              "better": "higher",
+              "description": "Sum of the individual request decode rates of one concurrent group, averaged across measured groups."
+            },
+            "load_ready_s": {
+              "label": "Ready",
+              "unit": "s",
+              "better": "lower",
+              "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+            },
+            "peak_device_memory_bytes": {
+              "label": "Peak device memory",
+              "unit": "B",
+              "display_unit": "GiB",
+              "better": "lower",
+              "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+            }
+          },
+          "parameters": {
+            "depth": {
+              "label": "Depth",
+              "unit": "tokens",
+              "type": "integer",
+              "description": "Cached conversation context before the measured turn."
+            },
+            "prompt_tokens": {
+              "label": "Prompt tokens",
+              "unit": "tokens",
+              "type": "integer",
+              "description": "New prompt tokens of the measured turn."
+            },
+            "output_tokens": {
+              "label": "Output tokens",
+              "unit": "tokens",
+              "type": "integer",
+              "description": "Generated tokens per request."
+            },
+            "context": {
+              "label": "Context capacity",
+              "unit": "tokens",
+              "type": "integer",
+              "description": "Context the server is started with."
+            },
+            "concurrency": {
+              "label": "Concurrent requests",
+              "type": "integer",
+              "description": "Requests in flight at once."
+            },
+            "mode": {
+              "label": "Decoding mode",
+              "type": "string",
+              "values": [
+                "ar",
+                "drafter"
+              ],
+              "description": "ar, or drafter: speculative decoding with the suite's drafter (`fixed.drafter`)."
+            },
+            "workload": {
+              "label": "Workload",
+              "type": "string",
+              "description": "Named input or output shape, such as mixed or repetitive text."
+            },
+            "model_variant": {
+              "label": "Variant",
+              "type": "string",
+              "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+            }
+          },
+          "profiles": {
+            "llm": {
+              "label": "Text generation",
+              "required": [
+                "single-ar",
+                "multi-ar",
+                "loading",
+                "memory"
+              ],
+              "description": "Tracks single-user prefill and decode (pp2048/tg128) over the canonical depth grid, 0 to 1,048,576 tokens: every grid depth whose turn fits the model's `max_context` with its 0.5% depth tolerance free, plus the deepest 4,096-aligned depth that still fits. Also summed decode of 1 to 8 concurrent users, cold loading time and peak device memory, for AR and, when the model serves a drafter (`model.drafter`), the same with that drafter (`single-drafter`, `multi-drafter`; another drafter the model supports goes in `single-drafter-<drafter>`, outside the comparison), against llama.cpp. The headline is the prefill and decode curves over depth, decode at 8 users and the drafter decode curve. Re-measure when the model's kernels, scheduling or serving path change, and on a new reference build. Measured over HTTP on release binaries with tools/bench/model-bench.py. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+              "drafter": [
+                "single-drafter",
+                "multi-drafter"
+              ],
+              "suites": {
+                "single-ar": {
+                  "axes": [
+                    "depth"
+                  ],
+                  "metrics": [
+                    "prefill_tok_s",
+                    "decode_tok_s"
+                  ],
+                  "fixed": {
+                    "prompt_tokens": 2048,
+                    "output_tokens": 128,
+                    "concurrency": 1,
+                    "mode": "ar"
+                  },
+                  "grid": {
+                    "depth": [
+                      0,
+                      4096,
+                      8192,
+                      16384,
+                      32768,
+                      65536,
+                      131072,
+                      262144,
+                      524288,
+                      1000000
+                    ]
+                  },
+                  "context_fit": {
+                    "axis": "depth",
+                    "limit": "max_context",
+                    "align": 4096
+                  }
+                },
+                "single-drafter": {
+                  "axes": [
+                    "depth",
+                    "workload"
+                  ],
+                  "metrics": [
+                    "prefill_tok_s",
+                    "decode_tok_s"
+                  ],
+                  "fixed": {
+                    "prompt_tokens": 2048,
+                    "output_tokens": 128,
+                    "concurrency": 1,
+                    "mode": "drafter"
+                  },
+                  "grid": {
+                    "depth": [
+                      0,
+                      4096,
+                      8192,
+                      16384,
+                      32768,
+                      65536,
+                      131072,
+                      262144,
+                      524288,
+                      1000000
+                    ],
+                    "workload": [
+                      "mixed",
+                      "repetitive"
+                    ]
+                  },
+                  "context_fit": {
+                    "axis": "depth",
+                    "limit": "max_context",
+                    "align": 4096
+                  }
+                },
+                "multi-ar": {
+                  "axes": [
+                    "concurrency"
+                  ],
+                  "metrics": [
+                    "aggregate_decode_tok_s"
+                  ],
+                  "fixed": {
+                    "prompt_tokens": 2048,
+                    "output_tokens": 128,
+                    "context": 4096,
+                    "mode": "ar"
+                  },
+                  "grid": {
+                    "concurrency": [
+                      1,
+                      2,
+                      4,
+                      6,
+                      8
+                    ]
+                  }
+                },
+                "multi-drafter": {
+                  "axes": [
+                    "concurrency",
+                    "workload",
+                    "mode"
+                  ],
+                  "metrics": [
+                    "aggregate_decode_tok_s"
+                  ],
+                  "fixed": {
+                    "prompt_tokens": 2048,
+                    "output_tokens": 128,
+                    "context": 4096
+                  },
+                  "grid": {
+                    "concurrency": [
+                      1,
+                      2,
+                      4,
+                      6,
+                      8
+                    ],
+                    "workload": [
+                      "mixed",
+                      "repetitive"
+                    ],
+                    "mode": [
+                      "ar",
+                      "drafter"
+                    ]
+                  }
+                },
+                "loading": {
+                  "axes": [
+                    "model_variant"
+                  ],
+                  "metrics": [
+                    "load_ready_s"
+                  ],
+                  "fixed": {
+                    "concurrency": 1
+                  },
+                  "grid": {
+                    "model_variant": "$variants"
+                  }
+                },
+                "memory": {
+                  "axes": [
+                    "workload"
+                  ],
+                  "metrics": [
+                    "peak_device_memory_bytes"
+                  ],
+                  "fixed": {
+                    "mode": "ar",
+                    "concurrency": 1
+                  },
+                  "grid": {
+                    "workload": [
+                      "pp2048 + tg128",
+                      "16K prefix, pp4096 + tg128"
+                    ]
+                  }
+                }
+              },
+              "highlights": [
+                {
+                  "suite": "single-ar",
+                  "metric": "prefill_tok_s",
+                  "over": "depth",
+                  "label": "Prefill"
+                },
+                {
+                  "suite": "single-ar",
+                  "metric": "decode_tok_s",
+                  "over": "depth",
+                  "label": "Decode"
+                },
+                {
+                  "suite": "multi-ar",
+                  "metric": "aggregate_decode_tok_s",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "label": "Decode, 8 users"
+                },
+                {
+                  "suite": "single-drafter",
+                  "metric": "decode_tok_s",
+                  "over": "depth",
+                  "params": {
+                    "workload": "mixed"
+                  },
+                  "label": "Drafter decode"
+                }
+              ]
+            }
+          }
+        }
+      }
     },
     {
       "name": "ling32air",
