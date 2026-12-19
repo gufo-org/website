@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "6b7c001717b1e4e93915092db9074d820073f2e4"
+    "revision": "e28d3f4d3e1924b7eb00dbce5f6af9a701b563a2"
   },
   "gufo": [
     {
@@ -4490,6 +4490,66 @@
         {
           "name": "--upscale-fp32",
           "help": "Direct FP32 convolutions instead of FP16 WMMA (validation path)"
+        }
+      ]
+    },
+    {
+      "name": "vibevoice_asr",
+      "description": "Microsoft VibeVoice-ASR: one-pass speaker-attributed, timestamped transcription of recordings up to an hour, original BF16 weights with native HIP, AOTriton attention and an exact DFlash2 draft on Strix Halo",
+      "homepage": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
+      "source": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
+      "baseModel": "VibeVoice-ASR",
+      "quantization": [
+        "BF16"
+      ],
+      "drafting": [
+        "dflash2"
+      ],
+      "imageInput": false,
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "releases": [
+        {
+          "version": "0.1.4",
+          "revision": "bd2558b8926f9a58266346906983ff674f7008be",
+          "digest": "sha256:1c5be388ba93060eda19c410d72e1e4099b1400c693d51788e7873bea57bde7f",
+          "apiVersion": ">= 0.3.110, < 0.3.118",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "HIP and AOTriton 0.14.50 with gfx115x images. The experimental Qwen tokenizer limits compatibility to APIs 0.3.110 through 0.3.117. Gufo with #2147 returns HTTP 400 for invalid prompt or language hints. The optional community DFlash2 model downloads by default and requires --vibevoice-draft to run. Utterance times only. Some events have no speaker."
+        }
+      ],
+      "providers": [
+        {
+          "id": "vibevoice-asr",
+          "capability": "asr",
+          "keys": [
+            "safetensors:vibevoice_asr"
+          ],
+          "modelIds": [
+            "vibevoice-asr"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--vibevoice-noise-mode",
+          "help": "Acoustic encoder features: mean (default; the official deterministic encoder mean) or sample (the original VAE sampling, seeded by --vibevoice-noise-seed)."
+        },
+        {
+          "name": "--vibevoice-noise-seed",
+          "help": "Seed for the acoustic VAE sampling of --vibevoice-noise-mode sample (default 0)."
+        },
+        {
+          "name": "--vibevoice-attention-mode",
+          "help": "Decoder attention: aotriton (default; FlashAttention via AOTriton), or the diagnostic eager (BF16 intermediate rounding) and math (FP32 scores) paths."
+        },
+        {
+          "name": "--vibevoice-draft",
+          "help": "Path to the DFlash2 draft (model.safetensors from gufo model install vibevoice-asr, or a checkpoint directory); empty or off disables it. Requires aotriton attention. Every emitted token is verified by the BF16 target."
         }
       ]
     },
