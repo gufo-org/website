@@ -82,22 +82,24 @@ const path = (data: (number | null)[], skip?: boolean[]) => {
     </p>
   )}
   <div class="chart-scroll">
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title}>
-      {ticks.map((t) => (
-        <>
-          <line x1={left} x2={W - right} y1={y(t)} y2={y(t)} class="chart-grid" />
-          <text x={left - 8} y={y(t) + 4} text-anchor="end" class="chart-tick">{number(t)}</text>
-        </>
-      ))}
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={title} data-plot={JSON.stringify({ top, plotH, xs: labels.map((_, i) => Number(centre(i).toFixed(1))) })}>
+      <g class="chart-axis">
+        {ticks.map((t) => (
+          <>
+            <line x1={left} x2={W - right} y1={y(t)} y2={y(t)} class="chart-grid" />
+            <text x={left - 8} y={y(t) + 4} text-anchor="end" class="chart-tick">{number(t)}</text>
+          </>
+        ))}
+      </g>
       {labels.map((label, i) => <text x={centre(i)} y={H - bottom + 18} text-anchor="middle" class="chart-tick">{fit(label)}{fit(label) !== label && <title>{label}</title>}</text>)}
       {xTitle && <text x={left + plotW / 2} y={H - 8} text-anchor="middle" class="chart-title">{xTitle}</text>}
       <text transform={`translate(14 ${top + plotH / 2}) rotate(-90)`} text-anchor="middle" class="chart-title">{yTitle}</text>
 
       {series.map((s, k) => (
-        <g fill={s.color} stroke={s.color} data-series={s.key}>
+        <g fill={s.color} stroke={s.color} data-series={s.key} data-values={JSON.stringify(s.data)} data-skip={s.skip ? JSON.stringify(s.skip) : undefined}>
           {type === 'line' && <path d={path(s.data, s.skip)} class="chart-line" stroke-dasharray={s.dashed ? '5 4' : undefined} />}
           {s.data.map((v, i) => v !== null && (
-            <g class="chart-mark" data-tip={`${s.label} · ${labels[i]}: ${number(v)}`}>
+            <g class="chart-mark" data-i={i} data-tip={`${s.label} · ${labels[i]}: ${number(v)}`}>
               {type === 'bar'
                 ? <rect x={barX(i, k)} y={y(v)} width={barW - 2} height={y(0) - y(v)} rx="3" />
                 : <><circle cx={centre(i)} cy={y(v)} r="3.5" /><circle cx={centre(i)} cy={y(v)} r="12" class="chart-hit" /></>}
@@ -109,6 +111,72 @@ const path = (data: (number | null)[], skip?: boolean[]) => {
   </div>
 </figure>
 <ChartTip />
+
+<script>
+  // A `chart-picks` event on a section rescales its charts' y axes to the
+  // series still shown, with the same round steps the build draws.
+  function steps(max: number) {
+    const magnitude = 10 ** Math.floor(Math.log10(max / 5));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * magnitude).find((s) => s >= max / 5)!;
+    return Array.from({ length: Math.ceil(max / step) + 1 }, (_, i) => Number((i * step).toPrecision(6)));
+  }
+
+  function rescale(svg: SVGSVGElement) {
+    const plot = JSON.parse(svg.dataset.plot!) as { top: number; plotH: number; xs: number[] };
+    const groups = [...svg.querySelectorAll<SVGGElement>('g[data-series]')];
+    const shown = groups.filter((g) => getComputedStyle(g).display !== 'none');
+    const max = Math.max(...shown.flatMap((g) => (JSON.parse(g.dataset.values!) as (number | null)[]).filter((v): v is number => v !== null)));
+    if (!Number.isFinite(max) || max <= 0) return;
+    const ticks = steps(max);
+    const y = (v: number) => plot.top + plot.plotH * (1 - v / ticks[ticks.length - 1]);
+
+    // Grid lines and labels: clone the first pair so the scoped styles carry over.
+    const axis = svg.querySelector<SVGGElement>('.chart-axis')!;
+    const line = axis.querySelector('line')!.cloneNode() as SVGLineElement;
+    const label = axis.querySelector('text')!.cloneNode() as SVGTextElement;
+    axis.replaceChildren(...ticks.flatMap((t) => {
+      const l = line.cloneNode() as SVGLineElement;
+      l.setAttribute('y1', y(t).toFixed(1));
+      l.setAttribute('y2', y(t).toFixed(1));
+      const x = label.cloneNode() as SVGTextElement;
+      x.setAttribute('y', (y(t) + 4).toFixed(1));
+      x.textContent = t.toLocaleString('en-US');
+      return [l, x];
+    }));
+
+    for (const g of groups) {
+      const data = JSON.parse(g.dataset.values!) as (number | null)[];
+      const skip = g.dataset.skip ? (JSON.parse(g.dataset.skip) as boolean[]) : [];
+      for (const mark of g.querySelectorAll<SVGGElement>('.chart-mark')) {
+        const v = data[Number(mark.dataset.i)];
+        if (v === null) continue;
+        for (const c of mark.querySelectorAll('circle')) c.setAttribute('cy', y(v).toFixed(1));
+        const bar = mark.querySelector('rect');
+        if (bar) {
+          bar.setAttribute('y', y(v).toFixed(1));
+          bar.setAttribute('height', (y(0) - y(v)).toFixed(1));
+        }
+      }
+      const path = g.querySelector<SVGPathElement>('.chart-line');
+      if (path) {
+        let open = false;
+        path.setAttribute('d', data.map((v, i) => {
+          if (v === null) {
+            if (!skip[i]) open = false;
+            return '';
+          }
+          const step = `${open ? 'L' : 'M'}${plot.xs[i]} ${y(v).toFixed(1)}`;
+          open = true;
+          return step;
+        }).join(''));
+      }
+    }
+  }
+
+  document.addEventListener('chart-picks', (event) => {
+    for (const svg of (event.target as Element).querySelectorAll<SVGSVGElement>('svg[data-plot]')) rescale(svg);
+  });
+</script>
 
 <style>
   .chart-legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; margin-bottom: 8px; font: 11px var(--font-mono); color: var(--color-ink-2); }
@@ -122,8 +190,7 @@ const path = (data: (number | null)[], skip?: boolean[]) => {
   .chart-line { fill: none; stroke-width: 2; }
   .chart-mark { stroke: none; }
   .chart-mark:hover { opacity: 0.7; }
-  /* A comparison with models picked fades the others, so the scale stays put. */
-  :global(.has-picks) [data-series]:not(.is-picked) { opacity: 0.12; }
-  :global(.has-picks) .chart-legend [data-series]:not(.is-picked) { opacity: 0.35; }
+  /* A comparison with models picked shows only them; the script rescales the y axis to them. */
+  :global(.has-picks) [data-series]:not(.is-picked) { display: none; }
   .chart-hit { fill: transparent; }
 </style>

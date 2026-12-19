@@ -132,6 +132,7 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
       const picked = new Set([...section.querySelectorAll<HTMLInputElement>('[data-pick]:checked')].map((p) => p.dataset.pick!));
       section.classList.toggle('has-picks', picked.size > 0);
       for (const el of section.querySelectorAll<Element>('[data-series]')) el.classList.toggle('is-picked', picked.has((el as HTMLElement).dataset.series!));
+      section.dispatchEvent(new CustomEvent('chart-picks', { bubbles: true }));
     }
     const ids = picks.filter((p) => p.checked && p.closest<HTMLElement>('.bench-modality')!.dataset.modality === current).map((p) => p.dataset.pick);
     const hash = ids.length ? `${current}:${ids.join(',')}` : current;
