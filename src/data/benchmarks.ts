@@ -1390,17 +1390,22 @@ const rank = (d: BenchDoc) => {
   return f === -1 ? featured.length + profileOrder.indexOf(d.model.category) : f;
 };
 
+// Loom is a runtime that runs Loom packages in Gufo, not a model: its file
+// measures one package, so the benchmarks pages leave it out.
+const RUNTIMES = new Set(['loom']);
+const shownModels = synced.models.filter((d) => !RUNTIMES.has(d.model.id));
+
 /**
  * The model (its id, for its /benchmarks page) of the Gufo code under `dir`, e.g.
  * `src/models/qwen`: the model whose `sources` globs lie in that directory.
  */
 export function benchmarkFor(dir: string): string | undefined {
   const prefix = `${dir.replace(/\/+$/, '')}/`;
-  return synced.models.find((d) => d.model.sources?.some((glob) => glob.startsWith(prefix)))?.model.id;
+  return shownModels.find((d) => d.model.sources?.some((glob) => glob.startsWith(prefix)))?.model.id;
 }
 
 /** Gufo's own benchmark files, in page order, and the registry they validate against. */
-export const benchmarkDocs: BenchDoc[] = [...synced.models].sort((a, b) => rank(a) - rank(b) || a.model.name.localeCompare(b.model.name));
+export const benchmarkDocs: BenchDoc[] = [...shownModels].sort((a, b) => rank(a) - rank(b) || a.model.name.localeCompare(b.model.name));
 export const benchmarkRegistry: BenchRegistry = synced.registry;
 
 export const benchmarks: BenchModel[] = benchmarkDocs.map((d) => deriveModel(d, synced.registry, { gufoRef: synced.gufo.ref }));
