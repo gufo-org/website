@@ -1245,7 +1245,7 @@
     "version": "development",
     "ref": "main",
     "release": false,
-    "date": "2026-12-18",
+    "date": "2026-12-19",
     "nav": [
       {
         "group": "Get started",
@@ -1352,6 +1352,14 @@
       {
         "group": "Models",
         "items": [
+          {
+            "title": "Small",
+            "slug": "extensions"
+          },
+          {
+            "title": "Companion",
+            "slug": "extensions"
+          },
           {
             "title": "DeepSeek V4.1 Flash",
             "slug": "models/deepseek-v4.1-flash"
