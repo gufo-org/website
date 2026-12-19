@@ -1,5 +1,5 @@
 // One share-preview PNG per page in src/lib/og.ts, drawn from an SVG with sharp
-// at build time: the site's colors, the owl, the page's section and title.
+// at build time: the site's paper background, the owl, the page's section and title.
 import type { APIRoute, GetStaticPaths } from 'astro';
 import sharp from 'sharp';
 // Vite inlines the owl as a data: URL, so the SVG carries it.
@@ -39,14 +39,14 @@ function svg(page: OgPage): string {
   const kicker = 250;
   const top = kicker + 30 + size;
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <rect width="${W}" height="${H}" fill="#2f5d3a"/>
-  <rect x="0" y="${H - 10}" width="${W}" height="10" fill="#e8891c"/>
+  <rect width="${W}" height="${H}" fill="#f7f8f3"/>
+  <rect x="0" y="${H - 10}" width="${W}" height="10" fill="#2f5d3a"/>
   <clipPath id="owl"><rect x="80" y="72" width="88" height="88" rx="18"/></clipPath>
   <image href="${logo}" x="80" y="72" width="88" height="88" clip-path="url(#owl)"/>
-  <text x="192" y="130" font-family="Source Serif 4, DejaVu Serif, serif" font-size="52" fill="#f7f8f3">Gufo</text>
-  ${page.kicker ? `<text x="80" y="${kicker}" font-family="DejaVu Sans Mono, monospace" font-size="26" letter-spacing="3" fill="#cfe0d3">${escape(page.kicker.toUpperCase())}</text>` : ''}
-  ${title.map((l, i) => `<text x="80" y="${(top + i * size * 1.15).toFixed(0)}" font-family="Source Serif 4, DejaVu Serif, serif" font-size="${size}" fill="#f7f8f3">${escape(l)}</text>`).join('\n  ')}
-  <text x="80" y="${H - 64}" font-family="DejaVu Sans, sans-serif" font-size="26" fill="#cfe0d3">${escape(SITE_TAGLINE)} · gufo.blog</text>
+  <text x="192" y="130" font-family="Source Serif 4, DejaVu Serif, serif" font-size="52" fill="#141714">Gufo</text>
+  ${page.kicker ? `<text x="80" y="${kicker}" font-family="DejaVu Sans Mono, monospace" font-size="26" letter-spacing="3" fill="#737a72">${escape(page.kicker.toUpperCase())}</text>` : ''}
+  ${title.map((l, i) => `<text x="80" y="${(top + i * size * 1.15).toFixed(0)}" font-family="Source Serif 4, DejaVu Serif, serif" font-size="${size}" fill="#141714">${escape(l)}</text>`).join('\n  ')}
+  <text x="80" y="${H - 64}" font-family="DejaVu Sans, sans-serif" font-size="26" fill="#545a54">${escape(SITE_TAGLINE)} · gufo.blog</text>
 </svg>`;
 }
 
