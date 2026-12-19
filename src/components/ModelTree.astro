@@ -11,11 +11,11 @@ interface Model { name: string; href: string; npu?: boolean }
 interface Slot { label: string; models: Model[]; note?: string; tone: string; pending?: boolean }
 
 const machines = [
-  { name: 'Krackan Point', arch: 'gfx1152', memory: 'in progress', pending: true },
-  { name: 'Strix Point', arch: 'gfx1150' },
-  { name: 'Gorgon Point', arch: 'gfx1150' },
   { name: 'Strix Halo', arch: 'gfx1151', memory: 'up to 128 GiB' },
   { name: 'Gorgon Halo', arch: 'gfx1151', memory: 'up to 192 GiB' },
+  { name: 'Strix Point', arch: 'gfx1150' },
+  { name: 'Gorgon Point', arch: 'gfx1150' },
+  { name: 'Krackan Point', arch: 'gfx1152', memory: 'in progress', pending: true },
 ];
 
 const text: Slot[] = [
