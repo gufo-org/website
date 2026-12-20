@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "d4532380b4c3fea5d870c5814c8e2710708b5306"
+    "revision": "3f8f6ff3e9597830343a9f20e5aea62e398159e0"
   },
   "gufo": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "version": "development",
-      "api": "0.3.118"
+      "api": "0.3.122"
     }
   ],
   "extensions": [
@@ -5247,7 +5247,7 @@
     },
     {
       "name": "qwen3_reranker_4b",
-      "description": "Qwen3-Reranker-4B yes/no cross-encoder for gufo serve rerank on gfx1151: 2.43x-2.59x over llama.cpp with FP32-parity ranking, 2,680-2,841 tokens/s at 1-8 streams",
+      "description": "Qwen3-Reranker-4B yes/no cross-encoder for gufo serve rerank on gfx1151: self-contained kernels, FP32-parity ranking, 2,675-2,842 tokens/s at 1-8 streams, 2.43x-2.59x over llama.cpp b13171",
       "homepage": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo",
       "source": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo",
       "baseModel": "Qwen3-Reranker-4B",
@@ -5261,6 +5261,16 @@
         "@alextaujenis-ai"
       ],
       "releases": [
+        {
+          "version": "0.4.1",
+          "revision": "82cb113fa5c1cc871591e153d841ede18fcd3654",
+          "digest": "sha256:f8626b87789eb725cecb43cadcc338ab380ff9fb4e6150d2f08a83045deb542a",
+          "apiVersion": ">= 0.3.111",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Docs/data correction on the v0.4.0 tree: code bytes identical to 0.4.0 (src/ and tests/ unchanged byte-for-byte; the diff is documentation, the benchmarks record, and the version field), so this release replaces 0.4.0 in the registry rather than joining it. The benchmarks record now cites the published release v0.4.0 as the measured revision; the numbers are unchanged from that measurement on stock Gufo v0.43.0 on gfx1151: 2674.9 / 2704.1 / 2805.2 / 2842.4 prompt tokens/s at 1 / 2 / 4 / 8 streams, warmed hipBLASLt plan cache, median of 3 repeats x 2 sweeps, rank order identical and top_k_agreement 1.0 in every cell, FP32 golden parity PASS on both bands, zero rank flips, Spearman 1.0000, 2.43x-2.59x over the frozen llama.cpp b13171 baseline. Linux and gfx1151 only. Weights: bf16 safetensors under Apache-2.0, fetched by gufo model install, not bundled."
+        },
         {
           "version": "0.3.1",
           "revision": "604ee4175e463acf76f129ac43cab92822055d62",
@@ -5306,6 +5316,366 @@
         {
           "name": "--max-batch-tokens",
           "help": "Token budget for one fused forward (default and ceiling 8192, the checkpoint's context window); documents pack under it, so a smaller value means more, narrower forwards. A larger value is clamped to 8192."
+        }
+      ],
+      "benchmarks": [
+        {
+          "release": "0.4.1",
+          "path": "docs/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "qwen3-reranker-4b",
+            "name": "Qwen3-Reranker-4B (BF16, qwen3_reranker_4b extension)",
+            "category": "reranker",
+            "summary": "Qwen3-Reranker-4B served by `gufo serve rerank` through the qwen3_reranker_4b extension on AMD Strix Halo (gfx1151). Scores are graded against HF transformers fp32 goldens; throughput is wall-clock over HTTP with token counts taken from the server's usage.total_tokens.",
+            "platform": "Strix Halo",
+            "format": "Official BF16 safetensors",
+            "variants": {
+              "default": {
+                "label": "BF16",
+                "description": "Official BF16 safetensors at /opt/models/gufo/qwen3-reranker-4b, hipBLASLt plan cache warmed from the tuned plan database."
+              }
+            },
+            "notes": [
+              "Served scores over the golden corpus are byte-identical to the v0.3.x collection of record (sha256 53b2cc9305c5ef709fcdcca5f12757f2e2b76b9549aef67cda2277e97b67d83b), so the vendored kernels in 0.4.0 produce the same numerics as 0.3.x.",
+              "FP32 golden parity on the measured binary: decision band 7.0 mean |delta margin| 0.0083, p99 0.0165; all-document band 999 mean 0.0115, p99 0.0325; 0 gap-rule flips; Spearman 1.0; top-1 equal. Goldens rerank_corpus_fp32_amd2.json sha256 4aa333ac57ed062f77e05770bd5a9e7a64377c34a24f2251e571052c89d4aadf, built from corpus bytes c220371ccb3ad99cda24f2eb74429b182a91fa0ce53e0f127b2cd3997afaf998.",
+              "The llama.cpp reference column is not re-measured in this run and is therefore absent here; the frozen b13171 baseline lives in docs/BENCHMARKS.md."
+            ]
+          },
+          "hosts": {
+            "amd2-gfx1151": {
+              "gpuArchitecture": "gfx1151",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "memoryTotalBytes": 133143986176,
+              "kernelRelease": "7.0.0-44-generic",
+              "osName": "Ubuntu 26.04.1 LTS",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            },
+            "llama.cpp": {
+              "name": "llama.cpp",
+              "role": "reference",
+              "homepage": "https://github.com/ggml-org/llama.cpp"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-20-v040-amd2": {
+              "engine": "gufo",
+              "version": "b4ffa663343bc76d565d554a91a4985e8fe005e7",
+              "build": "8c5204d6a8e52394",
+              "date": "2026-12-20",
+              "host": "amd2-gfx1151",
+              "extension": {
+                "name": "qwen3_reranker_4b",
+                "version": "0.4.1",
+                "revision": "624a4abd3ea5d764e5936772fdf4da5a7a00fe44"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "requests",
+              "title": "Served request",
+              "fixed": {
+                "context": 8192
+              },
+              "axes": [
+                "documents",
+                "concurrency"
+              ],
+              "metrics": [
+                "wall_s",
+                "input_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "documents": 40,
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-v040-amd2",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 15.03,
+                      "n": 3
+                    },
+                    "input_tok_s": {
+                      "value": 2829.8,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "documents": 16,
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-v040-amd2",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 0.6167,
+                      "n": 6
+                    },
+                    "input_tok_s": {
+                      "value": 2674.9,
+                      "n": 6
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "documents": 16,
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-v040-amd2",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 1.216,
+                      "n": 6
+                    },
+                    "input_tok_s": {
+                      "value": 2704.1,
+                      "n": 6
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "documents": 16,
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-v040-amd2",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 2.3386,
+                      "n": 6
+                    },
+                    "input_tok_s": {
+                      "value": 2805.2,
+                      "n": 6
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "documents": 16,
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-v040-amd2",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 4.6184,
+                      "n": 6
+                    },
+                    "input_tok_s": {
+                      "value": 2842.4,
+                      "n": 6
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "variant": "default",
+              "fixed": {
+                "context": 8192,
+                "concurrency": 1
+              },
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-v040-amd2",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 3,
+                      "n": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory occupation",
+              "fixed": {
+                "context": 8192,
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "40 documents"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-v040-amd2",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 10946695168,
+                      "n": 1
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              },
+              "wall_s": {
+                "label": "Total",
+                "unit": "s",
+                "better": "lower",
+                "description": "Wall time of one complete request, client side."
+              },
+              "input_tok_s": {
+                "label": "Input throughput",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Input tokens processed per wall second, summed over concurrent requests."
+              }
+            },
+            "parameters": {
+              "context": {
+                "label": "Context capacity",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Context the server is started with."
+              },
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "documents": {
+                "label": "Documents per request",
+                "type": "integer",
+                "description": "Documents scored by one rerank request."
+              }
+            },
+            "profiles": {
+              "reranker": {
+                "label": "Reranking",
+                "required": [
+                  "requests",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks the wall time and input token throughput of served rerank requests over documents per request and concurrency, against llama.cpp, plus loading time and peak memory. Re-measure when the scoring path, its kernels or batching change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "suites": {
+                  "requests": {
+                    "axes": [
+                      "documents",
+                      "concurrency"
+                    ],
+                    "metrics": [
+                      "wall_s",
+                      "input_tok_s"
+                    ],
+                    "grid": {
+                      "documents": [
+                        40
+                      ],
+                      "concurrency": [
+                        1
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "grid": {
+                      "workload": [
+                        "40 documents"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "requests",
+                    "metric": "wall_s",
+                    "params": {
+                      "documents": 40,
+                      "concurrency": 1
+                    },
+                    "label": "40-document request"
+                  }
+                ]
+              }
+            }
+          }
         }
       ]
     },
