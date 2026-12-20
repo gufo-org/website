@@ -39,7 +39,7 @@ second that does the job differently.
 | Class | Slot | Models | Beside it on a 128 GiB machine |
 | --- | --- | --- | --- |
 | Frontier | Text | DeepSeek V4.1 Flash | Nothing: it fills the machine |
-| Large MoE | Text | Qwen3.8 Flash-Next | Companions |
+| Large MoE | Text | Qwen3.8 Flash-Next, NemoChonk Nano 95B-A7B | Companions |
 | Medium dense | Text | Qwen3.8 27B | A second medium or small model, and companions |
 | Medium MoE | Text | Inkling 2 Mini, Qwen4 35B-A3B (full) | A second medium or small model, and companions |
 | Small | Text | Work in progress, dense or MoE; see [extensions](/docs/development/extensions) | Several more instances |
@@ -101,6 +101,7 @@ On Gorgon Halo, DeepSeek V4.1 Flash `UD-Q2_K_XL` peaks at 156 GiB. The
 | Model | Class | Weights / supported inputs | Guide |
 | --- | --- | --- | --- |
 | DeepSeek V4.1 Flash | Frontier | Flash 1214 UD-IQ2_XXS or UD-Q2_K_XL GGUF, streamed experts; text and images | [Usage](/docs/development/models/deepseek-v4.1-flash) |
+| NemoChonk Nano 95B-A7B | Large MoE | Sharded UD-Q4_K_XL GGUF + MTP Q8_0 sidecar; text | [Usage](/docs/development/models/nemochonk-nano) |
 | Qwen3.8 Flash-Next | Large MoE | Sharded Q4 GGUF; text/images | [Usage and modes](/docs/development/models/qwen3.8-flash-next) |
 | Qwen3.8 27B | Medium dense | Q4/Q8 GGUF; text/images | [Usage and modes](/docs/development/models/qwen3.8-27b) |
 | Inkling 2 Mini | Medium MoE | Unsloth UD-Q4_K_XL GGUF; text/images | [Usage](/docs/development/models/inkling-2-mini) |
