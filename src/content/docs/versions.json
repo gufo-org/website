@@ -1245,7 +1245,7 @@
     "version": "development",
     "ref": "main",
     "release": false,
-    "date": "2026-12-19",
+    "date": "2026-12-20",
     "nav": [
       {
         "group": "Get started",
@@ -1454,6 +1454,10 @@
           {
             "title": "Large MoE",
             "children": [
+              {
+                "title": "NemoChonk Nano 95B-A7B",
+                "slug": "models/nemochonk-nano"
+              },
               {
                 "title": "Qwen3.8 Flash-Next",
                 "slug": "models/qwen3.8-flash-next"

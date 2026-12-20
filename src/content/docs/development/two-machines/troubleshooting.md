@@ -28,5 +28,9 @@ Fix a USB4 link that stops, slows down or fails to pair.
   lists both machines' devices; check the cables with `gufo-usb4-status`.
   Devices of other drivers have no cable in `node_desc`: name each machine's
   device with `--tp-rdma-device`.
-- **Rank 1 refuses the prompt cache size.** Set the same, smaller
-  `--cache-ram-bytes` on both (see [Memory](/docs/development/two-machines#memory)).
+- **The pair fails with `give both ranks the same one`.** The ranks were
+  given different `--tp-transport` values. Give both the same one, or give it
+  to one rank only.
+- **Rank 1 refuses the prompt cache size.** Rank 0 has a `--cache-ram-bytes`
+  larger than rank 1 can hold: lower it, or remove it from both (see
+  [Memory](/docs/development/two-machines#memory)).

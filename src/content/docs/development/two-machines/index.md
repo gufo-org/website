@@ -103,30 +103,31 @@ DRAFT="$DIR/DeepSeek-V4.1-Flash-1214-DSpark-draft-Q2K-Q4K.gguf"
 
 # Rank 0
 gufo serve --port 8080 llm --model deepseek41-q2 --context 32768 --sessions 1 \
-  --speculative dspark --dspark-model "$DRAFT" --cache-ram-bytes 4294967296 \
+  --speculative dspark --dspark-model "$DRAFT" \
   --tp-world-size 2 --tp-rank 0 --tp-bind 192.0.2.1:29600 \
   --tp-token-file tp.token --tp-rdma-device rdma0 --tp-gid-index 1
 
 # Rank 1
 gufo serve llm --model deepseek41-q2 --context 32768 --sessions 1 \
-  --speculative dspark --dspark-model "$DRAFT" --cache-ram-bytes 4294967296 \
+  --speculative dspark --dspark-model "$DRAFT" \
   --tp-world-size 2 --tp-rank 1 --tp-peer 192.0.2.1:29600 \
   --tp-token-file tp.token --tp-rdma-device rdma0 --tp-gid-index 1
 ```
 
 Clients talk to rank 0 only. Rank 0 also listens on ports 29600 to 29602 for
 rank 1. The ranks pair, load, compare their options and model files, and
-refuse to start when they differ. Once paired, ranks given `--tp-rdma-device`
-send their control messages over that RDMA link too; `--tp-transport tcp` on
-both ranks keeps them on the pairing connections. `gufo serve llm --help`
-lists every `--tp-` option.
+refuse to start when they differ. While they pair, rank 0 picks the RDMA
+devices and tells rank 1, and the ranks send their control messages over that
+RDMA link too. `--tp-transport tcp` on either rank keeps them on the pairing
+connections; the log line `event=tp_paired` names the transport. `gufo serve
+llm --help` lists every `--tp-` option.
 
 With USB4 cables, `--tp-rdma-device` may differ between the machines or be
 left out: the ranks compare each device's cable (its `node_desc`) and pick two
 devices on the same cable. The `tp_communicator` log line names both
-(`rdma_device`, `peer_rdma_device`, `rdma_pairing=cable`). Without the option,
-control messages stay on TCP, so give it to both ranks or to neither: ranks
-on different transports do not pair.
+(`rdma_device`, `peer_rdma_device`, `rdma_pairing=cable`). When no two devices
+share a cable, control messages stay on TCP and the pair fails at load, when
+the tensor exchanges need the link.
 
 > **Warning:** the token authenticates the pair, but frames are not encrypted:
 > with `--tp-transport tcp`, model inputs cross the pairing address in the
@@ -147,11 +148,11 @@ verified tokens over the link, so a seeded request gives the same tokens as on
 one machine. The pair fails to start when the drafter fits neither.
 
 **Prompt cache.** Rank 1 keeps its half of every checkpoint rank 0 caches, so
-rank 1 must fit rank 0's cache size. Rank 0 sizes its cache from its own free
-memory, which can be more than rank 1 has left: set `--cache-ram-bytes` on
-both (4 GiB fits DeepSeek V4.1 Flash, 2 GiB when rank 1 holds the drafter). A
-disk tier needs `--cache-disk` with the same `--cache-disk-bytes` on both, or
-on neither.
+rank 1 must fit rank 0's cache size. When they load, rank 1 tells rank 0 how
+much it can hold, and rank 0 sizes its cache from the smaller of that and its
+own free memory: leave `--cache-ram-bytes` unset. If you set it, rank 1
+refuses a size it can't hold. A disk tier needs `--cache-disk` with the same
+`--cache-disk-bytes` on both, or on neither.
 
 ## Limits
 
