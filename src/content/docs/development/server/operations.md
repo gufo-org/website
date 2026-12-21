@@ -46,7 +46,10 @@ A GPU that hangs fails nothing, so the server keeps answering `/health` while
 generation has stopped. `--stall-timeout-ms MS` treats a scheduler that makes
 no progress for `MS` milliseconds as a lost device. It's off by default; the
 value must be at least 60000, because deep cache work can pause progress for
-tens of seconds.
+tens of seconds. A long prompt counts as progress while the model works
+through it, except with [Loom packages](/docs/development/models/loom) and
+[DeepSeek V4.1 Flash on two machines](/docs/development/two-machines). For those,
+set `MS` above the time your longest prompt takes.
 
 ## Request limits
 
@@ -102,6 +105,7 @@ setup](https://github.com/gufo-org/gufo/blob/main/examples/gpustack/README.md) f
 | `GET /slots` | Each session: the running request's prompt, cached and processed tokens, generated tokens, timings and draft acceptance |
 | `GET /props` | The model, build, session count, context and default sampling, in llama-server's shape |
 | `POST /apply-template` | The prompt a Chat Completions body renders to |
+| `GET /cache`, `GET /cache/events` | With `--cache-events`, the retained checkpoints and their changes ([experimental](/docs/development/cache#watching-the-cache)) |
 
 A long request whose draft acceptance in `/slots` stays far above the model's
 usual rate is often repeating itself.
