@@ -87,6 +87,6 @@ the same distribution.
   ([DeepSeek V4.1 Flash](/docs/development/models/deepseek-v4.1-flash)).
 - `--dflash-model`, `--mtp-model`, `--dspark-model`: the draft file. Without
   `--speculative`, `--dspark-model` selects `dspark`, else `--dflash-model`
-  selects `dflash2`.
+  selects `dflash2`, else `--mtp-model` selects `mtp`.
 - `--draft-tokens`, `--min-draft-tokens`, `--draft-policy`: deprecated and
   ignored; they will be removed. Each model sets how many tokens it proposes.
