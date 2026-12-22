@@ -273,3 +273,20 @@ test('generated speech captions show the input, timed by the words heard', async
   // A dropped word takes the next heard time; a trailing one the last.
   assert.deepEqual(alignWords('a b c d', [{ text: 'a', t: 1 }, { text: 'c', t: 3 }]).map((w) => w.t), [1, 3, 3, 3]);
 });
+
+test("a model's other variants carry their own highlights, the default variant left out", () => {
+  for (const { doc, model } of Object.values(models)) {
+    const keys = Object.keys(doc.model.variants ?? {});
+    if (keys.length < 2) {
+      assert.deepEqual(model.variants, [], model.id);
+      continue;
+    }
+    const preferred = doc.model.default_variant && keys.includes(doc.model.default_variant) ? doc.model.default_variant : keys[0];
+    assert.equal(model.variantLabel, doc.model.variants[preferred].label.replace(/`/g, ''), model.id);
+    for (const v of model.variants) {
+      assert.ok(keys.includes(v.key) && v.key !== preferred, `${model.id} ${v.key}`);
+      assert.equal(v.highlights.length, model.highlights.length, `${model.id} ${v.key}`);
+      assert.ok(v.highlights.some((h) => !h.pending), `${model.id} ${v.key}`);
+    }
+  }
+});

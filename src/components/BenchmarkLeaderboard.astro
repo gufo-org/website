@@ -24,12 +24,14 @@ const imagesOf = (m: (typeof models)[number]) =>
   m.samples.filter((s) => s.kind === 'image').sort((a, b) => a.width! * a.height! - b.width! * b.height! || a.width! - b.width!);
 const seconds = (v: number) => (v < 1 ? `${Math.round(v * 1000)} ms` : `${v.toFixed(v < 10 ? 2 : 1)} s`);
 
-// One scale per column, from zero to the largest value any model or reference shows in it.
+// Every row's highlights: each model's default variant, then its other variants.
+const rowHighlights = models.flatMap((m) => [m.highlights, ...m.variants.map((v) => v.highlights)]);
+// One scale per column, from zero to the largest value any model, variant or reference shows in it.
 const maxOf = (i: number) =>
   Math.max(
     0,
-    ...models.flatMap((m) => {
-      const h = m.highlights[i];
+    ...rowHighlights.flatMap((hs) => {
+      const h = hs[i];
       if (!h) return [];
       const values = h.curve ? h.curve.points.flatMap((p) => [p.raw, p.refRaw ?? null]) : [h.raw, h.reference?.raw ?? null];
       return values.filter((v): v is number => v !== null && v > 0);
@@ -37,7 +39,7 @@ const maxOf = (i: number) =>
   );
 const maxima = columns.map((_, i) => maxOf(i));
 // A bar needs something to read against: another model, or the reference.
-const values = (i: number) => models.flatMap((m) => [m.highlights[i]?.raw ?? null, m.highlights[i]?.reference?.raw ?? null]).filter((v) => v !== null && v > 0).length;
+const values = (i: number) => rowHighlights.flatMap((hs) => [hs[i]?.raw ?? null, hs[i]?.reference?.raw ?? null]).filter((v) => v !== null && v > 0).length;
 const barred = columns.map((_, i) => values(i) > 1);
 const pct = (v: number, i: number) => (maxima[i] > 0 ? Math.max(1, (100 * v) / maxima[i]) : 0);
 
@@ -114,8 +116,10 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
       )}
       {g.rows.map((row) => models[row]).map((m) => {
         const row = models.indexOf(m);
+        const color = `--model: ${MODEL_COLORS[row % MODEL_COLORS.length]}`;
         return (
-        <tr data-model={m.id} data-order={row} data-group={group} style={`--model: ${MODEL_COLORS[row % MODEL_COLORS.length]}`}>
+        <>
+        <tr data-model={m.id} data-order={row} data-group={group} style={color}>
           <th scope="row" class="lb-model">
             <div class="flex items-start gap-2.5">
               {pickable ? (
@@ -130,7 +134,12 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
               <div class="min-w-0">
                 <a href={`/benchmarks/${m.slug}`} class="font-semibold text-sm text-ink hover:underline">{m.name}</a>
                 {m.extension && <span class="ext-tag" title="Reported by the extension's maintainers, not measured by Gufo's maintainers">Extension · self-reported</span>}
-                <p class="mt-0.5 text-[11px] font-normal text-ink-4 font-mono">{[m.modelClass?.label, m.extension && `${m.extension.name} ${m.extension.version}`, m.versus && `vs ${m.versus}`, m.measured].filter(Boolean).join(' · ')}</p>
+                <p class="mt-0.5 text-[11px] font-normal text-ink-4 font-mono">{[m.modelClass?.label, m.extension && `${m.extension.name} ${m.extension.version}`, m.variantLabel, m.versus && `vs ${m.versus}`, m.measured].filter(Boolean).join(' · ')}</p>
+                {m.variants.length > 0 && (
+                  <button type="button" class="lb-variants" aria-expanded="false" data-variants={m.id}>
+                    +{m.variants.length} {m.variants.length === 1 ? 'variant' : 'variants'}
+                  </button>
+                )}
               </div>
             </div>
           </th>
@@ -199,6 +208,52 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
             );
           })()}
         </tr>
+        {m.variants.map((v, k) => (
+          <tr class="lb-variant" data-model={`${m.id}:${v.key}`} data-variant-of={m.id} data-order={row + (k + 1) / 100} data-group={group} style={color} hidden>
+            <th scope="row" class="lb-model">
+              <div class="flex items-start gap-2.5 pl-6">
+                <span class="lb-swatch lb-swatch-variant" aria-hidden="true" />
+                <div class="min-w-0">
+                  <span class="font-semibold text-[13px] text-ink">{v.label}</span>
+                  <p class="mt-0.5 text-[11px] font-normal text-ink-4 font-mono">variant of {m.short}</p>
+                </div>
+              </div>
+            </th>
+          {v.highlights.map((h, i) => (
+            <td data-sort={h.raw ?? ''}>
+              <p class:list={['font-mono whitespace-nowrap', h.pending ? 'text-ink-4' : 'text-ink font-semibold']}>{h.value}</p>
+              {h.curve && !h.pending ? (() => {
+                const s = spark(h, i);
+                return (
+                  <svg class="lb-spark" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${m.short} ${v.label} ${h.label.toLowerCase()} across ${h.curve.axis.toLowerCase()}: ${s.points.map((p) => p.tip).join('; ')}`}>
+                    <line x1={0} x2={W} y1={H - pad} y2={H - pad} class="lb-base" />
+                    {s.hasRef && <path d={s.ref} class="lb-refline" />}
+                    <path d={s.d} class="lb-line" />
+                    {s.points.map((p, k) => (
+                      <g class="chart-mark" data-tip={p.tip}>
+                        {p.raw !== null && <circle cx={s.x(k)} cy={s.y(p.raw)} r={1.75} class="lb-dot" />}
+                        <rect x={s.x(k) - 5} y={0} width={10} height={H} class="lb-hit" />
+                      </g>
+                    ))}
+                  </svg>
+                );
+              })() : !h.curve && barred[i] && h.raw !== null && h.raw > 0 && (
+                <div class="lb-bar" aria-hidden="true">
+                  <span style={`width: ${pct(h.raw, i)}%`} />
+                  {h.reference?.raw != null && h.reference.raw > 0 && <i style={`left: ${pct(h.reference.raw, i)}%`} />}
+                </div>
+              )}
+              {h.reference ? (
+                <p class="lb-note">{h.reference.engine} {h.reference.text}</p>
+              ) : h.at ? (
+                <p class="lb-note">{h.at}</p>
+              ) : null}
+            </td>
+          ))}
+            {sampled && <td class="lb-sample" />}
+          </tr>
+        ))}
+        </>
         );
       })}
     </tbody>
@@ -207,7 +262,7 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
 </div>
 {columns.some((_, i) => refName(i)) && (
   <p class="mt-2 text-[11px] text-ink-4">
-    <span class="lb-key-tick" aria-hidden="true" /> and <span class="lb-key-dash" aria-hidden="true" /> mark the reference engine at the same cell, on the same scale. Values are Gufo's, on each model's default variant and platform.
+    <span class="lb-key-tick" aria-hidden="true" /> and <span class="lb-key-dash" aria-hidden="true" /> mark the reference engine at the same cell, on the same scale. Values are Gufo's, on each model's default variant and platform; a model's other variants open under it.
   </p>
 )}
 {models.some((m) => m.extension) && (
@@ -280,6 +335,15 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
   /* Extension rows: an amber tag, so a reported result never reads as Gufo's own. */
   .ext-tag { display: inline-block; margin-left: 0.375rem; padding: 0.0625rem 0.4375rem; border: 1px solid var(--color-amber); border-radius: 4px; background: color-mix(in srgb, var(--color-amber) 16%, transparent); font-size: 10px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.5; color: var(--color-ink); vertical-align: 1px; white-space: nowrap; }
 
+  /* A model's other variants: a button under its name opens a row for each, on the same scales. */
+  .lb-variants { margin-top: 0.375rem; padding: 0 0.5rem; border: 1px solid var(--color-line-strong); border-radius: 999px; font: 10px var(--font-mono); line-height: 1.6; color: var(--color-ink-2); background: var(--color-ivory); }
+  .lb-variants:hover { background: var(--color-paper-2); color: var(--color-ink); }
+  .lb-variants:focus-visible { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  .lb-variants[aria-expanded='true']::after { content: ' ▴'; }
+  .lb-variants[aria-expanded='false']::after { content: ' ▾'; }
+  .lb tbody tr.lb-variant th, .lb tbody tr.lb-variant td { padding-top: 0.5rem; padding-bottom: 0.5rem; }
+  .lb-swatch-variant { margin-top: 0.2rem; width: 0.625rem; height: 0.625rem; border-radius: 999px; background: color-mix(in srgb, var(--model) 45%, transparent); border-width: 1.5px; }
+
   /* A family's heading row, as the extension catalogue's family sections. */
   .lb tbody tr.lb-family:hover { background: transparent; }
   .lb tr.lb-family th { padding: 1.25rem 0 0.375rem; border-bottom: 1px solid var(--color-line-strong); }
@@ -348,6 +412,16 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
       }
     });
   }
+
+  // A model's variants open and close under it.
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element).closest<HTMLButtonElement>('.lb-variants');
+    if (!button) return;
+    const open = button.getAttribute('aria-expanded') !== 'true';
+    button.setAttribute('aria-expanded', String(open));
+    const count = button.closest('table')!.querySelectorAll(`tr[data-variant-of="${button.dataset.variants}"]`);
+    for (const row of count) (row as HTMLElement).hidden = !open;
+  });
 
   // By model family (the default) or all models in one list. The page's toggle
   // sends `leaderboard-view`; rows move between the family groups and the flat list.

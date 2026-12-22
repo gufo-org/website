@@ -351,6 +351,10 @@ export interface BenchModel {
    */
   extension?: { name: string; title: string; key: string; version: string; maintainers: string[] };
   highlights: BenchHighlight[];
+  /** The default variant's label, when the model has several variants. */
+  variantLabel?: string;
+  /** The model's other measured variants, with their highlights at the same cells. */
+  variants: { key: string; label: string; highlights: BenchHighlight[] }[];
   views: BenchView[];
   notes: string[];
   samples: BenchSample[];
@@ -962,9 +966,8 @@ export interface DerivedHighlight {
  * served drafter only. Without `model.max_context`, a curve runs over the grid
  * values the suite measured.
  */
-export function profileHighlights(doc: BenchDoc, registry: BenchRegistry): DerivedHighlight[] {
+export function profileHighlights(doc: BenchDoc, registry: BenchRegistry, variant: string | null = defaultVariant(doc)): DerivedHighlight[] {
   const profile = profileOf(doc, registry);
-  const variant = defaultVariant(doc);
   const required = requiredIds(doc, profile);
   const served = doc.model.drafter;
   const shown: DerivedHighlight[] = [];
@@ -1107,9 +1110,9 @@ function formatHighlight(ctx: Context, h: DerivedHighlight): BenchHighlight {
  * suite the model lacks reads as not measured yet (or, for a drafter suite of
  * a model that serves none, as such).
  */
-function deriveHighlights(ctx: Context): BenchHighlight[] {
+function deriveHighlights(ctx: Context, variant: string | null = defaultVariant(ctx.doc)): BenchHighlight[] {
   const profile = profileOf(ctx.doc, ctx.registry);
-  const derived = profileHighlights(ctx.doc, ctx.registry);
+  const derived = profileHighlights(ctx.doc, ctx.registry, variant);
   return (profile?.highlights ?? []).map((item) => {
     const h = derived.find((d) => d.label === item.label && d.metric === item.metric);
     if (h) return formatHighlight(ctx, h);
@@ -1160,6 +1163,26 @@ function modelClassOf(doc: BenchDoc, registry: BenchRegistry): BenchModel['model
   const id = doc.model.class;
   const info = id && registry.classes && Object.hasOwn(registry.classes, id) ? registry.classes[id] : undefined;
   return id && info ? { id, label: info.label, description: info.description } : null;
+}
+
+/**
+ * A model of several variants (quantizations, flavors) shows its default
+ * variant's highlights; these are its other variants', each with a measured
+ * value, so the leaderboard can list them under the model.
+ */
+function variantHighlights(ctx: Context): Pick<BenchModel, 'variantLabel' | 'variants'> {
+  const variants = ctx.doc.model.variants ?? {};
+  const keys = Object.keys(variants);
+  if (keys.length < 2) return { variants: [] };
+  const preferred = defaultVariant(ctx.doc);
+  const label = (key: string) => variants[key].label.replace(/`/g, '');
+  return {
+    ...(preferred ? { variantLabel: label(preferred) } : {}),
+    variants: keys
+      .filter((key) => key !== preferred)
+      .map((key) => ({ key, label: label(key), highlights: deriveHighlights(ctx, key) }))
+      .filter((v) => v.highlights.some((h) => !h.pending)),
+  };
 }
 
 export function deriveModel(
@@ -1213,6 +1236,7 @@ export function deriveModel(
         ? { docPath: doc.doc, docUrl: `${GUFO_REPO}/blob/${ref}/${doc.doc}` }
         : {}),
     highlights: deriveHighlights(ctx),
+    ...variantHighlights(ctx),
     views,
     notes: doc.model.notes ?? [],
     samples: (doc.samples ?? []).map(spokenInput),
