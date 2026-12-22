@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "c4420b2e62ad9967c38eb8c51f82ad47d575f202"
+    "revision": "f5fb75d8d7445d44be3bed12bf1ed18bb3dfd937"
   },
   "gufo": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "version": "development",
-      "api": "0.3.124"
+      "api": "0.3.125"
     }
   ],
   "extensions": [
@@ -2445,7 +2445,9 @@
         "Q8_0",
         "BF16"
       ],
-      "drafting": [],
+      "drafting": [
+        "dflash2"
+      ],
       "imageInput": true,
       "classes": {
         "d1-omni-2b": "companion",
@@ -2461,6 +2463,17 @@
         "@fedeizzo"
       ],
       "releases": [
+        {
+          "version": "0.9.0",
+          "revision": "3de2cf305989bea9ba9a6dcfcad0d95db35b0e65",
+          "digest": "sha256:d1daa744063b85403b0f21af49b98e8edb0bce3c38d0974e006e46ce4143cdde",
+          "apiVersion": ">= 0.3.125",
+          "platforms": [
+            "linux",
+            "windows"
+          ],
+          "notes": "Adds DFlash2 speculative decoding for LFM3 1.7B and LFM3-VL 2B with LiquidAI's Q8_0 drafters, installed with the models. Publishes LFM3-VL 2B text benchmarks."
+        },
         {
           "version": "0.8.1",
           "revision": "a2d38df1c7364b1361191df00386e5aa3ed99024",
@@ -2548,6 +2561,9 @@
           "modelIds": [
             "LFM3-1.7B",
             "LFM3-VL-2B"
+          ],
+          "speculative": [
+            "dflash2"
           ]
         },
         {
@@ -2585,11 +2601,15 @@
         {
           "name": "--npu",
           "help": "Run the LFM3 backbone on the XDNA NPU (npu/README.md)"
+        },
+        {
+          "name": "--dflash-model",
+          "help": "DFlash2 drafter GGUF for speculative decoding (GPU serving)"
         }
       ],
       "benchmarks": [
         {
-          "release": "0.8.1",
+          "release": "0.9.0",
           "path": "docs/benchmarks.json",
           "schema": "gufo-benchmarks/2",
           "model": {
@@ -2604,7 +2624,8 @@
                 "label": "Q8_0"
               }
             },
-            "max_context": 262144
+            "max_context": 262144,
+            "drafter": "dflash2"
           },
           "hosts": {
             "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6": {
@@ -2658,110 +2679,6 @@
             }
           },
           "runs": {
-            "gufo-2026-12-18-66364852-single-ar": {
-              "engine": "gufo",
-              "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
-              "dirty": true,
-              "build": "nix-release",
-              "date": "2026-12-18",
-              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
-              "extension": {
-                "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
-              }
-            },
-            "gufo-2026-12-18-66364852-multi-ar-ar": {
-              "engine": "gufo",
-              "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
-              "dirty": true,
-              "build": "nix-release",
-              "date": "2026-12-18",
-              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
-              "extension": {
-                "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
-              }
-            },
-            "gufo-2026-12-18-66364852-multi-ar-ar-2": {
-              "engine": "gufo",
-              "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
-              "dirty": true,
-              "build": "nix-release",
-              "date": "2026-12-18",
-              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
-              "extension": {
-                "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
-              }
-            },
-            "gufo-2026-12-18-66364852-multi-ar-ar-3": {
-              "engine": "gufo",
-              "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
-              "dirty": true,
-              "build": "nix-release",
-              "date": "2026-12-18",
-              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
-              "extension": {
-                "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
-              }
-            },
-            "gufo-2026-12-18-66364852-multi-ar-ar-4": {
-              "engine": "gufo",
-              "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
-              "dirty": true,
-              "build": "nix-release",
-              "date": "2026-12-18",
-              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
-              "extension": {
-                "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
-              }
-            },
-            "gufo-2026-12-18-66364852-multi-ar-ar-5": {
-              "engine": "gufo",
-              "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
-              "dirty": true,
-              "build": "nix-release",
-              "date": "2026-12-18",
-              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
-              "extension": {
-                "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
-              }
-            },
-            "gufo-2026-12-18-66364852-loading": {
-              "engine": "gufo",
-              "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
-              "dirty": true,
-              "build": "nix-release",
-              "date": "2026-12-18",
-              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
-              "extension": {
-                "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
-              }
-            },
-            "gufo-2026-12-18-66364852-memory": {
-              "engine": "gufo",
-              "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
-              "dirty": true,
-              "build": "nix-release",
-              "date": "2026-12-18",
-              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
-              "extension": {
-                "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
-              }
-            },
             "gufo-2026-12-19-8cfa8604-single-ar": {
               "engine": "gufo",
               "version": "f87cc9d221487bfa3d10c136e46f82ad083e2450",
@@ -2771,8 +2688,8 @@
               "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-8cfa8604-multi-ar-ar": {
@@ -2784,8 +2701,8 @@
               "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-8cfa8604-multi-ar-ar-2": {
@@ -2797,8 +2714,8 @@
               "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-8cfa8604-multi-ar-ar-3": {
@@ -2810,8 +2727,8 @@
               "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-8cfa8604-multi-ar-ar-4": {
@@ -2823,8 +2740,8 @@
               "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-8cfa8604-multi-ar-ar-5": {
@@ -2836,8 +2753,8 @@
               "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-8cfa8604-memory": {
@@ -2849,8 +2766,8 @@
               "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-8cfa8604-loading": {
@@ -2862,8 +2779,294 @@
               "host": "36f5ddb7c33158ce501f62bfed22e41b29b02c9abe0f002c0e614641c74a8cf0",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.0",
-                "revision": "cab01372d2d9ef24bab028630ab87cd471a08313"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-single-drafter": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-single-ar-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-6": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-ar-ar": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-3": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-4": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-mixed-ar": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-repetition-ar": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-5": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-3": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-4": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-5": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-3": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-4": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-loading-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-memory-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
               }
             }
           },
@@ -2891,24 +3094,6 @@
                     "depth": 4096
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-single-ar",
-                  "metrics": {
-                    "prefill_tok_s": {
-                      "value": 8229.3,
-                      "n": 1
-                    },
-                    "decode_tok_s": {
-                      "value": 106.06,
-                      "n": 1
-                    }
-                  }
-                },
-                {
-                  "engine": "gufo",
-                  "params": {
-                    "depth": 4096
-                  },
-                  "status": "measured",
                   "run": "gufo-2026-12-19-8cfa8604-single-ar",
                   "metrics": {
                     "prefill_tok_s": {
@@ -2924,17 +3109,17 @@
                 {
                   "engine": "gufo",
                   "params": {
-                    "depth": 8192
+                    "depth": 4096
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-single-ar",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-ar-2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 7784.8,
+                      "value": 7928.32,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 103.42,
+                      "value": 105.97,
                       "n": 1
                     }
                   }
@@ -2960,17 +3145,17 @@
                 {
                   "engine": "gufo",
                   "params": {
-                    "depth": 12288
+                    "depth": 8192
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-single-ar",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-ar-2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 7431.27,
+                      "value": 7410.27,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 100.72,
+                      "value": 103.37,
                       "n": 1
                     }
                   }
@@ -2996,17 +3181,17 @@
                 {
                   "engine": "gufo",
                   "params": {
-                    "depth": 16384
+                    "depth": 12288
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-single-ar",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-ar-2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 7111.72,
+                      "value": 7210.19,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 98.37,
+                      "value": 100.56,
                       "n": 1
                     }
                   }
@@ -3032,17 +3217,17 @@
                 {
                   "engine": "gufo",
                   "params": {
-                    "depth": 32768
+                    "depth": 16384
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-single-ar",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-ar-2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 6110.18,
+                      "value": 7032.25,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 90.11,
+                      "value": 98.36,
                       "n": 1
                     }
                   }
@@ -3068,17 +3253,17 @@
                 {
                   "engine": "gufo",
                   "params": {
-                    "depth": 65536
+                    "depth": 32768
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-single-ar",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-ar-2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 4769.68,
+                      "value": 5965.71,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 77.57,
+                      "value": 90,
                       "n": 1
                     }
                   }
@@ -3104,17 +3289,17 @@
                 {
                   "engine": "gufo",
                   "params": {
-                    "depth": 131072
+                    "depth": 65536
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-single-ar",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-ar-2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 3291.49,
+                      "value": 4587.11,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 60.45,
+                      "value": 77.45,
                       "n": 1
                     }
                   }
@@ -3133,6 +3318,312 @@
                     },
                     "decode_tok_s": {
                       "value": 61.53,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 131072
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-ar-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 3181.78,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 60.06,
+                      "n": 1
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "single-drafter",
+              "title": "Single user, DFlash2",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "drafter",
+                "drafter": "dflash2"
+              },
+              "axes": [
+                "depth",
+                "workload"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 7368.54,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 120.02,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "repetitive"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 7377.29,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 298.57,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 8192,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 6878.54,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 158.01,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 8192,
+                    "workload": "repetitive"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 7160.16,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 271.58,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 12288,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 6627.68,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 118.64,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 12288,
+                    "workload": "repetitive"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 6485.61,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 271.61,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 6459.71,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 118.15,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384,
+                    "workload": "repetitive"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 6443.76,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 182.21,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 5470.73,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 91.03,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "repetitive"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 5448.43,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 165.4,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 65536,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 4175.73,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 78.48,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 65536,
+                    "workload": "repetitive"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 4221.42,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 120.12,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 131072,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 2835.26,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 61.82,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 131072,
+                    "workload": "repetitive"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 2857.96,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 58.81,
                       "n": 1
                     }
                   }
@@ -3162,66 +3653,10 @@
                     "concurrency": 1
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-multi-ar-ar",
+                  "run": "gufo-2026-12-19-8cfa8604-multi-ar-ar",
                   "metrics": {
                     "aggregate_decode_tok_s": {
-                      "value": 109.07916752422346,
-                      "n": 1
-                    }
-                  }
-                },
-                {
-                  "engine": "gufo",
-                  "params": {
-                    "concurrency": 2
-                  },
-                  "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-multi-ar-ar-2",
-                  "metrics": {
-                    "aggregate_decode_tok_s": {
-                      "value": 197.48027250103937,
-                      "n": 1
-                    }
-                  }
-                },
-                {
-                  "engine": "gufo",
-                  "params": {
-                    "concurrency": 4
-                  },
-                  "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-multi-ar-ar-3",
-                  "metrics": {
-                    "aggregate_decode_tok_s": {
-                      "value": 347.84740661021004,
-                      "n": 1
-                    }
-                  }
-                },
-                {
-                  "engine": "gufo",
-                  "params": {
-                    "concurrency": 6
-                  },
-                  "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-multi-ar-ar-4",
-                  "metrics": {
-                    "aggregate_decode_tok_s": {
-                      "value": 466.1991400182285,
-                      "n": 1
-                    }
-                  }
-                },
-                {
-                  "engine": "gufo",
-                  "params": {
-                    "concurrency": 8
-                  },
-                  "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-multi-ar-ar-5",
-                  "metrics": {
-                    "aggregate_decode_tok_s": {
-                      "value": 551.9722764822266,
+                      "value": 111.25365766064512,
                       "n": 1
                     }
                   }
@@ -3232,10 +3667,10 @@
                     "concurrency": 1
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-19-8cfa8604-multi-ar-ar",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-6",
                   "metrics": {
                     "aggregate_decode_tok_s": {
-                      "value": 111.25365766064512,
+                      "value": 109.00758725254066,
                       "n": 1
                     }
                   }
@@ -3257,6 +3692,20 @@
                 {
                   "engine": "gufo",
                   "params": {
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-ar-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 197.56393034187164,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
                     "concurrency": 4
                   },
                   "status": "measured",
@@ -3264,6 +3713,20 @@
                   "metrics": {
                     "aggregate_decode_tok_s": {
                       "value": 351.21292809655654,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 349.0802296595295,
                       "n": 1
                     }
                   }
@@ -3285,6 +3748,20 @@
                 {
                   "engine": "gufo",
                   "params": {
+                    "concurrency": 6
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-3",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 466.6334272791886,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
                     "concurrency": 8
                   },
                   "status": "measured",
@@ -3292,6 +3769,233 @@
                   "metrics": {
                     "aggregate_decode_tok_s": {
                       "value": 558.6307353707,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-4",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 551.735476808589,
+                      "n": 1
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-drafter",
+              "title": "Multiple users, DFlash2",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "drafter": "dflash2"
+              },
+              "axes": [
+                "concurrency",
+                "workload",
+                "mode"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-mixed-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 108.93461601710389,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-5",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 130.3794902346297,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "repetitive",
+                    "mode": "ar"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-repetition-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 109.19756939894339,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-5",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 101.81415532287421,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 197.39553724121515,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 197.2284975675468,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 347.4489256497231,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 348.22476199573106,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-3",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 465.09535362381774,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-3",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 465.2558352458042,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-4",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 551.1290476238421,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-4",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 551.4707867519777,
                       "n": 1
                     }
                   }
@@ -3319,10 +4023,10 @@
                     "model_variant": "default"
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-loading",
+                  "run": "gufo-2026-12-19-8cfa8604-loading",
                   "metrics": {
                     "load_ready_s": {
-                      "value": 0.874,
+                      "value": 1.434,
                       "n": 1
                     }
                   }
@@ -3333,10 +4037,10 @@
                     "model_variant": "default"
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-19-8cfa8604-loading",
+                  "run": "gufo-2026-12-22-7f5fc8e2-loading-2",
                   "metrics": {
                     "load_ready_s": {
-                      "value": 1.434,
+                      "value": 1.283,
                       "n": 1
                     }
                   }
@@ -3365,7 +4069,20 @@
                     "workload": "16K prefix, pp4096 + tg128"
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-memory",
+                  "run": "gufo-2026-12-19-8cfa8604-memory",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 4466765987.84
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "16K prefix, pp4096 + tg128"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-memory-2",
                   "metrics": {
                     "peak_device_memory_bytes": {
                       "value": 9577777070.08
@@ -3378,19 +4095,6 @@
                     "workload": "pp2048 + tg128"
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-18-66364852-memory",
-                  "metrics": {
-                    "peak_device_memory_bytes": {
-                      "value": 9309341614.08
-                    }
-                  }
-                },
-                {
-                  "engine": "gufo",
-                  "params": {
-                    "workload": "16K prefix, pp4096 + tg128"
-                  },
-                  "status": "measured",
                   "run": "gufo-2026-12-19-8cfa8604-memory",
                   "metrics": {
                     "peak_device_memory_bytes": {
@@ -3404,10 +4108,10 @@
                     "workload": "pp2048 + tg128"
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-19-8cfa8604-memory",
+                  "run": "gufo-2026-12-22-7f5fc8e2-memory-2",
                   "metrics": {
                     "peak_device_memory_bytes": {
-                      "value": 4466765987.84
+                      "value": 9309341614.08
                     }
                   }
                 }
@@ -3487,6 +4191,11 @@
                   "drafter"
                 ],
                 "description": "ar, or drafter: speculative decoding with the suite's drafter (`fixed.drafter`)."
+              },
+              "drafter": {
+                "label": "Drafter",
+                "type": "string",
+                "description": "The speculative drafter a drafter suite measures, such as mtp, dflash2 or dspark: an attribute of the suite, not an axis, so drafter suites of one category compare whatever their drafter."
               },
               "workload": {
                 "label": "Workload",
@@ -3711,7 +4420,1559 @@
           }
         },
         {
-          "release": "0.8.1",
+          "release": "0.9.0",
+          "path": "docs/vl/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "lfm3-vl",
+            "name": "LFM3-VL 2B Q8_0",
+            "category": "llm",
+            "summary": "LFM3-VL 2B, served through the lfm3 extension from the official Q8_0 GGUF with its BF16 vision projector loaded.",
+            "platform": "Strix Halo",
+            "format": "Official Q8_0 GGUF",
+            "variants": {
+              "default": {
+                "label": "Q8_0"
+              }
+            },
+            "max_context": 128000,
+            "drafter": "dflash2"
+          },
+          "hosts": {
+            "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.3.7",
+              "memoryTotalBytes": 134304509952,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            },
+            "llama.cpp": {
+              "name": "llama.cpp",
+              "role": "reference",
+              "homepage": "https://github.com/ggml-org/llama.cpp"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-22-7f5fc8e2-single-drafter-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-single-ar-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-6": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-ar-ar": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-3": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-4": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-mixed-ar-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-repetition-ar-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-6": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-3": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-4": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-6": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-3": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-4": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-image-encoder-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-loading-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            },
+            "gufo-2026-12-22-7f5fc8e2-memory-2": {
+              "engine": "gufo",
+              "version": "d463d782fb1ad2e227d642b9fbe8472611a80a39",
+              "dirty": false,
+              "build": "cmake-release",
+              "date": "2026-12-22",
+              "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
+              "extension": {
+                "name": "lfm3",
+                "version": "0.9.0",
+                "revision": "1f847e52552b9afb765f37863f775b21d886f9af"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-ar",
+              "title": "Single user, autoregressive",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-ar-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 8019.48,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 106.13,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 8192
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-ar-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 7614.25,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 103.42,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 12288
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-ar-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 7332.2,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 100.23,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-ar-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 7053.89,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 98.58,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-ar-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 6001.41,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 89.86,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 65536
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-ar-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 4639.95,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 77.58,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 122880
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-ar-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 3347.19,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 62.04,
+                      "n": 1
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "single-drafter",
+              "title": "Single user, DFlash2",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "drafter",
+                "drafter": "dflash2"
+              },
+              "axes": [
+                "depth",
+                "workload"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 7487.68,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 155.67,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "repetitive"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 7505.79,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 222.53,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 8192,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 7076.12,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 126.57,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 8192,
+                    "workload": "repetitive"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 7038.42,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 197.72,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 12288,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 6509.45,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 120.63,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 12288,
+                    "workload": "repetitive"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 6768.8,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 183.36,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 6350.71,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 116.95,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384,
+                    "workload": "repetitive"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 6326.25,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 105.26,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 5319.34,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 110.33,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "repetitive"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 5419.07,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 83.13,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 65536,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 3952.13,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 90.69,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 65536,
+                    "workload": "repetitive"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 3527.24,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 70.63,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 122880,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 2837.57,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 58.12,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 122880,
+                    "workload": "repetitive"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-single-drafter-repetition-2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 2777.94,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 66.3,
+                      "n": 1
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-ar",
+              "title": "Multiple users, autoregressive",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "mode": "ar"
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-6",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 109.13675734965742,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-ar-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 197.55301495795993,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 347.17750916918294,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-3",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 466.2269402856638,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-ar-ar-4",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 551.4905955285091,
+                      "n": 1
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-drafter",
+              "title": "Multiple users, DFlash2",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "drafter": "dflash2"
+              },
+              "axes": [
+                "concurrency",
+                "workload",
+                "mode"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-mixed-ar-2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 109.07745392214916,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-6",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 116.74645030912905,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "repetitive",
+                    "mode": "ar"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-repetition-ar-2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 109.08780049147613,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-6",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 101.69828242080676,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 196.9334165721728,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 197.5063664464293,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 347.06464975895994,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 348.65243650253706,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-3",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 465.9648049756229,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-3",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 465.4293621146762,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-mixed-dflash2-4",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 551.3036485167579,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-multi-repetition-dflash2-4",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 552.0080232905092,
+                      "n": 1
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "image-encoder",
+              "title": "Image encoder",
+              "fixed": {},
+              "axes": [
+                "image_px"
+              ],
+              "metrics": [
+                "image_prefill_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "image_px": 256
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-image-encoder-2",
+                  "metrics": {
+                    "image_prefill_s": {
+                      "value": 0.0712,
+                      "sd": 0.0002,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "image_px": 512
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-image-encoder-2",
+                  "metrics": {
+                    "image_prefill_s": {
+                      "value": 0.1176,
+                      "sd": 0.0006,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "image_px": 768
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-image-encoder-2",
+                  "metrics": {
+                    "image_prefill_s": {
+                      "value": 0.224,
+                      "sd": 0.0005,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "image_px": 1024
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-image-encoder-2",
+                  "metrics": {
+                    "image_prefill_s": {
+                      "value": 0.378,
+                      "sd": 0.0003,
+                      "n": 3
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {
+                "context": 128000,
+                "concurrency": 1
+              },
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-loading-2",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 1.385,
+                      "n": 1
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "memory",
+              "title": "Memory occupation",
+              "fixed": {
+                "context": 128000,
+                "mode": "ar",
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "16K prefix, pp4096 + tg128"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-memory-2",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 9878424780.8
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-22-7f5fc8e2-memory-2",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 9609989324.8
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "prefill_tok_s": {
+                "label": "Prefill",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "New prompt tokens processed per second of server prefill time, for one request."
+              },
+              "decode_tok_s": {
+                "label": "Decode",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Generated tokens per second of server decode time, for one request."
+              },
+              "aggregate_decode_tok_s": {
+                "label": "Aggregate decode",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Sum of the individual request decode rates of one concurrent group, averaged across measured groups."
+              },
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              },
+              "image_prefill_s": {
+                "label": "Image prefill",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Prompt time of a request carrying one image: projector encode plus the prefill of the image and text tokens."
+              }
+            },
+            "parameters": {
+              "depth": {
+                "label": "Depth",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Cached conversation context before the measured turn."
+              },
+              "prompt_tokens": {
+                "label": "Prompt tokens",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "New prompt tokens of the measured turn."
+              },
+              "output_tokens": {
+                "label": "Output tokens",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Generated tokens per request."
+              },
+              "context": {
+                "label": "Context capacity",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Context the server is started with."
+              },
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "mode": {
+                "label": "Decoding mode",
+                "type": "string",
+                "values": [
+                  "ar",
+                  "drafter"
+                ],
+                "description": "ar, or drafter: speculative decoding with the suite's drafter (`fixed.drafter`)."
+              },
+              "drafter": {
+                "label": "Drafter",
+                "type": "string",
+                "description": "The speculative drafter a drafter suite measures, such as mtp, dflash2 or dspark: an attribute of the suite, not an axis, so drafter suites of one category compare whatever their drafter."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "image_px": {
+                "label": "Image side",
+                "unit": "px",
+                "type": "integer",
+                "description": "Side of a square input image."
+              }
+            },
+            "profiles": {
+              "llm": {
+                "label": "Text generation",
+                "required": [
+                  "single-ar",
+                  "multi-ar",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks single-user prefill and decode (pp2048/tg128) over the canonical depth grid, 0 to 1,048,576 tokens: every grid depth whose turn fits the model's `max_context` with its 0.5% depth tolerance free, plus the deepest 4,096-aligned depth that still fits. Also summed decode of 1 to 8 concurrent users, cold loading time and peak device memory, for AR and, when the model serves a drafter (`model.drafter`), the same with that drafter (`single-drafter`, `multi-drafter`; another drafter the model supports goes in `single-drafter-<drafter>`, outside the comparison), against llama.cpp. The headline is the prefill and decode curves over depth, decode at 8 users and the drafter decode curve. Re-measure when the model's kernels, scheduling or serving path change, and on a new reference build. Measured over HTTP on release binaries with tools/bench/model-bench.py. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "drafter": [
+                  "single-drafter",
+                  "multi-drafter"
+                ],
+                "suites": {
+                  "single-ar": {
+                    "axes": [
+                      "depth"
+                    ],
+                    "metrics": [
+                      "prefill_tok_s",
+                      "decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "concurrency": 1,
+                      "mode": "ar"
+                    },
+                    "grid": {
+                      "depth": [
+                        0,
+                        4096,
+                        8192,
+                        16384,
+                        32768,
+                        65536,
+                        131072,
+                        262144,
+                        524288,
+                        1000000
+                      ]
+                    },
+                    "context_fit": {
+                      "axis": "depth",
+                      "limit": "max_context",
+                      "align": 4096
+                    }
+                  },
+                  "single-drafter": {
+                    "axes": [
+                      "depth",
+                      "workload"
+                    ],
+                    "metrics": [
+                      "prefill_tok_s",
+                      "decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "concurrency": 1,
+                      "mode": "drafter"
+                    },
+                    "grid": {
+                      "depth": [
+                        0,
+                        4096,
+                        8192,
+                        16384,
+                        32768,
+                        65536,
+                        131072,
+                        262144,
+                        524288,
+                        1000000
+                      ],
+                      "workload": [
+                        "mixed",
+                        "repetitive"
+                      ]
+                    },
+                    "context_fit": {
+                      "axis": "depth",
+                      "limit": "max_context",
+                      "align": 4096
+                    }
+                  },
+                  "multi-ar": {
+                    "axes": [
+                      "concurrency"
+                    ],
+                    "metrics": [
+                      "aggregate_decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "context": 4096,
+                      "mode": "ar"
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        6,
+                        8
+                      ]
+                    }
+                  },
+                  "multi-drafter": {
+                    "axes": [
+                      "concurrency",
+                      "workload",
+                      "mode"
+                    ],
+                    "metrics": [
+                      "aggregate_decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "context": 4096
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        6,
+                        8
+                      ],
+                      "workload": [
+                        "mixed",
+                        "repetitive"
+                      ],
+                      "mode": [
+                        "ar",
+                        "drafter"
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "fixed": {
+                      "mode": "ar",
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "workload": [
+                        "pp2048 + tg128",
+                        "16K prefix, pp4096 + tg128"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-ar",
+                    "metric": "prefill_tok_s",
+                    "over": "depth",
+                    "label": "Prefill"
+                  },
+                  {
+                    "suite": "single-ar",
+                    "metric": "decode_tok_s",
+                    "over": "depth",
+                    "label": "Decode"
+                  },
+                  {
+                    "suite": "multi-ar",
+                    "metric": "aggregate_decode_tok_s",
+                    "params": {
+                      "concurrency": 8
+                    },
+                    "label": "Decode, 8 users"
+                  },
+                  {
+                    "suite": "single-drafter",
+                    "metric": "decode_tok_s",
+                    "over": "depth",
+                    "params": {
+                      "workload": "mixed"
+                    },
+                    "label": "Drafter decode"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "release": "0.9.0",
           "path": "docs/audio/asr/benchmarks.json",
           "schema": "gufo-benchmarks/2",
           "model": {
@@ -3766,8 +6027,8 @@
               "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.1",
-                "revision": "3db81de9434febe9fda34bda4dc1b8db8b5a45db"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-5ada6d94-multi-request": {
@@ -3779,8 +6040,8 @@
               "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.1",
-                "revision": "3db81de9434febe9fda34bda4dc1b8db8b5a45db"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-5ada6d94-memory": {
@@ -3792,8 +6053,8 @@
               "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.1",
-                "revision": "3db81de9434febe9fda34bda4dc1b8db8b5a45db"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-5ada6d94-loading": {
@@ -3805,8 +6066,8 @@
               "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.1",
-                "revision": "3db81de9434febe9fda34bda4dc1b8db8b5a45db"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             }
           },
@@ -4381,7 +6642,7 @@
           }
         },
         {
-          "release": "0.8.1",
+          "release": "0.9.0",
           "path": "docs/audio/tts/benchmarks.json",
           "schema": "gufo-benchmarks/2",
           "model": {
@@ -4436,8 +6697,8 @@
               "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.1",
-                "revision": "3db81de9434febe9fda34bda4dc1b8db8b5a45db"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-5ada6d94-streaming": {
@@ -4449,8 +6710,8 @@
               "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.1",
-                "revision": "3db81de9434febe9fda34bda4dc1b8db8b5a45db"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-5ada6d94-multi-request": {
@@ -4462,8 +6723,8 @@
               "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.1",
-                "revision": "3db81de9434febe9fda34bda4dc1b8db8b5a45db"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-5ada6d94-concurrent-streaming": {
@@ -4475,8 +6736,8 @@
               "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.1",
-                "revision": "3db81de9434febe9fda34bda4dc1b8db8b5a45db"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-5ada6d94-memory": {
@@ -4488,8 +6749,8 @@
               "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.1",
-                "revision": "3db81de9434febe9fda34bda4dc1b8db8b5a45db"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             },
             "gufo-2026-12-19-5ada6d94-loading": {
@@ -4501,8 +6762,8 @@
               "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6",
               "extension": {
                 "name": "lfm3",
-                "version": "0.8.1",
-                "revision": "3db81de9434febe9fda34bda4dc1b8db8b5a45db"
+                "version": "0.9.0",
+                "revision": "884e930516abe36f3673e20822b5ca2683a7437a"
               }
             }
           },
