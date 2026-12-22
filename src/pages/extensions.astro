@@ -4,7 +4,8 @@ import BenchmarkSuite from '../components/BenchmarkSuite.astro';
 import BenchmarkHighlights from '../components/BenchmarkHighlights.astro';
 import { benchmarkPath, inlineMarkdown } from '../data/benchmarks';
 import { extensionBenchmarkPath } from '../data/benchmark-catalog';
-import { capabilities, extensions, gufoVersions, registryRevision, tiers, type Capability, type Extension, type Tier } from '../data/extensions';
+import { capabilities, extensions, gufoVersions, modelClasses, registryRevision, tiers, type Capability, type Extension, type Tier } from '../data/extensions';
+import loomData from '../data/loom.json';
 
 const github = 'https://github.com';
 const guide = '/docs/development/writing-extensions';
@@ -116,6 +117,7 @@ const searchText = (e: Extension) =>
     e.repo,
     e.summary,
     e.baseModel,
+    ...(e.labs ?? []),
     tiers[e.tier].label,
     ...(e.maintainers ?? []),
     ...capsOf(e).map((c) => capabilities[c].label),
@@ -132,11 +134,29 @@ const rowAttributes = (e: Extension, idx: number) => ({
   'data-tab': tabsOf(e).join('|'),
   ...Object.fromEntries(Object.entries(facetValues).map(([name, values]) => [`data-${name}`, values(e).join('|')])),
   'data-compatible': String(compatible(e)),
+  'data-class': e.classIds?.length ? e.classIds.join('|') : 'none',
   'data-search': searchText(e),
   'data-title': e.title.toLowerCase(),
   'data-index': idx,
 });
 const tabCount = (value: string) => extensions.filter((e) => tabsOf(e).includes(value)).length;
+
+// Model classes, as the homepage's model tree groups models: each class any entry has, then the unclassified.
+const classesOf = (e: Extension) => (e.classIds?.length ? e.classIds : ['none']);
+const classCount = (id: string) => extensions.filter((e) => classesOf(e).includes(id)).length;
+const classChoices = [
+  ...modelClasses.filter((c) => classCount(c.id) > 0).map((c) => ({ value: c.id, label: c.label, title: c.description })),
+  ...(classCount('none') ? [{ value: 'none', label: 'Unclassified', title: 'Nothing in its files or name says how large it is.' }] : []),
+];
+// How the catalogue knows a class, for the table and the details sheet.
+const classText = (e: Extension) => {
+  if (!e.modelClass) return null;
+  const c = e.modelClass;
+  const how = c.source === 'estimated' ? ` · estimated from ${c.note}` : c.source === 'family' ? ' · as its core model' : c.source === 'override' ? ' · set by hand' : '';
+  // An extension that also serves companions or studio models says so.
+  const others = (e.classIds ?? []).filter((id) => id !== c.id).map((id) => modelClasses.find((m) => m.id === id)?.label ?? id);
+  return `${c.label}${others.length ? ` + ${others.join(', ')}` : ''}${how}`;
+}
 
 // Model families: an extension and every variant of it. Variants point at the
 // build they rebuild; a variant of a variant joins its root's family.
@@ -149,11 +169,21 @@ const families = [...new Set(extensions.map(rootOf))]
   .sort((a, b) => b.builds.length - a.builds.length || a.root.baseModel.localeCompare(b.root.baseModel));
 const multiFamilies = families.filter((f) => f.builds.length > 1);
 const singleBuilds = families.filter((f) => f.builds.length === 1).map((f) => f.root);
+// Models with one build, by the lab that made them: the labs with most models first, unknown labs last.
+const OTHER_LAB = 'Other labs';
+const labGroups = [...Map.groupBy(singleBuilds, (e) => e.labs?.[0] ?? OTHER_LAB)]
+  .map(([lab, builds]) => ({ lab, builds: builds.sort((a, b) => a.baseModel.localeCompare(b.baseModel)) }))
+  .sort((a, b) => Number(a.lab === OTHER_LAB) - Number(b.lab === OTHER_LAB) || b.builds.length - a.builds.length || a.lab.localeCompare(b.lab));
 const siblingsOf = (e: Extension) => families.find((f) => f.builds.includes(e))!.builds.filter((b) => b !== e);
 const countLabel = (builds: Extension[]) => {
   const core = builds.filter((b) => b.tier === 'core').length;
-  const community = builds.length - core;
-  return [core && `${core} core`, community && `${community} community ${community === 1 ? 'variant' : 'variants'}`].filter(Boolean).join(' · ');
+  const loom = builds.filter((b) => b.tier === 'loom').length;
+  const community = builds.length - core - loom;
+  return [
+    core && `${core} core`,
+    community && `${community} community ${community === 1 ? 'variant' : 'variants'}`,
+    loom && `${loom} Loom ${loom === 1 ? 'package' : 'packages'}`,
+  ].filter(Boolean).join(' · ');
 };
 
 // What a variant changes from its family's reference build.
@@ -169,10 +199,16 @@ function difference(e: Extension, root: Extension) {
 
 // Core extensions are in every official build: show how to run one. Community
 // ones install by name from the registry first.
+// Loom packages are models the core loom extension serves: install the model.
 const command = (e: Extension) =>
   e.tier === 'core'
     ? { label: 'Run', text: serve(e) }
-    : { label: 'Install and run', text: `gufo extension install ${e.name}\n${serve(e)}` };
+    : e.tier === 'loom'
+      ? { label: 'Install and run', text: `gufo model install ${e.name}\ngufo serve llm --model ${e.name}` }
+      : { label: 'Install and run', text: `gufo extension install ${e.name}\n${serve(e)}` };
+// Where it comes from and how it runs, as the table, sheet and compare show it.
+const versionText = (e: Extension) => (e.tier === 'loom' ? `rev ${e.version}${e.updated ? `, ${e.updated}` : ''}` : `v${e.version}`);
+const runsOn = (e: Extension) => (e.tier === 'core' ? 'Ships inside Gufo' : e.tier === 'loom' ? 'Served by the core loom extension, experimental' : worksWithText(e));
 
 // What the compare sheet shows for each extension, one value per attribute.
 const maxCompare = 4;
@@ -185,7 +221,7 @@ const compareRows: [string, (e: Extension) => string][] = [
   ['Drafting', (e) => draftingText(e) || '—'],
   ['Image input', (e) => (e.imageInput ? 'Yes' : 'No')],
   ...capabilityOrder.map((c): [string, (e: Extension) => string] => [capabilities[c].label, (e) => modelsFor(e, c).join(', ') || '—']),
-  ['Works with Gufo', (e) => (e.tier === 'core' ? 'Ships inside Gufo' : worksWithText(e))],
+  ['Works with Gufo', runsOn],
   ['Extension API', (e) => e.apiVersion],
   ['Platforms', (e) => e.platforms.map(platformName).join(', ')],
   ['License', (e) => e.license ?? '—'],
@@ -200,7 +236,7 @@ const compareData = {
       e.key,
       {
         baseModel: e.baseModel,
-        byline: `${e.tier === 'core' ? 'Core' : owner(e)} · v${e.version}`,
+        byline: `${e.tier === 'core' ? 'Core' : owner(e)} · ${versionText(e)}`,
         values: compareRows.map(([, value]) => value(e)),
       },
     ]),
@@ -229,7 +265,9 @@ cmake --build --preset release`;
       <h1 class="text-4xl sm:text-5xl text-ink">Extensions</h1>
       <p class="text-[15px] text-ink-2 leading-relaxed">
         Every model in Gufo is an extension. Core ones ship with Gufo; community ones live in their authors' repositories,
-        and a maintainer reviewed each listed release. Click a row for details, tick rows to compare.
+        and a maintainer reviewed each listed release. Loom packages are models from
+        <a href={loomData.source} target="_blank" rel="noopener noreferrer" class="text-ink underline decoration-line-strong hover:decoration-ink">loom-fun</a>
+        that the core Loom extension serves. Click a row for details, tick rows to compare.
         <a href={usage} class="text-ink underline decoration-line-strong hover:decoration-ink">Install one</a> or
         <a href={guide} class="text-ink underline decoration-line-strong hover:decoration-ink">write your own</a>.
       </p>
@@ -304,6 +342,15 @@ cmake --build --preset release`;
           </div>
           <button type="button" id="facet-clear" class="hidden mt-4 text-xs text-ink-2 underline decoration-line-strong hover:decoration-ink">Clear filters</button>
         </div>
+
+        <!-- Model class, as the homepage's model tree: a choice narrows every view. -->
+        <fieldset class="class-toggle w-full flex flex-wrap gap-0.5 rounded-md p-0.5">
+          <legend class="sr-only">Model class</legend>
+          <label><input type="radio" name="catalog-class" value="" class="sr-only" checked /><span>All classes <span class="class-count">{extensions.length}</span></span></label>
+          {classChoices.map((c) => (
+            <label title={c.title}><input type="radio" name="catalog-class" value={c.value} class="sr-only" /><span>{c.label} <span class="class-count">{classCount(c.value)}</span></span></label>
+          ))}
+        </fieldset>
       </form>
 
       <p id="catalog-count" class="text-xs text-ink-3 font-mono" aria-live="polite">{extensions.length} extensions</p>
@@ -341,6 +388,7 @@ cmake --build --preset release`;
                   </th>
                   <td class="min-w-[7rem]">
                     <span class="block text-ink-2">{e.baseModel}</span>
+                    {classText(e) && <span class="block mt-0.5 text-[11px] text-ink-3">{classText(e)}</span>}
                     <span class="block mt-0.5 font-mono text-[11px] text-ink-4">{e.quantization.join(', ')}</span>
                   </td>
                   <td class="min-w-[10rem]">
@@ -429,29 +477,34 @@ cmake --build --preset release`;
           </section>
         ))}
 
-        <section data-family class="space-y-3">
+        <section data-family class="space-y-5">
           <h2 class="text-2xl text-ink">Single-build models</h2>
-          <div class="overflow-x-auto rounded-lg border border-line">
-            <table class="ext-table w-full text-sm">
-              <tbody data-list>
-                {singleBuilds.map((e) => (
-                  <tr {...rowAttributes(e, extensions.indexOf(e))} style={`--accent: ${tiers[e.tier].color}`} class="ext-item ext-trow">
-                    <th scope="row" class="min-w-[12rem]">
-                      <a href={`#${e.key}`} class="font-semibold text-ink hover:underline">{e.baseModel}</a>
-                    </th>
-                    <td class="font-mono text-xs text-ink-3">{e.name}</td>
-                    <td class="text-xs text-ink-3">{e.quantization.join(', ')}</td>
-                    <td>
-                      <span class="tier-badge"><span class="tier-dot" aria-hidden="true"></span>{tiers[e.tier].label}</span>
-                    </td>
-                    <td class="w-20">
-                      <input type="checkbox" class="compare-check" value={e.key} aria-label={`Compare ${e.title}`} />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          {labGroups.map((group) => (
+            <section data-family class="space-y-2">
+              <h3 class="text-sm font-semibold text-ink-2">{group.lab} <span class="font-mono text-xs font-normal text-ink-4">{group.builds.length}</span></h3>
+              <div class="overflow-x-auto rounded-lg border border-line">
+                <table class="ext-table w-full text-sm">
+                  <tbody data-list>
+                    {group.builds.map((e) => (
+                      <tr {...rowAttributes(e, extensions.indexOf(e))} style={`--accent: ${tiers[e.tier].color}`} class="ext-item ext-trow">
+                        <th scope="row" class="min-w-[12rem]">
+                          <a href={`#${e.key}`} class="font-semibold text-ink hover:underline">{e.baseModel}</a>
+                        </th>
+                        <td class="font-mono text-xs text-ink-3">{e.name}</td>
+                        <td class="text-xs text-ink-3">{e.quantization.join(', ')}</td>
+                        <td>
+                          <span class="tier-badge"><span class="tier-dot" aria-hidden="true"></span>{tiers[e.tier].label}</span>
+                        </td>
+                        <td class="w-20">
+                          <input type="checkbox" class="compare-check" value={e.key} aria-label={`Compare ${e.title}`} />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          ))}
         </section>
       </div>
 
@@ -468,7 +521,7 @@ cmake --build --preset release`;
               <div class="min-w-0">
                 <h2 class="font-sans text-base font-semibold tracking-normal text-ink truncate">{e.title}</h2>
                 <p class="text-[11px] font-mono text-ink-4 truncate">
-                  {e.name} · v{e.version}{e.tier !== 'core' && <> · {owner(e)}</>}
+                  {e.name} · {versionText(e)}{e.tier === 'community' && <> · {owner(e)}</>}
                 </p>
               </div>
               <span class="tier-badge shrink-0">
@@ -513,6 +566,9 @@ cmake --build --preset release`;
         <a href={registryRepo} target="_blank" rel="noopener noreferrer" class="text-ink-2 underline decoration-line-strong hover:text-ink hover:decoration-ink">extension registry</a>,
         synced at
         <a href={`${registryRepo}/tree/${registryRevision}`} target="_blank" rel="noopener noreferrer" class="font-mono text-ink-2 underline decoration-line-strong hover:text-ink hover:decoration-ink">{short(registryRevision)}</a>.
+        Loom packages come from
+        <a href={loomData.source} target="_blank" rel="noopener noreferrer" class="text-ink-2 underline decoration-line-strong hover:text-ink hover:decoration-ink">loom-fun on Hugging Face</a>,
+        synced on {loomData.synced}; they are not reviewed as extensions are.
       </p>
     </div>
 
@@ -529,7 +585,7 @@ cmake --build --preset release`;
                 <div class="min-w-0">
                   <h2 class="text-2xl text-ink leading-tight">{e.title}</h2>
                   <p class="mt-1 text-[11px] text-ink-4 font-mono break-all">
-                    {e.name} · v{e.version}{e.tier !== 'core' && <> · {owner(e)}</>}
+                    {e.name} · {versionText(e)}{e.tier === 'community' && <> · {owner(e)}</>}
                   </p>
                 </div>
                 <div class="shrink-0 flex items-center gap-2">
@@ -557,11 +613,25 @@ cmake --build --preset release`;
                 <div class="code-block-header"><span>{cmd.label}</span><span>sh</span></div>
                 <pre><code>{cmd.text}</code></pre>
               </div>
+              {e.tier === 'loom' && (
+                <p class="text-xs text-ink-3 leading-relaxed">
+                  A model, not an extension: Gufo's core Loom extension serves it on the package's own compiled kernels.
+                  Loom support is experimental, and loom-fun publishes the packages; Gufo's maintainers do not review them.
+                </p>
+              )}
 
               <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-xs">
                 <div>
                   <dt class="text-ink-4">Base model</dt>
                   <dd class="text-ink">{e.baseModel}</dd>
+                </div>
+                <div>
+                  <dt class="text-ink-4">Class</dt>
+                  <dd class="text-ink">{classText(e) ?? 'Unclassified'}</dd>
+                </div>
+                <div>
+                  <dt class="text-ink-4">{e.labs && e.labs.length > 1 ? 'Labs' : 'Lab'}</dt>
+                  <dd class="text-ink">{e.labs?.join(', ') ?? 'Unknown'}</dd>
                 </div>
                 <div>
                   <dt class="text-ink-4">Variant of</dt>
@@ -588,7 +658,7 @@ cmake --build --preset release`;
                 </div>
                 <div>
                   <dt class="text-ink-4">Works with Gufo</dt>
-                  <dd class="text-ink">{e.tier === 'core' ? 'Ships inside Gufo' : worksWithText(e)}</dd>
+                  <dd class="text-ink">{runsOn(e)}</dd>
                 </div>
                 <div>
                   <dt class="text-ink-4">License</dt>
@@ -718,7 +788,7 @@ cmake --build --preset release`;
 
               <div class="flex flex-wrap items-center gap-2 pt-1">
                 <a href={sourceUrl(e)} target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-9 px-4 rounded-full bg-forest text-ivory text-sm font-semibold hover:bg-forest-dark">
-                  {e.tier === 'core' ? 'Open source' : 'Open repository'}
+                  {e.tier === 'core' ? 'Open source' : e.tier === 'loom' ? 'Open on Hugging Face' : 'Open repository'}
                 </a>
                 {e.tier === 'community' && (
                   <a href={`${registryRepo}/blob/main/extensions/${e.name}.json`} target="_blank" rel="noopener noreferrer" class="inline-flex items-center h-9 px-4 rounded-full border border-line text-sm text-ink-2 hover:border-ink-3 hover:text-ink">Registry entry</a>
@@ -961,6 +1031,43 @@ cmake --build --preset release`;
     rotate: 180deg;
   }
 
+  /* Model class switch, styled as the view switch; it wraps on narrow screens. */
+  .class-toggle {
+    background: var(--color-paper);
+  }
+  .class-toggle label {
+    display: flex;
+  }
+  .class-toggle span {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 2rem;
+    padding: 0 0.75rem;
+    border-radius: 0.25rem;
+    font-size: 0.8125rem;
+    color: var(--color-ink-3);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .class-toggle .class-count {
+    height: auto;
+    padding: 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--color-ink-4);
+  }
+  .class-toggle input:checked + span {
+    background: var(--color-ivory);
+    color: var(--color-ink);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(20, 23, 20, 0.08);
+  }
+  .class-toggle input:focus-visible + span {
+    outline: 2px solid var(--color-forest);
+    outline-offset: 1px;
+  }
+
   /* Table / family / cards switch; narrow screens have no table. */
   .view-toggle {
     background: var(--color-paper);
@@ -1155,7 +1262,9 @@ cmake --build --preset release`;
   const views = [...document.querySelectorAll<HTMLElement>('[data-view]')];
 
   const facets = [...new Set(checks.map((c) => c.name))];
+  const classInputs = [...document.querySelectorAll<HTMLInputElement>('input[name="catalog-class"]')];
   let tab = '';
+  let modelClass = '';
   let sortByName = false;
 
   const selected = (facet: string) => checks.filter((c) => c.name === facet && c.checked).map((c) => c.value);
@@ -1165,6 +1274,7 @@ cmake --build --preset release`;
   // "Hide incompatible" narrow it. `skip` leaves one facet out, for its counts.
   function matches(item: HTMLElement, terms: string[], skip?: string) {
     if (skip !== 'tab' && tab && !values(item, 'tab').includes(tab)) return false;
+    if (skip !== 'class' && modelClass && !values(item, 'class').includes(modelClass)) return false;
     if (hideIncompatible.checked && item.dataset.compatible !== 'true') return false;
     return (
       facets.every((f) => {
@@ -1189,6 +1299,10 @@ cmake --build --preset release`;
       const option = check.closest('.facet-option')!;
       option.querySelector('.facet-count')!.textContent = String(n);
       option.classList.toggle('is-empty', n === 0 && !check.checked);
+    }
+    for (const input of classInputs) {
+      const n = names.filter((x) => matches(sample.get(x)!, terms, 'class') && (!input.value || values(sample.get(x)!, 'class').includes(input.value))).length;
+      input.nextElementSibling!.querySelector('.class-count')!.textContent = String(n);
     }
     for (const button of tabButtons) {
       const value = button.dataset.tabValue!;
@@ -1226,10 +1340,19 @@ cmake --build --preset release`;
   function reset() {
     search.value = '';
     tab = '';
+    modelClass = '';
+    classInputs.forEach((c) => (c.checked = c.value === ''));
     tabButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tabValue === '')));
     hideIncompatible.checked = false;
     clearFacets();
   }
+
+  classInputs.forEach((input) =>
+    input.addEventListener('change', () => {
+      modelClass = input.value;
+      apply();
+    }),
+  );
 
   tabButtons.forEach((button) =>
     button.addEventListener('click', () => {

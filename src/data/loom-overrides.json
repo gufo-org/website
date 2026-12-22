@@ -1,0 +1,7 @@
+{
+  "about": "Hand corrections for Loom packages, by package name (without loom-fun/): \"class\" is a model class of the benchmarks registry, \"lab\" the lab that made the model. They win over what scripts/sync-loom.mjs reads on Hugging Face.",
+  "packages": {
+    "ggml-org-Laguna-XS-2.1-loom": { "class": "medium-moe" },
+    "RecursiveSI-flint-v1.1-int4-loom": { "class": "medium-dense" }
+  }
+}

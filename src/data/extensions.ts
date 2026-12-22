@@ -2,12 +2,18 @@
 // - core: listed in gufo-org/gufo extensions.lock and shipped in official
 //   artifacts; fields copied by hand from src/models/<name>/extension.json, and
 //   summaries from docs/models/<model>.md.
+// - loom: the Loom packages loom-fun publishes on Hugging Face, which the core
+//   `loom` extension serves. They are models, installed with `gufo model
+//   install`, not extensions: scripts/sync-loom.mjs writes loom.json from the
+//   Hub, and none of them is in the registry.
 // - community: the reviewed extensions of the gufo-org/gufo-extension registry,
 //   which live in their authors' repositories. Generated from registry.json,
 //   which scripts/sync-extensions.mjs rewrites on every registry merge; only
 //   their display titles live here.
 import registry from './registry.json';
-import { benchmarkFor, deriveModel, type BenchDoc, type BenchModel, type BenchRegistry } from './benchmarks';
+import loomData from './loom.json';
+import loomOverrides from './loom-overrides.json';
+import { benchmarkDocs, benchmarkFor, benchmarkRegistry, deriveModel, type BenchDoc, type BenchModel, type BenchRegistry } from './benchmarks';
 
 export type Capability = 'text' | 'embeddings' | 'rerank' | 'asr' | 'tts' | 'image' | 'video' | 'decision' | 'audio' | 'upscale' | 'object';
 
@@ -41,7 +47,7 @@ export interface Provider {
   speculative?: string[];
 }
 
-export type Tier = 'core' | 'community';
+export type Tier = 'core' | 'loom' | 'community';
 
 export interface TierInfo {
   label: string;
@@ -52,6 +58,10 @@ export const tiers: Record<Tier, TierInfo> = {
   core: {
     label: 'Core',
     color: '#2f5d3a',
+  },
+  loom: {
+    label: 'Loom',
+    color: '#9a5c8a',
   },
   community: {
     label: 'Community',
@@ -126,6 +136,31 @@ export interface Extension {
   drafting: string[];
   /** Whether requests can include images. */
   imageInput: boolean;
+  /** When a Loom package last changed on Hugging Face (YYYY-MM-DD). */
+  updated?: string;
+  /** Its model class, as the homepage's model tree groups models; absent when nothing tells. */
+  modelClass?: ModelClass;
+  /** Every class its models have: an extension can serve a text model and companions. */
+  classIds?: string[];
+  /** The registry's class for each model id, as its review wrote them. */
+  registryClasses?: Record<string, string>;
+  /** The labs that made its models, as people name them. */
+  labs?: string[];
+  /** A Loom package's parameter count and architecture, as Hugging Face reports its origin. */
+  measured?: { params: number | null; architecture: string | null };
+}
+
+/**
+ * A model class (frontier, large MoE, ...) and how the catalogue knows it:
+ * declared in a benchmarks file, from its family's core model, from its task
+ * (companion and studio), or estimated from the parameter counts in its name.
+ */
+export interface ModelClass {
+  id: string;
+  label: string;
+  source: 'registry' | 'declared' | 'override' | 'family' | 'task' | 'estimated';
+  /** What an estimate read, e.g. "35B-A3B at Q4". */
+  note?: string;
 }
 
 const gufo = 'gufo-org/gufo';
@@ -461,14 +496,186 @@ const community: Extension[] = registry.extensions.map((r) => {
     // The registry lists every manifest method (its CI checks), and ones without a provider.
     drafting: [...new Set([...r.drafting, ...r.providers.flatMap((p) => ('speculative' in p ? (p.speculative ?? []) : []))])],
     imageInput: r.imageInput,
+    ...('classes' in r && r.classes ? { registryClasses: r.classes as unknown as Record<string, string> } : {}),
+    ...('labs' in r && r.labs ? { labs: r.labs as string[] } : {}),
   };
 });
 
-export const extensions: Extension[] = [
+/** The labs behind the core extensions' models; the loom extension serves many. */
+const coreLabs: Record<string, string[]> = {
+  qwen: ['Qwen'],
+  qwen38_flash_next: ['Qwen'],
+  nemochonk_nano: ['Mistral AI'],
+  qwen4_35b_a3b: ['Qwen'],
+  inkling2: ['Thinking Machines'],
+  deepseek41flash: ['DeepSeek'],
+  embedding_gemma2: ['Google'],
+  qwen3_reranker: ['Qwen'],
+  qwen3_asr: ['Qwen'],
+  qwen3_tts: ['Qwen'],
+  qwen_image_21: ['Qwen'],
+  minimax_h3: ['MiniMax'],
+};
+
+const coreEntries: Extension[] = core.map((e) => {
   // A core extension links to the /benchmarks page of the model whose code it is.
-  ...core.map((e) => {
-    const benchmarks = e.repo === gufo && e.path ? benchmarkFor(e.path) : undefined;
-    return { ...e, ...(benchmarks ? { benchmarks } : {}), key: e.name, worksWith: gufoVersions.map((g) => g.version) };
-  }),
-  ...community,
-];
+  const benchmarks = e.repo === gufo && e.path ? benchmarkFor(e.path) : undefined;
+  return { ...e, ...(benchmarks ? { benchmarks } : {}), ...(coreLabs[e.name] ? { labs: coreLabs[e.name] } : {}), key: e.name, worksWith: gufoVersions.map((g) => g.version) };
+});
+
+// --- Loom packages ------------------------------------------------------------
+
+/** Hand corrections of a package's class and lab (src/data/loom-overrides.json). */
+const overrides: Record<string, { class?: string; lab?: string }> = loomOverrides.packages;
+/** Display names of the Hugging Face organizations Loom packages come from; the organization is the fallback. */
+const ORG_LABS: Record<string, string> = {
+  google: 'Google', LiquidAI: 'Liquid AI', 'meta-models': 'Meta', 'meta-llama': 'Meta', thinkingmachines: 'Thinking Machines',
+  openbmb: 'OpenBMB', 'deepseek-ai': 'DeepSeek', mistralai: 'Mistral AI', 'ibm-granite': 'IBM', openai: 'OpenAI', nvidia: 'NVIDIA',
+  poolside: 'Poolside', 'naver-hyperclovax': 'NAVER', jdopensource: 'JD', 'deepreinforce-ai': 'DeepReinforce', 'ornith-ai': 'Ornith AI',
+};
+const loomLab = (p: (typeof loomData.packages)[number]) => overrides[p.name]?.lab ?? (p.lab ? (ORG_LABS[p.lab] ?? p.lab) : undefined);
+
+/** A model name compared loosely: case, dots, dashes and spaces ignored. */
+const loose = (name: string) => name.toLowerCase().replace(/[^a-z0-9]/g, '');
+/** Uploaders whose name prefixes a package's repository name. */
+const UPLOADERS = /^(unsloth|bartowski|ggml-org|lmstudio-community|amd|qwen|nvidia|openbmb|ibm-granite|jdopensource|internscience|recursivesi|rippertnt|thinkingmachines|xhtoken)-/i;
+/** The model a package serves, from its card's `base_model` without the uploader and format; else from its name. */
+function loomBase(p: (typeof loomData.packages)[number]) {
+  const from = p.baseModel ? p.baseModel.split('/').pop()! : p.name.replace(UPLOADERS, '');
+  return from.replace(/-(GGUF|safetensors|loom)$/i, '').replace(/-loom.*$/i, '');
+}
+const QUANT = /(UD-)?(IQ\d_[A-Z]+|Q\d_K(_[A-Z]+)?|Q\d_\d|MXFP4|NVFP4|AWQ|BF16|F16|FP8|INT4|int4|qat)/g;
+/** Hardware a package names beyond Strix Halo, from its tags and name. */
+const loomTargets = (p: (typeof loomData.packages)[number]) =>
+  [
+    (p.tags.includes('radeon-r9700') || /R9700/.test(p.name)) && 'Radeon R9700',
+    p.tags.includes('gorgon-halo') && 'Gorgon Halo',
+    /780M-890M/.test(p.name) && 'Radeon 780M and 890M',
+  ].filter((t): t is string => Boolean(t));
+
+const loomBuilds: Extension[] = loomData.packages.map((p) => {
+  const base = loomBase(p);
+  // The core model it serves, when Gufo has one: the package joins that family.
+  const coreMatch = coreEntries.find((e) => e.name !== 'loom' && loose(base).startsWith(loose(e.baseModel)) && loose(e.baseModel).length >= 8);
+  const id = `loom-fun/${p.name}`;
+  const drafting = ['dflash', 'dspark', 'mtp'].filter((d) => p.tags.includes(d));
+  const targets = loomTargets(p);
+  return {
+    name: id,
+    key: `loom-${p.name}`,
+    title: p.name.replace(/-loom$/i, ''),
+    tier: 'loom' as const,
+    summary: `${coreMatch?.baseModel ?? base} as a Loom package, compiled for AMD's Loom kernels${targets.length ? `, for ${targets.join(', ')}` : ''}.`,
+    version: p.revision.slice(0, 7),
+    apiVersion: '—',
+    platforms: ['linux', 'windows'],
+    providers: [{ id: 'loom-text', capability: 'text' as const, keys: ['manifest:loom'], modelIds: [id], ...(drafting.length ? { speculative: drafting } : {}) }],
+    options: ['--speculative'],
+    repo: `https://huggingface.co/${id}`,
+    docPath: 'docs/models/loom.md',
+    ...(p.license ? { license: p.license.toUpperCase() === 'MIT' ? 'MIT' : p.license } : {}),
+    maintainers: ['loom-fun'],
+    worksWith: gufoVersions.map((g) => g.version),
+    baseModel: coreMatch?.baseModel ?? base,
+    ...(coreMatch ? { variantOf: coreMatch.key } : {}),
+    quantization: [...new Set(p.name.match(QUANT) ?? [])].length ? [...new Set(p.name.match(QUANT))] : ['Loom'],
+    drafting,
+    imageInput: p.imageInput,
+    updated: p.updated,
+    measured: { params: p.params, architecture: p.architecture },
+    ...(loomLab(p) ? { labs: [loomLab(p)!] } : {}),
+  };
+});
+// Packages of one model without a core build: the first one is the family's reference.
+for (const e of loomBuilds) {
+  if (e.variantOf) continue;
+  const first = loomBuilds.find((o) => !o.variantOf && loose(o.baseModel) === loose(e.baseModel));
+  if (first && first !== e) e.variantOf = first.key;
+}
+
+// --- Model classes -------------------------------------------------------------
+
+/** The classes the benchmarks registry defines, in the homepage's order. */
+export const modelClasses = Object.entries(benchmarkRegistry.classes ?? {}).map(([id, c]) => ({ id, label: c.label, description: c.description }));
+const classLabel = (id: string) => modelClasses.find((c) => c.id === id)?.label ?? id;
+const COMPANION: Capability[] = ['embeddings', 'rerank', 'asr', 'tts', 'decision'];
+
+/** Architectures (GGUF or transformers names) that are mixtures of experts. */
+const MOE_ARCHITECTURE = /moe|mixtral|deepseek|qwen3next|qwen4exp|gpt-?oss|bailing|hunyuan|minimax|kimi|dbrx|jamba|nemochonk|inkling/i;
+
+/** Bits per weight of a quantization, for the memory an estimate assumes; Q4-class when none is named. */
+function bitsOf(quantization: string[]) {
+  const q = quantization.join(' ').toUpperCase();
+  if (/BF16|F16|FP16/.test(q)) return 16;
+  if (/Q8|FP8|INT8/.test(q)) return 8.5;
+  if (/Q6/.test(q)) return 6.6;
+  if (/Q5/.test(q)) return 5.5;
+  if (/Q3|IQ3/.test(q)) return 3.6;
+  if (/Q2|IQ2|IQ1/.test(q)) return 2.8;
+  return 5;
+}
+
+/**
+ * A text model's class from the parameter counts in its name: "74B-A9B" is a
+ * mixture of experts, "27B" dense, "E4B" small. Weights past 100 GiB are
+ * frontier, past 52 GiB (no longer leaving room in 64 GiB) a large MoE; a
+ * dense model that large has no class.
+ */
+function estimateClass(e: Extension): ModelClass | undefined {
+  const text = `${e.baseModel} ${e.title} ${e.name}`;
+  const moe = text.match(/(\d+(?:\.\d+)?)B-A(\d+(?:\.\d+)?)B/i);
+  const effective = text.match(/(?:^|[-_ ])E(\d+(?:\.\d+)?)B\b/i);
+  const sizes = [...text.replace(/(\d+(?:\.\d+)?)B-A\d+(?:\.\d+)?B/gi, '').matchAll(/(?:^|[-_ ])(\d+(?:\.\d+)?)B\b/gi)].map((m) => Number(m[1]));
+  // A Loom package's origin reports its parameter count; a name only suggests one.
+  const params = e.measured?.params ? e.measured.params / 1e9 : undefined;
+  const total = params ?? (moe ? Number(moe[1]) : effective ? Number(effective[1]) : sizes.length ? Math.max(...sizes) : undefined);
+  if (total === undefined) return undefined;
+  const experts = Boolean(moe) || MOE_ARCHITECTURE.test(e.measured?.architecture ?? '');
+  const bits = bitsOf(e.quantization);
+  const gib = (total * bits) / 8;
+  const size = params !== undefined ? `${params.toFixed(1)}B parameters${experts ? ', experts' : ''}` : moe ? `${moe[1]}B-A${moe[2]}B` : effective ? `E${effective[1]}B` : `${total}B`;
+  const note = `${size}, about ${Math.round(gib)} GiB of weights`;
+  const id = gib > 100 ? 'frontier' : total <= 12 ? 'small' : experts ? (gib > 52 ? 'large-moe' : 'medium-moe') : gib > 52 ? undefined : 'medium-dense';
+  return id && modelClasses.some((c) => c.id === id) ? { id, label: classLabel(id), source: 'estimated', note } : undefined;
+}
+
+/** What the entry's own files or task say: a declared class, else companion or studio, else an estimate. */
+function ownClass(e: Extension): ModelClass | undefined {
+  // The registry's review classified each model: a text model's class stands for the entry.
+  if (e.registryClasses) {
+    const ids = Object.values(e.registryClasses);
+    const id = ids.find((c) => c !== 'companion' && c !== 'studio') ?? ids[0];
+    return { id, label: classLabel(id), source: 'registry' };
+  }
+  const fixed = e.tier === 'loom' ? overrides[e.name.replace(/^loom-fun\//, '')]?.class : undefined;
+  if (fixed) return { id: fixed, label: classLabel(fixed), source: 'override' };
+  const caps = e.providers.map((p) => p.capability);
+  const text = caps.includes('text');
+  const docs = e.benchmarks ? benchmarkDocs.filter((d) => d.model.id === e.benchmarks) : (e.reportedBenchmarks ?? []).map((r) => r.doc);
+  // A text model's class comes from its text results, so a companion it also serves never stands for it.
+  const declared = docs.find((d) => d.model.class && (!text || d.model.category === 'llm'))?.model.class;
+  if (declared) return { id: declared, label: classLabel(declared), source: 'declared' };
+  if (!text && caps.length) return COMPANION.some((c) => caps.includes(c)) ? { id: 'companion', label: classLabel('companion'), source: 'task' } : { id: 'studio', label: classLabel('studio'), source: 'task' };
+  return text ? estimateClass(e) : undefined;
+}
+
+const all: Extension[] = [...coreEntries, ...loomBuilds, ...community];
+const byKey = new Map(all.map((e) => [e.key, e]));
+const rootOf = (e: Extension): Extension => {
+  const parent = e.variantOf ? byKey.get(e.variantOf) : undefined;
+  return parent && parent !== e ? rootOf(parent) : e;
+};
+const own = new Map(all.map((e) => [e, ownClass(e)]));
+for (const e of all) {
+  // A build of a core model is that model, whatever its own name suggests.
+  const root = rootOf(e);
+  const inherited = root !== e && root.tier === 'core' ? own.get(root) : undefined;
+  const mine = own.get(e);
+  const found = mine && mine.source !== 'estimated' ? mine : inherited ? { ...inherited, source: 'family' as const } : mine;
+  if (found) e.modelClass = found;
+  e.classIds = e.registryClasses ? [...new Set(Object.values(e.registryClasses))] : found ? [found.id] : [];
+  // A build of a model shares its family's labs when it names none.
+  if (!e.labs && root !== e && root.labs) e.labs = root.labs;
+}
+
+export const extensions: Extension[] = all;

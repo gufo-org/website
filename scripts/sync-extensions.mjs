@@ -193,6 +193,9 @@ try {
       quantization: entry.quantization,
       drafting: entry.drafting,
       imageInput: entry.image_input,
+      // Written by the registry's review: each model's class, and the labs that made them.
+      ...(entry.classes ? { classes: entry.classes } : {}),
+      ...(entry.labs ? { labs: entry.labs } : {}),
       license: entry.license,
       maintainers: entry.maintainers ?? [],
       releases: entry.releases.map((r) => ({
