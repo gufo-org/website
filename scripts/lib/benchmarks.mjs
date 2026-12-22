@@ -152,6 +152,8 @@ const PARAMETER_TYPES = new Set(['integer', 'number', 'string', 'boolean']);
 const ROLES = new Set(['subject', 'reference']);
 const KEY = /^[A-Za-z0-9][A-Za-z0-9._+-]*$/;
 const MODEL_ID = /^[a-z0-9][a-z0-9._-]*$/;
+// A Hugging Face repository, as `model.package.repo` names it (core.py PACKAGE_REPO_RE).
+const PACKAGE_REPO = /^[A-Za-z0-9][A-Za-z0-9._-]*\/[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const PATCH_ID = /^[0-9a-f]{40}$/;
 const RATIO_STYLES = new Set(['percent', 'times']);
 // Units a metric can be shown in, by dimension, as Gufo's render.py converts them.
@@ -627,6 +629,13 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
   if (!registry.profiles[model.category]) problems.push(`model.category: unknown profile ${JSON.stringify(model.category)}`);
   if ('class' in model && !own(registry.classes ?? {}, model.class)) problems.push(`model.class: unknown class ${JSON.stringify(model.class)}`);
   if ('max_nodes' in model && !(Number.isInteger(model.max_nodes) && model.max_nodes >= 1)) problems.push('model.max_nodes: must be a positive integer (machines)');
+  // A Loom package's file names the Hugging Face repository and the revision it measured.
+  if ('package' in model) {
+    const pkg = model.package;
+    if (!isObject(pkg) || Object.keys(pkg).sort().join() !== 'repo,revision' || !PACKAGE_REPO.test(pkg.repo ?? '') || !/^[0-9a-f]{40}$/.test(pkg.revision ?? '')) {
+      problems.push('model.package: must be {repo: "<owner>/<name>", revision: "<40-hex commit>"}');
+    }
+  }
   if (model.sources === undefined || model.sources === null) {
     if (!extension) problems.push('model.sources: required for models in this repository');
   } else if (!Array.isArray(model.sources) || !model.sources.every(isText) || new Set(model.sources).size !== model.sources.length) {
@@ -744,7 +753,7 @@ export function validateBenchmarks(input, registry, { file = 'benchmarks.json', 
         // The code paths the model runs on, which link core extensions to their panel.
         ...(!extension && Array.isArray(model.sources) && model.sources.length ? { sources: model.sources } : {}),
         // What the category's canonical cells, drafter suites and highlights depend on.
-        ...pick(model, ['max_context', 'drafter', 'default_variant', 'class', 'max_nodes']),
+        ...pick(model, ['max_context', 'drafter', 'default_variant', 'class', 'max_nodes', 'package']),
       },
       hosts,
       engines,

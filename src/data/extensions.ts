@@ -13,7 +13,7 @@
 import registry from './registry.json';
 import loomData from './loom.json';
 import loomOverrides from './loom-overrides.json';
-import { benchmarkDocs, benchmarkFor, benchmarkRegistry, deriveModel, type BenchDoc, type BenchModel, type BenchRegistry } from './benchmarks';
+import { benchmarkDocs, benchmarkFor, benchmarkForPackage, benchmarkRegistry, deriveModel, type BenchDoc, type BenchModel, type BenchRegistry } from './benchmarks';
 
 export type Capability = 'text' | 'embeddings' | 'rerank' | 'asr' | 'tts' | 'image' | 'video' | 'decision' | 'audio' | 'upscale' | 'object';
 
@@ -117,6 +117,8 @@ export interface Extension {
   docPath?: string;
   /** Gufo model id of its page under /benchmarks, when it has one (derived from the model's code paths). */
   benchmarks?: string;
+  /** A Loom package's benchmarks: the revision they measured, when the package has moved on since. */
+  benchmarkedRevision?: string;
   /** Results the maintainer publishes with the newest release: one per model and category it names. */
   reportedBenchmarks?: ReportedBenchmarks[];
   license?: string;
@@ -560,6 +562,8 @@ const loomBuilds: Extension[] = loomData.packages.map((p) => {
   const id = `loom-fun/${p.name}`;
   const drafting = ['dflash', 'dspark', 'mtp'].filter((d) => p.tags.includes(d));
   const targets = loomTargets(p);
+  // Gufo measures some packages itself (docs/internal/loom): the file names the package and its revision.
+  const bench = benchmarkForPackage(id);
   return {
     name: id,
     key: `loom-${p.name}`,
@@ -584,6 +588,8 @@ const loomBuilds: Extension[] = loomData.packages.map((p) => {
     updated: p.updated,
     measured: { params: p.params, architecture: p.architecture },
     ...(loomLab(p) ? { labs: [loomLab(p)!] } : {}),
+    ...(bench ? { benchmarks: bench.model.id } : {}),
+    ...(bench && bench.model.package!.revision !== p.revision ? { benchmarkedRevision: bench.model.package!.revision } : {}),
   };
 });
 // Packages of one model without a core build: the first one is the family's reference.
