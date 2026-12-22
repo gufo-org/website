@@ -1,0 +1,103 @@
+name: Sync Loom packages
+
+# Once a day, and on demand: rewrites src/data/loom.json from the Loom packages
+# loom-fun publishes on Hugging Face (scripts/sync-loom.mjs), and merges it
+# through a pull request when it changed. Hand corrections live in
+# src/data/loom-overrides.json, which this workflow never touches.
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch:
+
+# The release app's token pushes, opens and merges the pull request, so its
+# merge triggers the Pages deploy like any other push to main.
+permissions:
+  contents: read
+
+concurrency:
+  group: sync-loom
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create app token
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: website
+          permission-contents: write
+          permission-pull-requests: write
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          token: ${{ steps.app-token.outputs.token }}
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 10
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Read the Loom packages
+        run: node scripts/sync-loom.mjs
+
+      - name: Check and build the site
+        run: |
+          set -euo pipefail
+          if [[ -z "$(git status --porcelain -- src/data/loom.json)" ]]; then
+            echo "The Loom packages are unchanged."
+            exit 0
+          fi
+          pnpm install --frozen-lockfile
+          pnpm test
+          pnpm astro check
+          pnpm build
+
+      - name: Merge the packages through a pull request
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          APP_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          set -euo pipefail
+          path=src/data/loom.json
+          if [[ -z "$(git status --porcelain -- "$path")" ]]; then
+            echo "The Loom packages are unchanged."
+            exit 0
+          fi
+          bot="${APP_SLUG}[bot]"
+          bot_id="$(gh api "/users/${bot}" --jq .id)"
+          git config user.name "$bot"
+          git config user.email "${bot_id}+${bot}@users.noreply.github.com"
+          # One branch for every sync: a newer run replaces a pull request that has
+          # not merged yet, so two syncs never race on the same file.
+          branch="loom/sync"
+          synced="$(mktemp)"
+          cp "$path" "$synced"
+          git checkout -- "$path"
+          git fetch origin main
+          git switch -C "$branch" origin/main
+          cp "$synced" "$path"
+          git add -- "$path"
+          if git diff --cached --quiet; then
+            echo "Main already has these packages."
+            exit 0
+          fi
+          count="$(node -p "require('./$path').packages.length")"
+          git commit -m "chore(extensions): sync $count Loom packages from loom-fun"
+          git push --force origin "$branch"
+          if [[ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]]; then
+            gh pr edit "$branch" --title "$(git log -1 --format=%s)"
+          else
+            gh pr create --base main --head "$branch" \
+              --title "$(git log -1 --format=%s)" \
+              --body "Synced by the \`Sync Loom packages\` workflow from https://huggingface.co/loom-fun. The site checked and built in [the workflow run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID). Wrong classes or labs are fixed in \`src/data/loom-overrides.json\`."
+          fi
+          gh pr merge "$branch" --auto --squash --delete-branch
