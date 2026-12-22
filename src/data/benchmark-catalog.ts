@@ -29,6 +29,22 @@ const docs = [...benchmarkDocs, ...extensionDocs];
 
 export const benchmarkModalities: BenchModality[] = modalitiesOf(catalog, docs, benchmarkRegistry);
 
+// Model families, as the extension catalogue's: an extension and every variant
+// of it. A Gufo model belongs to the core extension whose code it measures, an
+// extension's model to that extension; a variant of a variant joins its root's.
+const byKey = new Map(extensions.map((e) => [e.key, e]));
+const rootOf = (e: (typeof extensions)[number]): (typeof extensions)[number] => {
+  const parent = e.variantOf ? byKey.get(e.variantOf) : undefined;
+  return parent && parent !== e ? rootOf(parent) : e;
+};
+
+/** The model family a benchmarked model belongs to; a model of no extension is a family of its own. */
+export function familyOf(model: BenchModel): { id: string; label: string } {
+  const e = model.extension ? byKey.get(model.extension.key) : extensions.find((x) => x.benchmarks === model.id);
+  const root = e && rootOf(e);
+  return root ? { id: root.key, label: root.baseModel } : { id: `model:${model.id}`, label: model.name };
+}
+
 /** The class a model belongs to. */
 export const modalityOf = (model: BenchModel) => benchmarkModalities.find((c) => c.categories.some((cat) => cat.id === model.categoryId))!;
 

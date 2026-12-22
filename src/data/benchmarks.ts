@@ -351,6 +351,12 @@ export interface BenchModel {
    */
   extension?: { name: string; title: string; key: string; version: string; maintainers: string[] };
   highlights: BenchHighlight[];
+  /** The default variant's label, when the model has several variants. */
+  variantLabel?: string;
+  /** The model's other measured variants, with their highlights at the same cells. */
+  variants: { key: string; label: string; highlights: BenchHighlight[] }[];
+  /** The same highlights and variants on each platform the model has results on (`platforms`). */
+  onPlatform: Record<string, Pick<BenchModel, 'highlights' | 'variantLabel' | 'variants'>>;
   views: BenchView[];
   notes: string[];
   samples: BenchSample[];
@@ -920,9 +926,9 @@ function subjectEngines(doc: BenchDoc) {
 }
 
 /** The subject's measured result at a cell on the model's default platform (other suite axes free). */
-function cellResult(doc: BenchDoc, s: BenchSuite, cell: Record<string, ParamValue>) {
+function cellResult(doc: BenchDoc, s: BenchSuite, cell: Record<string, ParamValue>, platform = defaultPlatform(doc)) {
   const subjects = subjectEngines(doc);
-  return s.results.find((r) => subjects.has(r.engine) && r.status === 'measured' && Object.entries(cell).every(([k, v]) => r.params[k] === v) && resultPlatform(doc, r) === defaultPlatform(doc));
+  return s.results.find((r) => subjects.has(r.engine) && r.status === 'measured' && Object.entries(cell).every(([k, v]) => r.params[k] === v) && resultPlatform(doc, r) === platform);
 }
 
 /**
@@ -962,9 +968,8 @@ export interface DerivedHighlight {
  * served drafter only. Without `model.max_context`, a curve runs over the grid
  * values the suite measured.
  */
-export function profileHighlights(doc: BenchDoc, registry: BenchRegistry): DerivedHighlight[] {
+export function profileHighlights(doc: BenchDoc, registry: BenchRegistry, variant: string | null = defaultVariant(doc), platform = defaultPlatform(doc)): DerivedHighlight[] {
   const profile = profileOf(doc, registry);
-  const variant = defaultVariant(doc);
   const required = requiredIds(doc, profile);
   const served = doc.model.drafter;
   const shown: DerivedHighlight[] = [];
@@ -984,14 +989,14 @@ export function profileHighlights(doc: BenchDoc, registry: BenchRegistry): Deriv
         // No model.max_context: the grid values the suite measured.
         const values = hint.grid?.[over];
         const grid = values === '$variants' ? variantKeys(doc) : Array.isArray(values) ? values : [];
-        all = grid.map((value) => ({ ...params, [over]: value })).filter((cell) => suite && cellResult(doc, suite, cell));
+        all = grid.map((value) => ({ ...params, [over]: value })).filter((cell) => suite && cellResult(doc, suite, cell, platform));
       }
       const values = [...new Set(all.filter((c) => over in c && Object.entries(params).every(([k, v]) => (k in c ? c[k] : v) === v)).map((c) => c[over]))];
       cells = values.map((value) => ({ ...params, [over]: value }));
     }
     shown.push({
-      suite: found.id, canonical: item.suite, metric: item.metric, label: item.label, params, ...(item.over ? { over: item.over } : {}), platform: defaultPlatform(doc),
-      points: cells.map((cell) => ({ params: cell, result: (suite && cellResult(doc, suite, cell)) || null })),
+      suite: found.id, canonical: item.suite, metric: item.metric, label: item.label, params, ...(item.over ? { over: item.over } : {}), platform,
+      points: cells.map((cell) => ({ params: cell, result: (suite && cellResult(doc, suite, cell, platform)) || null })),
     });
   }
   return shown;
@@ -1107,9 +1112,9 @@ function formatHighlight(ctx: Context, h: DerivedHighlight): BenchHighlight {
  * suite the model lacks reads as not measured yet (or, for a drafter suite of
  * a model that serves none, as such).
  */
-function deriveHighlights(ctx: Context): BenchHighlight[] {
+function deriveHighlights(ctx: Context, variant: string | null = defaultVariant(ctx.doc), platform = defaultPlatform(ctx.doc)): BenchHighlight[] {
   const profile = profileOf(ctx.doc, ctx.registry);
-  const derived = profileHighlights(ctx.doc, ctx.registry);
+  const derived = profileHighlights(ctx.doc, ctx.registry, variant, platform);
   return (profile?.highlights ?? []).map((item) => {
     const h = derived.find((d) => d.label === item.label && d.metric === item.metric);
     if (h) return formatHighlight(ctx, h);
@@ -1160,6 +1165,26 @@ function modelClassOf(doc: BenchDoc, registry: BenchRegistry): BenchModel['model
   const id = doc.model.class;
   const info = id && registry.classes && Object.hasOwn(registry.classes, id) ? registry.classes[id] : undefined;
   return id && info ? { id, label: info.label, description: info.description } : null;
+}
+
+/**
+ * A model of several variants (quantizations, flavors) shows its default
+ * variant's highlights; these are its other variants', each with a measured
+ * value, so the leaderboard can list them under the model.
+ */
+function variantHighlights(ctx: Context, platform = defaultPlatform(ctx.doc)): Pick<BenchModel, 'variantLabel' | 'variants'> {
+  const variants = ctx.doc.model.variants ?? {};
+  const keys = Object.keys(variants);
+  if (keys.length < 2) return { variants: [] };
+  const preferred = defaultVariant(ctx.doc);
+  const label = (key: string) => variants[key].label.replace(/`/g, '');
+  return {
+    ...(preferred ? { variantLabel: label(preferred) } : {}),
+    variants: keys
+      .filter((key) => key !== preferred)
+      .map((key) => ({ key, label: label(key), highlights: deriveHighlights(ctx, key, platform) }))
+      .filter((v) => v.highlights.some((h) => !h.pending)),
+  };
 }
 
 export function deriveModel(
@@ -1213,6 +1238,10 @@ export function deriveModel(
         ? { docPath: doc.doc, docUrl: `${GUFO_REPO}/blob/${ref}/${doc.doc}` }
         : {}),
     highlights: deriveHighlights(ctx),
+    ...variantHighlights(ctx),
+    onPlatform: Object.fromEntries(
+      (platforms.length ? platforms : [defaultPlatform(doc)]).map((p) => [p, { highlights: deriveHighlights(ctx, defaultVariant(doc), p), ...variantHighlights(ctx, p) }]),
+    ),
     views,
     notes: doc.model.notes ?? [],
     samples: (doc.samples ?? []).map(spokenInput),
@@ -1330,7 +1359,7 @@ function nodeSuite(doc: BenchDoc, id: string, nodes: number, isDrafter: boolean)
  * such chart is left out. Every value is in the metric's registry display
  * unit, so models compare on one scale whatever unit their own tables use.
  */
-export function compareSets(docs: BenchDoc[], registry: BenchRegistry, category: string, extensions: Set<string> = new Set()): CompareSet[] {
+export function compareSets(docs: BenchDoc[], registry: BenchRegistry, category: string, extensions: Set<string> = new Set(), platform?: string): CompareSet[] {
   const profile = Object.hasOwn(registry.profiles, category) ? registry.profiles[category] : undefined;
   if (!profile?.suites) return [];
   const members = docs.filter((d) => d.model.category === category);
@@ -1350,7 +1379,7 @@ export function compareSets(docs: BenchDoc[], registry: BenchRegistry, category:
         const many = Object.keys(doc.model.variants ?? {}).length > 1;
         const variantLabel = found.variant && many ? doc.model.variants?.[found.variant]?.label.replace(/`/g, '') : undefined;
         entries.push({
-          doc, variant: found.variant, suite: onPlatform(doc, found.suite, defaultPlatform(doc)),
+          doc, variant: found.variant, suite: onPlatform(doc, found.suite, platform ?? defaultPlatform(doc)),
           // An extension's results say so wherever they are drawn.
           label: [doc.model.short ?? doc.model.name, variantLabel, extensions.has(doc.model.id) && '(extension)'].filter(Boolean).join(' '),
           color: MODEL_COLORS[i % MODEL_COLORS.length],
@@ -1397,7 +1426,7 @@ export function compareSets(docs: BenchDoc[], registry: BenchRegistry, category:
           ...((spec.axes ?? []).includes('model_variant') ? { model_variant: e.variant ?? 'default' } : {}),
           ...(e.suite.axes.includes('tp_ranks') ? { tp_ranks: nodes } : {}),
         };
-        const v = numeric(cellResult(e.doc, e.suite, full), metric);
+        const v = numeric(cellResult(e.doc, e.suite, full, platform ?? defaultPlatform(e.doc)), metric);
         return v === null ? null : v / factor;
       };
       const chartFor = (idSuffix: string, title: string, type: 'line' | 'bar', labels: string[], points: Record<string, ParamValue>[], metric: string, xTitle?: string): BenchChart | null => {
@@ -1415,7 +1444,7 @@ export function compareSets(docs: BenchDoc[], registry: BenchRegistry, category:
         // Alone, a model's chart needs a curve or a row of bars: one value is already in the table.
         if (fewest === 1 && series[0].data.filter((v) => v !== null).length < 2) return null;
         return {
-          id: `compare-${category}-${id}-n${nodes}-${idSuffix}-${metric}`, title, type, labels, series,
+          id: `compare-${category}-${platform ? `${platformSlug(platform)}-` : ''}${id}-n${nodes}-${idSuffix}-${metric}`, title, type, labels, series,
           ...(xTitle ? { xTitle } : {}), yTitle: `${info.label}${unitSuffix(scale.unit)}`,
         };
       };
@@ -1526,7 +1555,9 @@ const MODALITIES: { id: string; label: string; categories: string[] }[] = [
   { id: 'image', label: 'Image', categories: ['image'] },
   { id: 'video', label: 'Video', categories: ['video'] },
   { id: '3d', label: '3D', categories: ['3d'] },
-  { id: 'retrieval', label: 'Retrieval', categories: ['embedding', 'reranker'] },
+  // Embedding and reranking suites measure different requests: a tab each.
+  { id: 'embedding', label: 'Embeddings', categories: ['embedding'] },
+  { id: 'reranking', label: 'Reranking', categories: ['reranker'] },
 ];
 
 /** A canonical suite of a category, in a line: what it measures, along what, and what stays fixed. */
@@ -1550,7 +1581,17 @@ export interface BenchCategory {
   suites: SuiteSummary[];
   models: BenchModel[];
   compare: CompareSet[];
+  /**
+   * The category on each platform any of its models has results on, in
+   * `PLATFORMS` order: those models, with that platform's highlights, and
+   * their charts there.
+   */
+  platforms: { platform: string; models: BenchModel[]; compare: CompareSet[] }[];
 }
+
+/** Hardware the benchmarks page offers, in the homepage's machine order; a platform not listed sorts after. */
+export const PLATFORMS = ['Strix Halo', 'Gorgon Halo', 'Strix Point', 'Gorgon Point', 'Krackan Point'];
+const platformRank = (p: string) => (PLATFORMS.includes(p) ? PLATFORMS.indexOf(p) : PLATFORMS.length);
 
 export interface BenchModality {
   id: string;
@@ -1613,6 +1654,13 @@ export function modalitiesOf(models: BenchModel[], docs: BenchDoc[], registry: B
           return {
             id, label: profile?.label ?? id, ...(profile?.description ? { description: profile.description } : {}),
             models: list, compare: compareSets(ordered, registry, id, extensions), suites: suiteSummaries(registry, profile, ordered, list),
+            platforms: [...new Set(list.flatMap((m) => m.platforms))]
+              .sort((a, b) => platformRank(a) - platformRank(b) || a.localeCompare(b))
+              .map((platform) => {
+                const here = list.filter((m) => m.platforms.includes(platform)).map((m) => ({ ...m, ...m.onPlatform[platform] }));
+                const hereDocs = here.map((m) => docs.find((d) => d.model.id === m.id)!);
+                return { platform, models: here, compare: compareSets(hereDocs, registry, id, extensions, platform) };
+              }),
           };
         })
         .filter((cat) => cat.models.length > 0);

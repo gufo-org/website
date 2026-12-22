@@ -233,15 +233,15 @@ test('models of one category compare at the canonical cells', () => {
   assert.ok(alone.every((set) => set.facets.every((f) => f.charts.every((c) => c.series.length === 1))));
 });
 
-test('speech, audio and visual categories have a tab each; retrieval groups two', () => {
+test('speech, audio, visual, embedding and reranking categories have a tab each', () => {
   const docs = Object.values(models).map(({ doc }) => doc);
   const classes = modalitiesOf(Object.values(models).map(({ model }) => model), docs, registry);
   const present = new Set(docs.map((d) => d.model.category));
-  const expected = ['text', 'asr', 'tts', 'music', 'image', 'video', '3d', 'retrieval'].filter((id) =>
-    id === 'text' ? present.has('llm') : id === 'retrieval' ? present.has('embedding') || present.has('reranker') : present.has(id));
+  const category = { text: 'llm', reranking: 'reranker' };
+  const expected = ['text', 'asr', 'tts', 'music', 'image', 'video', '3d', 'embedding', 'reranking'].filter((id) => present.has(category[id] ?? id));
   assert.deepEqual(classes.map((c) => c.id), expected);
   assert.equal(classes.reduce((n, c) => n + c.count, 0), docs.length);
-  assert.deepEqual(classes.find((c) => c.id === 'retrieval').categories.map((c) => c.id), ['embedding', 'reranker']);
+  for (const c of classes) assert.equal(c.categories.length, 1, c.id);
 });
 
 test('extension results join their category, marked as reported by the extension', async () => {
@@ -272,4 +272,37 @@ test('generated speech captions show the input, timed by the words heard', async
   assert.deepEqual(alignWords('One two', []).map((w) => w.t), [0, 0]);
   // A dropped word takes the next heard time; a trailing one the last.
   assert.deepEqual(alignWords('a b c d', [{ text: 'a', t: 1 }, { text: 'c', t: 3 }]).map((w) => w.t), [1, 3, 3, 3]);
+});
+
+test("a model's other variants carry their own highlights, the default variant left out", () => {
+  for (const { doc, model } of Object.values(models)) {
+    const keys = Object.keys(doc.model.variants ?? {});
+    if (keys.length < 2) {
+      assert.deepEqual(model.variants, [], model.id);
+      continue;
+    }
+    const preferred = doc.model.default_variant && keys.includes(doc.model.default_variant) ? doc.model.default_variant : keys[0];
+    assert.equal(model.variantLabel, doc.model.variants[preferred].label.replace(/`/g, ''), model.id);
+    for (const v of model.variants) {
+      assert.ok(keys.includes(v.key) && v.key !== preferred, `${model.id} ${v.key}`);
+      assert.equal(v.highlights.length, model.highlights.length, `${model.id} ${v.key}`);
+      assert.ok(v.highlights.some((h) => !h.pending), `${model.id} ${v.key}`);
+    }
+  }
+});
+
+test('a category lists each hardware its models have results on, in machine order, with those models only', async () => {
+  const { benchmarkModalities } = await import('../src/data/benchmark-catalog.ts');
+  const { PLATFORMS } = await import('../src/data/benchmarks.ts');
+  for (const cat of benchmarkModalities.flatMap((c) => c.categories)) {
+    const order = cat.platforms.map((p) => p.platform);
+    assert.deepEqual(order, [...order].sort((a, b) => PLATFORMS.indexOf(a) - PLATFORMS.indexOf(b)), cat.id);
+    for (const p of cat.platforms) {
+      assert.ok(p.models.length > 0, `${cat.id} ${p.platform}`);
+      for (const m of p.models) {
+        assert.ok(m.platforms.includes(p.platform), `${m.id} on ${p.platform}`);
+        assert.equal(m.highlights, m.onPlatform[p.platform].highlights, `${m.id} on ${p.platform}`);
+      }
+    }
+  }
 });
