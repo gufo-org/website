@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "6f5bc664c278c6e414203d5a37be83abaab2be27"
+    "revision": "058752e275be36fbcb2587ce43edcab61359e874"
   },
   "gufo": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "version": "development",
-      "api": "0.3.122"
+      "api": "0.3.124"
     }
   ],
   "extensions": [
@@ -427,6 +427,1022 @@
         }
       ],
       "options": []
+    },
+    {
+      "name": "fish_drama3",
+      "description": "Fish Audio Drama-3 (35B MoE, 3B active, FP8 routed experts + BF16 attention/tower, 44.1 kHz Causal DAC) text-to-speech and zero-shot ICL voice cloning on AMD Strix Halo (gfx1151)",
+      "homepage": "https://github.com/rikaaa0928/fish-drama3-gufo-extension",
+      "source": "https://github.com/rikaaa0928/fish-drama3-gufo-extension",
+      "baseModel": "Fish Audio Drama-3",
+      "quantization": [
+        "FP8",
+        "BF16"
+      ],
+      "drafting": [],
+      "imageInput": false,
+      "license": "MIT",
+      "maintainers": [
+        "@rikaaa0928"
+      ],
+      "releases": [
+        {
+          "version": "0.2.0",
+          "revision": "097f56bf7b07bbab76f75fd1a20437e15a6cf629",
+          "digest": "sha256:48ab023c63415a89a2c25f977e53df61f9d51fade6d13b48643ff19dff7a5c4b",
+          "apiVersion": ">= 0.3.24",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Native HIP inference for Fish Audio Drama-3 (fishaudio/drama-3) on AMD gfx1151 (Linux): 40-layer hybrid Slow-AR MoE (30 Gated DeltaNet + 10 Full-Attention layers, 256 routed experts top-8 with native F8_E4M3 + 128x128 F32 block scales), 13-layer Fast-AR codebook tower, 44.1 kHz Causal DAC codec with C++ codec.pth/codec.safetensors loader, dual-stream asynchronous codec/backbone pipeline (hardware_queues: 2), and GPU reference-prefix KV/recurrent state caching. Supports static GUFO_EXTENSION_DIRS and dynamic loadable modules (`gufo extension install`, with explicit icu-uc/icu-i18n/rocblas package declarations) on Gufo v0.43.0 (API 0.3.122). Verified via fish_drama3.config, fish_drama3.gpu (FP8 MoE cosine=1 max_abs_diff=8.77e-5; DeltaNet cosine=1 max_abs_diff=2.09e-7; streaming vs offline max_diff=0), HTTP/SSE/WebSocket byte-exact PCM parity, and gfx1151 TTS benchmarks (64 frames / 2.972 s Base ICL: 2.846 s buffered RTF 0.957x, 0.696 s first audio streamed, 49.48 GiB peak device memory, 0 extra GTT). Model weights are not bundled and carry the Fish Audio Community License Agreement (v1.0)."
+        }
+      ],
+      "providers": [
+        {
+          "id": "fish-drama3-tts",
+          "capability": "tts",
+          "keys": [
+            "safetensors:fish_omni",
+            "safetensors:FishOmniModel"
+          ],
+          "modelIds": [
+            "fish-drama-3"
+          ]
+        }
+      ],
+      "options": [],
+      "benchmarks": [
+        {
+          "release": "0.2.0",
+          "path": "docs/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "fish-drama-3",
+            "name": "Fish Audio Drama-3",
+            "short": "Drama-3",
+            "category": "tts",
+            "summary": "Fish Audio Drama-3 (35B MoE, 3B active, FP8 routed experts + BF16 attention/tower, 44.1 kHz DAC) on Linux gfx1151 via fish_drama3: cold loading, 64-frame buffered and streamed HTTP/SSE/WebSocket requests, serialized multi-request bursts, and device memory.",
+            "platform": "Strix Halo",
+            "format": "FP8 + BF16 safetensors",
+            "variants": {
+              "base": {
+                "label": "Base ICL"
+              }
+            },
+            "default_variant": "base",
+            "class": "companion"
+          },
+          "hosts": {
+            "ca6c1156f8572e9314519514d55eeb5cb4b1943a8e19af447f56f38d03a273f2": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.3.9-300.fc45.x86_64",
+              "memoryTotalBytes": 134134005760,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-21-164df39a-loading": {
+              "engine": "gufo",
+              "version": "164df39a662c891edbd80b152147a883e1969bd3",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-21",
+              "host": "ca6c1156f8572e9314519514d55eeb5cb4b1943a8e19af447f56f38d03a273f2",
+              "extension": {
+                "name": "fish_drama3",
+                "version": "0.2.0",
+                "revision": "7b554843f4e2c47457941a344eef1b0cb20fc778"
+              }
+            },
+            "gufo-2026-12-21-164df39a-memory": {
+              "engine": "gufo",
+              "version": "164df39a662c891edbd80b152147a883e1969bd3",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-21",
+              "host": "ca6c1156f8572e9314519514d55eeb5cb4b1943a8e19af447f56f38d03a273f2",
+              "extension": {
+                "name": "fish_drama3",
+                "version": "0.2.0",
+                "revision": "7b554843f4e2c47457941a344eef1b0cb20fc778"
+              }
+            },
+            "gufo-2026-12-21-164df39a-single-request": {
+              "engine": "gufo",
+              "version": "164df39a662c891edbd80b152147a883e1969bd3",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-21",
+              "host": "ca6c1156f8572e9314519514d55eeb5cb4b1943a8e19af447f56f38d03a273f2",
+              "extension": {
+                "name": "fish_drama3",
+                "version": "0.2.0",
+                "revision": "7b554843f4e2c47457941a344eef1b0cb20fc778"
+              }
+            },
+            "gufo-2026-12-21-164df39a-streaming": {
+              "engine": "gufo",
+              "version": "164df39a662c891edbd80b152147a883e1969bd3",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-21",
+              "host": "ca6c1156f8572e9314519514d55eeb5cb4b1943a8e19af447f56f38d03a273f2",
+              "extension": {
+                "name": "fish_drama3",
+                "version": "0.2.0",
+                "revision": "7b554843f4e2c47457941a344eef1b0cb20fc778"
+              }
+            },
+            "gufo-2026-12-21-164df39a-transports": {
+              "engine": "gufo",
+              "version": "164df39a662c891edbd80b152147a883e1969bd3",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-21",
+              "host": "ca6c1156f8572e9314519514d55eeb5cb4b1943a8e19af447f56f38d03a273f2",
+              "extension": {
+                "name": "fish_drama3",
+                "version": "0.2.0",
+                "revision": "7b554843f4e2c47457941a344eef1b0cb20fc778"
+              }
+            },
+            "gufo-2026-12-21-164df39a-multi-request": {
+              "engine": "gufo",
+              "version": "164df39a662c891edbd80b152147a883e1969bd3",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-21",
+              "host": "ca6c1156f8572e9314519514d55eeb5cb4b1943a8e19af447f56f38d03a273f2",
+              "extension": {
+                "name": "fish_drama3",
+                "version": "0.2.0",
+                "revision": "7b554843f4e2c47457941a344eef1b0cb20fc778"
+              }
+            },
+            "gufo-2026-12-21-164df39a-concurrent-streaming": {
+              "engine": "gufo",
+              "version": "164df39a662c891edbd80b152147a883e1969bd3",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-21",
+              "host": "ca6c1156f8572e9314519514d55eeb5cb4b1943a8e19af447f56f38d03a273f2",
+              "extension": {
+                "name": "fish_drama3",
+                "version": "0.2.0",
+                "revision": "7b554843f4e2c47457941a344eef1b0cb20fc778"
+              }
+            },
+            "gufo-2026-12-21-164df39a-gtt": {
+              "engine": "gufo",
+              "version": "164df39a662c891edbd80b152147a883e1969bd3",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-21",
+              "host": "ca6c1156f8572e9314519514d55eeb5cb4b1943a8e19af447f56f38d03a273f2",
+              "extension": {
+                "name": "fish_drama3",
+                "version": "0.2.0",
+                "revision": "7b554843f4e2c47457941a344eef1b0cb20fc778"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "base"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 32.583,
+                      "digits": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "single-request",
+              "title": "Single request, buffered WAV",
+              "fixed": {
+                "frames": 64,
+                "audio_s": 2.972,
+                "transport": "WAV",
+                "concurrency": 1
+              },
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "wall_s",
+                "rtf"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "base"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-single-request",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 2.846,
+                      "digits": 3
+                    },
+                    "rtf": {
+                      "value": 0.957,
+                      "digits": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "multi-request",
+              "title": "Concurrent buffered requests",
+              "description": "C buffered 64-frame WAV requests at once (serialized by single-slot TtsService gate).",
+              "fixed": {
+                "frames": 64
+              },
+              "axes": [
+                "model_variant",
+                "concurrency"
+              ],
+              "metrics": [
+                "wall_s",
+                "realtime_speed_x"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "base",
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-multi-request",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 2.85,
+                      "digits": 3
+                    },
+                    "realtime_speed_x": {
+                      "value": 1.04,
+                      "digits": 2
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "base",
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-multi-request",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 4.272,
+                      "digits": 3
+                    },
+                    "realtime_speed_x": {
+                      "value": 1.04,
+                      "digits": 2
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "base",
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-multi-request",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 7.118,
+                      "digits": 3
+                    },
+                    "realtime_speed_x": {
+                      "value": 1.04,
+                      "digits": 2
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "base",
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-multi-request",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 12.796,
+                      "digits": 3
+                    },
+                    "realtime_speed_x": {
+                      "value": 1.05,
+                      "digits": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory occupation",
+              "fixed": {},
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "64 frames"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-memory",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 53124038656,
+                      "digits": 0
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "streaming",
+              "title": "Single request, streamed PCM",
+              "fixed": {
+                "frames": 64,
+                "audio_s": 2.972,
+                "transport": "PCM HTTP",
+                "concurrency": 1
+              },
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "first_audio_s",
+                "wall_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "base"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-streaming",
+                  "metrics": {
+                    "first_audio_s": {
+                      "value": 0.696,
+                      "digits": 3
+                    },
+                    "wall_s": {
+                      "value": 2.844,
+                      "digits": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "transports",
+              "title": "Transports",
+              "variant": "base",
+              "fixed": {
+                "frames": 64,
+                "concurrency": 1
+              },
+              "axes": [
+                "transport"
+              ],
+              "metrics": [
+                "first_audio_s",
+                "wall_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "transport": "PCM HTTP"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-transports",
+                  "metrics": {
+                    "first_audio_s": {
+                      "value": 0.696,
+                      "digits": 3
+                    },
+                    "wall_s": {
+                      "value": 2.844,
+                      "digits": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "transport": "SSE"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-transports",
+                  "metrics": {
+                    "first_audio_s": {
+                      "value": 0.695,
+                      "digits": 3
+                    },
+                    "wall_s": {
+                      "value": 2.846,
+                      "digits": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "transport": "WebSocket"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-transports",
+                  "metrics": {
+                    "first_audio_s": {
+                      "value": 0.695,
+                      "digits": 3
+                    },
+                    "wall_s": {
+                      "value": 2.844,
+                      "digits": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "concurrent-streaming",
+              "title": "Concurrent streamed requests",
+              "fixed": {
+                "frames": 64,
+                "transport": "PCM HTTP"
+              },
+              "axes": [
+                "model_variant",
+                "concurrency"
+              ],
+              "metrics": [
+                "first_audio_s",
+                "wall_s",
+                "request_realtime_speed_x",
+                "realtime_speed_x"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "base",
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-concurrent-streaming",
+                  "metrics": {
+                    "first_audio_s": {
+                      "value": 0.698,
+                      "digits": 3
+                    },
+                    "wall_s": {
+                      "value": 2.846,
+                      "digits": 3
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 1.04,
+                      "digits": 2
+                    },
+                    "realtime_speed_x": {
+                      "value": 1.04,
+                      "digits": 2
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "base",
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-concurrent-streaming",
+                  "metrics": {
+                    "first_audio_s": {
+                      "value": 2.12,
+                      "digits": 3
+                    },
+                    "wall_s": {
+                      "value": 4.269,
+                      "digits": 3
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 0.78,
+                      "digits": 2
+                    },
+                    "realtime_speed_x": {
+                      "value": 1.04,
+                      "digits": 2
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "base",
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-concurrent-streaming",
+                  "metrics": {
+                    "first_audio_s": {
+                      "value": 4.965,
+                      "digits": 3
+                    },
+                    "wall_s": {
+                      "value": 7.114,
+                      "digits": 3
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 0.44,
+                      "digits": 2
+                    },
+                    "realtime_speed_x": {
+                      "value": 1.04,
+                      "digits": 2
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "base",
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-concurrent-streaming",
+                  "metrics": {
+                    "first_audio_s": {
+                      "value": 10.653,
+                      "digits": 3
+                    },
+                    "wall_s": {
+                      "value": 12.801,
+                      "digits": 3
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 0.24,
+                      "digits": 2
+                    },
+                    "realtime_speed_x": {
+                      "value": 1.04,
+                      "digits": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "gtt",
+              "title": "Extra GTT during concurrent bursts",
+              "variant": "base",
+              "fixed": {
+                "frames": 64
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "gtt_peak_extra_bytes",
+                "gtt_idle_extra_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-gtt",
+                  "metrics": {
+                    "gtt_peak_extra_bytes": {
+                      "value": 0,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 0,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-gtt",
+                  "metrics": {
+                    "gtt_peak_extra_bytes": {
+                      "value": 0,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 0,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-gtt",
+                  "metrics": {
+                    "gtt_peak_extra_bytes": {
+                      "value": 0,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 0,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-164df39a-gtt",
+                  "metrics": {
+                    "gtt_peak_extra_bytes": {
+                      "value": 0,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 0,
+                      "digits": 0
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "samples": [
+            {
+              "id": "speech-base",
+              "kind": "speech",
+              "variant": "base",
+              "title": "Base ICL reading a text",
+              "audio_s": 10.031,
+              "input": "Gufo runs speech models on your own machine. This voice was generated on the computer that measured the numbers on this page.",
+              "voice": "cloned from clear-english-voice.wav (10 s English fixture)",
+              "first_audio_s": 0.696,
+              "wall_s": 10.446,
+              "url": "/benchmarks/extension-samples/fish_drama3/fish-drama-3/speech-base.opus"
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              },
+              "gtt_peak_extra_bytes": {
+                "label": "Extra GTT peak",
+                "unit": "B",
+                "display_unit": "MiB",
+                "better": "lower",
+                "description": "GTT peak above the idle server during the workload."
+              },
+              "gtt_idle_extra_bytes": {
+                "label": "Extra GTT idle",
+                "unit": "B",
+                "display_unit": "MiB",
+                "better": "lower",
+                "description": "GTT still held above the idle server after the workload."
+              },
+              "wall_s": {
+                "label": "Total",
+                "unit": "s",
+                "better": "lower",
+                "description": "Wall time of one complete request, client side."
+              },
+              "rtf": {
+                "label": "Real-time factor",
+                "unit": "x",
+                "better": "lower",
+                "description": "Wall seconds per second of audio, for one request."
+              },
+              "realtime_speed_x": {
+                "label": "Real-time speed",
+                "unit": "x",
+                "better": "higher",
+                "description": "Seconds of audio per wall second, summed over concurrent requests."
+              },
+              "first_audio_s": {
+                "label": "First audio",
+                "unit": "s",
+                "better": "lower",
+                "description": "Request start to the first audio sample received, client side."
+              },
+              "request_realtime_speed_x": {
+                "label": "Real-time speed per request",
+                "unit": "x",
+                "better": "higher",
+                "description": "Seconds of audio per wall second of one request: how much faster than real time each request finishes."
+              }
+            },
+            "parameters": {
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "audio_s": {
+                "label": "Audio length",
+                "unit": "s",
+                "type": "number",
+                "digits": 2,
+                "description": "Input or generated audio length."
+              },
+              "frames": {
+                "label": "Frames",
+                "type": "integer",
+                "description": "Generated audio codec frames or video frames."
+              },
+              "transport": {
+                "label": "Transport",
+                "type": "string",
+                "description": "Response transport: WAV, PCM HTTP, SSE or WebSocket."
+              }
+            },
+            "profiles": {
+              "tts": {
+                "label": "Speech synthesis",
+                "required": [
+                  "single-request",
+                  "multi-request",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks per-variant loading, buffered and streamed request time, real-time factor and first audio per transport, concurrent wall time and aggregate real-time speed with extra GTT, first audio and real-time speed (per request and together) of concurrent streamed requests, and peak memory. Re-measure when the talker, code predictor, codec decoder, streaming or batching change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "suites": {
+                  "single-request": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "wall_s",
+                      "rtf"
+                    ],
+                    "fixed": {
+                      "frames": 64,
+                      "transport": "WAV",
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "streaming": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "first_audio_s",
+                      "wall_s"
+                    ],
+                    "fixed": {
+                      "frames": 64,
+                      "transport": "PCM HTTP",
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "transports": {
+                    "axes": [
+                      "transport"
+                    ],
+                    "metrics": [
+                      "first_audio_s",
+                      "wall_s"
+                    ],
+                    "fixed": {
+                      "frames": 64,
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "transport": [
+                        "PCM HTTP",
+                        "SSE",
+                        "WebSocket"
+                      ]
+                    }
+                  },
+                  "multi-request": {
+                    "axes": [
+                      "model_variant",
+                      "concurrency"
+                    ],
+                    "metrics": [
+                      "wall_s",
+                      "realtime_speed_x"
+                    ],
+                    "fixed": {
+                      "frames": 64
+                    },
+                    "grid": {
+                      "model_variant": "$variants",
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        8
+                      ]
+                    }
+                  },
+                  "concurrent-streaming": {
+                    "axes": [
+                      "model_variant",
+                      "concurrency"
+                    ],
+                    "metrics": [
+                      "first_audio_s",
+                      "wall_s",
+                      "request_realtime_speed_x",
+                      "realtime_speed_x"
+                    ],
+                    "fixed": {
+                      "frames": 64,
+                      "transport": "PCM HTTP"
+                    },
+                    "grid": {
+                      "model_variant": "$variants",
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        8
+                      ]
+                    }
+                  },
+                  "gtt": {
+                    "axes": [
+                      "concurrency"
+                    ],
+                    "metrics": [
+                      "gtt_peak_extra_bytes",
+                      "gtt_idle_extra_bytes"
+                    ],
+                    "fixed": {
+                      "frames": 64
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        8
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "grid": {
+                      "workload": [
+                        "64 frames"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-request",
+                    "metric": "rtf",
+                    "params": {
+                      "model_variant": "$variant"
+                    },
+                    "label": "Real-time factor"
+                  },
+                  {
+                    "suite": "streaming",
+                    "metric": "first_audio_s",
+                    "params": {
+                      "model_variant": "$variant"
+                    },
+                    "label": "First audio"
+                  },
+                  {
+                    "suite": "multi-request",
+                    "metric": "realtime_speed_x",
+                    "params": {
+                      "model_variant": "$variant",
+                      "concurrency": 8
+                    },
+                    "label": "8 users"
+                  },
+                  {
+                    "suite": "concurrent-streaming",
+                    "metric": "first_audio_s",
+                    "params": {
+                      "model_variant": "$variant",
+                      "concurrency": 8
+                    },
+                    "label": "First audio, 8 users"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
     },
     {
       "name": "flash_next_gyro",
@@ -4302,6 +5318,522 @@
       ]
     },
     {
+      "name": "ming_image",
+      "description": "inclusionAI Ming-Image-0.2-Design text-to-image on Strix Halo (gfx1151): BailingMoeV2 prompt encoder with experts streamed from the SSD, 30-layer DiT and RGBA VAE, official BF16 weights",
+      "homepage": "https://github.com/mminggmmingg/ming-image-gufo-extension",
+      "source": "https://github.com/mminggmmingg/ming-image-gufo-extension",
+      "baseModel": "Ming-Image-0.2-Design",
+      "quantization": [
+        "BF16"
+      ],
+      "drafting": [],
+      "imageInput": false,
+      "license": "MIT",
+      "maintainers": [
+        "@mminggmmingg"
+      ],
+      "releases": [
+        {
+          "version": "0.1.0",
+          "revision": "1cd92eda1c42f64f07b59bda9eed254ab08954d1",
+          "digest": "sha256:f6fcac92f4ead751d5ad589e09636c329f961ee5545ae4537c5a07032ef26acf",
+          "apiVersion": ">= 0.3.122, < 0.3.123",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "First release: text-to-image through `gufo serve image` (provider ming_image, model id ming-image-0.2-design), 12 steps by default, the reference 1024 and 2048 area buckets, RGBA output. Checked against the reference PyTorch pipeline on the official weights (1024x1024, seed 42): prompt tokens, language-model input, sigmas and timestep embedding identical, first DiT step relative L2 1.4 %, image PSNR 28.5 dB. Measured with Gufo's model-bench on Gufo 0.44.0 (6162ae2b, Nix build, module installed with gufo extension install): 1024x1024 47.2 s, 2048x2048 283.4 s, peak 13.8 / 16.8 GiB. Uses three experimental extension headers, hence the upper API bound."
+        }
+      ],
+      "providers": [
+        {
+          "id": "ming_image",
+          "capability": "image",
+          "keys": [
+            "safetensors:ming_image",
+            "safetensors:BailingMM2NativeForConditionalGeneration"
+          ],
+          "modelIds": [
+            "ming-image-0.2-design"
+          ]
+        }
+      ],
+      "options": [],
+      "benchmarks": [
+        {
+          "release": "0.1.0",
+          "path": "docs/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "ming-image-0.2-design",
+            "name": "Ming-Image-0.2-Design (ming_image extension)",
+            "short": "Ming-Image",
+            "category": "image",
+            "summary": "inclusionAI Ming-Image-0.2-Design text-to-image through `gufo serve image` and the ming_image extension: a BailingMoeV2 prompt encoder whose experts stream from the SSD, a 30-layer DiT and an RGBA VAE, official BF16 weights.",
+            "platform": "Strix Halo",
+            "format": "Official BF16 safetensors",
+            "variants": {
+              "default": {
+                "label": "Ming-Image-0.2-Design"
+              }
+            },
+            "class": "studio"
+          },
+          "hosts": {
+            "2214e825b88794c6d2a88bbbfa00a2e0a70712b83e931b51c7e8f4ddbf5fc065": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ PRO 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.0.0-1018-oem",
+              "memoryTotalBytes": 128174952448,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-21-6162ae2b-loading": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-21",
+              "host": "2214e825b88794c6d2a88bbbfa00a2e0a70712b83e931b51c7e8f4ddbf5fc065",
+              "extension": {
+                "name": "ming_image",
+                "version": "0.1.0",
+                "revision": "48b297c90aacc223187b903155725a01626fe867"
+              }
+            },
+            "gufo-2026-12-21-6162ae2b-memory": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-21",
+              "host": "2214e825b88794c6d2a88bbbfa00a2e0a70712b83e931b51c7e8f4ddbf5fc065",
+              "extension": {
+                "name": "ming_image",
+                "version": "0.1.0",
+                "revision": "48b297c90aacc223187b903155725a01626fe867"
+              }
+            },
+            "gufo-2026-12-21-6162ae2b-single-request": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-21",
+              "host": "2214e825b88794c6d2a88bbbfa00a2e0a70712b83e931b51c7e8f4ddbf5fc065",
+              "extension": {
+                "name": "ming_image",
+                "version": "0.1.0",
+                "revision": "48b297c90aacc223187b903155725a01626fe867"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "description": "HTTP readiness with the model's files evicted from the page cache; components load on the first request.",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-6162ae2b-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 0.307258,
+                      "digits": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "single-request",
+              "title": "Text-to-image",
+              "fixed": {
+                "concurrency": 1
+              },
+              "axes": [
+                "task",
+                "width",
+                "height",
+                "steps"
+              ],
+              "metrics": [
+                "prompt_encode_s",
+                "denoise_s",
+                "vae_s",
+                "wall_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "task": "Generation",
+                    "width": 1024,
+                    "height": 1024,
+                    "steps": 12
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-6162ae2b-single-request",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 47.242295,
+                      "digits": 2
+                    },
+                    "prompt_encode_s": {
+                      "value": 11.0524,
+                      "digits": 3
+                    },
+                    "denoise_s": {
+                      "value": 35.1028,
+                      "digits": 3
+                    },
+                    "vae_s": {
+                      "value": 0.987929,
+                      "digits": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "task": "Generation",
+                    "width": 1248,
+                    "height": 832,
+                    "steps": 12
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-6162ae2b-single-request",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 46.894697,
+                      "digits": 2
+                    },
+                    "prompt_encode_s": {
+                      "value": 11.0727,
+                      "digits": 3
+                    },
+                    "denoise_s": {
+                      "value": 34.8864,
+                      "digits": 3
+                    },
+                    "vae_s": {
+                      "value": 0.921196,
+                      "digits": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "task": "Generation",
+                    "width": 2048,
+                    "height": 2048,
+                    "steps": 12
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-6162ae2b-single-request",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 283.403578,
+                      "digits": 2
+                    },
+                    "prompt_encode_s": {
+                      "value": 11.0476,
+                      "digits": 3
+                    },
+                    "denoise_s": {
+                      "value": 262.643,
+                      "digits": 3
+                    },
+                    "vae_s": {
+                      "value": 9.24631,
+                      "digits": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory by output size",
+              "fixed": {},
+              "axes": [
+                "width",
+                "height"
+              ],
+              "metrics": [
+                "peak_resident_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "width": 1024,
+                    "height": 1024
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-6162ae2b-memory",
+                  "metrics": {
+                    "peak_resident_bytes": {
+                      "value": 14766370816
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "width": 1248,
+                    "height": 832
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-6162ae2b-memory",
+                  "metrics": {
+                    "peak_resident_bytes": {
+                      "value": 14753968128
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "width": 2048,
+                    "height": 2048
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-21-6162ae2b-memory",
+                  "metrics": {
+                    "peak_resident_bytes": {
+                      "value": 17996161024
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_resident_bytes": {
+                "label": "Peak memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak resident memory of the server process, host and device."
+              },
+              "wall_s": {
+                "label": "Total",
+                "unit": "s",
+                "better": "lower",
+                "description": "Wall time of one complete request, client side."
+              },
+              "prompt_encode_s": {
+                "label": "Prompt",
+                "unit": "s",
+                "better": "lower",
+                "description": "Prompt and reference encoding stage of one generation."
+              },
+              "denoise_s": {
+                "label": "Denoising",
+                "unit": "s",
+                "better": "lower",
+                "description": "All denoising steps of one generation."
+              },
+              "vae_s": {
+                "label": "VAE",
+                "unit": "s",
+                "better": "lower",
+                "description": "VAE decode of the generated latents."
+              }
+            },
+            "parameters": {
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "task": {
+                "label": "Task",
+                "type": "string",
+                "description": "Request kind, such as generation, edit or masked edit."
+              },
+              "width": {
+                "label": "Width",
+                "unit": "px",
+                "type": "integer",
+                "description": "Output width."
+              },
+              "height": {
+                "label": "Height",
+                "unit": "px",
+                "type": "integer",
+                "description": "Output height."
+              },
+              "steps": {
+                "label": "Steps",
+                "type": "integer",
+                "description": "Denoising steps."
+              }
+            },
+            "profiles": {
+              "image": {
+                "label": "Image generation",
+                "required": [
+                  "single-request",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks prompt, denoising, VAE and total time of single generation and edit requests over output sizes (512² to 1344², landscape and portrait), loading time and peak memory per output size, per variant. Steps stay a per-model setting: each image model is compared at its recommended steps (an axis of its suites, not of the canonical cells). Re-measure when the DiT, text encoder, VAE kernels or scheduling change. Measured over HTTP on release binaries with a fixed seed. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint.",
+                "suites": {
+                  "single-request": {
+                    "axes": [
+                      "task",
+                      "width",
+                      "height"
+                    ],
+                    "metrics": [
+                      "prompt_encode_s",
+                      "denoise_s",
+                      "vae_s",
+                      "wall_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "points": [
+                      {
+                        "task": "Generation",
+                        "width": 512,
+                        "height": 512
+                      },
+                      {
+                        "task": "Generation",
+                        "width": 1024,
+                        "height": 1024
+                      },
+                      {
+                        "task": "Generation",
+                        "width": 1344,
+                        "height": 1344
+                      },
+                      {
+                        "task": "Generation",
+                        "width": 1664,
+                        "height": 928
+                      },
+                      {
+                        "task": "Generation",
+                        "width": 928,
+                        "height": 1664
+                      },
+                      {
+                        "task": "Edit, one reference",
+                        "width": 1024,
+                        "height": 1024
+                      }
+                    ]
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "width",
+                      "height"
+                    ],
+                    "metrics": [
+                      "peak_resident_bytes"
+                    ],
+                    "points": [
+                      {
+                        "width": 512,
+                        "height": 512
+                      },
+                      {
+                        "width": 1024,
+                        "height": 1024
+                      },
+                      {
+                        "width": 1344,
+                        "height": 1344
+                      },
+                      {
+                        "width": 1664,
+                        "height": 928
+                      },
+                      {
+                        "width": 928,
+                        "height": 1664
+                      }
+                    ]
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-request",
+                    "metric": "wall_s",
+                    "params": {
+                      "task": "Generation",
+                      "width": 1024,
+                      "height": 1024
+                    },
+                    "label": "1024×1024 generation"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "minimax_m31",
       "description": "MiniMax-M3.1-Flash on Strix Halo: routed experts streamed from the SSD through a GPU cache, sparse attention, images and tool calls",
       "homepage": "https://github.com/felladrin/minimax-m31-gufo-extension",
@@ -5247,7 +6779,7 @@
     },
     {
       "name": "qwen3_reranker_4b",
-      "description": "Qwen3-Reranker-4B yes/no cross-encoder for gufo serve rerank on gfx1151: self-contained kernels, FP32-parity ranking, 2,675-2,842 tokens/s at 1-8 streams, 2.43x-2.59x over llama.cpp b13171",
+      "description": "Qwen3-Reranker-4B yes/no cross-encoder for gufo serve rerank on gfx1151: self-contained kernels, FP32-parity ranking, 7,574-8,467 tokens/s at 1-8 streams, 6.87x-7.70x over llama.cpp b13171",
       "homepage": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo",
       "source": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo",
       "baseModel": "Qwen3-Reranker-4B",
@@ -5261,6 +6793,16 @@
         "@alextaujenis-ai"
       ],
       "releases": [
+        {
+          "version": "0.5.2",
+          "revision": "cbfbcc4da52dd6b8f1208abbfe547ba1f5ced2dd",
+          "digest": "sha256:136a008a54d0b7c4eb3c5d64dfe87e2ee237cc202545ad8615e325ef10281178",
+          "apiVersion": ">= 0.3.111",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Certified scorecard release for the v0.5.0 engine: code bytes identical to v0.5.0 (src/ and tests/ unchanged byte-for-byte across v0.5.1 and v0.5.2; the diffs are documentation, the benchmarks record, and version fields). v0.5.1 and v0.5.2 are docs-only successors of the v0.5.0 engine (src/ and tests/ byte-identical across 0.5.0, 0.5.1, 0.5.2; served binary 474ca4aa97103a3080df97f871975f83107444308868ffd1b02ec6a0711f83f1 measured at the v0.5.0 tree). v0.5.2 corrects the record for the registry validator: it drops model.sources (reserved for gufo-hosted models) and its runs cite this registered release. The listed revision carries extension.json version 0.5.2 and the clean record. Two always-on structural features: shared-prefix dedup (the chat-frame head every scored document shares is hoisted and computed once per request instead of once per document; a two-phase key sweep visits private tiles then shared tiles and never sweeps the masked gap; multi-segment dedup keeps concurrent different-query requests deduplicating) and k+64 pitched weight upload (projection weights land with 64 elements of row pitch so matrix cores read aligned rows; same math, faster loads). The dedup environment knob was removed for release: the fast path is unconditional. Certified 2026-12-21 on stock Gufo v0.44.0 (Extension API 0.3.122) on gfx1151 with warmed hipBLASLt plans, binary 474ca4aa97103a3080df97f871975f83107444308868ffd1b02ec6a0711f83f1: 7573.6 / 7636.5 / 8205.8 / 8467.3 prompt tokens/s at 1 / 2 / 4 / 8 streams (median of two sweeps, rank_order_identical true and top_k_agreement 1.0 in every cell, fast path green, spread <= 0.35 % below eight streams), 6.87x / 6.88x / 7.47x / 7.70x over the frozen llama.cpp b13171 baseline on the same corpus bytes; 40-document request 2949.7 tokens/s (2.76 documents/s) at the native 8192-token ceiling; load_ready_s 14.33; peak device memory 11047567360 B with no residency leak at teardown. FP32 golden parity PASS against HF transformers fp32 goldens (goldens 4aa333ac, corpus c220371c): mean absolute margin delta 0.0106, p99 0.0293, 0 rank flips, Spearman 1.0, top-1 equal. Numerics contract stated positively: dedup changes key accumulation order, so score tail bits move while the ordering never moves; rank-exactness replaces the byte-identity claim held through v0.4.x. api_version stays floor-only >= 0.3.111: the extension asks the host for no off-surface kernel. Linux and gfx1151 only. Weights: bf16 safetensors under Apache-2.0, fetched by gufo model install, not bundled."
+        },
         {
           "version": "0.4.1",
           "revision": "82cb113fa5c1cc871591e153d841ede18fcd3654",
@@ -5320,36 +6862,43 @@
       ],
       "benchmarks": [
         {
-          "release": "0.4.1",
+          "release": "0.5.2",
           "path": "docs/benchmarks.json",
           "schema": "gufo-benchmarks/2",
           "model": {
             "id": "qwen3-reranker-4b",
-            "name": "Qwen3-Reranker-4B (BF16, qwen3_reranker_4b extension)",
+            "name": "Qwen3-Reranker-4B",
+            "short": "Reranker 4B",
             "category": "reranker",
-            "summary": "Qwen3-Reranker-4B served by `gufo serve rerank` through the qwen3_reranker_4b extension on AMD Strix Halo (gfx1151). Scores are graded against HF transformers fp32 goldens; throughput is wall-clock over HTTP with token counts taken from the server's usage.total_tokens.",
+            "summary": "Qwen3-Reranker-4B served by `gufo serve rerank` through the qwen3_reranker_4b extension on AMD Strix Halo (gfx1151), scored off the `yes`/`no` rows of the language-model head with shared-prefix dedup always on.",
             "platform": "Strix Halo",
             "format": "Official BF16 safetensors",
             "variants": {
               "default": {
                 "label": "BF16",
-                "description": "Official BF16 safetensors at /opt/models/gufo/qwen3-reranker-4b, hipBLASLt plan cache warmed from the tuned plan database."
+                "description": "Official BF16 safetensors at /opt/models/gufo/qwen3-reranker-4b, hipBLASLt plans warmed from the tuned plan database."
               }
             },
-            "notes": [
-              "Served scores over the golden corpus are byte-identical to the v0.3.x collection of record (sha256 53b2cc9305c5ef709fcdcca5f12757f2e2b76b9549aef67cda2277e97b67d83b), so the vendored kernels in 0.4.0 produce the same numerics as 0.3.x.",
-              "FP32 golden parity on the measured binary: decision band 7.0 mean |delta margin| 0.0083, p99 0.0165; all-document band 999 mean 0.0115, p99 0.0325; 0 gap-rule flips; Spearman 1.0; top-1 equal. Goldens rerank_corpus_fp32_amd2.json sha256 4aa333ac57ed062f77e05770bd5a9e7a64377c34a24f2251e571052c89d4aadf, built from corpus bytes c220371ccb3ad99cda24f2eb74429b182a91fa0ce53e0f127b2cd3997afaf998.",
-              "The llama.cpp reference column is not re-measured in this run and is therefore absent here; the frozen b13171 baseline lives in docs/BENCHMARKS.md."
-            ]
+            "class": "companion"
           },
           "hosts": {
-            "amd2-gfx1151": {
-              "gpuArchitecture": "gfx1151",
-              "gpuName": "AMD Radeon 8060S Graphics",
+            "b2879ae96fcc6bfc312a7c41bc731dbc1131c805dae5039a58aee626897f11d3": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
               "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
-              "memoryTotalBytes": 133143986176,
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 15.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
               "kernelRelease": "7.0.0-44-generic",
-              "osName": "Ubuntu 26.04.1 LTS",
+              "memoryTotalBytes": 132569010176,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
               "platform": "Strix Halo"
             }
           },
@@ -5365,16 +6914,40 @@
             }
           },
           "runs": {
-            "gufo-2026-12-20-v040-amd2": {
+            "gufo-2026-12-21-6162ae2b-requests": {
               "engine": "gufo",
-              "version": "b4ffa663343bc76d565d554a91a4985e8fe005e7",
-              "build": "8c5204d6a8e52394",
-              "date": "2026-12-20",
-              "host": "amd2-gfx1151",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "date": "2026-12-21",
+              "host": "b2879ae96fcc6bfc312a7c41bc731dbc1131c805dae5039a58aee626897f11d3",
               "extension": {
                 "name": "qwen3_reranker_4b",
-                "version": "0.4.1",
-                "revision": "624a4abd3ea5d764e5936772fdf4da5a7a00fe44"
+                "version": "0.5.2",
+                "revision": "0c7ae7b59093ba667b782c2c8860ab965b4e8603"
+              }
+            },
+            "gufo-2026-12-21-6162ae2b-loading": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "date": "2026-12-21",
+              "host": "b2879ae96fcc6bfc312a7c41bc731dbc1131c805dae5039a58aee626897f11d3",
+              "extension": {
+                "name": "qwen3_reranker_4b",
+                "version": "0.5.2",
+                "revision": "0c7ae7b59093ba667b782c2c8860ab965b4e8603"
+              }
+            },
+            "gufo-2026-12-21-6162ae2b-memory": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "date": "2026-12-21",
+              "host": "b2879ae96fcc6bfc312a7c41bc731dbc1131c805dae5039a58aee626897f11d3",
+              "extension": {
+                "name": "qwen3_reranker_4b",
+                "version": "0.5.2",
+                "revision": "0c7ae7b59093ba667b782c2c8860ab965b4e8603"
               }
             }
           },
@@ -5382,9 +6955,8 @@
             {
               "id": "requests",
               "title": "Served request",
-              "fixed": {
-                "context": 8192
-              },
+              "description": "Median request latency and aggregate input throughput. 16-document cells run corpus e2d50d47… (1,612 tokens per request); the canonical 40-document cell runs corpus 60e11e64… (42,780 tokens per request). The llama.cpp reference was not re-measured in this window.",
+              "fixed": {},
               "axes": [
                 "documents",
                 "concurrency"
@@ -5401,17 +6973,26 @@
                     "concurrency": 1
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-20-v040-amd2",
+                  "run": "gufo-2026-12-21-6162ae2b-requests",
                   "metrics": {
                     "wall_s": {
-                      "value": 15.03,
-                      "n": 3
+                      "value": 14.497,
+                      "digits": 3
                     },
                     "input_tok_s": {
-                      "value": 2829.8,
-                      "n": 3
+                      "value": 2949.7,
+                      "digits": 0
                     }
                   }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "documents": 40,
+                    "concurrency": 1
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13171 is the frozen reference column and was not re-measured against host v0.44.0 in this window; its rates (1,102.5 / 1,110.2 / 1,098.8 / 1,099.0 tok/s at 1/2/4/8 streams, corpus e2d50d47…) live in docs/BENCHMARKS.md."
                 },
                 {
                   "engine": "gufo",
@@ -5420,15 +7001,15 @@
                     "concurrency": 1
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-20-v040-amd2",
+                  "run": "gufo-2026-12-21-6162ae2b-requests",
                   "metrics": {
                     "wall_s": {
-                      "value": 0.6167,
-                      "n": 6
+                      "value": 0.2128,
+                      "digits": 4
                     },
                     "input_tok_s": {
-                      "value": 2674.9,
-                      "n": 6
+                      "value": 7573.6,
+                      "digits": 0
                     }
                   }
                 },
@@ -5439,15 +7020,15 @@
                     "concurrency": 2
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-20-v040-amd2",
+                  "run": "gufo-2026-12-21-6162ae2b-requests",
                   "metrics": {
                     "wall_s": {
-                      "value": 1.216,
-                      "n": 6
+                      "value": 0.4214,
+                      "digits": 4
                     },
                     "input_tok_s": {
-                      "value": 2704.1,
-                      "n": 6
+                      "value": 7636.5,
+                      "digits": 0
                     }
                   }
                 },
@@ -5458,15 +7039,15 @@
                     "concurrency": 4
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-20-v040-amd2",
+                  "run": "gufo-2026-12-21-6162ae2b-requests",
                   "metrics": {
                     "wall_s": {
-                      "value": 2.3386,
-                      "n": 6
+                      "value": 0.7853,
+                      "digits": 4
                     },
                     "input_tok_s": {
-                      "value": 2805.2,
-                      "n": 6
+                      "value": 8205.8,
+                      "digits": 0
                     }
                   }
                 },
@@ -5477,28 +7058,31 @@
                     "concurrency": 8
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-20-v040-amd2",
+                  "run": "gufo-2026-12-21-6162ae2b-requests",
                   "metrics": {
                     "wall_s": {
-                      "value": 4.6184,
-                      "n": 6
+                      "value": 1.4924,
+                      "digits": 4
                     },
                     "input_tok_s": {
-                      "value": 2842.4,
-                      "n": 6
+                      "value": 8467.3,
+                      "digits": 0
                     }
                   }
                 }
-              ]
+              ],
+              "display": {
+                "units": {
+                  "input_tok_s": "ktok/s"
+                }
+              },
+              "compare": "llama.cpp"
             },
             {
               "id": "loading",
               "title": "Loading time",
-              "variant": "default",
-              "fixed": {
-                "context": 8192,
-                "concurrency": 1
-              },
+              "description": "Server launch to first HTTP 200 on /health, cold page cache, exec-to-health.",
+              "fixed": {},
               "axes": [
                 "model_variant"
               ],
@@ -5512,11 +7096,11 @@
                     "model_variant": "default"
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-20-v040-amd2",
+                  "run": "gufo-2026-12-21-6162ae2b-loading",
                   "metrics": {
                     "load_ready_s": {
-                      "value": 3,
-                      "n": 3
+                      "value": 14.33,
+                      "digits": 2
                     }
                   }
                 }
@@ -5525,10 +7109,8 @@
             {
               "id": "memory",
               "title": "Memory occupation",
-              "fixed": {
-                "context": 8192,
-                "concurrency": 1
-              },
+              "description": "Peak device (GTT) memory in use during the 40-document cell on the quiet host.",
+              "fixed": {},
               "axes": [
                 "workload"
               ],
@@ -5542,11 +7124,10 @@
                     "workload": "40 documents"
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-20-v040-amd2",
+                  "run": "gufo-2026-12-21-6162ae2b-memory",
                   "metrics": {
                     "peak_device_memory_bytes": {
-                      "value": 10946695168,
-                      "n": 1
+                      "value": 11047567360
                     }
                   }
                 }
@@ -5582,12 +7163,6 @@
               }
             },
             "parameters": {
-              "context": {
-                "label": "Context capacity",
-                "unit": "tokens",
-                "type": "integer",
-                "description": "Context the server is started with."
-              },
               "concurrency": {
                 "label": "Concurrent requests",
                 "type": "integer",
