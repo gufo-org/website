@@ -163,7 +163,7 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
   }
 
   // Tabs that grouped several categories before each had its own: their first category's.
-  const former: Record<string, string[]> = { speech: ['asr', 'tts', 'music'], visual: ['image', 'video', '3d'] };
+  const former: Record<string, string[]> = { speech: ['asr', 'tts', 'music'], visual: ['image', 'video', '3d'], retrieval: ['embedding', 'reranking'] };
 
   function fromHash() {
     const hash = decodeURIComponent(location.hash.slice(1));

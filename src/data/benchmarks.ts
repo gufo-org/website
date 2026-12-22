@@ -1526,7 +1526,9 @@ const MODALITIES: { id: string; label: string; categories: string[] }[] = [
   { id: 'image', label: 'Image', categories: ['image'] },
   { id: 'video', label: 'Video', categories: ['video'] },
   { id: '3d', label: '3D', categories: ['3d'] },
-  { id: 'retrieval', label: 'Retrieval', categories: ['embedding', 'reranker'] },
+  // Embedding and reranking suites measure different requests: a tab each.
+  { id: 'embedding', label: 'Embeddings', categories: ['embedding'] },
+  { id: 'reranking', label: 'Reranking', categories: ['reranker'] },
 ];
 
 /** A canonical suite of a category, in a line: what it measures, along what, and what stays fixed. */

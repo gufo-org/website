@@ -233,15 +233,15 @@ test('models of one category compare at the canonical cells', () => {
   assert.ok(alone.every((set) => set.facets.every((f) => f.charts.every((c) => c.series.length === 1))));
 });
 
-test('speech, audio and visual categories have a tab each; retrieval groups two', () => {
+test('speech, audio, visual, embedding and reranking categories have a tab each', () => {
   const docs = Object.values(models).map(({ doc }) => doc);
   const classes = modalitiesOf(Object.values(models).map(({ model }) => model), docs, registry);
   const present = new Set(docs.map((d) => d.model.category));
-  const expected = ['text', 'asr', 'tts', 'music', 'image', 'video', '3d', 'retrieval'].filter((id) =>
-    id === 'text' ? present.has('llm') : id === 'retrieval' ? present.has('embedding') || present.has('reranker') : present.has(id));
+  const category = { text: 'llm', reranking: 'reranker' };
+  const expected = ['text', 'asr', 'tts', 'music', 'image', 'video', '3d', 'embedding', 'reranking'].filter((id) => present.has(category[id] ?? id));
   assert.deepEqual(classes.map((c) => c.id), expected);
   assert.equal(classes.reduce((n, c) => n + c.count, 0), docs.length);
-  assert.deepEqual(classes.find((c) => c.id === 'retrieval').categories.map((c) => c.id), ['embedding', 'reranker']);
+  for (const c of classes) assert.equal(c.categories.length, 1, c.id);
 });
 
 test('extension results join their category, marked as reported by the extension', async () => {
