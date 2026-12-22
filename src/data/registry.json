@@ -41,6 +41,14 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "ace-step-1.5-xl-base": "studio",
+        "ace-step-1.5-xl-sft": "studio",
+        "ace-step-1.5-xl-turbo": "studio"
+      },
+      "labs": [
+        "ACE Studio"
+      ],
       "license": "MIT",
       "maintainers": [
         "@D3rPapst"
@@ -94,6 +102,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "nemotron-3.5-transcribe": "companion"
+      },
+      "labs": [
+        "NVIDIA"
+      ],
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@mecattaf"
@@ -140,6 +154,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "clef-2": "companion"
+      },
+      "labs": [
+        "Cloudflare"
+      ],
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@mecattaf"
@@ -221,6 +241,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "cohere-transcribe-2": "companion"
+      },
+      "labs": [
+        "Cohere"
+      ],
       "license": "MIT",
       "maintainers": [
         "@mminggmmingg"
@@ -295,6 +321,12 @@
         "dspark"
       ],
       "imageInput": true,
+      "classes": {
+        "DeepSeek V4.1 Flash": "frontier"
+      },
+      "labs": [
+        "DeepSeek"
+      ],
       "license": "MIT",
       "maintainers": [
         "@franzmoca"
@@ -394,6 +426,13 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "diffusiongemma-26b": "medium-moe",
+        "diffusiongemma-26b-a4b-it": "medium-moe"
+      },
+      "labs": [
+        "Google"
+      ],
       "license": "MIT",
       "maintainers": [
         "@gabrielperales"
@@ -440,6 +479,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "fish-drama-3": "companion"
+      },
+      "labs": [
+        "Fish Audio"
+      ],
       "license": "MIT",
       "maintainers": [
         "@rikaaa0928"
@@ -1458,6 +1503,12 @@
         "mtp"
       ],
       "imageInput": true,
+      "classes": {
+        "flash-next-gyro-m": "large-moe"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "MIT",
       "maintainers": [
         "@smpurkis"
@@ -1510,6 +1561,12 @@
         "mtp"
       ],
       "imageInput": true,
+      "classes": {
+        "flash-next-iq": "large-moe"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "MIT",
       "maintainers": [
         "@storm1er"
@@ -1576,6 +1633,14 @@
         "dflash2"
       ],
       "imageInput": false,
+      "classes": {
+        "Flint-40B": "medium-dense",
+        "flint": "medium-dense",
+        "flint-40b": "medium-dense"
+      },
+      "labs": [
+        "RecursiveSI"
+      ],
       "license": "MIT",
       "maintainers": [
         "@brunobarbosaux-ai"
@@ -1688,6 +1753,18 @@
       ],
       "drafting": [],
       "imageInput": true,
+      "classes": {
+        "flux-2-klein-4b": "studio",
+        "flux-2-klein-9b": "studio",
+        "flux-2-klein-9b-kv": "studio",
+        "flux-2-klein-base-4b": "studio",
+        "flux-2-klein-base-9b": "studio",
+        "flux-3-image-klein": "studio",
+        "flux-3-image-klein-base": "studio"
+      },
+      "labs": [
+        "Black Forest Labs"
+      ],
       "license": "MIT",
       "maintainers": [
         "@accemlcc"
@@ -1758,6 +1835,14 @@
         "prompt-lookup"
       ],
       "imageInput": true,
+      "classes": {
+        "gemma-4-26B-A4B-it": "medium-moe",
+        "gemma-4-31B-it": "medium-dense",
+        "gemma-4-31B-it-qat": "medium-dense"
+      },
+      "labs": [
+        "Google"
+      ],
       "license": "MIT",
       "maintainers": [
         "@franzmoca"
@@ -1836,6 +1921,13 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "gemma-scope-2-270m-it": "companion",
+        "gemma-scope-2-27b-it": "companion"
+      },
+      "labs": [
+        "Google"
+      ],
       "license": "MIT",
       "maintainers": [
         "@mecattaf"
@@ -1900,6 +1992,13 @@
         "mtp"
       ],
       "imageInput": true,
+      "classes": {
+        "granite-docling-v2-2b": "small",
+        "granite-vision-5.0-4b": "small"
+      },
+      "labs": [
+        "IBM"
+      ],
       "license": "Apache-2.0 AND MIT AND BSD-3-Clause",
       "maintainers": [
         "@mecattaf"
@@ -1985,6 +2084,18 @@
       ],
       "drafting": [],
       "imageInput": true,
+      "classes": {
+        "direct3d-v3": "studio",
+        "hi3d": "studio",
+        "hunyuan3d-2.1": "studio",
+        "trellis2": "studio",
+        "triposg": "studio"
+      },
+      "labs": [
+        "VAST",
+        "Microsoft",
+        "Tencent"
+      ],
       "license": "MIT",
       "maintainers": [
         "@D3rPapst"
@@ -2087,6 +2198,12 @@
         "dfly"
       ],
       "imageInput": true,
+      "classes": {
+        "Hy4 Flash": "large-moe"
+      },
+      "labs": [
+        "Tencent"
+      ],
       "license": "MIT",
       "maintainers": [
         "@franzmoca"
@@ -2140,6 +2257,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "hy-memory-30b-a3b": "medium-moe"
+      },
+      "labs": [
+        "Tencent"
+      ],
       "license": "Apache-2.0 AND BSD-3-Clause",
       "maintainers": [
         "@mecattaf"
@@ -2204,6 +2327,13 @@
         "prompt-lookup"
       ],
       "imageInput": false,
+      "classes": {
+        "Bienenelfe 1.1": "medium-moe",
+        "Kolibri 1.1": "medium-moe"
+      },
+      "labs": [
+        "Aleph Alpha"
+      ],
       "license": "MIT",
       "maintainers": [
         "@accemlcc"
@@ -2247,6 +2377,13 @@
       ],
       "drafting": [],
       "imageInput": true,
+      "classes": {
+        "krea-2-raw": "studio",
+        "krea-2-turbo": "studio"
+      },
+      "labs": [
+        "Krea"
+      ],
       "license": "MIT",
       "maintainers": [
         "@accemlcc"
@@ -2310,6 +2447,15 @@
       ],
       "drafting": [],
       "imageInput": true,
+      "classes": {
+        "d1-omni-2b": "companion",
+        "lfm3-1.7b": "small",
+        "lfm3-audio-2b": "companion",
+        "lfm3-vl-2b": "small"
+      },
+      "labs": [
+        "Liquid AI"
+      ],
       "license": "MIT",
       "maintainers": [
         "@fedeizzo"
@@ -5136,6 +5282,12 @@
         "mtp"
       ],
       "imageInput": true,
+      "classes": {
+        "Ling 3.2 Air": "large-moe"
+      },
+      "labs": [
+        "inclusionAI"
+      ],
       "license": "MIT",
       "maintainers": [
         "@accemlcc"
@@ -5186,6 +5338,13 @@
       ],
       "drafting": [],
       "imageInput": true,
+      "classes": {
+        "medgemma-2-26b-a4b-it": "medium-moe",
+        "medgemma-2-26b-a4b-it-q8_0": "medium-moe"
+      },
+      "labs": [
+        "Google"
+      ],
       "license": "MIT",
       "maintainers": [
         "@mecattaf"
@@ -5260,6 +5419,12 @@
         "mtp"
       ],
       "imageInput": true,
+      "classes": {
+        "mimo-v26-bpw25": "large-moe"
+      },
+      "labs": [
+        "Xiaomi"
+      ],
       "license": "MIT",
       "maintainers": [
         "@felladrin"
@@ -6166,6 +6331,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "ming-image-0.2-design": "studio"
+      },
+      "labs": [
+        "inclusionAI"
+      ],
       "license": "MIT",
       "maintainers": [
         "@mminggmmingg"
@@ -6683,6 +6854,13 @@
       ],
       "drafting": [],
       "imageInput": true,
+      "classes": {
+        "minimax-m31-iq2xxs": "frontier",
+        "minimax-m31-iq3s": "frontier"
+      },
+      "labs": [
+        "MiniMax"
+      ],
       "license": "MIT AND LicenseRef-MiniMax-Community-License",
       "maintainers": [
         "@felladrin"
@@ -6759,6 +6937,19 @@
         "dflash2"
       ],
       "imageInput": true,
+      "classes": {
+        "muse-glimmer-1.5-30b": "medium-dense",
+        "muse-glimmer-1.5-30b-int4-q4-k": "medium-dense",
+        "muse-glimmer-1.5-30b-q8-0": "medium-dense",
+        "muse-glimmer-1.5-30b-ud-q4-k-xl": "medium-dense",
+        "muse-glimmer-30b": "medium-dense",
+        "muse-glimmer-30b-jlens": "companion",
+        "muse-glimmer-30b-ud-q4-k-xl": "medium-dense",
+        "muse-glimmer-30b-ud-q6-k-xl": "medium-dense"
+      },
+      "labs": [
+        "Meta"
+      ],
       "license": "MIT AND Apache-2.0 AND BSD-3-Clause",
       "maintainers": [
         "@mecattaf"
@@ -6928,6 +7119,12 @@
         "dflash2"
       ],
       "imageInput": true,
+      "classes": {
+        "nemotron-3.5-bolt": "medium-moe"
+      },
+      "labs": [
+        "NVIDIA"
+      ],
       "license": "MIT AND Apache-2.0 AND BSD-3-Clause AND LicenseRef-OpenMDW-1.1",
       "maintainers": [
         "@mduka"
@@ -6982,6 +7179,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "nemotron-3.5-asr": "companion"
+      },
+      "labs": [
+        "NVIDIA"
+      ],
       "license": "MIT AND Apache-2.0 AND ISC",
       "maintainers": [
         "@mduka"
@@ -7052,6 +7255,12 @@
         "prompt-lookup"
       ],
       "imageInput": true,
+      "classes": {
+        "nemotron-3.5-bolt-e4b": "small"
+      },
+      "labs": [
+        "NVIDIA"
+      ],
       "license": "MIT",
       "maintainers": [
         "@AE86takumi-ai"
@@ -7122,6 +7331,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "omnivoice": "companion"
+      },
+      "labs": [
+        "k2-fsa"
+      ],
       "license": "MIT AND Apache-2.0 AND BSD-2-Clause",
       "maintainers": [
         "@mduka"
@@ -7183,6 +7398,13 @@
       ],
       "drafting": [],
       "imageInput": true,
+      "classes": {
+        "pplx-decider-flash-v1.3": "companion",
+        "pplx-decider-v1.3": "companion"
+      },
+      "labs": [
+        "Perplexity"
+      ],
       "license": "MIT",
       "maintainers": [
         "@TMcManus"
@@ -7245,6 +7467,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "privacy-filter": "companion"
+      },
+      "labs": [
+        "OpenAI"
+      ],
       "license": "Apache-2.0 AND MIT",
       "maintainers": [
         "@mecattaf"
@@ -7322,6 +7550,14 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "qwen3-embedding-0.6b": "companion",
+        "qwen3-embedding-0.6b-f16": "companion",
+        "qwen3-embedding-0.6b-q8_0": "companion"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@twstagg"
@@ -7376,6 +7612,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "qwen3-embedding-4b": "companion"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "MIT",
       "maintainers": [
         "@mecattaf"
@@ -7432,6 +7674,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "qwen3-embedding-8b": "companion"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "MIT",
       "maintainers": [
         "@mecattaf"
@@ -7489,6 +7737,18 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "qwen3-4b-saferl": "companion",
+        "qwen3guard-gen-0.6b": "companion",
+        "qwen3guard-gen-4b": "companion",
+        "qwen3guard-gen-8b": "companion",
+        "qwen3guard-stream-0.6b": "companion",
+        "qwen3guard-stream-4b": "companion",
+        "qwen3guard-stream-8b": "companion"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@mecattaf"
@@ -7626,6 +7886,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "qwen3-reranker-4b": "companion"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "MIT",
       "maintainers": [
         "@alextaujenis-ai"
@@ -8104,6 +8370,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "qwen3-reranker-8b": "companion"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@mecattaf"
@@ -8172,6 +8444,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "qwen3-reranker-0.6b-q8_0": "companion"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@twstagg"
@@ -8214,6 +8492,15 @@
       ],
       "drafting": [],
       "imageInput": true,
+      "classes": {
+        "qwen3-vl-embedding-8b": "companion",
+        "qwen3-vl-embedding-8b-q8": "companion",
+        "qwen3-vl-reranker-8b": "companion",
+        "qwen3-vl-reranker-8b-q8": "companion"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@mecattaf"
@@ -8315,6 +8602,14 @@
         "mtp"
       ],
       "imageInput": true,
+      "classes": {
+        "flash-next-exl3-2bpw": "large-moe",
+        "flash-next-exl3-3bpw": "large-moe",
+        "flash-next-exl3-4bpw": "large-moe"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@fedeizzo"
@@ -8415,6 +8710,12 @@
         "mtp"
       ],
       "imageInput": false,
+      "classes": {
+        "flash-next-flavors": "large-moe"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "MIT",
       "maintainers": [
         "@codibre",
@@ -8471,6 +8772,13 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "qwen38-27b-jlens-q4": "companion",
+        "qwen38-27b-jlens-q8": "companion"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "Apache-2.0 AND MIT",
       "maintainers": [
         "@mecattaf"
@@ -8546,6 +8854,12 @@
         "mtp"
       ],
       "imageInput": false,
+      "classes": {
+        "qwen4moe-flavors": "medium-moe"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "MIT",
       "maintainers": [
         "@Farenheith"
@@ -14949,6 +15263,12 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "reax-1.4": "companion"
+      },
+      "labs": [
+        "decisionmodels"
+      ],
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@mecattaf"
@@ -15005,6 +15325,12 @@
         "mtp"
       ],
       "imageInput": false,
+      "classes": {
+        "qwen35moe": "medium-moe"
+      },
+      "labs": [
+        "Qwen"
+      ],
       "license": "MIT",
       "maintainers": [
         "@slimsami"
@@ -15092,6 +15418,12 @@
       ],
       "drafting": [],
       "imageInput": true,
+      "classes": {
+        "unlimited-svg": "studio"
+      },
+      "labs": [
+        "Baidu"
+      ],
       "license": "MIT AND BSD-3-Clause",
       "maintainers": [
         "@mecattaf"
@@ -15146,6 +15478,14 @@
       ],
       "drafting": [],
       "imageInput": true,
+      "classes": {
+        "realesr-animevideov3": "studio",
+        "realesr-general-wdn-x4v3": "studio",
+        "realesr-general-x4v3": "studio"
+      },
+      "labs": [
+        "Tencent ARC"
+      ],
       "license": "MIT",
       "maintainers": [
         "@D3rPapst"
@@ -15215,6 +15555,12 @@
         "dflash2"
       ],
       "imageInput": false,
+      "classes": {
+        "vibevoice-asr": "companion"
+      },
+      "labs": [
+        "Microsoft"
+      ],
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@mecattaf"
@@ -15274,6 +15620,13 @@
       ],
       "drafting": [],
       "imageInput": false,
+      "classes": {
+        "voxcpm2": "companion",
+        "voxcpm2-q8": "companion"
+      },
+      "labs": [
+        "OpenBMB"
+      ],
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@mduka"

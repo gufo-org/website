@@ -4,6 +4,13 @@
 // with `gufo model install loom-fun/<name>`; they are models, not extensions,
 // so they never enter the extension registry.
 //
+// For the catalogue's model class and lab, each package's `base_model` is read
+// on Hugging Face, and its own `base_model` after it, back to the original:
+// the first repository with a parameter count (GGUF or safetensors metadata)
+// gives `params` and `architecture`, and the nearest organization that is not
+// a converter or quantizer `lab`.
+// Mistakes are corrected by hand in src/data/loom-overrides.json.
+//
 //   node scripts/sync-loom.mjs [--out src/data/loom.json]
 import fs from 'node:fs';
 import path from 'node:path';
@@ -18,9 +25,37 @@ const KEPT = /^(dflash|dspark|mtp|vision|strix-halo|gorgon-halo|radeon-r9700|gfx
 const args = process.argv.slice(2);
 const out = args.includes('--out') ? args[args.indexOf('--out') + 1] : 'src/data/loom.json';
 
-const response = await fetch(API, { headers: { 'User-Agent': 'gufo-website-sync' } });
+const headers = { 'User-Agent': 'gufo-website-sync' };
+const response = await fetch(API, { headers });
 if (!response.ok) throw new Error(`${API}: HTTP ${response.status}`);
 const models = await response.json();
+
+// Organizations that convert or quantize other labs' models: never a package's lab.
+const CONVERTERS = new Set(['unsloth', 'bartowski', 'ggml-org', 'lmstudio-community', 'mradermacher', 'turboderp', 'loom-fun', 'aessedai', 'xylolabs', 'angelslim', 'atomicchat', 'amd', 'rippertnt']);
+const firstBase = (card) => (Array.isArray(card?.base_model) ? card.base_model[0] : card?.base_model) ?? null;
+const cache = new Map();
+async function info(id) {
+  if (!cache.has(id)) {
+    const r = await fetch(`https://huggingface.co/api/models/${id}`, { headers });
+    cache.set(id, r.ok ? await r.json() : null);
+  }
+  return cache.get(id);
+}
+/** Parameters, architecture and lab of the model a package names, following `base_model` back at most four steps. */
+async function origin(id) {
+  let params = null, architecture = null, lab = null;
+  for (let step = 0; id && step < 4; step++) {
+    const m = await info(id);
+    if (!m) break;
+    params ??= m.gguf?.total ?? m.safetensors?.total ?? null;
+    architecture ??= m.gguf?.architecture ?? m.config?.model_type ?? null;
+    const org = id.split('/')[0];
+    // The nearest maker: a fine-tune is its own lab's, not its base model's.
+    if (!lab && !CONVERTERS.has(org.toLowerCase())) lab = org;
+    id = firstBase(m.cardData);
+  }
+  return { params, architecture, lab };
+}
 
 const packages = models
   .filter((m) => !m.private && !m.gated)
@@ -30,6 +65,7 @@ const packages = models
   .map(({ m, name }) => {
     const base = m.cardData?.base_model;
     return {
+      m,
       name,
       revision: m.sha,
       updated: m.lastModified.slice(0, 10),
@@ -40,8 +76,18 @@ const packages = models
     };
   })
   .sort((a, b) => a.name.localeCompare(b.name));
+for (const p of packages) {
+  delete p.m;
+  const found = p.baseModel ? await origin(p.baseModel) : { params: null, architecture: null, lab: null };
+  p.params = found.params;
+  p.architecture = found.architecture;
+  p.lab = found.lab;
+}
 
-const data = { source: `https://huggingface.co/${AUTHOR}`, synced: new Date().toISOString().slice(0, 10), packages };
+// The date moves only with the packages, so a daily run with nothing new changes no file.
+const previous = fs.existsSync(out) ? JSON.parse(fs.readFileSync(out, 'utf8')) : null;
+const same = previous && JSON.stringify(previous.packages) === JSON.stringify(packages);
+const data = { source: `https://huggingface.co/${AUTHOR}`, synced: same ? previous.synced : new Date().toISOString().slice(0, 10), packages };
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, `${JSON.stringify(data, null, 2)}\n`);
 console.log(`${packages.length} Loom packages written to ${out}`);

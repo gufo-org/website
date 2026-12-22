@@ -13,7 +13,10 @@
         "mtp",
         "radeon-r9700",
         "vision"
-      ]
+      ],
+      "params": 15606149872,
+      "architecture": "qwen3_5",
+      "lab": "Qwen"
     },
     {
       "name": "bartowski-LFM3-1.7B-loom",
@@ -25,7 +28,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 1728801600,
+      "architecture": "lfm3",
+      "lab": "LiquidAI"
     },
     {
       "name": "bartowski-Mellum2.1-12B-A2.5B-Thinking-loom",
@@ -37,7 +43,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 12149923072,
+      "architecture": "mellum",
+      "lab": "JetBrains"
     },
     {
       "name": "bartowski-MiniCPM-V-4.7-35B-A3B-loom",
@@ -49,7 +58,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 34659889792,
+      "architecture": "qwen35moe",
+      "lab": "openbmb"
     },
     {
       "name": "bartowski-Nanbeige4.3-33B-loom",
@@ -61,7 +73,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 33118977024,
+      "architecture": "llama",
+      "lab": "Nanbeige"
     },
     {
       "name": "bartowski-Ornith-1.5-122B-loom",
@@ -74,7 +89,10 @@
         "dflash",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 124635206144,
+      "architecture": "qwen35moe",
+      "lab": "ornith-ai"
     },
     {
       "name": "bartowski-Ornith-1.5-35B-A3B-loom",
@@ -88,7 +106,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 35505251456,
+      "architecture": "qwen35moe",
+      "lab": "ornith-ai"
     },
     {
       "name": "bartowski-Ornith-1.5-9B-loom",
@@ -102,7 +123,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 8953803264,
+      "architecture": "qwen35",
+      "lab": "ornith-ai"
     },
     {
       "name": "bartowski-Qwen2.5-0.5B-Instruct-loom",
@@ -114,7 +138,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 494032768,
+      "architecture": "qwen2",
+      "lab": "Qwen"
     },
     {
       "name": "bartowski-Qwen2.5-1.5B-Instruct-loom",
@@ -126,7 +153,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 1543714304,
+      "architecture": "qwen2",
+      "lab": "Qwen"
     },
     {
       "name": "bartowski-Qwen2.5-32B-Instruct-loom",
@@ -138,7 +168,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 32763876352,
+      "architecture": "qwen2",
+      "lab": "Qwen"
     },
     {
       "name": "bartowski-Qwen2.5-7B-Instruct-loom",
@@ -150,7 +183,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 7615616512,
+      "architecture": "qwen2",
+      "lab": "Qwen"
     },
     {
       "name": "bartowski-Qwen3.8-27B-loom",
@@ -164,7 +200,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 27320697856,
+      "architecture": "qwen35",
+      "lab": "Qwen"
     },
     {
       "name": "bartowski-Spark-X2.6-4B-loom",
@@ -176,7 +215,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 4112079360,
+      "architecture": "spark2_5",
+      "lab": "XHToken"
     },
     {
       "name": "DeepSeek-V4.1-Flash-1214-UD-IQ2_XXS-loom",
@@ -187,7 +229,10 @@
       "imageInput": false,
       "tags": [
         "gorgon-halo"
-      ]
+      ],
+      "params": 748494643824,
+      "architecture": "deepseek41",
+      "lab": "deepseek-ai"
     },
     {
       "name": "ggml-org-Flint-loom",
@@ -200,7 +245,10 @@
         "dflash",
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 39785287456,
+      "architecture": "flint",
+      "lab": "RecursiveSI"
     },
     {
       "name": "ggml-org-gemma-3-1b-it-loom",
@@ -212,7 +260,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 999885952,
+      "architecture": "gemma3",
+      "lab": "google"
     },
     {
       "name": "ggml-org-Laguna-XS-2.1-loom",
@@ -225,7 +276,10 @@
         "dflash",
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 33442617088,
+      "architecture": "laguna",
+      "lab": "poolside"
     },
     {
       "name": "ggml-org-LFM2.5-24B-A2B-loom",
@@ -237,7 +291,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 23971587712,
+      "architecture": "lfm2moe",
+      "lab": "LiquidAI"
     },
     {
       "name": "ggml-org-LFM3-Omni-2B-loom",
@@ -249,7 +306,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 1728801600,
+      "architecture": "lfm3",
+      "lab": "LiquidAI"
     },
     {
       "name": "ggml-org-Muse-Glimmer-30B-loom",
@@ -263,7 +323,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 27854794240,
+      "architecture": "muse-glimmer",
+      "lab": "meta-models"
     },
     {
       "name": "ggml-org-Qwen2.5-VL-7B-Instruct-loom",
@@ -276,7 +339,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 7615616512,
+      "architecture": "qwen2vl",
+      "lab": "Qwen"
     },
     {
       "name": "ggml-org-Qwen3-1.7B-loom",
@@ -288,7 +354,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 2031739904,
+      "architecture": "qwen3",
+      "lab": "Qwen"
     },
     {
       "name": "ggml-org-Qwen3-14B-loom",
@@ -300,7 +369,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 14768307200,
+      "architecture": "qwen3",
+      "lab": "Qwen"
     },
     {
       "name": "ggml-org-Qwen3-4B-loom",
@@ -313,7 +385,10 @@
         "dflash",
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 4022468096,
+      "architecture": "qwen3",
+      "lab": "Qwen"
     },
     {
       "name": "ggml-org-Qwen3-Coder-30B-A3B-Instruct-loom",
@@ -326,7 +401,10 @@
         "dflash",
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 30532122624,
+      "architecture": "qwen3moe",
+      "lab": "Qwen"
     },
     {
       "name": "ggml-org-Qwen3.6-27B-loom",
@@ -340,7 +418,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 26895998464,
+      "architecture": "qwen35",
+      "lab": "Qwen"
     },
     {
       "name": "ggml-org-Qwen3.6-35B-A3B-loom",
@@ -354,7 +435,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 34660610688,
+      "architecture": "qwen35moe",
+      "lab": "Qwen"
     },
     {
       "name": "ibm-granite-granite-vision-5.0-4b-loom",
@@ -367,7 +451,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 3402836480,
+      "architecture": "granite",
+      "lab": "ibm-granite"
     },
     {
       "name": "Inkling-2-Mini-Loom-780M-890M",
@@ -381,7 +468,10 @@
         "gfx1103",
         "gfx1150",
         "vision"
-      ]
+      ],
+      "params": 26070390272,
+      "architecture": "inkling2_loop",
+      "lab": "thinkingmachines"
     },
     {
       "name": "InternScience-Sage-A1.5-loom",
@@ -395,7 +485,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 35505251456,
+      "architecture": "qwen35moe",
+      "lab": "InternScience"
     },
     {
       "name": "jdopensource-JoyAI-LLM-Flash-loom",
@@ -406,7 +499,10 @@
       "imageInput": false,
       "tags": [
         "strix-halo"
-      ]
+      ],
+      "params": 48942542592,
+      "architecture": "deepseek2",
+      "lab": "jdopensource"
     },
     {
       "name": "lmstudio-community-gemma-4-26B-A4B-it-loom",
@@ -419,7 +515,10 @@
         "dflash",
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 25233142046,
+      "architecture": "gemma4",
+      "lab": "google"
     },
     {
       "name": "lmstudio-community-Ornith-1.0-35B-loom",
@@ -432,7 +531,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 34660610688,
+      "architecture": "qwen35moe",
+      "lab": "deepreinforce-ai"
     },
     {
       "name": "Muse-Glimmer-1.5-30B-UD-Q4_K_XL-loom",
@@ -444,7 +546,10 @@
       "tags": [
         "dflash",
         "strix-halo"
-      ]
+      ],
+      "params": 27854794240,
+      "architecture": "muse-glimmer",
+      "lab": "meta-models"
     },
     {
       "name": "Muse-Glimmer-1.5-30B-UD-Q4_K_XL-R9700-loom",
@@ -456,7 +561,10 @@
       "tags": [
         "dflash",
         "radeon-r9700"
-      ]
+      ],
+      "params": 27854794240,
+      "architecture": "muse-glimmer",
+      "lab": "meta-models"
     },
     {
       "name": "NemoChonk-Nano-95B-A7B-Preview-loom",
@@ -469,7 +577,10 @@
         "mtp",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 95192439439,
+      "architecture": "nemochonk",
+      "lab": "mistralai"
     },
     {
       "name": "NemoChonk-Nano-95B-A7B-Preview-safetensors-loom",
@@ -482,7 +593,10 @@
         "mtp",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": null,
+      "architecture": null,
+      "lab": "mistralai"
     },
     {
       "name": "nvidia-NVIDIA-Nemotron-3.5-Bolt-E4B-4GB-loom",
@@ -496,7 +610,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 7518069290,
+      "architecture": "gemma4",
+      "lab": "nvidia"
     },
     {
       "name": "openbmb-MiniCPM-V-4.7-1B-F16-loom",
@@ -509,7 +626,10 @@
         "dflash",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 1006209856,
+      "architecture": "qwen35",
+      "lab": "openbmb"
     },
     {
       "name": "Qwen-Qwen4-35B-A3B-loom",
@@ -523,7 +643,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 55518065792,
+      "architecture": "qwen4exp",
+      "lab": "Qwen"
     },
     {
       "name": "Qwen-Qwen4-35B-A3B-Q4_K_M-RDNA4-R9700-loom",
@@ -537,7 +660,10 @@
         "mtp",
         "radeon-r9700",
         "vision"
-      ]
+      ],
+      "params": 55518065792,
+      "architecture": "qwen4exp",
+      "lab": "Qwen"
     },
     {
       "name": "Qwen4-35B-A3B-Loom-780M-890M",
@@ -550,7 +676,10 @@
         "gfx1103",
         "gfx1150",
         "mtp"
-      ]
+      ],
+      "params": 55518065792,
+      "architecture": "qwen4exp",
+      "lab": "Qwen"
     },
     {
       "name": "Qwen4-35B-A3B-UD-IQ4_XS-Loom-780M-890M",
@@ -563,7 +692,10 @@
         "gfx1103",
         "gfx1150",
         "mtp"
-      ]
+      ],
+      "params": 56376690560,
+      "architecture": "qwen4exp",
+      "lab": "Qwen"
     },
     {
       "name": "Qwen4-35B-A3B-UD-Q4_K_XL-loom",
@@ -576,7 +708,10 @@
         "mtp",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 56376690560,
+      "architecture": "qwen4exp",
+      "lab": "Qwen"
     },
     {
       "name": "Qwen4-35B-A3B-UD-Q6_K_XL-loom",
@@ -589,7 +724,10 @@
         "mtp",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 56376690560,
+      "architecture": "qwen4exp",
+      "lab": "Qwen"
     },
     {
       "name": "RecursiveSI-flint-v1.1-int4-loom",
@@ -600,7 +738,10 @@
       "imageInput": false,
       "tags": [
         "radeon-r9700"
-      ]
+      ],
+      "params": null,
+      "architecture": "flint",
+      "lab": "RecursiveSI"
     },
     {
       "name": "rippertnt-HyperCLOVAX-SEED-Text-Instruct-1.5B-loom",
@@ -612,7 +753,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 1812039680,
+      "architecture": "llama",
+      "lab": "naver-hyperclovax"
     },
     {
       "name": "thinkingmachines-TML-d24-varloop-research-loom",
@@ -623,7 +767,10 @@
       "imageInput": true,
       "tags": [
         "strix-halo"
-      ]
+      ],
+      "params": 26388646440,
+      "architecture": "inkling2_loop",
+      "lab": "thinkingmachines"
     },
     {
       "name": "unsloth-gemma-4-12B-it-loom",
@@ -636,7 +783,10 @@
         "dflash",
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 11907350576,
+      "architecture": "gemma4",
+      "lab": "google"
     },
     {
       "name": "unsloth-gemma-4-26B-A4B-it-qat-loom",
@@ -648,7 +798,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 25233142046,
+      "architecture": "gemma4",
+      "lab": "google"
     },
     {
       "name": "unsloth-gemma-4-31B-it-loom",
@@ -661,7 +814,10 @@
         "dflash",
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 30697345596,
+      "architecture": "gemma4",
+      "lab": "google"
     },
     {
       "name": "unsloth-gemma-4-31B-it-qat-loom",
@@ -673,7 +829,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 30697345596,
+      "architecture": "gemma4",
+      "lab": "google"
     },
     {
       "name": "unsloth-gemma-4-E2B-it-loom",
@@ -687,7 +846,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 4647450147,
+      "architecture": "gemma4",
+      "lab": "google"
     },
     {
       "name": "unsloth-gemma-4-E4B-it-loom",
@@ -700,7 +862,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 7518069290,
+      "architecture": "gemma4",
+      "lab": "google"
     },
     {
       "name": "unsloth-gpt-oss-20b-loom",
@@ -712,7 +877,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 20914757184,
+      "architecture": "gpt-oss",
+      "lab": "openai"
     },
     {
       "name": "unsloth-Inkling-2-Mini-loom",
@@ -725,7 +893,10 @@
         "dspark",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 26070390272,
+      "architecture": "inkling2_loop",
+      "lab": "thinkingmachines"
     },
     {
       "name": "unsloth-Llama-3.2-3B-Instruct-loom",
@@ -737,7 +908,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 3212749888,
+      "architecture": "llama",
+      "lab": "meta-llama"
     },
     {
       "name": "unsloth-Ornith-1.0-9B-loom",
@@ -750,7 +924,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 8953803264,
+      "architecture": "qwen35",
+      "lab": "deepreinforce-ai"
     },
     {
       "name": "unsloth-Qwen3-0.6B-loom",
@@ -762,7 +939,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 596049920,
+      "architecture": "qwen3",
+      "lab": "Qwen"
     },
     {
       "name": "unsloth-Qwen3-30B-A3B-Instruct-2507-loom",
@@ -774,7 +954,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 30532122624,
+      "architecture": "qwen3moe",
+      "lab": "Qwen"
     },
     {
       "name": "unsloth-Qwen3-4B-Instruct-2507-loom",
@@ -786,7 +969,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 4022468096,
+      "architecture": "qwen3",
+      "lab": "Qwen"
     },
     {
       "name": "unsloth-Qwen3-8B-loom",
@@ -799,7 +985,10 @@
         "dflash",
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 8190735360,
+      "architecture": "qwen3",
+      "lab": "Qwen"
     },
     {
       "name": "unsloth-Qwen3-VL-4B-Instruct-loom",
@@ -812,7 +1001,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 4022468096,
+      "architecture": "qwen3vl",
+      "lab": "Qwen"
     },
     {
       "name": "unsloth-Qwen3-VL-8B-Instruct-loom",
@@ -825,7 +1017,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 8190735360,
+      "architecture": "qwen3vl",
+      "lab": "Qwen"
     },
     {
       "name": "unsloth-Qwen3.5-0.8B-loom",
@@ -838,7 +1033,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 752393024,
+      "architecture": "qwen35",
+      "lab": "Qwen"
     },
     {
       "name": "unsloth-Qwen3.5-2B-loom",
@@ -851,7 +1049,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 1881825088,
+      "architecture": "qwen35",
+      "lab": "Qwen"
     },
     {
       "name": "unsloth-Qwen3.5-35B-A3B-loom",
@@ -865,7 +1066,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 34660610688,
+      "architecture": "qwen35moe",
+      "lab": "Qwen"
     },
     {
       "name": "unsloth-Qwen3.5-4B-loom",
@@ -879,7 +1083,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 4205751296,
+      "architecture": "qwen35",
+      "lab": "Qwen"
     },
     {
       "name": "unsloth-Qwen3.5-9B-loom",
@@ -893,7 +1100,10 @@
         "radeon-r9700",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 8953803264,
+      "architecture": "qwen35",
+      "lab": "Qwen"
     },
     {
       "name": "unsloth-Qwen3.8-Flash-Next-loom",
@@ -906,7 +1116,10 @@
         "mtp",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 176943899520,
+      "architecture": "qwen4exp",
+      "lab": "Qwen"
     },
     {
       "name": "unsloth-Qwen4-35B-A3B-UD-Q8_K_XL-loom",
@@ -919,7 +1132,10 @@
         "mtp",
         "strix-halo",
         "vision"
-      ]
+      ],
+      "params": 56376690560,
+      "architecture": "qwen4exp",
+      "lab": "Qwen"
     },
     {
       "name": "XHToken-Spark-X2.5-4B-loom",
@@ -931,7 +1147,10 @@
       "tags": [
         "radeon-r9700",
         "strix-halo"
-      ]
+      ],
+      "params": 4112079360,
+      "architecture": "spark2_5",
+      "lab": "XHToken"
     }
   ]
 }
