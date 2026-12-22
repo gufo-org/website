@@ -1,8 +1,8 @@
 {
   "gufo": {
     "repository": "gufo-org/gufo",
-    "ref": "53bda52ab62081b1515fb7364256ac4b4b75ffd3",
-    "date": "2026-12-20"
+    "ref": "0c2b9356f51c1a3fa84124d604e5b51604bdd6fa",
+    "date": "2026-12-22"
   },
   "schema": "gufo-benchmarks/2",
   "registry": {
