@@ -101,18 +101,32 @@ jobs:
           git checkout -- src/data/registry.json
           git clean -fdq -- public/benchmarks/extension-samples
           git checkout -- public/benchmarks/extension-samples 2>/dev/null || true
-          git fetch origin main
-          git switch -C "$branch" origin/main
-          cp "$synced/registry.json" src/data/registry.json
-          rm -rf public/benchmarks/extension-samples
-          if [[ -d "$synced/samples" ]]; then cp -r "$synced/samples" public/benchmarks/extension-samples; fi
-          git add -A -- src/data/registry.json public/benchmarks/extension-samples
-          if git diff --cached --quiet; then
-            echo "Main already has these data."
-            exit 0
-          fi
-          git commit -m "chore(extensions): sync reviewed extensions from gufo-extension ${REVISION:0:7}"
-          git push --force origin "$branch"
+          # The previous sync can merge between the fetch and the push; the
+          # branch would then sit on an old main and conflict on the registry
+          # revision. Rebuild it until main stays where the branch starts.
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git switch -C "$branch" origin/main
+            cp "$synced/registry.json" src/data/registry.json
+            rm -rf public/benchmarks/extension-samples
+            if [[ -d "$synced/samples" ]]; then cp -r "$synced/samples" public/benchmarks/extension-samples; fi
+            git add -A -- src/data/registry.json public/benchmarks/extension-samples
+            if git diff --cached --quiet; then
+              echo "Main already has these data."
+              exit 0
+            fi
+            git commit -m "chore(extensions): sync reviewed extensions from gufo-extension ${REVISION:0:7}"
+            git push --force origin "$branch"
+            git fetch origin main
+            if [[ "$(git rev-parse origin/main)" == "$(git rev-parse HEAD~1)" ]]; then
+              break
+            fi
+            if [[ "$attempt" == 3 ]]; then
+              echo "main kept moving; the next sync will rebuild the branch." >&2
+              exit 1
+            fi
+            echo "main moved during the push; rebuilding the branch."
+          done
           if [[ -n "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]]; then
             gh pr edit "$branch" --title "$(git log -1 --format=%s)"
           else
