@@ -419,6 +419,18 @@ test('a model names a class of the registry and how many machines serve it', () 
   assert.throws(() => readRegistry({ ...json('gufo/schemas/benchmark-metrics.json'), classes: { x: { label: 'X' } } }), /classes\.x/);
 });
 
+test('a Loom package file names its repository and the revision it measured', () => {
+  const pkg = { repo: 'loom-fun/Example-loom', revision: 'a'.repeat(40) };
+  const doc = { ...example(), model: { ...example().model, package: pkg } };
+  assert.deepEqual(validateBenchmarks(doc, registry, { id: 'example-tts' }).doc.model.package, pkg);
+  const failing = (value) => {
+    try { validateBenchmarks({ ...doc, model: { ...doc.model, package: value } }, registry, { id: 'example-tts' }); return []; } catch (error) { return error.problems; }
+  };
+  for (const bad of ['loom-fun/Example-loom', { repo: 'Example-loom', revision: pkg.revision }, { ...pkg, revision: 'main' }, { ...pkg, extra: 1 }]) {
+    assert.ok(failing(bad).some((p) => p.startsWith('model.package')), JSON.stringify(bad));
+  }
+});
+
 test('samples manifests are checked before the site copies their files', () => {
   const manifest = {
     schema: SAMPLES_SCHEMA,

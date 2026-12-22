@@ -159,6 +159,8 @@ export interface BenchDoc {
     class?: string;
     /** The most machines one instance is served across with tensor parallelism; 1 when absent. */
     max_nodes?: number;
+    /** A Loom package's file: the Hugging Face repository and the revision measured. */
+    package?: { repo: string; revision: string };
   };
   hosts: Record<string, Record<string, string | number | boolean>>;
   engines: Record<string, { name: string; role: 'subject' | 'reference'; homepage?: string }>;
@@ -1526,7 +1528,13 @@ const shownModels = synced.models.filter((d) => !RUNTIMES.has(d.model.id));
  */
 export function benchmarkFor(dir: string): string | undefined {
   const prefix = `${dir.replace(/\/+$/, '')}/`;
-  return shownModels.find((d) => d.model.sources?.some((glob) => glob.startsWith(prefix)))?.model.id;
+  // A Loom package's file runs on the loom extension's code but measures one package, not the extension.
+  return shownModels.find((d) => !d.model.package && d.model.sources?.some((glob) => glob.startsWith(prefix)))?.model.id;
+}
+
+/** The file measuring a Loom package (docs/internal/loom), by its Hugging Face repository. */
+export function benchmarkForPackage(repo: string): BenchDoc | undefined {
+  return shownModels.find((d) => d.model.package?.repo === repo);
 }
 
 /** Gufo's own benchmark files, in page order, and the registry they validate against. */

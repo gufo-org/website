@@ -796,6 +796,7 @@ cmake --build --preset release`;
                 {e.docPath && <a href={`/${e.docPath.replace(/\.md$/, '')}`} class="inline-flex items-center h-9 px-4 rounded-full border border-line text-sm text-ink-2 hover:border-ink-3 hover:text-ink">Guide</a>}
                 {!e.benchmarks && e.reportedBenchmarks && extensionBenchmarkPath(e.name) && <a href={extensionBenchmarkPath(e.name)} class="inline-flex items-center h-9 px-4 rounded-full border border-line text-sm text-ink-2 hover:border-ink-3 hover:text-ink">Reported benchmarks</a>}
                 {e.benchmarks && <a href={benchmarkPath(e.benchmarks)} class="inline-flex items-center h-9 px-4 rounded-full border border-line text-sm text-ink-2 hover:border-ink-3 hover:text-ink">Benchmarks</a>}
+                {e.benchmarkedRevision && <span class="text-[11px] text-ink-3">Benchmarks measured revision {e.benchmarkedRevision.slice(0, 7)}, not the current {e.version}.</span>}
               </div>
             </section>
           );
