@@ -13,7 +13,7 @@ install it, run models, and extend it with your own.
 ## Get started
 
 1. [Quickstart](/docs/development/quickstart): from a fresh machine to a first answer in
-   five steps.
+   four steps.
 2. [Install](/docs/development/install): prepare the host, then use the container,
    the Debian or Arch Linux package, Nix, a build from source or Windows.
 3. [Models](/docs/development/models): the classes, the memory each model needs, the

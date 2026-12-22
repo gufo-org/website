@@ -33,7 +33,7 @@ although the same seed gives different text.
 | Method | Drafter | Models |
 | --- | --- | --- |
 | DFlash2 | A separate small drafter file, `--dflash-model` | [Qwen3.8 27B](/docs/development/models/qwen3.8-27b), [Qwen3.8 Flash-Next](/docs/development/models/qwen3.8-flash-next), [Inkling 2 Mini](/docs/development/models/inkling-2-mini), [Qwen4 35B-A3B](/docs/development/models/qwen4-35b-a3b) |
-| MTP | The model's own multi-token prediction head, shipped as a separate file, `--mtp-model` | Qwen3.8 Flash-Next, Qwen4 35B-A3B |
+| MTP | The model's own multi-token prediction head, shipped as a separate file, `--mtp-model` | [NemoChonk Nano](/docs/development/models/nemochonk-nano), Qwen3.8 Flash-Next, Qwen4 35B-A3B |
 | DSpark | A separate drafter file, `--dspark-model` | [DeepSeek V4.1 Flash](/docs/development/models/deepseek-v4.1-flash) |
 
 Where a model offers both, start with DFlash2: it is faster for short answers,
@@ -50,14 +50,24 @@ request decodes alone.
 
 ## Run it
 
-`gufo model install` downloads a model's default drafter and prints its path.
-MTP heads are optional: add `--component mtp` to the install command.
+Serving a model by its ID drafts with no extra option: `gufo serve`
+[downloads](/docs/development/models#model-files) the model's default drafter with the
+model, and loads it at every start.
 
 ```sh
-gufo model install qwen4-35b-a3b-q4
-gufo serve llm --model qwen4-35b-a3b-q4 \
-  --speculative dflash2 --dflash-model <drafter path printed by install>
+gufo serve llm --model qwen4-35b-a3b-q4                     # DFlash2
+gufo serve llm --model qwen4-35b-a3b-q4 --speculative mtp   # its MTP head
+gufo serve llm --model qwen4-35b-a3b-q4 --speculative off   # one token per step
 ```
+
+MTP heads of models that default to DFlash2 are optional: a first start with
+`--speculative mtp` downloads the head too, and `gufo model install ID
+--component mtp` adds it to an installed model. With both installed, DFlash2
+runs unless you pass `--speculative mtp`.
+
+Name a drafter file yourself for a model given by its path, and on
+[two machines](/docs/development/two-machines) (`--tp-world-size 2`), where nothing is
+added to your options.
 
 - `--speculative` picks the method: `off`, `dflash2`, `mtp` or `dspark`, among
   those the model offers.
