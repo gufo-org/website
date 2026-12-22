@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "058752e275be36fbcb2587ce43edcab61359e874"
+    "revision": "54c1494234ca589e69967b01e48402e976204a72"
   },
   "gufo": [
     {
@@ -5266,6 +5266,16 @@
       ],
       "releases": [
         {
+          "version": "0.1.2",
+          "revision": "9acbcd292c57442d1be73a7576c94237a0152403",
+          "digest": "sha256:6101541a5e2652d3bb52eb1c7197a17ad7082e8579b696adb15cfb471a9ebb95",
+          "apiVersion": ">= 0.3.92, < 0.3.123",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "--prefill-ubatch defaults to 2048, because the old default of 8192 failed at load. Built and tested on Gufo 0.44.0 (extension API 0.3.122): the CPU checks, a production llm entry, and a replay of a 36-turn agent session with every tool call returned as a call. api_version gets an upper bound, because the extension includes an experimental Gufo header. Agent use needs Gufo 0.44.0 or newer (gufo-org/gufo#2184); Gufo 0.41.0 can't read the bound, so it stays on 0.1.1."
+        },
+        {
           "version": "0.1.1",
           "revision": "a2b41210c6a3bb8a02154c4a47a6aa80f6de2ae0",
           "digest": "sha256:df4c669aad1ac4a4eac7f3993a6da1b05ea6b973d4a9b8a460629b90fa15d135",
@@ -5305,7 +5315,7 @@
         },
         {
           "name": "--prefill-ubatch",
-          "help": "Prompt tokens per prefill pass (default: 8192)"
+          "help": "Prompt tokens per prefill pass (default: 2048)"
         },
         {
           "name": "--mtp-draft",
@@ -5314,6 +5324,834 @@
         {
           "name": "--mtp-gguf",
           "help": "GGUF with the NextN (MTP) layer to draft with, e.g. mtp-MiMo-V2.6-Flash-MOPD-Q8_0.gguf (default: the model file's own copy)"
+        }
+      ],
+      "benchmarks": [
+        {
+          "release": "0.1.2",
+          "path": "docs/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "mimo-v2.6-flash",
+            "name": "MiMo-V2.6-Flash-MOPD BPW2.5",
+            "category": "llm",
+            "summary": "MiMo-V2.6-Flash-MOPD (309B MoE, 15B active), served by the mimo_v26 extension from the AesSedai BPW2.5 GGUF with every routed expert in GPU memory and one-token MTP drafts from the Q8_0 NextN sidecar. Measured with --prefill-ubatch 2048 (the default), thinking off and greedy decoding, up to a 32,768-token depth.",
+            "platform": "Strix Halo",
+            "format": "AesSedai BPW2.5 GGUF",
+            "variants": {
+              "default": {
+                "label": "BPW2.5"
+              }
+            },
+            "max_context": 1048576,
+            "drafter": "mtp"
+          },
+          "hosts": {
+            "41cf9f11bbcad851e6c718dcdf59731b9258663698d455488ec2e74bf0c43f3c": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.4.0-070400rc7-generic",
+              "memoryTotalBytes": 132566884352,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            },
+            "llama.cpp": {
+              "name": "llama.cpp",
+              "role": "reference",
+              "homepage": "https://github.com/ggml-org/llama.cpp"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-20-6162ae2b-single-ar": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-20",
+              "host": "41cf9f11bbcad851e6c718dcdf59731b9258663698d455488ec2e74bf0c43f3c",
+              "extension": {
+                "name": "mimo_v26",
+                "version": "0.1.2",
+                "revision": "f0d5e80189f0e3cc1905fd434f5d41638ba66702"
+              }
+            },
+            "gufo-2026-12-20-6162ae2b-single-drafter": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-20",
+              "host": "41cf9f11bbcad851e6c718dcdf59731b9258663698d455488ec2e74bf0c43f3c",
+              "extension": {
+                "name": "mimo_v26",
+                "version": "0.1.2",
+                "revision": "f0d5e80189f0e3cc1905fd434f5d41638ba66702"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-drafter",
+              "title": "Single user, MTP (one draft token per step)",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "drafter",
+                "drafter": "mtp"
+              },
+              "axes": [
+                "depth",
+                "workload"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-6162ae2b-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 436.32,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 29.45,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-6162ae2b-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 414.71,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 29.23,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 8192,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-6162ae2b-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 392.75,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 29.24,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-6162ae2b-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 375.55,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 29.07,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-6162ae2b-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 316.87,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 27.19,
+                      "n": 1
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "single-ar",
+              "title": "Single user, autoregressive",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-6162ae2b-single-ar",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 437.57,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 24.3,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-6162ae2b-single-ar",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 417.93,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 23.93,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 8192
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-6162ae2b-single-ar",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 395.68,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 23.51,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-6162ae2b-single-ar",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 379.09,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 22.89,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-20-6162ae2b-single-ar",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 318.23,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 21.59,
+                      "n": 1
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "description": "Not measured: a cold load needs root to drop the page cache.",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "todo"
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory occupation",
+              "description": "Not measured here: model-bench reads device memory through the HIP library of a host Gufo binary, and this Gufo ran in a container.",
+              "fixed": {
+                "context": 36864,
+                "mode": "ar",
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "todo"
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "16K prefix, pp4096 + tg128"
+                  },
+                  "status": "todo"
+                }
+              ]
+            },
+            {
+              "id": "multi-ar",
+              "title": "Multiple users, autoregressive",
+              "description": "Not measured: the extension has only been tested with one session (--sessions 1).",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "mode": "ar"
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "todo"
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "todo"
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "todo"
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6
+                  },
+                  "status": "todo"
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "todo"
+                }
+              ]
+            },
+            {
+              "id": "multi-drafter",
+              "title": "Multiple users, MTP",
+              "description": "Not measured: the extension has only been tested with one session (--sessions 1).",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "drafter": "mtp"
+              },
+              "axes": [
+                "concurrency",
+                "workload",
+                "mode"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "todo"
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "todo"
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "todo"
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "todo"
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "todo"
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "todo"
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "todo"
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "todo"
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "todo"
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "todo"
+                }
+              ]
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "prefill_tok_s": {
+                "label": "Prefill",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "New prompt tokens processed per second of server prefill time, for one request."
+              },
+              "decode_tok_s": {
+                "label": "Decode",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Generated tokens per second of server decode time, for one request."
+              },
+              "aggregate_decode_tok_s": {
+                "label": "Aggregate decode",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Sum of the individual request decode rates of one concurrent group, averaged across measured groups."
+              },
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              }
+            },
+            "parameters": {
+              "depth": {
+                "label": "Depth",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Cached conversation context before the measured turn."
+              },
+              "prompt_tokens": {
+                "label": "Prompt tokens",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "New prompt tokens of the measured turn."
+              },
+              "output_tokens": {
+                "label": "Output tokens",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Generated tokens per request."
+              },
+              "context": {
+                "label": "Context capacity",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Context the server is started with."
+              },
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "mode": {
+                "label": "Decoding mode",
+                "type": "string",
+                "values": [
+                  "ar",
+                  "drafter"
+                ],
+                "description": "ar, or drafter: speculative decoding with the suite's drafter (`fixed.drafter`)."
+              },
+              "drafter": {
+                "label": "Drafter",
+                "type": "string",
+                "description": "The speculative drafter a drafter suite measures, such as mtp, dflash2 or dspark: an attribute of the suite, not an axis, so drafter suites of one category compare whatever their drafter."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              }
+            },
+            "profiles": {
+              "llm": {
+                "label": "Text generation",
+                "required": [
+                  "single-ar",
+                  "multi-ar",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks single-user prefill and decode (pp2048/tg128) over the canonical depth grid, 0 to 1,048,576 tokens: every grid depth whose turn fits the model's `max_context` with its 0.5% depth tolerance free, plus the deepest 4,096-aligned depth that still fits. Also summed decode of 1 to 8 concurrent users, cold loading time and peak device memory, for AR and, when the model serves a drafter (`model.drafter`), the same with that drafter (`single-drafter`, `multi-drafter`; another drafter the model supports goes in `single-drafter-<drafter>`, outside the comparison), against llama.cpp. The headline is the prefill and decode curves over depth, decode at 8 users and the drafter decode curve. Re-measure when the model's kernels, scheduling or serving path change, and on a new reference build. Measured over HTTP on release binaries with tools/bench/model-bench.py. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "drafter": [
+                  "single-drafter",
+                  "multi-drafter"
+                ],
+                "suites": {
+                  "single-ar": {
+                    "axes": [
+                      "depth"
+                    ],
+                    "metrics": [
+                      "prefill_tok_s",
+                      "decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "concurrency": 1,
+                      "mode": "ar"
+                    },
+                    "grid": {
+                      "depth": [
+                        0,
+                        4096,
+                        8192,
+                        16384,
+                        32768,
+                        65536,
+                        131072,
+                        262144,
+                        524288,
+                        1000000
+                      ]
+                    },
+                    "context_fit": {
+                      "axis": "depth",
+                      "limit": "max_context",
+                      "align": 4096
+                    }
+                  },
+                  "single-drafter": {
+                    "axes": [
+                      "depth",
+                      "workload"
+                    ],
+                    "metrics": [
+                      "prefill_tok_s",
+                      "decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "concurrency": 1,
+                      "mode": "drafter"
+                    },
+                    "grid": {
+                      "depth": [
+                        0,
+                        4096,
+                        8192,
+                        16384,
+                        32768,
+                        65536,
+                        131072,
+                        262144,
+                        524288,
+                        1000000
+                      ],
+                      "workload": [
+                        "mixed",
+                        "repetitive"
+                      ]
+                    },
+                    "context_fit": {
+                      "axis": "depth",
+                      "limit": "max_context",
+                      "align": 4096
+                    }
+                  },
+                  "multi-ar": {
+                    "axes": [
+                      "concurrency"
+                    ],
+                    "metrics": [
+                      "aggregate_decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "context": 4096,
+                      "mode": "ar"
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        6,
+                        8
+                      ]
+                    }
+                  },
+                  "multi-drafter": {
+                    "axes": [
+                      "concurrency",
+                      "workload",
+                      "mode"
+                    ],
+                    "metrics": [
+                      "aggregate_decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "context": 4096
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        6,
+                        8
+                      ],
+                      "workload": [
+                        "mixed",
+                        "repetitive"
+                      ],
+                      "mode": [
+                        "ar",
+                        "drafter"
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "fixed": {
+                      "mode": "ar",
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "workload": [
+                        "pp2048 + tg128",
+                        "16K prefix, pp4096 + tg128"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-ar",
+                    "metric": "prefill_tok_s",
+                    "over": "depth",
+                    "label": "Prefill"
+                  },
+                  {
+                    "suite": "single-ar",
+                    "metric": "decode_tok_s",
+                    "over": "depth",
+                    "label": "Decode"
+                  },
+                  {
+                    "suite": "multi-ar",
+                    "metric": "aggregate_decode_tok_s",
+                    "params": {
+                      "concurrency": 8
+                    },
+                    "label": "Decode, 8 users"
+                  },
+                  {
+                    "suite": "single-drafter",
+                    "metric": "decode_tok_s",
+                    "over": "depth",
+                    "params": {
+                      "workload": "mixed"
+                    },
+                    "label": "Drafter decode"
+                  }
+                ]
+              }
+            }
+          }
         }
       ]
     },
