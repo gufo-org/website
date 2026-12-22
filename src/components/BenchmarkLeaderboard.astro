@@ -7,7 +7,7 @@
 // checkboxes pick models for the comparison charts below.
 import ChartTip from './ChartTip.astro';
 import { MODEL_COLORS, type BenchCategory, type BenchHighlight } from '../data/benchmarks';
-import { familyOf } from '../data/benchmark-catalog';
+import { classOf, familyOf } from '../data/benchmark-catalog';
 
 interface Props {
   category: BenchCategory;
@@ -120,9 +120,11 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
         // What the page's search matches: the model, its extension, its family and its variants.
         const search = [m.name, m.short, m.extension?.name, m.extension?.title, familyOf(m).label, m.variantLabel, ...m.variants.map((v) => v.label)].filter(Boolean).join(' ').toLowerCase();
         const extension = m.extension ? 'true' : undefined;
+        const cls = classOf(m);
+        const classLabel = cls && (cls.source === 'estimated' ? `${cls.label} (estimated)` : cls.label);
         return (
         <>
-        <tr data-model={m.id} data-order={row} data-group={group} data-search={search} data-extension={extension} style={color}>
+        <tr data-model={m.id} data-order={row} data-group={group} data-search={search} data-extension={extension} data-class={cls?.id ?? 'none'} style={color}>
           <th scope="row" class="lb-model">
             <div class="flex items-start gap-2.5">
               {pickable ? (
@@ -137,7 +139,7 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
               <div class="min-w-0">
                 <a href={`/benchmarks/${m.slug}`} class="font-semibold text-sm text-ink hover:underline">{m.name}</a>
                 {m.extension && <span class="ext-tag" title="Reported by the extension's maintainers, not measured by Gufo's maintainers">Extension · self-reported</span>}
-                <p class="mt-0.5 text-[11px] font-normal text-ink-4 font-mono">{[m.modelClass?.label, m.extension && `${m.extension.name} ${m.extension.version}`, m.variantLabel, m.versus && `vs ${m.versus}`, m.measured].filter(Boolean).join(' · ')}</p>
+                <p class="mt-0.5 text-[11px] font-normal text-ink-4 font-mono">{[classLabel, m.extension && `${m.extension.name} ${m.extension.version}`, m.variantLabel, m.versus && `vs ${m.versus}`, m.measured].filter(Boolean).join(' · ')}</p>
                 {m.variants.length > 0 && (
                   <button type="button" class="lb-variants" aria-expanded="false" data-variants={m.id}>
                     +{m.variants.length} {m.variants.length === 1 ? 'variant' : 'variants'}
@@ -212,7 +214,7 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
           })()}
         </tr>
         {m.variants.map((v, k) => (
-          <tr class="lb-variant" data-model={`${m.id}:${v.key}`} data-variant-of={m.id} data-order={row + (k + 1) / 100} data-group={group} data-search={search} data-extension={extension} style={color} hidden>
+          <tr class="lb-variant" data-model={`${m.id}:${v.key}`} data-variant-of={m.id} data-order={row + (k + 1) / 100} data-group={group} data-search={search} data-extension={extension} data-class={cls?.id ?? 'none'} style={color} hidden>
             <th scope="row" class="lb-model">
               <div class="flex items-start gap-2.5 pl-6">
                 <span class="lb-swatch lb-swatch-variant" aria-hidden="true" />

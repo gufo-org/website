@@ -4,7 +4,7 @@
 // its maintainers' own, on their own hosts: every page that shows one says so.
 // A module of its own, since extensions.ts derives from benchmarks.ts.
 import { benchmarkDocs, benchmarkRegistry, benchmarks, modalitiesOf, deriveModel, type BenchModality, type BenchDoc, type BenchModel } from './benchmarks';
-import { extensions } from './extensions';
+import { extensions, modelClasses, type ModelClass } from './extensions';
 
 /**
  * An extension's model id on the benchmarks pages, apart from Gufo's own ids:
@@ -44,6 +44,25 @@ export function familyOf(model: BenchModel): { id: string; label: string } {
   const root = e && rootOf(e);
   return root ? { id: root.key, label: root.baseModel } : { id: `model:${model.id}`, label: model.name };
 }
+
+const COMPANION_CATEGORIES = new Set(['embedding', 'reranker', 'asr', 'tts', 'decision']);
+
+/**
+ * A benchmarked model's class: the one its file declares, else its catalogue
+ * entry's (from its family, its task or an estimate from its name).
+ */
+export function classOf(model: BenchModel): ModelClass | undefined {
+  if (model.modelClass) return { id: model.modelClass.id, label: model.modelClass.label, source: 'declared' };
+  // Results outside text generation are a companion's or a studio model's, whatever else the extension serves.
+  if (model.categoryId !== 'llm') {
+    const id = COMPANION_CATEGORIES.has(model.categoryId) ? 'companion' : 'studio';
+    return { id, label: modelClasses.find((c) => c.id === id)?.label ?? id, source: 'task' };
+  }
+  const e = model.extension ? byKey.get(model.extension.key) : extensions.find((x) => x.benchmarks === model.id);
+  return e?.modelClass;
+}
+/** The classes, in the homepage's order, for selectors. */
+export { modelClasses };
 
 /** The class a model belongs to. */
 export const modalityOf = (model: BenchModel) => benchmarkModalities.find((c) => c.categories.some((cat) => cat.id === model.categoryId))!;

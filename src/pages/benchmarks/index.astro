@@ -4,7 +4,7 @@ import BenchmarkLeaderboard from '../../components/BenchmarkLeaderboard.astro';
 import BenchmarkCompare from '../../components/BenchmarkCompare.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import { PLATFORMS, benchmarkPath, benchmarks, benchmarksSource } from '../../data/benchmarks';
-import { benchmarkModalities, catalog } from '../../data/benchmark-catalog';
+import { benchmarkModalities, catalog, classOf, modelClasses } from '../../data/benchmark-catalog';
 
 // Old links name a model in the hash (/benchmarks#qwen3.8-27b): the script sends them to its page.
 // One link per extension: to its first model's page, when it publishes several.
@@ -15,6 +15,13 @@ const allCategories = benchmarkModalities.flatMap((c) => c.categories);
 const platforms = PLATFORMS.filter((p) => allCategories.some((cat) => cat.platforms.some((x) => x.platform === p)));
 const shownPlatform = platforms[0] ?? PLATFORMS[0];
 const anyExtension = catalog.some((m) => m.extension);
+// A category's model classes, as the extension catalogue's selector: only where its models span several.
+const classChoices = (models: typeof catalog) => {
+  const ids = models.map((m) => classOf(m)?.id ?? 'none');
+  const present = [...modelClasses.filter((c) => ids.includes(c.id)).map((c) => ({ value: c.id, label: c.label, title: c.description }))];
+  if (ids.includes('none')) present.push({ value: 'none', label: 'Unclassified', title: 'Nothing in its files or name says how large it is.' });
+  return present.length > 1 ? present : [];
+};
 ---
 
 <Layout
@@ -120,6 +127,15 @@ const anyExtension = catalog.some((m) => m.extension);
                 </details>
               )}
             </div>
+            {classChoices(cat.models).length > 0 && (
+              <fieldset class="bench-class flex flex-wrap gap-0.5 rounded-md p-0.5 w-fit">
+                <legend class="sr-only">Model class</legend>
+                <label><input type="radio" name={`class-${cat.id}`} value="" class="sr-only" checked /><span>All classes <span class="bench-class-count" /></span></label>
+                {classChoices(cat.models).map((c) => (
+                  <label title={c.title}><input type="radio" name={`class-${cat.id}`} value={c.value} class="sr-only" /><span>{c.label} <span class="bench-class-count" /></span></label>
+                ))}
+              </fieldset>
+            )}
             {cat.platforms.map((p) => (
               <div class="space-y-5" data-platform={p.platform} hidden={p.platform !== shownPlatform}>
                 <BenchmarkLeaderboard category={{ ...cat, models: p.models, compare: p.compare }} />
@@ -166,6 +182,13 @@ const anyExtension = catalog.some((m) => m.extension);
   .bench-switch input:checked + .bench-switch-track { background: var(--color-forest); }
   .bench-switch input:checked + .bench-switch-track::after { translate: 0.75rem 0; }
   .bench-switch input:focus-visible + .bench-switch-track { outline: 2px solid var(--color-forest); outline-offset: 2px; }
+  /* A category's model class switch, as the extension catalogue's. */
+  .bench-class { background: var(--color-paper); }
+  .bench-class label { display: flex; }
+  .bench-class span { display: flex; align-items: center; gap: 0.25rem; height: 2rem; padding: 0 0.75rem; border-radius: 0.25rem; font-size: 0.8125rem; color: var(--color-ink-3); cursor: pointer; white-space: nowrap; }
+  .bench-class .bench-class-count { height: auto; padding: 0; font-family: var(--font-mono); font-size: 11px; color: var(--color-ink-4); }
+  .bench-class input:checked + span { background: var(--color-ivory); color: var(--color-ink); font-weight: 600; box-shadow: 0 1px 2px rgba(20, 23, 20, 0.08); }
+  .bench-class input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 1px; }
   /* Family / all models switch, as the extension catalogue's view switch. */
   .view-toggle { background: var(--color-paper); }
   .view-toggle label { display: flex; }
@@ -251,8 +274,18 @@ const anyExtension = catalog.some((m) => m.extension);
       section.querySelector<HTMLElement>('.bench-none')!.hidden = shown;
       section.querySelector('.bench-none-platform')!.textContent = platform;
       let matched = false;
+      const cls = section.querySelector<HTMLInputElement>('.bench-class input:checked')?.value ?? '';
+      // Each class counts the models on this hardware that the search and the switch leave.
+      const counts = new Map<string, number>();
+      for (const row of section.querySelectorAll<HTMLTableRowElement>(`[data-platform="${CSS.escape(platform)}"] tr[data-model]:not(.lb-variant)`)) {
+        if ((hide && row.dataset.extension === 'true') || !words.every((w) => row.dataset.search!.includes(w))) continue;
+        counts.set(row.dataset.class!, (counts.get(row.dataset.class!) ?? 0) + 1);
+        counts.set('', (counts.get('') ?? 0) + 1);
+      }
+      for (const input of section.querySelectorAll<HTMLInputElement>('.bench-class input'))
+        input.nextElementSibling!.querySelector('.bench-class-count')!.textContent = String(counts.get(input.value) ?? 0);
       for (const row of section.querySelectorAll<HTMLTableRowElement>('tr[data-model]')) {
-        const out = (hide && row.dataset.extension === 'true') || !words.every((w) => row.dataset.search!.includes(w));
+        const out = (hide && row.dataset.extension === 'true') || (cls !== '' && row.dataset.class !== cls) || !words.every((w) => row.dataset.search!.includes(w));
         row.classList.toggle('is-filtered', out);
         if (!out && !row.classList.contains('lb-variant') && row.closest<HTMLElement>('[data-platform]')!.dataset.platform === platform) matched = true;
       }
@@ -265,6 +298,7 @@ const anyExtension = catalog.some((m) => m.extension);
   for (const s of searches) s.addEventListener('input', () => filter(s));
   for (const h of hardware) h.addEventListener('change', () => filter(h));
   for (const x of hideExt) x.addEventListener('change', () => filter(x));
+  for (const c of document.querySelectorAll<HTMLInputElement>('.bench-class input')) c.addEventListener('change', () => filter());
   filter();
 
   // By model family by default; the choice is remembered.
