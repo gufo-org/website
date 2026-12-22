@@ -7,6 +7,7 @@
 // checkboxes pick models for the comparison charts below.
 import ChartTip from './ChartTip.astro';
 import { MODEL_COLORS, type BenchCategory, type BenchHighlight } from '../data/benchmarks';
+import { familyOf } from '../data/benchmark-catalog';
 
 interface Props {
   category: BenchCategory;
@@ -53,6 +54,30 @@ const spark = (h: BenchHighlight, i: number) => {
     values.map((v, k) => (v === null ? '' : `${values[k - 1] == null ? 'M' : 'L'}${x(k).toFixed(1)} ${y(v).toFixed(1)}`)).join('');
   return { points, x, y, d: line(points.map((p) => p.raw)), ref: line(points.map((p) => p.refRaw ?? null)), hasRef: points.some((p) => p.refRaw != null) };
 };
+// Rows by model family, as on the extension catalogue: families with several
+// models first, largest first, then the models with one build. The page's
+// "All models" view lists the same rows in one group, in category order.
+const groups = (() => {
+  const byFamily = new Map<string, { label: string; rows: number[] }>();
+  models.forEach((m, row) => {
+    const f = familyOf(m);
+    const group = byFamily.get(f.id) ?? byFamily.set(f.id, { label: f.label, rows: [] }).get(f.id)!;
+    group.rows.push(row);
+  });
+  const families = [...byFamily.values()];
+  const multi = families.filter((f) => f.rows.length > 1).sort((a, b) => b.rows.length - a.rows.length || a.label.localeCompare(b.label));
+  const single = families.filter((f) => f.rows.length === 1).flatMap((f) => f.rows);
+  const count = (rows: number[]) => {
+    const own = rows.filter((r) => !models[r].extension).length;
+    const reported = rows.length - own;
+    return [own && `${own} by Gufo`, reported && `${reported} from ${reported === 1 ? 'an extension' : 'extensions'}`].filter(Boolean).join(' · ');
+  };
+  return [
+    ...multi.map((f) => ({ label: f.label, note: count(f.rows), rows: f.rows })),
+    ...(single.length ? [{ label: multi.length ? 'Single-build models' : null, note: null, rows: single }] : []),
+  ];
+})();
+const span = 1 + columns.length + (sampled ? 1 : 0);
 const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.engine).find(Boolean) ?? models.find((m) => m.highlights[i]?.curve?.points.some((p) => p.refRaw != null))?.versus;
 ---
 
@@ -77,9 +102,20 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
         )}
       </tr>
     </thead>
-    <tbody>
-      {models.map((m, row) => (
-        <tr data-model={m.id} data-order={row} style={`--model: ${MODEL_COLORS[row % MODEL_COLORS.length]}`}>
+    <tbody data-flat hidden />
+    {groups.map((g, group) => (
+    <tbody data-group={group}>
+      {g.label && (
+        <tr class="lb-family">
+          <th scope="rowgroup" colspan={span}>
+            <span class="lb-family-label">{g.label}{g.note && <span class="lb-family-note">{g.note}</span>}</span>
+          </th>
+        </tr>
+      )}
+      {g.rows.map((row) => models[row]).map((m) => {
+        const row = models.indexOf(m);
+        return (
+        <tr data-model={m.id} data-order={row} data-group={group} style={`--model: ${MODEL_COLORS[row % MODEL_COLORS.length]}`}>
           <th scope="row" class="lb-model">
             <div class="flex items-start gap-2.5">
               {pickable ? (
@@ -93,7 +129,7 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
               )}
               <div class="min-w-0">
                 <a href={`/benchmarks/${m.slug}`} class="font-semibold text-sm text-ink hover:underline">{m.name}</a>
-                {m.extension && <span class="ext-tag" title="Reported by the extension's maintainers, not measured by Gufo's maintainers">Extension</span>}
+                {m.extension && <span class="ext-tag" title="Reported by the extension's maintainers, not measured by Gufo's maintainers">Extension · self-reported</span>}
                 <p class="mt-0.5 text-[11px] font-normal text-ink-4 font-mono">{[m.modelClass?.label, m.extension && `${m.extension.name} ${m.extension.version}`, m.versus && `vs ${m.versus}`, m.measured].filter(Boolean).join(' · ')}</p>
               </div>
             </div>
@@ -163,8 +199,10 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
             );
           })()}
         </tr>
-      ))}
+        );
+      })}
     </tbody>
+    ))}
   </table>
 </div>
 {columns.some((_, i) => refName(i)) && (
@@ -174,7 +212,7 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
 )}
 {models.some((m) => m.extension) && (
   <p class="mt-2 text-[11px] text-ink-3 leading-relaxed">
-    <span class="ext-tag ml-0 mr-1">Extension</span>
+    <span class="ext-tag ml-0 mr-1">Extension · self-reported</span>
     Rows so marked are results a community extension publishes with its release, measured by its maintainers with <code class="font-mono">gufo bench</code> on their own hosts. Gufo's maintainers did not run them in their controlled environment, so they compare less strictly than the rest.
   </p>
 )}
@@ -239,7 +277,14 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
   .lb-thumbs a:hover { border-color: var(--color-ink-3); }
   .lb-thumbs img { display: block; height: 2.75rem; width: auto; }
 
-  .ext-tag { display: inline-block; margin-left: 0.375rem; padding: 0 0.375rem; border: 1px dashed var(--color-line-strong); border-radius: 4px; font-size: 10px; font-weight: 600; line-height: 1.5; color: var(--color-ink-3); vertical-align: 1px; }
+  /* Extension rows: an amber tag, so a reported result never reads as Gufo's own. */
+  .ext-tag { display: inline-block; margin-left: 0.375rem; padding: 0.0625rem 0.4375rem; border: 1px solid var(--color-amber); border-radius: 4px; background: color-mix(in srgb, var(--color-amber) 16%, transparent); font-size: 10px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.5; color: var(--color-ink); vertical-align: 1px; white-space: nowrap; }
+
+  /* A family's heading row, as the extension catalogue's family sections. */
+  .lb tbody tr.lb-family:hover { background: transparent; }
+  .lb tr.lb-family th { padding: 1.25rem 0 0.375rem; border-bottom: 1px solid var(--color-line-strong); }
+  .lb-family-label { position: sticky; left: 0.875rem; display: inline-flex; align-items: baseline; gap: 0.5rem; font-family: var(--font-serif); font-size: 1.125rem; font-weight: 400; color: var(--color-ink); }
+  .lb-family-note { font-family: var(--font-sans); font-size: 11px; color: var(--color-ink-3); }
   .lb-key-tick { position: relative; display: inline-block; top: 1px; height: 10px; margin: 0 2px; }
   .lb-key-dash { display: inline-block; width: 14px; height: 0; margin: 0 2px 3px; border-top: 1.5px dashed var(--color-ink-3); }
 </style>
@@ -280,8 +325,8 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
   }
 
   // Sort by a column: best first, then worst first; models without a value stay last.
+  // Each family sorts within itself; the "All models" view sorts its one list.
   for (const table of document.querySelectorAll<HTMLTableElement>('[data-leaderboard]')) {
-    const body = table.tBodies[0];
     const headers = [...table.querySelectorAll<HTMLTableCellElement>('thead th[aria-sort]')];
     table.addEventListener('click', (event) => {
       const button = (event.target as Element).closest<HTMLButtonElement>('.lb-sort');
@@ -293,12 +338,31 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
       const next = th.getAttribute('aria-sort') === best ? worst : best;
       for (const h of headers) h.setAttribute('aria-sort', h === th ? next : 'none');
       const value = (row: HTMLTableRowElement) => row.cells[col + 1].dataset.sort ?? '';
-      const rows = [...body.rows].sort((a, b) => {
-        const [x, y] = [value(a), value(b)];
-        if (x === '' || y === '') return Number(x === '') - Number(y === '') || Number(a.dataset.order) - Number(b.dataset.order);
-        return next === 'descending' ? Number(y) - Number(x) : Number(x) - Number(y);
-      });
-      body.append(...rows);
+      for (const body of table.tBodies) {
+        const rows = [...body.querySelectorAll<HTMLTableRowElement>('tr[data-model]')].sort((a, b) => {
+          const [x, y] = [value(a), value(b)];
+          if (x === '' || y === '') return Number(x === '') - Number(y === '') || Number(a.dataset.order) - Number(b.dataset.order);
+          return next === 'descending' ? Number(y) - Number(x) : Number(x) - Number(y);
+        });
+        body.append(...rows);
+      }
     });
   }
+
+  // By model family (the default) or all models in one list. The page's toggle
+  // sends `leaderboard-view`; rows move between the family groups and the flat list.
+  function showRows(flat: boolean) {
+    for (const table of document.querySelectorAll<HTMLTableElement>('[data-leaderboard]')) {
+      const list = table.querySelector<HTMLTableSectionElement>('tbody[data-flat]')!;
+      const groups = [...table.querySelectorAll<HTMLTableSectionElement>('tbody[data-group]')];
+      const rows = [...table.querySelectorAll<HTMLTableRowElement>('tr[data-model]')].sort((a, b) => Number(a.dataset.order) - Number(b.dataset.order));
+      for (const row of rows) (flat ? list : groups[Number(row.dataset.group)]).append(row);
+      list.hidden = !flat;
+      for (const g of groups) g.hidden = flat;
+      for (const h of table.querySelectorAll<HTMLTableCellElement>('thead th[aria-sort]')) h.setAttribute('aria-sort', 'none');
+    }
+  }
+  document.addEventListener('leaderboard-view', (event) => showRows((event as CustomEvent<string>).detail === 'all'));
+  // The page's script may run first: start from the remembered choice either way.
+  if (localStorage.getItem('gufo-benchmarks-view') === 'all') showRows(true);
 </script>

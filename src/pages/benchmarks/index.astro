@@ -39,7 +39,7 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
             Extension results are reported, not measured by Gufo
           </p>
           <p class="text-xs text-ink-2 leading-relaxed">
-            Rows tagged <span class="ext-note-tag">Extension</span> are results a community extension publishes with its release
+            Rows tagged <span class="ext-note-tag">Extension · self-reported</span> are results a community extension publishes with its release
             ({reported.map((m, i) => <>{i > 0 && ', '}<a href={`/benchmarks/${m.slug}`} class="underline decoration-line-strong hover:decoration-ink">{m.extension!.title}</a></>)}).
             Its maintainers run <code class="font-mono">gufo bench</code> on their own hosts: Gufo's maintainers did not run them in their controlled environment, so builds, drivers and machines may differ, and they compare less strictly than Gufo's own models.
           </p>
@@ -66,6 +66,13 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
         </button>
       ))}
     </nav>
+
+    <!-- Rows by model family, as the extension catalogue's, or every model in one list. -->
+    <fieldset class="view-toggle flex h-9 w-fit rounded-md p-0.5">
+      <legend class="sr-only">View</legend>
+      <label><input type="radio" name="bench-view" value="family" class="sr-only" checked /><span>By model family</span></label>
+      <label><input type="radio" name="bench-view" value="all" class="sr-only" /><span>All models</span></label>
+    </fieldset>
 
     {benchmarkModalities.map((c, i) => (
       <div class="bench-modality space-y-12" data-modality={c.id} hidden={i !== 0}>
@@ -118,7 +125,13 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
   .suite-list dd { min-width: 0; }
   .suite-tag { margin-left: 0.375rem; padding: 0 0.375rem; border-radius: 4px; background: var(--color-paper); font-size: 10px; font-weight: 400; color: var(--color-ink-3); }
   @media (max-width: 640px) { .suite-list { grid-template-columns: 1fr; gap: 0.125rem; } .suite-list dd { margin-bottom: 0.5rem; } }
-  .ext-note-tag { display: inline-block; padding: 0 0.375rem; border: 1px dashed var(--color-line-strong); border-radius: 4px; font-size: 10px; font-weight: 600; line-height: 1.5; color: var(--color-ink-3); }
+  .ext-note-tag { display: inline-block; padding: 0.0625rem 0.4375rem; border: 1px solid var(--color-amber); border-radius: 4px; background: color-mix(in srgb, var(--color-amber) 16%, transparent); font-size: 10px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.5; color: var(--color-ink); white-space: nowrap; }
+  /* Family / all models switch, as the extension catalogue's view switch. */
+  .view-toggle { background: var(--color-paper); }
+  .view-toggle label { display: flex; }
+  .view-toggle span { display: flex; align-items: center; padding: 0 0.75rem; border-radius: 0.25rem; font-size: 0.8125rem; color: var(--color-ink-3); cursor: pointer; white-space: nowrap; }
+  .view-toggle input:checked + span { background: var(--color-ivory); color: var(--color-ink); font-weight: 600; box-shadow: 0 1px 2px rgba(20, 23, 20, 0.08); }
+  .view-toggle input:focus-visible + span { outline: 2px solid var(--color-forest); outline-offset: 1px; }
   .tab-count { margin-left: 0.125rem; font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--color-ink-4); }
 </style>
 
@@ -171,4 +184,19 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
   for (const p of picks) p.addEventListener('change', render);
   addEventListener('hashchange', fromHash);
   fromHash();
+
+  // By model family by default; the choice is remembered.
+  const viewKey = 'gufo-benchmarks-view';
+  const viewInputs = [...document.querySelectorAll<HTMLInputElement>('input[name="bench-view"]')];
+  function showView(view: string) {
+    const wanted = view === 'all' ? 'all' : 'family';
+    for (const v of viewInputs) v.checked = v.value === wanted;
+    document.dispatchEvent(new CustomEvent('leaderboard-view', { detail: wanted }));
+  }
+  for (const v of viewInputs)
+    v.addEventListener('change', () => {
+      localStorage.setItem(viewKey, v.value);
+      showView(v.value);
+    });
+  showView(localStorage.getItem(viewKey) ?? 'family');
 </script>
