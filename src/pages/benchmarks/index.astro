@@ -3,13 +3,18 @@ import Layout from '../../layouts/Layout.astro';
 import BenchmarkLeaderboard from '../../components/BenchmarkLeaderboard.astro';
 import BenchmarkCompare from '../../components/BenchmarkCompare.astro';
 import Lightbox from '../../components/Lightbox.astro';
-import { benchmarkPath, benchmarks, benchmarksSource } from '../../data/benchmarks';
+import { PLATFORMS, benchmarkPath, benchmarks, benchmarksSource } from '../../data/benchmarks';
 import { benchmarkModalities, catalog } from '../../data/benchmark-catalog';
 
 // Old links name a model in the hash (/benchmarks#qwen3.8-27b): the script sends them to its page.
 // One link per extension: to its first model's page, when it publishes several.
 const reported = catalog.filter((m, i, all) => m.extension && all.findIndex((o) => o.extension?.name === m.extension!.name) === i);
 const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(m.id)]));
+// The hardware any category has results on, Strix Halo first: the page opens on it.
+const allCategories = benchmarkModalities.flatMap((c) => c.categories);
+const platforms = PLATFORMS.filter((p) => allCategories.some((cat) => cat.platforms.some((x) => x.platform === p)));
+const shownPlatform = platforms[0] ?? PLATFORMS[0];
+const anyExtension = catalog.some((m) => m.extension);
 ---
 
 <Layout
@@ -81,6 +86,22 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
             <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 border-b border-line pb-2">
               <h2 id={`category-${cat.id}`} class="text-2xl text-ink">{cat.label}</h2>
               <span class="text-xs text-ink-4 font-mono">{cat.models.length} {cat.models.length === 1 ? 'model' : 'models'}</span>
+              <!-- Search, hardware and extensions: one setting for the whole page, shown in each category. -->
+              <div class="bench-tools ml-auto flex flex-wrap items-center gap-2 self-center">
+                <label class="sr-only" for={`search-${cat.id}`}>Search models</label>
+                <input type="search" id={`search-${cat.id}`} class="bench-search" placeholder="Search models" autocomplete="off" />
+                <label class="sr-only" for={`platform-${cat.id}`}>Hardware</label>
+                <select id={`platform-${cat.id}`} class="bench-platform">
+                  {platforms.map((p) => <option value={p} selected={p === shownPlatform}>{p}</option>)}
+                </select>
+                {anyExtension && (
+                  <label class="bench-switch">
+                    <input type="checkbox" role="switch" class="bench-hide-ext" />
+                    <span class="bench-switch-track" aria-hidden="true" />
+                    Hide extensions
+                  </label>
+                )}
+              </div>
               {cat.suites.length > 0 && (
                 <details class="basis-full text-xs text-ink-3">
                   <summary class="cursor-pointer select-none text-ink-4 hover:text-ink">What the suites measure</summary>
@@ -99,8 +120,16 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
                 </details>
               )}
             </div>
-            <BenchmarkLeaderboard category={cat} />
-            <BenchmarkCompare category={cat} />
+            {cat.platforms.map((p) => (
+              <div class="space-y-5" data-platform={p.platform} hidden={p.platform !== shownPlatform}>
+                <BenchmarkLeaderboard category={{ ...cat, models: p.models, compare: p.compare }} />
+                <BenchmarkCompare category={{ ...cat, models: p.models, compare: p.compare }} />
+              </div>
+            ))}
+            <p class="bench-none text-sm text-ink-3" hidden={cat.platforms.some((p) => p.platform === shownPlatform)}>
+              No {cat.label.toLowerCase()} results on <span class="bench-none-platform">{shownPlatform}</span> yet.
+            </p>
+            <p class="bench-nomatch text-sm text-ink-3" hidden>No model matches.</p>
           </section>
         ))}
       </div>
@@ -126,6 +155,17 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
   .suite-tag { margin-left: 0.375rem; padding: 0 0.375rem; border-radius: 4px; background: var(--color-paper); font-size: 10px; font-weight: 400; color: var(--color-ink-3); }
   @media (max-width: 640px) { .suite-list { grid-template-columns: 1fr; gap: 0.125rem; } .suite-list dd { margin-bottom: 0.5rem; } }
   .ext-note-tag { display: inline-block; padding: 0.0625rem 0.4375rem; border: 1px solid var(--color-amber); border-radius: 4px; background: color-mix(in srgb, var(--color-amber) 16%, transparent); font-size: 10px; font-weight: 700; letter-spacing: 0.02em; line-height: 1.5; color: var(--color-ink); white-space: nowrap; }
+  /* Search, hardware and "Hide extensions", in each category's heading. */
+  .bench-search, .bench-platform { height: 2rem; padding: 0 0.625rem; border: 1px solid var(--color-line); border-radius: 0.375rem; background: var(--color-ivory); font-size: 13px; color: var(--color-ink); }
+  .bench-search { width: 12rem; }
+  .bench-search:focus, .bench-platform:focus { outline: 2px solid var(--color-forest); outline-offset: 1px; }
+  .bench-switch { display: inline-flex; align-items: center; gap: 0.5rem; height: 2rem; font-size: 13px; color: var(--color-ink-2); cursor: pointer; white-space: nowrap; }
+  .bench-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .bench-switch-track { position: relative; width: 1.875rem; height: 1.125rem; border-radius: 999px; background: var(--color-line-strong); transition: background-color 150ms; }
+  .bench-switch-track::after { content: ''; position: absolute; top: 2px; left: 2px; width: 0.875rem; height: 0.875rem; border-radius: 999px; background: var(--color-ivory); transition: translate 150ms; }
+  .bench-switch input:checked + .bench-switch-track { background: var(--color-forest); }
+  .bench-switch input:checked + .bench-switch-track::after { translate: 0.75rem 0; }
+  .bench-switch input:focus-visible + .bench-switch-track { outline: 2px solid var(--color-forest); outline-offset: 2px; }
   /* Family / all models switch, as the extension catalogue's view switch. */
   .view-toggle { background: var(--color-paper); }
   .view-toggle label { display: flex; }
@@ -150,7 +190,7 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
       for (const el of section.querySelectorAll<Element>('[data-series]')) el.classList.toggle('is-picked', picked.has((el as HTMLElement).dataset.series!));
       section.dispatchEvent(new CustomEvent('chart-picks', { bubbles: true }));
     }
-    const ids = picks.filter((p) => p.checked && p.closest<HTMLElement>('.bench-modality')!.dataset.modality === current).map((p) => p.dataset.pick);
+    const ids = [...new Set(picks.filter((p) => p.checked && p.closest<HTMLElement>('.bench-modality')!.dataset.modality === current).map((p) => p.dataset.pick))];
     const hash = ids.length ? `${current}:${ids.join(',')}` : current;
     if (decodeURIComponent(location.hash.slice(1)) !== hash) history.replaceState(null, '', `#${hash}`);
   }
@@ -181,9 +221,51 @@ const redirects = Object.fromEntries(benchmarks.map((m) => [m.id, benchmarkPath(
     selectModality(tab.dataset.modality!);
     render();
   });
-  for (const p of picks) p.addEventListener('change', render);
+  // A model's checkbox is in its table on every hardware: they move together.
+  for (const p of picks)
+    p.addEventListener('change', () => {
+      for (const other of picks) if (other.dataset.pick === p.dataset.pick) other.checked = p.checked;
+      render();
+    });
   addEventListener('hashchange', fromHash);
   fromHash();
+
+  // Search, hardware and "Hide extensions" hold for the whole page; each category shows the same controls.
+  const searches = [...document.querySelectorAll<HTMLInputElement>('.bench-search')];
+  const hardware = [...document.querySelectorAll<HTMLSelectElement>('.bench-platform')];
+  const hideExt = [...document.querySelectorAll<HTMLInputElement>('.bench-hide-ext')];
+  function filter(source?: Element) {
+    const query = ((source as HTMLInputElement)?.classList.contains('bench-search') ? (source as HTMLInputElement).value : searches[0]?.value ?? '').trim().toLowerCase();
+    const platform = source instanceof HTMLSelectElement ? source.value : hardware[0]?.value;
+    const hide = source instanceof HTMLInputElement && source.classList.contains('bench-hide-ext') ? source.checked : Boolean(hideExt[0]?.checked);
+    for (const s of searches) if (s !== source) s.value = query;
+    for (const h of hardware) h.value = platform;
+    for (const x of hideExt) x.checked = hide;
+    const words = query.split(/\s+/).filter(Boolean);
+    for (const section of document.querySelectorAll<HTMLElement>('[data-category]')) {
+      let shown = false;
+      for (const block of section.querySelectorAll<HTMLElement>('[data-platform]')) {
+        block.hidden = block.dataset.platform !== platform;
+        if (!block.hidden) shown = true;
+      }
+      section.querySelector<HTMLElement>('.bench-none')!.hidden = shown;
+      section.querySelector('.bench-none-platform')!.textContent = platform;
+      let matched = false;
+      for (const row of section.querySelectorAll<HTMLTableRowElement>('tr[data-model]')) {
+        const out = (hide && row.dataset.extension === 'true') || !words.every((w) => row.dataset.search!.includes(w));
+        row.classList.toggle('is-filtered', out);
+        if (!out && !row.classList.contains('lb-variant') && row.closest<HTMLElement>('[data-platform]')!.dataset.platform === platform) matched = true;
+      }
+      for (const body of section.querySelectorAll<HTMLElement>('tbody[data-group]'))
+        body.classList.toggle('is-empty', !body.querySelector('tr[data-model]:not(.is-filtered):not(.lb-variant)'));
+      section.querySelector<HTMLElement>('.bench-nomatch')!.hidden = !shown || matched;
+      for (const table of section.querySelectorAll<HTMLElement>('[data-platform] .lb-wrap')) table.hidden = shown && !matched;
+    }
+  }
+  for (const s of searches) s.addEventListener('input', () => filter(s));
+  for (const h of hardware) h.addEventListener('change', () => filter(h));
+  for (const x of hideExt) x.addEventListener('change', () => filter(x));
+  filter();
 
   // By model family by default; the choice is remembered.
   const viewKey = 'gufo-benchmarks-view';

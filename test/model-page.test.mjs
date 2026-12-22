@@ -290,3 +290,19 @@ test("a model's other variants carry their own highlights, the default variant l
     }
   }
 });
+
+test('a category lists each hardware its models have results on, in machine order, with those models only', async () => {
+  const { benchmarkModalities } = await import('../src/data/benchmark-catalog.ts');
+  const { PLATFORMS } = await import('../src/data/benchmarks.ts');
+  for (const cat of benchmarkModalities.flatMap((c) => c.categories)) {
+    const order = cat.platforms.map((p) => p.platform);
+    assert.deepEqual(order, [...order].sort((a, b) => PLATFORMS.indexOf(a) - PLATFORMS.indexOf(b)), cat.id);
+    for (const p of cat.platforms) {
+      assert.ok(p.models.length > 0, `${cat.id} ${p.platform}`);
+      for (const m of p.models) {
+        assert.ok(m.platforms.includes(p.platform), `${m.id} on ${p.platform}`);
+        assert.equal(m.highlights, m.onPlatform[p.platform].highlights, `${m.id} on ${p.platform}`);
+      }
+    }
+  }
+});

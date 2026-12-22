@@ -117,9 +117,12 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
       {g.rows.map((row) => models[row]).map((m) => {
         const row = models.indexOf(m);
         const color = `--model: ${MODEL_COLORS[row % MODEL_COLORS.length]}`;
+        // What the page's search matches: the model, its extension, its family and its variants.
+        const search = [m.name, m.short, m.extension?.name, m.extension?.title, familyOf(m).label, m.variantLabel, ...m.variants.map((v) => v.label)].filter(Boolean).join(' ').toLowerCase();
+        const extension = m.extension ? 'true' : undefined;
         return (
         <>
-        <tr data-model={m.id} data-order={row} data-group={group} style={color}>
+        <tr data-model={m.id} data-order={row} data-group={group} data-search={search} data-extension={extension} style={color}>
           <th scope="row" class="lb-model">
             <div class="flex items-start gap-2.5">
               {pickable ? (
@@ -209,7 +212,7 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
           })()}
         </tr>
         {m.variants.map((v, k) => (
-          <tr class="lb-variant" data-model={`${m.id}:${v.key}`} data-variant-of={m.id} data-order={row + (k + 1) / 100} data-group={group} style={color} hidden>
+          <tr class="lb-variant" data-model={`${m.id}:${v.key}`} data-variant-of={m.id} data-order={row + (k + 1) / 100} data-group={group} data-search={search} data-extension={extension} style={color} hidden>
             <th scope="row" class="lb-model">
               <div class="flex items-start gap-2.5 pl-6">
                 <span class="lb-swatch lb-swatch-variant" aria-hidden="true" />
@@ -343,6 +346,9 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
   .lb-variants[aria-expanded='false']::after { content: ' ▾'; }
   .lb tbody tr.lb-variant th, .lb tbody tr.lb-variant td { padding-top: 0.5rem; padding-bottom: 0.5rem; }
   .lb-swatch-variant { margin-top: 0.2rem; width: 0.625rem; height: 0.625rem; border-radius: 999px; background: color-mix(in srgb, var(--model) 45%, transparent); border-width: 1.5px; }
+
+  /* The page's search and "Hide extensions" filter rows; a family with none left hides. */
+  .lb tr.is-filtered, .lb tbody.is-empty { display: none; }
 
   /* A family's heading row, as the extension catalogue's family sections. */
   .lb tbody tr.lb-family:hover { background: transparent; }

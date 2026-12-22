@@ -89,8 +89,8 @@ const offers = (test: (g: (typeof groups)[number]) => boolean) => groups.some((g
 
     <p class="text-[11px] text-ink-4 leading-relaxed">
       {multiNode
-        ? "Gufo's results at the category's canonical cells: each model at its default variant, drafter suites with the drafter it serves, on its default platform. More nodes are the models' tensor-parallel runs, at the variant each ran. A gap is a cell not measured yet, or past the model's context."
-        : `Gufo's results at the category's canonical cells, each model at its default variant on its default platform. A gap is a cell not measured yet.`}
+        ? "Gufo's results at the category's canonical cells: each model at its default variant, drafter suites with the drafter it serves, on the hardware picked above. More nodes are the models' tensor-parallel runs, at the variant each ran. A gap is a cell not measured yet, or past the model's context."
+        : `Gufo's results at the category's canonical cells, each model at its default variant on the hardware picked above. A gap is a cell not measured yet.`}
       {category.models.some((m) => m.extension) && <> Series marked "(extension)" are results an extension's maintainers report from their own hosts, not Gufo's controlled runs.</>}
     </p>
   </section>
