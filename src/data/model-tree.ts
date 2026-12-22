@@ -18,7 +18,10 @@ export const machines = [
 
 export const text: Slot[] = [
   { label: 'Frontier', tone: 'rose', note: 'Beside it: nothing', models: [{ name: 'DeepSeek V4.1 Flash', href: doc('models/deepseek-v4.1-flash') }] },
-  { label: 'Large MoE', tone: 'amber', note: 'Beside it: companions', models: [{ name: 'Qwen3.8 Flash-Next', href: doc('models/qwen3.8-flash-next') }] },
+  {
+    label: 'Large MoE', tone: 'amber', note: 'Beside it: companions',
+    models: [{ name: 'Qwen3.8 Flash-Next', href: doc('models/qwen3.8-flash-next') }, { name: 'NemoChonk Nano 95B-A7B', href: doc('models/nemochonk-nano') }],
+  },
   { label: 'Medium dense', tone: 'blue', note: 'Beside it: another medium model', models: [{ name: 'Qwen3.8 27B', href: doc('models/qwen3.8-27b') }] },
   {
     label: 'Medium MoE', tone: 'blue', note: 'Beside it: another medium model',
