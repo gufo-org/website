@@ -18,7 +18,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { BenchmarkError, CURRENT_MAJOR, checkSchemaFile, parseJson, readRegistry, validateBenchmarks, validateSamples } from './lib/benchmarks.mjs';
+import { BenchmarkError, CURRENT_MAJOR, checkSchemaFile, parseJson, publishedSamples, readRegistry, validateBenchmarks, validateSamples } from './lib/benchmarks.mjs';
 
 const { values: args } = parseArgs({
   options: {
@@ -106,11 +106,8 @@ try {
     const samples = validateSamples(read(file), file, (name) => fs.existsSync(path.join(dir, name)));
     const target = path.join(args.samples, id);
     fs.mkdirSync(target, { recursive: true });
-    return samples.map(({ audio, image, ...sample }) => {
-      const name = audio ?? image;
-      fs.copyFileSync(path.join(dir, name), path.join(target, name));
-      return { ...sample, url: `/benchmarks/samples/${id}/${name}` };
-    });
+    for (const name of samples.flatMap((s) => s.audio ?? s.image ?? [])) fs.copyFileSync(path.join(dir, name), path.join(target, name));
+    return publishedSamples(samples, `/benchmarks/samples/${id}`);
   };
 
   // Collect every file's problems before failing, so one run lists them all.

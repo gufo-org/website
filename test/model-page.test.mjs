@@ -238,7 +238,7 @@ test('speech, audio, visual, embedding and reranking categories have a tab each'
   const classes = modalitiesOf(Object.values(models).map(({ model }) => model), docs, registry);
   const present = new Set(docs.map((d) => d.model.category));
   const category = { text: 'llm', reranking: 'reranker' };
-  const expected = ['text', 'asr', 'tts', 'music', 'image', 'video', '3d', 'embedding', 'reranking'].filter((id) => present.has(category[id] ?? id));
+  const expected = ['text', 'asr', 'tts', 'music', 'image', 'video', '3d', 'embedding', 'reranking', 'decision'].filter((id) => present.has(category[id] ?? id));
   assert.deepEqual(classes.map((c) => c.id), expected);
   assert.equal(classes.reduce((n, c) => n + c.count, 0), docs.length);
   for (const c of classes) assert.equal(c.categories.length, 1, c.id);
@@ -305,4 +305,22 @@ test('a category lists each hardware its models have results on, in machine orde
       }
     }
   }
+});
+
+test('decision answers read in words, and match by the documented rules', async () => {
+  const { exampleAnswers } = await import('../src/data/benchmarks.ts');
+  const sample = {
+    id: 'a', kind: 'decision', title: 'A', set: 'custom', input: 'x',
+    questions: {
+      no: { type: 'noul', instructions: 'Is it?' }, pick: { type: 'choice', criteria: { a: 'First', b: 'Second' } },
+      level: { type: 'score', instructions: 'How much?', criteria: ['Low', 'Mid', 'High'] }, box: { type: 'boxes' },
+    },
+    expected: { no: false, pick: 'a', level: 2 },
+    answers: { no: { noul: 0.25 }, pick: { choice: 'b', confidence: 0.7 }, level: { score: 1.766, confidence: 0.8 }, box: { boxes: [] } },
+  };
+  assert.deepEqual(exampleAnswers(sample).map((a) => [a.question, a.answer, a.probability, a.match, a.expected]), [
+    ['Is it?', 'No', 0.75, true, 'No'], ['pick', 'Second', 0.7, false, 'First'], ['How much?', 'High', 0.8, true, 'High'], ['box', '{"boxes":[]}', undefined, undefined, undefined],
+  ]);
+  // Malformed answers are printed, not trusted.
+  assert.equal(exampleAnswers({ ...sample, answers: { no: null } })[0].answer, 'null');
 });

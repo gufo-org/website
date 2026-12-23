@@ -22,7 +22,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
-import { checkSchemaFile, parseJson, readRegistry, registryFor, validateBenchmarks, validateSamples } from './lib/benchmarks.mjs';
+import { checkSchemaFile, parseJson, publishedSamples, readRegistry, registryFor, validateBenchmarks, validateSamples } from './lib/benchmarks.mjs';
 
 const { values: args } = parseArgs({
   options: {
@@ -133,7 +133,7 @@ function releaseSamples(name, entry, release, benchmarks, model) {
   const target = path.join(args.samples, name, model);
   fs.mkdirSync(target, { recursive: true });
   for (const [sample, bytes] of files) fs.writeFileSync(path.join(target, sample), bytes);
-  return samples.map(({ audio, image, ...sample }) => ({ ...sample, url: `/benchmarks/extension-samples/${name}/${model}/${audio ?? image}` }));
+  return publishedSamples(samples, `/benchmarks/extension-samples/${name}/${model}`);
 }
 
 // The benchmarks.json files a release names, each validated like Gufo's own.

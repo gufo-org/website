@@ -783,6 +783,30 @@ export function registryFor(doc, registry) {
 // samples/samples.json beside a model's benchmarks.json: what its benchmark run produced.
 export const SAMPLES_SCHEMA = 'gufo-benchmark-samples/1';
 const SAMPLE_FILES = { transcription: ['audio', '.opus'], speech: ['audio', '.opus'], image: ['image', '.webp'] };
+// A decision example has at most one file, of either kind.
+const EXAMPLE_FILES = { image: '.webp', audio: '.opus' };
+
+/** Problems of a decision example beyond its file: its questions, and either their answers or why there are none. */
+function exampleProblems(s) {
+  const problems = [];
+  const members = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+  if (!['standard', 'custom'].includes(s.set)) problems.push('set: standard or custom');
+  if (typeof s.input !== 'string') problems.push('input: a string');
+  if (s.media !== undefined && typeof s.media !== 'string') problems.push('media: a string');
+  if (s.expected !== undefined && !members(s.expected)) problems.push('expected: an object');
+  if (!members(s.questions) || !Object.values(s.questions).every((q) => typeof q?.type === 'string')) return [...problems, 'questions: named questions, each with a type'];
+  if (s.unsupported !== undefined) {
+    if (typeof s.unsupported !== 'string' || s.answers !== undefined) problems.push('unsupported: a reason, without answers');
+  } else if (!members(s.answers) || !Object.keys(s.questions).every((q) => Object.hasOwn(s.answers, q))) problems.push('answers: one for each question');
+  return problems;
+}
+
+/** The samples of a checked manifest as the site's data: each file's URL under `base` in place of its name. */
+export const publishedSamples = (samples, base) =>
+  samples.map(({ audio, image, ...sample }) => {
+    const name = audio ?? image;
+    return { ...sample, ...(sample.kind === 'decision' && name ? { media_type: image ? 'image' : 'audio' } : {}), ...(name ? { url: `${base}/${name}` } : {}) };
+  });
 
 /** The samples of a manifest, checked; `exists(name)` says whether a file is in its folder. */
 export function validateSamples(manifest, file, exists = () => true) {
@@ -792,12 +816,17 @@ export function validateSamples(manifest, file, exists = () => true) {
   const ids = new Set();
   samples.forEach((s, i) => {
     const at = `samples[${i}]`;
-    const [field, suffix] = SAMPLE_FILES[s?.kind] ?? [];
-    if (!field) return problems.push(`${at}.kind: one of ${Object.keys(SAMPLE_FILES).join(', ')}`);
+    const example = s?.kind === 'decision';
+    const given = Object.keys(EXAMPLE_FILES).filter((k) => example && s[k] !== undefined);
+    const [field, suffix] = example ? [given[0], EXAMPLE_FILES[given[0]]] : SAMPLE_FILES[s?.kind] ?? [];
+    if (!field && !example) return problems.push(`${at}.kind: one of ${[...Object.keys(SAMPLE_FILES), 'decision'].join(', ')}`);
+    if (example) problems.push(...exampleProblems(s).map((p) => `${at}.${p}`));
+    if (given.length > 1) problems.push(`${at}: one picture or one recording, not both`);
     if (typeof s.id !== 'string' || ids.has(s.id)) problems.push(`${at}.id: a unique string`);
     ids.add(s.id);
     if (typeof s.title !== 'string') problems.push(`${at}.title: a string`);
-    const name = s[field];
+    const name = field && s[field];
+    if (!field) return;
     if (typeof name !== 'string' || name.includes('/') || !name.endsWith(suffix)) problems.push(`${at}.${field}: a ${suffix} file name`);
     else if (!exists(name)) problems.push(`${at}.${field}: ${name} is missing`);
     if (s.words !== undefined && !(Array.isArray(s.words) && s.words.every((w) => typeof w?.text === 'string' && typeof w?.t === 'number'))) {

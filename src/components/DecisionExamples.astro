@@ -1,0 +1,72 @@
+---
+// What a decision model answers: the questions its benchmark run asked beside
+// the timed requests, and the answers the server returned. A handful of
+// examples shows how the model is used, not how often it is right, so nothing
+// here is counted. Every text is data from the run and is printed as text.
+import { exampleAnswers, type BenchSample } from '../data/benchmarks';
+
+interface Props {
+  samples: BenchSample[];
+  model: string;
+  /** Who chose the custom examples: the extension's author, or Gufo. */
+  extension?: string;
+}
+
+const { samples, model, extension } = Astro.props;
+const groups = [
+  { id: 'standard', title: 'Asked of every decision model', note: 'The same questions for each model, so their answers can be compared.' },
+  { id: 'custom', title: 'Chosen for this model', note: `Picked by ${extension ? "the extension's author" : "the model's maintainers"} to show what the model is for.` },
+].map((g) => ({ ...g, examples: samples.filter((s) => s.set === g.id) })).filter((g) => g.examples.length > 0);
+const percent = (p: number) => `${Math.round(p * 100)}%`;
+---
+
+{groups.length > 0 && (
+  <section class="space-y-5" aria-labelledby="examples-heading">
+    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-line pb-2">
+      <h2 id="examples-heading" class="text-2xl text-ink">Example answers</h2>
+      <p class="text-xs text-ink-3">Real answers from the same run as the numbers below. A few examples, not a measure of accuracy.</p>
+    </div>
+
+    {groups.map((g) => (
+      <div class="space-y-3">
+        <div>
+          <h3 class="text-sm font-semibold text-ink">{g.title}</h3>
+          <p class="text-xs text-ink-3">{g.note}</p>
+        </div>
+        <div class="lg:columns-2 gap-3">
+          {g.examples.map((s) => (
+            <article class="mb-3 break-inside-avoid rounded-md border border-line bg-paper p-4 space-y-3">
+              <h4 class="text-sm font-semibold text-ink break-words">{s.title}</h4>
+              <blockquote class="border-l-2 border-line-strong pl-3 text-[13px] leading-relaxed text-ink-2 whitespace-pre-wrap break-words">{s.input}</blockquote>
+              {s.url && s.media_type === 'image' && (
+                <a href={s.url} target="_blank" rel="noopener noreferrer" class="block">
+                  <img src={s.url} loading="lazy" decoding="async" alt={s.media ?? s.title} class="max-h-64 w-auto max-w-full rounded border border-line" />
+                </a>
+              )}
+              {s.url && s.media_type === 'audio' && <audio controls preload="none" src={s.url} class="w-full" aria-label={`${model}: ${s.title}`} />}
+              {s.media && <p class="text-[11px] text-ink-3 break-words">{s.media}</p>}
+              {s.unsupported ? (
+                <p class="text-xs text-ink-3 break-words"><span class="font-semibold text-ink">Not supported:</span>{' '}{s.unsupported}</p>
+              ) : (
+                <dl class="space-y-2.5">
+                  {exampleAnswers(s).map((a) => (
+                    <div class="border-t border-line pt-2.5 space-y-1">
+                      <dt class="text-xs text-ink-2 break-words">{a.question}</dt>
+                      <dd class="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[13px]">
+                        <span class="font-semibold text-ink break-words min-w-0">{a.answer}</span>
+                        {a.probability !== undefined && <span class="font-mono text-[11px] text-ink-3">{percent(a.probability)}</span>}
+                        {a.match === true && <span class="text-[11px] text-forest">as expected</span>}
+                        {a.match === false && <span class="text-[11px] text-ink-3 break-words">expected: {a.expected}</span>}
+                      </dd>
+                      {a.options.length > 0 && <dd class="text-[11px] text-ink-4 break-words">Options: {a.options.join(' · ')}</dd>}
+                    </div>
+                  ))}
+                </dl>
+              )}
+            </article>
+          ))}
+        </div>
+      </div>
+    ))}
+  </section>
+)}
