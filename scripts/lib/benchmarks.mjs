@@ -801,9 +801,12 @@ function exampleProblems(s) {
   return problems;
 }
 
-/** The samples of a checked manifest as the site's data: each file's URL under `base` in place of its name. */
+/**
+ * The samples of a checked manifest as the site's data: each file's URL under `base` in place of its name.
+ * A `url` or `media_type` in the manifest is dropped, so a page never links to a place its author chose.
+ */
 export const publishedSamples = (samples, base) =>
-  samples.map(({ audio, image, ...sample }) => {
+  samples.map(({ audio, image, url: _url, media_type: _type, ...sample }) => {
     const name = audio ?? image;
     return { ...sample, ...(sample.kind === 'decision' && name ? { media_type: image ? 'image' : 'audio' } : {}), ...(name ? { url: `${base}/${name}` } : {}) };
   });

@@ -40,7 +40,7 @@ const percent = (p: number) => `${Math.round(p * 100)}%`;
               <blockquote class="border-l-2 border-line-strong pl-3 text-[13px] leading-relaxed text-ink-2 whitespace-pre-wrap break-words">{s.input}</blockquote>
               {s.url && s.media_type === 'image' && (
                 <a href={s.url} target="_blank" rel="noopener noreferrer" class="block">
-                  <img src={s.url} loading="lazy" decoding="async" alt={s.media ?? s.title} class="max-h-64 w-auto max-w-full rounded border border-line" />
+                  <img src={s.url} loading="lazy" decoding="async" alt={s.media ?? s.title} class="h-48 sm:h-64 w-full object-contain object-left" />
                 </a>
               )}
               {s.url && s.media_type === 'audio' && <audio controls preload="none" src={s.url} class="w-full" aria-label={`${model}: ${s.title}`} />}
@@ -56,7 +56,7 @@ const percent = (p: number) => `${Math.round(p * 100)}%`;
                         <span class="font-semibold text-ink break-words min-w-0">{a.answer}</span>
                         {a.probability !== undefined && <span class="font-mono text-[11px] text-ink-3">{percent(a.probability)}</span>}
                         {a.match === true && <span class="text-[11px] text-forest">as expected</span>}
-                        {a.match === false && <span class="text-[11px] text-ink-3 break-words">expected: {a.expected}</span>}
+                        {a.match === false && <span class="text-[11px] text-ink-3 break-words min-w-0">expected: {a.expected}</span>}
                       </dd>
                       {a.options.length > 0 && <dd class="text-[11px] text-ink-4 break-words">Options: {a.options.join(' · ')}</dd>}
                     </div>

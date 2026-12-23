@@ -458,7 +458,8 @@ const decisionExample = {
 };
 
 test('decision examples are checked, and one without a file has no URL', () => {
-  const plain = { ...decisionExample, id: 'plain', image: undefined, media: undefined };
+  // Its own `url` is not trusted.
+  const plain = { ...decisionExample, id: 'plain', image: undefined, media: undefined, url: 'javascript:alert(1)', media_type: 'image' };
   const skipped = { ...plain, id: 'voice', answers: undefined, unsupported: 'Text only.' };
   const samples = validateSamples({ schema: SAMPLES_SCHEMA, samples: [decisionExample, plain, skipped] }, 'samples.json');
   assert.deepEqual(publishedSamples(samples, '/x').map((s) => [s.url, s.media_type]), [['/x/decision-receipt.webp', 'image'], [undefined, undefined], [undefined, undefined]]);
