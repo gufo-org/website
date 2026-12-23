@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "f5fb75d8d7445d44be3bed12bf1ed18bb3dfd937"
+    "revision": "b487a0b1378496a0bafbe22be6b8d67841e3ca4b"
   },
   "gufo": [
     {
@@ -26,7 +26,7 @@
     },
     {
       "version": "development",
-      "api": "0.3.125"
+      "api": "0.3.127"
     }
   ],
   "extensions": [
@@ -9364,6 +9364,2707 @@
         {
           "name": "--muse-draft-adaptive",
           "help": "Use DFlash-2 confidence to choose how many proposals to verify on 1.5 INT4. Other paths limit the next draft to twice the previous accepted count plus three. Both respect --muse-draft-max. Off by default."
+        }
+      ]
+    },
+    {
+      "name": "nemochonk_exl3",
+      "description": "NemoChonk Nano 95B-A7B mixed-width GSQ-RCO-EXL3 (3.16, 3.02 and 2.18 bpw) on Strix Halo with embedded s125 MTP, 6 bpw Pixtral vision and PEFT LoRAs",
+      "homepage": "https://github.com/abliter8-ai/euroKitty-Gufo-extension",
+      "source": "https://github.com/abliter8-ai/euroKitty-Gufo-extension",
+      "baseModel": "NemoChonk Nano 95B-A7B",
+      "quantization": [
+        "EXL3 3.16 bpw",
+        "EXL3 3.02 bpw",
+        "EXL3 2.18 bpw"
+      ],
+      "drafting": [
+        "mtp"
+      ],
+      "imageInput": true,
+      "classes": {
+        "nemochonk-exl3-2.18bpw": "large-moe",
+        "nemochonk-exl3-3.02bpw": "large-moe",
+        "nemochonk-exl3-3.16bpw": "large-moe"
+      },
+      "labs": [
+        "Mistral AI"
+      ],
+      "license": "MIT AND Apache-2.0",
+      "maintainers": [
+        "@abliter8-ai"
+      ],
+      "releases": [
+        {
+          "version": "0.1.3",
+          "revision": "724250abc7134827b9bacc7c163972b1b2cb4b88",
+          "digest": "sha256:dfac0942903503fca5338ccadc62d89ef9dd0e686d789569fd12051fc360e868",
+          "apiVersion": ">= 0.3.120, < 0.3.123",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Updated for v0.1.3: removed all non-empty inline GPU asm from EXL3 mul1 decode kernels (replaced with plain HIP __floats2half2_rn and 32-bit multiply, 0 VGPR spills verified across all 175 gfx1151 kernels); tightened api_version upper bound (< 0.3.123), aligned tool dialect id to nemochonk_exl3, added LoRA shape/byte-length bounds validation, added full model-bench.py gfx1151 benchmark coverage across all three checkpoints (3.16, 3.02, and 2.18 bpw), and documented llama.cpp (b13565) reference unavailability."
+        }
+      ],
+      "providers": [
+        {
+          "id": "nemochonk-exl3",
+          "capability": "text",
+          "keys": [
+            "safetensors:nemochonk",
+            "safetensors:NemoChonkForConditionalGeneration"
+          ],
+          "modelIds": [
+            "nemochonk-exl3-3.16bpw",
+            "nemochonk-exl3-2.18bpw",
+            "nemochonk-exl3-3.02bpw"
+          ],
+          "speculative": [
+            "mtp"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--dense-prefill-cache",
+          "help": "Dense trunk Q8 prefill cache mode: auto (default, enabled when >=8 GiB headroom), on, or off"
+        },
+        {
+          "name": "--mtp-overlay",
+          "help": "MTP weight index selection: auto (default s125 BF16 overlay) or quant (EXL3 MTP index)"
+        }
+      ],
+      "benchmarks": [
+        {
+          "release": "0.1.3",
+          "path": "docs/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "nemochonk-exl3-3.16bpw",
+            "name": "NemoChonk Nano 95B-A7B GSQ-RCO-EXL3",
+            "short": "NemoChonk Nano EXL3",
+            "category": "llm",
+            "summary": "NemoChonk Nano 95B-A7B mixed-width GSQ-RCO-EXL3 (3.16 bpw, 3.02 bpw, and 2.18 bpw) served by Gufo with the nemochonk_exl3 extension and embedded s125 BF16 MTP drafting, measured over HTTP on Strix Halo (gfx1151).",
+            "platform": "Strix Halo",
+            "format": "Mixed-width GSQ-RCO-EXL3 safetensors (mul1 trellis), embedded s125 BF16 MTP overlay and 6 bpw EXL3 Pixtral vision",
+            "variants": {
+              "exl3-316": {
+                "label": "GSQ-RCO-EXL3 3.16 bpw"
+              },
+              "exl3-302": {
+                "label": "GSQ-RCO-EXL3 3.02 bpw"
+              },
+              "exl3-218": {
+                "label": "GSQ-RCO-EXL3 2.18 bpw"
+              }
+            },
+            "max_context": 32768,
+            "drafter": "mtp",
+            "class": "large-moe"
+          },
+          "hosts": {
+            "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.3.8-200.fc44.x86_64",
+              "memoryTotalBytes": 134142423040,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            },
+            "llama.cpp": {
+              "name": "llama.cpp (b13565)",
+              "role": "reference",
+              "homepage": "https://github.com/ggml-org/llama.cpp"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-23-6162ae2b-memory-exl3-316": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-memory-exl3-302": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-memory-exl3-218": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-316-ar": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-302-ar": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-218-ar": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-316-mtp": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-316-mtp-2": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-316-mtp-3": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-316-mtp-4": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-302-mtp": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-302-mtp-2": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-302-mtp-3": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-302-mtp-4": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-218-mtp": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-218-mtp-2": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-218-mtp-3": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-218-mtp-4": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-loading": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-single-ar-exl3-316": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-single-ar-exl3-302": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-single-ar-exl3-218": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-single-drafter-exl3-316": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-single-drafter-exl3-302": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-single-drafter-exl3-218": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-ar-exl3-316-ar": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-ar-exl3-316-ar-2": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-ar-exl3-316-ar-3": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-ar-exl3-316-ar-4": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-ar-exl3-302-ar": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-ar-exl3-302-ar-2": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-ar-exl3-302-ar-3": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-ar-exl3-302-ar-4": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-ar-exl3-218-ar": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-ar-exl3-218-ar-2": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-ar-exl3-218-ar-3": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            },
+            "gufo-2026-12-23-6162ae2b-multi-ar-exl3-218-ar-4": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-23",
+              "host": "2e365a65bba0920ab565a1d6252575fdcbc7d4825fff52523e8fb16ce38631a4",
+              "extension": {
+                "name": "nemochonk_exl3",
+                "version": "0.1.3",
+                "revision": "2bb649e37d8f1f3ae3875f3a52d27e43d82af388"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-ar-exl3-316",
+              "title": "Single user, autoregressive",
+              "variant": "exl3-316",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-ar-exl3-316",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1465.72,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 34.04,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-ar-exl3-316",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1384.35,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 33.94,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-ar-exl3-316",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1354.41,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 33.75,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-ar-exl3-316",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1324.15,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 33.47,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 4096
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 16384
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 32768
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "single-ar-exl3-302",
+              "title": "Single user, autoregressive",
+              "variant": "exl3-302",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-ar-exl3-302",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1462.96,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 33.14,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-ar-exl3-302",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1382.78,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 33.05,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-ar-exl3-302",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1351.33,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 32.99,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-ar-exl3-302",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1323.15,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 32.64,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 4096
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 16384
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 32768
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "single-ar-exl3-218",
+              "title": "Single user, autoregressive",
+              "variant": "exl3-218",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-ar-exl3-218",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1481.12,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 37.63,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-ar-exl3-218",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1399.6,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 37.46,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-ar-exl3-218",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1367.77,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 37.32,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-ar-exl3-218",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1336.16,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 36.94,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 4096
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 16384
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 32768
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "single-drafter-exl3-316",
+              "title": "Single user, MTP",
+              "variant": "exl3-316",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "drafter",
+                "drafter": "mtp"
+              },
+              "axes": [
+                "depth",
+                "workload"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-drafter-exl3-316",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1416.78,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 46.46,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-drafter-exl3-316",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1350.09,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 45.69,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-drafter-exl3-316",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1318,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 44,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-drafter-exl3-316",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1284.32,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 43.56,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 0,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 16384,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "single-drafter-exl3-302",
+              "title": "Single user, MTP",
+              "variant": "exl3-302",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "drafter",
+                "drafter": "mtp"
+              },
+              "axes": [
+                "depth",
+                "workload"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-drafter-exl3-302",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1408.97,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 44.94,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-drafter-exl3-302",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1332.86,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 47.44,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-drafter-exl3-302",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1325.17,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 48.19,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-drafter-exl3-302",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1277.27,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 40.99,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 0,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 16384,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "single-drafter-exl3-218",
+              "title": "Single user, MTP",
+              "variant": "exl3-218",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "drafter",
+                "drafter": "mtp"
+              },
+              "axes": [
+                "depth",
+                "workload"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-drafter-exl3-218",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1431.28,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 49.58,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-drafter-exl3-218",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1354.12,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 51,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-drafter-exl3-218",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1324.88,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 48.24,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "mixed"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-single-drafter-exl3-218",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 1297.68,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 49.32,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 0,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 16384,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-ar-exl3-316",
+              "title": "Multiple users, autoregressive",
+              "variant": "exl3-316",
+              "fixed": {
+                "prompt_tokens": 1024,
+                "output_tokens": 128,
+                "context": 4096,
+                "mode": "ar"
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-ar-exl3-316-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 34.58135303001325,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-ar-exl3-316-ar-2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 69.17716758291061,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-ar-exl3-316-ar-3",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 138.3335494151135,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-ar-exl3-316-ar-4",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 276.54840487364925,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-ar-exl3-302",
+              "title": "Multiple users, autoregressive",
+              "variant": "exl3-302",
+              "fixed": {
+                "prompt_tokens": 1024,
+                "output_tokens": 128,
+                "context": 4096,
+                "mode": "ar"
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-ar-exl3-302-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 33.799836056377394,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-ar-exl3-302-ar-2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 67.61125328148577,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-ar-exl3-302-ar-3",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 135.2414161320354,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-ar-exl3-302-ar-4",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 270.35827440260033,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-ar-exl3-218",
+              "title": "Multiple users, autoregressive",
+              "variant": "exl3-218",
+              "fixed": {
+                "prompt_tokens": 1024,
+                "output_tokens": 128,
+                "context": 4096,
+                "mode": "ar"
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-ar-exl3-218-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 38.29124225765589,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-ar-exl3-218-ar-2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 76.58503757997599,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-ar-exl3-218-ar-3",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 153.16197277785398,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-ar-exl3-218-ar-4",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 306.0926879535617,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-drafter-exl3-316",
+              "title": "Multiple users, MTP",
+              "variant": "exl3-316",
+              "fixed": {
+                "prompt_tokens": 1024,
+                "output_tokens": 128,
+                "context": 4096,
+                "drafter": "mtp"
+              },
+              "axes": [
+                "concurrency",
+                "workload",
+                "mode"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-316-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 34.62542439868712,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-316-mtp",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 47.427351592430426,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-316-mtp-2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 94.91623858921267,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-316-mtp-3",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 189.89440617482944,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-316-mtp-4",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 380.04328799358325,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-drafter-exl3-302",
+              "title": "Multiple users, MTP",
+              "variant": "exl3-302",
+              "fixed": {
+                "prompt_tokens": 1024,
+                "output_tokens": 128,
+                "context": 4096,
+                "drafter": "mtp"
+              },
+              "axes": [
+                "concurrency",
+                "workload",
+                "mode"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-302-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 33.772853842505626,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-302-mtp",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 53.21054372926811,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-302-mtp-2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 106.2697664374451,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-302-mtp-3",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 212.6967883996085,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-302-mtp-4",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 425.22513575628705,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-drafter-exl3-218",
+              "title": "Multiple users, MTP",
+              "variant": "exl3-218",
+              "fixed": {
+                "prompt_tokens": 1024,
+                "output_tokens": 128,
+                "context": 4096,
+                "drafter": "mtp"
+              },
+              "axes": [
+                "concurrency",
+                "workload",
+                "mode"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-218-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 38.349391267079596,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-218-mtp",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 50.65364612582434,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-218-mtp-2",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 101.41751882392961,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-218-mtp-3",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 202.618126917435,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-multi-mixed-exl3-218-mtp-4",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 405.3515997912261,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {
+                "context": 32768,
+                "concurrency": 1
+              },
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "exl3-218"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 25.405,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "exl3-302"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 29.481,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "exl3-316"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 24.438,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "model_variant": "exl3-218"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "model_variant": "exl3-302"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "model_variant": "exl3-316"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "memory-exl3-316",
+              "title": "Memory occupation",
+              "variant": "exl3-316",
+              "fixed": {
+                "context": 32768,
+                "mode": "ar",
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-memory-exl3-316",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 50991999221.76
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "memory-exl3-302",
+              "title": "Memory occupation",
+              "variant": "exl3-302",
+              "fixed": {
+                "context": 32768,
+                "mode": "ar",
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-memory-exl3-302",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 49628347105.28
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "memory-exl3-218",
+              "title": "Memory occupation",
+              "variant": "exl3-218",
+              "fixed": {
+                "context": 32768,
+                "mode": "ar",
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-23-6162ae2b-memory-exl3-218",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 39588861050.88
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp b13565 does not load mixed-width EXL3 safetensors",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "prefill_tok_s": {
+                "label": "Prefill",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "New prompt tokens processed per second of server prefill time, for one request."
+              },
+              "decode_tok_s": {
+                "label": "Decode",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Generated tokens per second of server decode time, for one request."
+              },
+              "aggregate_decode_tok_s": {
+                "label": "Aggregate decode",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Sum of the individual request decode rates of one concurrent group, averaged across measured groups."
+              },
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              }
+            },
+            "parameters": {
+              "depth": {
+                "label": "Depth",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Cached conversation context before the measured turn."
+              },
+              "prompt_tokens": {
+                "label": "Prompt tokens",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "New prompt tokens of the measured turn."
+              },
+              "output_tokens": {
+                "label": "Output tokens",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Generated tokens per request."
+              },
+              "context": {
+                "label": "Context capacity",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Context the server is started with."
+              },
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "mode": {
+                "label": "Decoding mode",
+                "type": "string",
+                "values": [
+                  "ar",
+                  "drafter"
+                ],
+                "description": "ar, or drafter: speculative decoding with the suite's drafter (`fixed.drafter`)."
+              },
+              "drafter": {
+                "label": "Drafter",
+                "type": "string",
+                "description": "The speculative drafter a drafter suite measures, such as mtp, dflash2 or dspark: an attribute of the suite, not an axis, so drafter suites of one category compare whatever their drafter."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              }
+            },
+            "profiles": {
+              "llm": {
+                "label": "Text generation",
+                "required": [
+                  "single-ar",
+                  "multi-ar",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks single-user prefill and decode (pp2048/tg128) over the canonical depth grid, 0 to 1,048,576 tokens: every grid depth whose turn fits the model's `max_context` with its 0.5% depth tolerance free, plus the deepest 4,096-aligned depth that still fits. Also summed decode of 1 to 8 concurrent users, cold loading time and peak device memory, for AR and, when the model serves a drafter (`model.drafter`), the same with that drafter (`single-drafter`, `multi-drafter`; another drafter the model supports goes in `single-drafter-<drafter>`, outside the comparison), against llama.cpp. The headline is the prefill and decode curves over depth, decode at 8 users and the drafter decode curve. Re-measure when the model's kernels, scheduling or serving path change, and on a new reference build. Measured over HTTP on release binaries with tools/bench/model-bench.py. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "drafter": [
+                  "single-drafter",
+                  "multi-drafter"
+                ],
+                "suites": {
+                  "single-ar": {
+                    "axes": [
+                      "depth"
+                    ],
+                    "metrics": [
+                      "prefill_tok_s",
+                      "decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "concurrency": 1,
+                      "mode": "ar"
+                    },
+                    "grid": {
+                      "depth": [
+                        0,
+                        4096,
+                        8192,
+                        16384,
+                        32768,
+                        65536,
+                        131072,
+                        262144,
+                        524288,
+                        1000000
+                      ]
+                    },
+                    "context_fit": {
+                      "axis": "depth",
+                      "limit": "max_context",
+                      "align": 4096
+                    }
+                  },
+                  "single-drafter": {
+                    "axes": [
+                      "depth",
+                      "workload"
+                    ],
+                    "metrics": [
+                      "prefill_tok_s",
+                      "decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "concurrency": 1,
+                      "mode": "drafter"
+                    },
+                    "grid": {
+                      "depth": [
+                        0,
+                        4096,
+                        8192,
+                        16384,
+                        32768,
+                        65536,
+                        131072,
+                        262144,
+                        524288,
+                        1000000
+                      ],
+                      "workload": [
+                        "mixed",
+                        "repetitive"
+                      ]
+                    },
+                    "context_fit": {
+                      "axis": "depth",
+                      "limit": "max_context",
+                      "align": 4096
+                    }
+                  },
+                  "multi-ar": {
+                    "axes": [
+                      "concurrency"
+                    ],
+                    "metrics": [
+                      "aggregate_decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "context": 4096,
+                      "mode": "ar"
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        6,
+                        8
+                      ]
+                    }
+                  },
+                  "multi-drafter": {
+                    "axes": [
+                      "concurrency",
+                      "workload",
+                      "mode"
+                    ],
+                    "metrics": [
+                      "aggregate_decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "context": 4096
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        6,
+                        8
+                      ],
+                      "workload": [
+                        "mixed",
+                        "repetitive"
+                      ],
+                      "mode": [
+                        "ar",
+                        "drafter"
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "fixed": {
+                      "mode": "ar",
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "workload": [
+                        "pp2048 + tg128",
+                        "16K prefix, pp4096 + tg128"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-ar",
+                    "metric": "prefill_tok_s",
+                    "over": "depth",
+                    "label": "Prefill"
+                  },
+                  {
+                    "suite": "single-ar",
+                    "metric": "decode_tok_s",
+                    "over": "depth",
+                    "label": "Decode"
+                  },
+                  {
+                    "suite": "multi-ar",
+                    "metric": "aggregate_decode_tok_s",
+                    "params": {
+                      "concurrency": 8
+                    },
+                    "label": "Decode, 8 users"
+                  },
+                  {
+                    "suite": "single-drafter",
+                    "metric": "decode_tok_s",
+                    "over": "depth",
+                    "params": {
+                      "workload": "mixed"
+                    },
+                    "label": "Drafter decode"
+                  }
+                ]
+              }
+            }
+          }
         }
       ]
     },
