@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
-import { checkSchemaFile, parseJson, platformFor, readRegistry, upgradeFromV1, validateBenchmarks, SAMPLES_SCHEMA, validateSamples } from '../scripts/lib/benchmarks.mjs';
+import { checkSchemaFile, parseJson, platformFor, readRegistry, upgradeFromV1, validateBenchmarks, publishedSamples, SAMPLES_SCHEMA, validateSamples } from '../scripts/lib/benchmarks.mjs';
 import { isV1, materialize, siteVerdict, upgradeRecord } from '../scripts/lib/core-parity.mjs';
 
 const root = path.dirname(path.dirname(new URL(import.meta.url).pathname));
@@ -443,4 +443,33 @@ test('samples manifests are checked before the site copies their files', () => {
   assert.throws(() => validateSamples(manifest, 'samples.json', (name) => name !== 'transcription.opus'), /transcription\.opus is missing/);
   const bad = { schema: SAMPLES_SCHEMA, samples: [{ id: 'a', kind: 'speech', title: 'x', audio: '../a.wav', words: [{ text: 1 }] }] };
   assert.throws(() => validateSamples(bad, 'samples.json'), /\.opus file name[\s\S]*\{ text, t \}/);
+});
+
+const decisionExample = {
+  id: 'receipt', kind: 'decision', set: 'standard', title: 'A receipt', input: 'See <b>this</b>.', image: 'decision-receipt.webp', media: 'A receipt.',
+  questions: {
+    twice: { type: 'noul', instructions: 'Charged twice?' },
+    place: { type: 'choice', instructions: 'Which place?', criteria: { cafe: 'A cafe', garage: 'A garage' } },
+    urgent: { type: 'score', instructions: 'How urgent?', criteria: ['Can wait', 'Today', 'Now'] },
+  },
+  expected: { twice: false, place: 'cafe', urgent: 2 },
+  answers: { twice: { noul: 0.25 }, place: { choice: 'cafe', confidence: 0.9 }, urgent: { score: 1.4, confidence: 0.6 } },
+  run: 'r',
+};
+
+test('decision examples are checked, and one without a file has no URL', () => {
+  // Its own `url` is not trusted.
+  const plain = { ...decisionExample, id: 'plain', image: undefined, media: undefined, url: 'javascript:alert(1)', media_type: 'image' };
+  const skipped = { ...plain, id: 'voice', answers: undefined, unsupported: 'Text only.' };
+  const samples = validateSamples({ schema: SAMPLES_SCHEMA, samples: [decisionExample, plain, skipped] }, 'samples.json');
+  assert.deepEqual(publishedSamples(samples, '/x').map((s) => [s.url, s.media_type]), [['/x/decision-receipt.webp', 'image'], [undefined, undefined], [undefined, undefined]]);
+  const failing = (edit) => {
+    try { validateSamples({ schema: SAMPLES_SCHEMA, samples: [{ ...decisionExample, ...edit }] }, 'samples.json'); return ''; } catch (error) { return error.problems.join(); }
+  };
+  assert.match(failing({ set: 'other' }), /set: standard or custom/);
+  assert.match(failing({ answers: { twice: {} } }), /answers: one for each question/);
+  assert.match(failing({ unsupported: 'No.' }), /without answers/);
+  assert.match(failing({ image: '../x.webp' }), /\.webp file name/);
+  assert.match(failing({ audio: 'a.opus' }), /not both/);
+  assert.match(failing({ questions: [] }), /questions: named/);
 });

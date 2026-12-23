@@ -17,11 +17,12 @@ const { category } = Astro.props;
 const { models } = category;
 const columns = models[0]?.highlights.map((h) => ({ label: h.label, better: h.better, curve: Boolean(h.curve) })) ?? [];
 const pickable = models.length > 1;
-// A column of what each model produced, when any did: its audio to play or its images to open.
-const sampled = models.some((m) => m.samples.length > 0);
+// What each model produced: its audio to play or its images to open.
 const audioOf = (m: (typeof models)[number]) => m.samples.find((s) => s.kind === 'transcription' || s.kind === 'speech');
 const imagesOf = (m: (typeof models)[number]) =>
   m.samples.filter((s) => s.kind === 'image').sort((a, b) => a.width! * a.height! - b.width! * b.height! || a.width! - b.width!);
+// Its column is there when any model has some; decision examples are on the model's page only.
+const sampled = models.some((m) => audioOf(m) || imagesOf(m).length > 0);
 const seconds = (v: number) => (v < 1 ? `${Math.round(v * 1000)} ms` : `${v.toFixed(v < 10 ? 2 : 1)} s`);
 
 // Every row's highlights: each model's default variant, then its other variants.

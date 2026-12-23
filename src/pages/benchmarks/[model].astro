@@ -8,6 +8,7 @@ import Layout from '../../layouts/Layout.astro';
 import BenchmarkHighlights from '../../components/BenchmarkHighlights.astro';
 import BenchmarkSuite from '../../components/BenchmarkSuite.astro';
 import BenchmarkSamples from '../../components/BenchmarkSamples.astro';
+import DecisionExamples from '../../components/DecisionExamples.astro';
 import Lightbox from '../../components/Lightbox.astro';
 import { benchmarksSource, inlineMarkdown, MODEL_COLORS, NODE_COUNTS, type BenchModel } from '../../data/benchmarks';
 import { catalog, modalityOf } from '../../data/benchmark-catalog';
@@ -110,7 +111,8 @@ const offers = (dim: 'option' | 'variant' | 'nodes', value: string) =>
 
     <BenchmarkHighlights highlights={m.highlights} label={`${m.short} highlights`} />
 
-    <BenchmarkSamples samples={m.samples} model={m.short} />
+    <BenchmarkSamples samples={m.samples.filter((s) => s.kind !== 'decision')} model={m.short} />
+    <DecisionExamples samples={m.samples.filter((s) => s.kind === 'decision')} model={m.short} extension={m.extension?.name} />
 
     {peers.length > 1 && (
       <nav class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs" aria-label={`Other ${m.category.toLowerCase()} models`}>

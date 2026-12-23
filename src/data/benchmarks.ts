@@ -175,10 +175,10 @@ export interface BenchDoc {
 /** One sample of a run: a transcribed recording, generated speech or a generated image. */
 export interface BenchSample {
   id: string;
-  kind: 'transcription' | 'speech' | 'image';
+  kind: 'transcription' | 'speech' | 'image' | 'decision';
   title: string;
-  /** The file's URL on this site. */
-  url: string;
+  /** The file's URL on this site; a decision example may have no file. */
+  url?: string;
   variant?: string;
   audio_s?: number;
   /** The text a transcription heard, or the words Qwen3-ASR heard in generated speech. */
@@ -198,6 +198,66 @@ export interface BenchSample {
   prompt?: string;
   seed?: number;
   steps?: number | null;
+  /** Decision examples: asked of every model, or chosen by the model's author. */
+  set?: 'standard' | 'custom';
+  /** What the picture or recording shows, and which of the two the file is. */
+  media?: string;
+  media_type?: 'image' | 'audio';
+  questions?: Record<string, { type: string; instructions?: unknown; criteria?: unknown }>;
+  /** The answers the author expected, written before the run. */
+  expected?: Record<string, boolean | string | number>;
+  /** The server's answers, unedited. */
+  answers?: Record<string, unknown>;
+  /** Why the model was not asked. */
+  unsupported?: string;
+}
+
+/** One question of a decision example and what the model answered, in words. */
+export interface ExampleAnswer {
+  name: string;
+  question: string;
+  options: string[];
+  answer: string;
+  /** Of the answer shown. */
+  probability?: number;
+  expected?: string;
+  match?: boolean;
+}
+
+/**
+ * A decision example's answers in words. A noul is a yes from 0.5 up, and a
+ * score, which may be fractional, is the level it rounds to; those are also
+ * the rules for a match, as Gufo's docs/internal/benchmarks.md states them.
+ */
+export function exampleAnswers(sample: BenchSample): ExampleAnswer[] {
+  const text = (value: unknown) => (typeof value === 'string' ? value : JSON.stringify(value) ?? '');
+  const number = (value: unknown) => (typeof value === 'number' && Number.isFinite(value) ? value : undefined);
+  return Object.entries(sample.questions ?? {}).map(([name, q]) => {
+    const raw = sample.answers?.[name];
+    const a = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+    const wanted = sample.expected && Object.hasOwn(sample.expected, name) ? sample.expected[name] : undefined;
+    const base = { name, question: q.instructions === undefined ? name : text(q.instructions) };
+    const judged = (say: (v: unknown) => string, got: unknown) => (wanted === undefined ? {} : { expected: say(wanted), match: got === wanted });
+    const noul = number(a.noul);
+    if (q.type === 'noul' && noul !== undefined) {
+      const yes = noul >= 0.5;
+      const say = (v: unknown) => (v ? 'Yes' : 'No');
+      return { ...base, options: [], answer: say(yes), probability: yes ? noul : 1 - noul, ...judged(say, yes) };
+    }
+    if (q.type === 'choice' && typeof a.choice === 'string' && q.criteria && typeof q.criteria === 'object' && !Array.isArray(q.criteria)) {
+      const labels = q.criteria as Record<string, unknown>;
+      const say = (v: unknown) => (typeof v === 'string' && typeof labels[v] === 'string' ? (labels[v] as string) : text(v));
+      return { ...base, options: Object.keys(labels).map(say), answer: say(a.choice), probability: number(a.confidence), ...judged(say, a.choice) };
+    }
+    const score = number(a.score);
+    if (q.type === 'score' && score !== undefined && Array.isArray(q.criteria)) {
+      const levels = q.criteria;
+      const say = (v: unknown) => text(levels[v as number] ?? v);
+      const level = Math.round(score);
+      return { ...base, options: levels.map(text), answer: say(level), probability: number(a.confidence), ...judged(say, level) };
+    }
+    return { ...base, options: [], answer: text(raw) };
+  });
 }
 
 // --- What the pages draw ------------------------------------------------------
@@ -1566,6 +1626,7 @@ const MODALITIES: { id: string; label: string; categories: string[] }[] = [
   // Embedding and reranking suites measure different requests: a tab each.
   { id: 'embedding', label: 'Embeddings', categories: ['embedding'] },
   { id: 'reranking', label: 'Reranking', categories: ['reranker'] },
+  { id: 'decision', label: 'Decisions', categories: ['decision'] },
 ];
 
 /** A canonical suite of a category, in a line: what it measures, along what, and what stays fixed. */
