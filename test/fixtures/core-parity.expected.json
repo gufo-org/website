@@ -82,7 +82,10 @@
   "registry: points axis not an axis :: gufo/qwen3.8-flash-next": false,
   "registry: context_fit on a non-axis :: gufo/qwen3.8-flash-next": false,
   "registry: context_fit negative align :: gufo/qwen3.8-flash-next": false,
-  "registry: profile suite not an object :: gufo/qwen3.8-flash-next": false
+  "registry: profile suite not an object :: gufo/qwen3.8-flash-next": false,
+  "drafted highlights of a model that serves a drafter :: gufo/qwen4-35b-a3b": true,
+  "drafted highlights of a model without a drafter :: gufo/loom": true,
+  "registry: drafted highlight of a suite without a drafter :: gufo/loom": false
  },
  "upgrades": {
   "deepseek-v4.1-flash": [
@@ -4008,6 +4011,304 @@
        "depth": 131072
       },
       "value": 15.3
+     }
+    ]
+   }
+  ],
+  "drafted highlights of a model that serves a drafter :: gufo/qwen4-35b-a3b": [
+   {
+    "suite": "single-drafter-q4",
+    "metric": "prefill_tok_s",
+    "label": "Prefill",
+    "params": {
+     "workload": "mixed"
+    },
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 0
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 8192
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 32768
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 65536
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 131072
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 1040384
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "single-drafter-q4",
+    "metric": "decode_tok_s",
+    "label": "Decode",
+    "params": {
+     "workload": "mixed"
+    },
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 0
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 8192
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 32768
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 65536
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 131072
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 262144
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 524288
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "workload": "mixed",
+       "depth": 1040384
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "multi-drafter-q4",
+    "metric": "aggregate_decode_tok_s",
+    "label": "Decode, 8 users",
+    "params": {
+     "concurrency": 8,
+     "workload": "mixed",
+     "mode": "drafter"
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 8,
+       "workload": "mixed",
+       "mode": "drafter"
+      },
+      "value": null
+     }
+    ]
+   }
+  ],
+  "drafted highlights of a model without a drafter :: gufo/loom": [
+   {
+    "suite": "single-ar",
+    "metric": "prefill_tok_s",
+    "label": "Prefill",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 36864
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "single-ar",
+    "metric": "decode_tok_s",
+    "label": "Decode",
+    "params": {},
+    "platform": "Strix Halo",
+    "over": "depth",
+    "points": [
+     {
+      "params": {
+       "depth": 0
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 4096
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 8192
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 16384
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 32768
+      },
+      "value": null
+     },
+     {
+      "params": {
+       "depth": 36864
+      },
+      "value": null
+     }
+    ]
+   },
+   {
+    "suite": "multi-ar",
+    "metric": "aggregate_decode_tok_s",
+    "label": "Decode, 8 users",
+    "params": {
+     "concurrency": 8
+    },
+    "platform": "Strix Halo",
+    "points": [
+     {
+      "params": {
+       "concurrency": 8
+      },
+      "value": null
      }
     ]
    }

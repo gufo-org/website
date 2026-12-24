@@ -13,7 +13,7 @@
 import registry from './registry.json';
 import loomData from './loom.json';
 import loomOverrides from './loom-overrides.json';
-import { benchmarkDocs, benchmarkFor, benchmarkForPackage, benchmarkRegistry, deriveModel, type BenchDoc, type BenchModel, type BenchRegistry } from './benchmarks';
+import { benchmarkDocs, benchmarkFor, benchmarkForPackage, benchmarkRegistry, deriveModel, withHeadlines, type BenchDoc, type BenchModel, type BenchRegistry } from './benchmarks';
 
 export type Capability = 'text' | 'embeddings' | 'rerank' | 'asr' | 'tts' | 'image' | 'video' | 'decision' | 'audio' | 'upscale' | 'object';
 
@@ -465,7 +465,8 @@ const coreNames = new Set(core.map((e) => e.name));
 
 function reported(source: string, revision: string, synced: SyncedBenchmarks): ReportedBenchmarks {
   const url = `${source.replace(/\.git$/, '')}/blob/${revision}/${synced.path}`;
-  return { release: synced.release, url, source, doc: synced, registry: synced.registry, model: deriveModel(synced, synced.registry, { docUrl: url, extensionSource: source }) };
+  const registry = withHeadlines(synced.registry);
+  return { release: synced.release, url, source, doc: synced, registry, model: deriveModel(synced, registry, { docUrl: url, extensionSource: source }) };
 }
 
 const community: Extension[] = registry.extensions.map((r) => {
