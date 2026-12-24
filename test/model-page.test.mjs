@@ -24,7 +24,7 @@ registerHooks({
     return { format: 'module', source: `export default ${fs.readFileSync(new URL(url), 'utf8')};`, shortCircuit: true };
   },
 });
-const { modalitiesOf, compareSets, deriveModel, modelSlug, profileHighlights } = await import('../src/data/benchmarks.ts');
+const { modalitiesOf, compareSets, deriveModel, modelSlug, profileHighlights, withHeadlines } = await import('../src/data/benchmarks.ts');
 
 const fixtures = path.join(path.dirname(path.dirname(new URL(import.meta.url).pathname)), 'test/fixtures');
 const json = (file) => JSON.parse(fs.readFileSync(path.join(fixtures, file), 'utf8'));
@@ -122,6 +122,22 @@ test('LLM cards draw the depth curves, with unmeasured depths as gaps', () => {
   const loom = models.loom.model;
   assert.deepEqual(loom.highlights.map((h) => h.value), ['Not measured yet', 'Not measured yet', 'Not measured yet', 'No drafter served']);
   assert.equal(loom.views.find((v) => v.id === 'single-drafter').kicker, 'No drafter served');
+});
+
+test('a model that serves a drafter shows its headline numbers with it', () => {
+  const cases = materialize(fixtures).filter((c) => c.name?.startsWith('drafted') || c.key.startsWith('drafted highlights'));
+  const [served, none] = ['qwen4-35b-a3b', 'loom'].map((id) => cases.find((c) => c.id === id));
+  const drafted = readRegistry(served.registry);
+  const cards = (c, registry) => deriveModel(caseDocument(c), registry).highlights;
+  assert.deepEqual(cards(served, drafted).map((h) => [h.label, h.drafter]), [['Prefill', 'DFlash2'], ['Decode', 'DFlash2'], ['Decode, 8 users', 'DFlash2']]);
+  assert.ok(cards(served, drafted).every((h) => /^UD-Q4_K_XL · dflash2/.test(h.note)), 'the default variant, with the drafter');
+  assert.deepEqual(cards(none, drafted).map((h) => h.drafter), [null, null, null]);
+  // An extension's older registry takes the site's headline numbers, unless it lacks their suites.
+  const older = readRegistry(json('gufo/schemas/benchmark-metrics.json'));
+  assert.equal(older.profiles.llm.highlights.length, 4);
+  assert.deepEqual(withHeadlines(older, drafted).profiles.llm.highlights, drafted.profiles.llm.highlights);
+  delete older.profiles.llm.suites['multi-drafter'];
+  assert.equal(withHeadlines(older, drafted).profiles.llm.highlights.length, 4);
 });
 
 test('canonical cells without a result read as not measured yet in the tables', () => {

@@ -56,6 +56,8 @@ export interface ProfileHighlight {
   /** "$variant" stands for the model's default variant (`model.default_variant`, else the first). */
   params?: Record<string, ParamValue>;
   label: string;
+  /** What replaces `suite` and `params` when the model serves a drafter, as users run it. */
+  drafted?: { suite: string; params?: Record<string, ParamValue> };
 }
 
 export interface ProfileInfo {
@@ -380,6 +382,8 @@ export interface BenchHighlight {
   pending: boolean;
   /** A curve over the canonical cells of the highlight's axis. */
   curve?: { axis: string; points: HighlightPoint[] };
+  /** The drafter the value was measured with; null when the card shows drafters but this model serves none. */
+  drafter?: string | null;
 }
 
 export interface BenchModel {
@@ -1026,8 +1030,8 @@ export interface DerivedHighlight {
  * result there, or null (not measured yet). All show the default variant
  * (`defaultVariant`), which "$variant" stands for. A highlight of a suite the
  * model neither has nor requires is left out; a required one, or one it has
- * for other variants only, shows no results. The drafter highlight shows the
- * served drafter only. Without `model.max_context`, a curve runs over the grid
+ * for other variants only, shows no results. When the model serves a drafter, a
+ * highlight's `drafted` suite and params replace its own. Without `model.max_context`, a curve runs over the grid
  * values the suite measured.
  */
 export function profileHighlights(doc: BenchDoc, registry: BenchRegistry, variant: string | null = defaultVariant(doc), platform = defaultPlatform(doc)): DerivedHighlight[] {
@@ -1035,7 +1039,8 @@ export function profileHighlights(doc: BenchDoc, registry: BenchRegistry, varian
   const required = requiredIds(doc, profile);
   const served = doc.model.drafter;
   const shown: DerivedHighlight[] = [];
-  for (const item of profile?.highlights ?? []) {
+  for (const highlight of profile?.highlights ?? []) {
+    const item = served && highlight.drafted ? { ...highlight, ...highlight.drafted } : highlight;
     const found = highlightSuite(doc, item.suite, variant);
     let suite = found.suite;
     if (!matchingSuites(doc, item.suite).length && !required.includes(item.suite)) continue;
@@ -1177,11 +1182,12 @@ function formatHighlight(ctx: Context, h: DerivedHighlight): BenchHighlight {
 function deriveHighlights(ctx: Context, variant: string | null = defaultVariant(ctx.doc), platform = defaultPlatform(ctx.doc)): BenchHighlight[] {
   const profile = profileOf(ctx.doc, ctx.registry);
   const derived = profileHighlights(ctx.doc, ctx.registry, variant, platform);
+  const served = ctx.doc.model.drafter ?? null;
   return (profile?.highlights ?? []).map((item) => {
     const h = derived.find((d) => d.label === item.label && d.metric === item.metric);
-    if (h) return formatHighlight(ctx, h);
-    const served = !(profile?.drafter ?? []).includes(item.suite) || Boolean(ctx.doc.model.drafter);
-    return { label: item.label, value: served ? NOT_MEASURED : 'No drafter served', raw: null, better: ctx.registry.metrics[item.metric]?.better ?? 'higher', note: '', pending: true };
+    if (h) return { ...formatHighlight(ctx, h), ...(item.drafted ? { drafter: served && (DRAFTER_NAMES[served] ?? served) } : {}) };
+    const applies = !(profile?.drafter ?? []).includes(item.suite) || Boolean(served);
+    return { label: item.label, value: applies ? NOT_MEASURED : 'No drafter served', raw: null, better: ctx.registry.metrics[item.metric]?.better ?? 'higher', note: '', pending: true };
   });
 }
 
@@ -1600,6 +1606,20 @@ export function benchmarkForPackage(repo: string): BenchDoc | undefined {
 /** Gufo's own benchmark files, in page order, and the registry they validate against. */
 export const benchmarkDocs: BenchDoc[] = [...shownModels].sort((a, b) => rank(a) - rank(b) || a.model.name.localeCompare(b.model.name));
 export const benchmarkRegistry: BenchRegistry = synced.registry;
+
+/**
+ * An extension's registry with the site's choice of headline numbers, so every
+ * model of a category shows the same columns. An extension's own copy dates
+ * from its release; a category whose suites it does not define keeps its own.
+ */
+export function withHeadlines(registry: BenchRegistry, current: BenchRegistry = benchmarkRegistry): BenchRegistry {
+  const profiles = Object.fromEntries(Object.entries(registry.profiles).map(([id, profile]) => {
+    const highlights = Object.hasOwn(current.profiles, id) ? current.profiles[id].highlights : undefined;
+    const known = highlights?.every((h) => [h.suite, h.drafted?.suite ?? h.suite].every((s) => profile.suites?.[s]?.metrics?.includes(h.metric)));
+    return [id, highlights && known ? { ...profile, highlights } : profile];
+  }));
+  return { ...registry, profiles };
+}
 
 export const benchmarks: BenchModel[] = benchmarkDocs.map((d) => deriveModel(d, synced.registry, { gufoRef: synced.gufo.ref }));
 

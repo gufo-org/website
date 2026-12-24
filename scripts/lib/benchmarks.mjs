@@ -345,13 +345,22 @@ export function readRegistry(registry, file = 'schemas/benchmark-metrics.json') 
     const drafter = p.drafter ?? [];
     if (!Array.isArray(drafter) || !drafter.every((d) => typeof d === 'string' && Object.hasOwn(suites, d))) problems.push(`${at}.drafter: must list suites of the profile`);
     const highlights = [];
-    for (const [i, item] of (Array.isArray(p.highlights) ? p.highlights : []).entries()) {
-      const where = `${at}.highlights[${i}]`;
+    const headline = (item, where) => {
       const hint = isObject(item) && typeof item.suite === 'string' && Object.hasOwn(suites, item.suite) ? suites[item.suite] : undefined;
       if (hint === undefined || !isText(item.label)) problems.push(`${where}: needs a label and a suite of the profile`);
       else if (!(Array.isArray(hint.metrics) && hint.metrics.includes(item.metric))) problems.push(`${where}.metric: ${JSON.stringify(item.metric)} is not a metric of ${JSON.stringify(item.suite)}`);
       else if ('over' in item && !(Array.isArray(hint.axes) && hint.axes.includes(item.over))) problems.push(`${where}.over: ${JSON.stringify(item.over)} is not an axis of ${JSON.stringify(item.suite)}`);
-      else highlights.push(pick(item, ['suite', 'metric', 'over', 'params', 'label']));
+      else return pick(item, ['suite', 'metric', 'over', 'params', 'label']);
+      return null;
+    };
+    for (const [i, item] of (Array.isArray(p.highlights) ? p.highlights : []).entries()) {
+      const where = `${at}.highlights[${i}]`;
+      const shown = headline(item, where);
+      // `drafted`: the suite and params shown instead when the model serves a drafter.
+      const drafted = isObject(item) && 'drafted' in item ? item.drafted : undefined;
+      if (drafted !== undefined && !(isObject(drafted) && Array.isArray(p.drafter) && p.drafter.includes(drafted.suite))) problems.push(`${where}.drafted: needs a drafter suite of the profile`);
+      else if (drafted !== undefined) headline({ ...item, ...drafted }, `${where}.drafted`);
+      if (shown) highlights.push({ ...shown, ...(isObject(drafted) ? { drafted: pick(drafted, ['suite', 'params']) } : {}) });
     }
     out.profiles[id] = {
       label: p.label,

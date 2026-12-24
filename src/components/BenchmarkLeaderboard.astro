@@ -80,6 +80,11 @@ const groups = (() => {
     ...(single.length ? [{ label: multi.length ? 'Single-build models' : null, note: null, rows: single }] : []),
   ];
 })();
+// Headline values run with the drafter a model serves: each row says which, or that it has none.
+const drafterOf = (m: (typeof models)[number]) => {
+  const h = m.highlights.find((x) => x.drafter !== undefined);
+  return h && (h.drafter ? `with ${h.drafter}` : 'no drafter');
+};
 const span = 1 + columns.length + (sampled ? 1 : 0);
 const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.engine).find(Boolean) ?? models.find((m) => m.highlights[i]?.curve?.points.some((p) => p.refRaw != null))?.versus;
 ---
@@ -140,7 +145,7 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
               <div class="min-w-0">
                 <a href={`/benchmarks/${m.slug}`} class="font-semibold text-sm text-ink hover:underline">{m.name}</a>
                 {m.extension && <span class="ext-tag" title="Reported by the extension's maintainers, not measured by Gufo's maintainers">Extension · self-reported</span>}
-                <p class="mt-0.5 text-[11px] font-normal text-ink-4 font-mono">{[classLabel, m.extension && `${m.extension.name} ${m.extension.version}`, m.variantLabel, m.versus && `vs ${m.versus}`, m.measured].filter(Boolean).join(' · ')}</p>
+                <p class="mt-0.5 text-[11px] font-normal text-ink-4 font-mono">{[classLabel, m.extension && `${m.extension.name} ${m.extension.version}`, m.variantLabel, drafterOf(m), m.versus && `vs ${m.versus}`, m.measured].filter(Boolean).join(' · ')}</p>
                 {m.variants.length > 0 && (
                   <button type="button" class="lb-variants" aria-expanded="false" data-variants={m.id}>
                     +{m.variants.length} {m.variants.length === 1 ? 'variant' : 'variants'}
@@ -268,7 +273,7 @@ const refName = (i: number) => models.map((m) => m.highlights[i]?.reference?.eng
 </div>
 {columns.some((_, i) => refName(i)) && (
   <p class="mt-2 text-[11px] text-ink-4">
-    <span class="lb-key-tick" aria-hidden="true" /> and <span class="lb-key-dash" aria-hidden="true" /> mark the reference engine at the same cell, on the same scale. Values are Gufo's, on each model's default variant and platform; a model's other variants open under it.
+    <span class="lb-key-tick" aria-hidden="true" /> and <span class="lb-key-dash" aria-hidden="true" /> mark the reference engine at the same cell, on the same scale. Values are Gufo's, on each model's default variant and platform; a model's other variants open under it.{models.some((m) => m.highlights.some((h) => h.drafter)) && ' Models that serve a drafter are shown with it, as people usually run them.'}
   </p>
 )}
 {models.some((m) => m.extension) && (
