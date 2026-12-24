@@ -1,7 +1,7 @@
 {
   "gufo": {
     "repository": "gufo-org/gufo",
-    "ref": "3d0c07173c723dc4c9569a3a85ab6d17cf4a62fc",
+    "ref": "f2907745380e1c07bfef2f478494440268b05bd5",
     "date": "2026-12-24"
   },
   "schema": "gufo-benchmarks/2",
@@ -389,7 +389,7 @@
           "loading",
           "memory"
         ],
-        "description": "Tracks single-user prefill and decode (pp2048/tg128) over the canonical depth grid, 0 to 1,048,576 tokens: every grid depth whose turn fits the model's `max_context` with its 0.5% depth tolerance free, plus the deepest 4,096-aligned depth that still fits. Also summed decode of 1 to 8 concurrent users, cold loading time and peak device memory, for AR and, when the model serves a drafter (`model.drafter`), the same with that drafter (`single-drafter`, `multi-drafter`; another drafter the model supports goes in `single-drafter-<drafter>`, outside the comparison), against llama.cpp. The headline is the prefill and decode curves over depth, decode at 8 users and the drafter decode curve. Re-measure when the model's kernels, scheduling or serving path change, and on a new reference build. Measured over HTTP on release binaries with tools/bench/model-bench.py. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+        "description": "Tracks single-user prefill and decode (pp2048/tg128) over the canonical depth grid, 0 to 1,048,576 tokens: every grid depth whose turn fits the model's `max_context` with its 0.5% depth tolerance free, plus the deepest 4,096-aligned depth that still fits. Also summed decode of 1 to 8 concurrent users, cold loading time and peak device memory, for AR and, when the model serves a drafter (`model.drafter`), the same with that drafter (`single-drafter`, `multi-drafter`; another drafter the model supports goes in `single-drafter-<drafter>`, outside the comparison), against llama.cpp. The headline is the prefill and decode curves over depth and decode at 8 users, with the drafter when the model serves one, as users run it. Re-measure when the model's kernels, scheduling or serving path change, and on a new reference build. Measured over HTTP on release binaries with tools/bench/model-bench.py. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
         "drafter": [
           "single-drafter",
           "multi-drafter"
@@ -561,13 +561,25 @@
             "suite": "single-ar",
             "metric": "prefill_tok_s",
             "over": "depth",
-            "label": "Prefill"
+            "label": "Prefill",
+            "drafted": {
+              "suite": "single-drafter",
+              "params": {
+                "workload": "mixed"
+              }
+            }
           },
           {
             "suite": "single-ar",
             "metric": "decode_tok_s",
             "over": "depth",
-            "label": "Decode"
+            "label": "Decode",
+            "drafted": {
+              "suite": "single-drafter",
+              "params": {
+                "workload": "mixed"
+              }
+            }
           },
           {
             "suite": "multi-ar",
@@ -575,16 +587,15 @@
             "params": {
               "concurrency": 8
             },
-            "label": "Decode, 8 users"
-          },
-          {
-            "suite": "single-drafter",
-            "metric": "decode_tok_s",
-            "over": "depth",
-            "params": {
-              "workload": "mixed"
-            },
-            "label": "Drafter decode"
+            "label": "Decode, 8 users",
+            "drafted": {
+              "suite": "multi-drafter",
+              "params": {
+                "concurrency": 8,
+                "workload": "mixed",
+                "mode": "drafter"
+              }
+            }
           }
         ]
       },
@@ -1360,22 +1371,28 @@
           "loading",
           "memory"
         ],
-        "description": "Tracks single-request wall time and per-stage times per preset and output size, loading time and peak resident memory. Re-measure when the DiT, encoders, VAEs or scheduling change. Measured on release binaries with a fixed seed. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint.",
+        "description": "Tracks wall time and per-stage times of one five-second clip per preset, loading time and peak resident memory. Each clip has a new prompt on a server that already holds the weights. Re-measure when the DiT, encoders, VAEs or scheduling change. Measured on release binaries with a fixed seed. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint.",
         "suites": {
           "single-request": {
             "axes": [
               "preset"
             ],
             "metrics": [
+              "prompt_encode_s",
+              "denoise_s",
+              "denoise_step_s",
+              "vae_s",
+              "audio_decode_s",
               "wall_s"
             ],
+            "fixed": {
+              "frames": 124
+            },
             "grid": {
               "preset": [
                 "exact, 512x512",
                 "exact-1344x768",
-                "fast",
-                "aggressive",
-                "dev, selected frames"
+                "fast"
               ]
             }
           },
@@ -1397,13 +1414,14 @@
             "metrics": [
               "peak_resident_bytes"
             ],
+            "fixed": {
+              "frames": 124
+            },
             "grid": {
               "preset": [
                 "exact, 512x512",
                 "exact-1344x768",
-                "fast",
-                "aggressive",
-                "dev, selected frames"
+                "fast"
               ]
             }
           }
@@ -9163,7 +9181,7 @@
         "name": "MiniMax H3",
         "short": "MiniMax H3",
         "category": "video",
-        "summary": "MiniMax H3 text-to-video with audio (FL2VA); one Windows run of two presets; the Linux timing matrix is TODO.",
+        "summary": "MiniMax H3 text-to-video with audio (FL2VA): five-second clips per preset on Linux, with stage times and peak memory.",
         "platform": "Strix Halo",
         "format": "BF16 safetensors",
         "variants": {
@@ -9177,25 +9195,20 @@
         "class": "studio"
       },
       "hosts": {
-        "gfx1151-linux": {
-          "gpuArchitecture": "gfx1151",
-          "osName": "Linux",
-          "platform": "Strix Halo"
-        },
-        "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e": {
+        "6289b754844ef20ff02df286409f505ed126fc3298fdf24708c94af9cc79ce50": {
           "cppStandard": "C++20",
           "cpuArchitecture": "x86_64",
           "cpuLogicalCores": 32,
           "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
           "cpuPhysicalCores": 16,
-          "cxxCompiler": "Clang 24.0.0",
+          "cxxCompiler": "GCC 16.2.0",
           "gpuArchitecture": "gfx1151",
-          "gpuComputeUnits": 20,
-          "gpuDriver": "AMD display driver",
-          "gpuName": "AMD Radeon(TM) 8060S Graphics",
-          "gpuPciId": "unavailable",
-          "kernelRelease": "10.0.26300",
-          "memoryTotalBytes": 33981009920,
+          "gpuComputeUnits": 40,
+          "gpuDriver": "amdgpu",
+          "gpuName": "AMD Radeon 8060S Graphics",
+          "gpuPciId": "1002:1586",
+          "kernelRelease": "7.3.9",
+          "memoryTotalBytes": 134304415744,
           "memoryType": "LPDDR5X (Unified)",
           "rocmVersion": "10.1.0",
           "schemaVersion": "1.0.0",
@@ -9209,31 +9222,48 @@
         }
       },
       "runs": {
-        "gufo-2026-09-21-loading": {
+        "gufo-2026-12-24-40a9e7e0-memory": {
           "engine": "gufo",
-          "version": "unrecorded (Nix release)",
-          "build": "nix-release",
-          "date": "2026-09-21",
-          "host": "gfx1151-linux"
-        },
-        "gufo-2026-12-23-29151781-single-request": {
-          "engine": "gufo",
-          "version": "2915178144c45d6b24fb79afae8a040d07320eb9",
+          "version": "40a9e7e06665b12de7d1d5c2b0ebef8bf2788a64",
           "dirty": false,
-          "build": "windows-release",
-          "date": "2026-12-23",
-          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
+          "build": "nix-release",
+          "date": "2026-12-24",
+          "host": "6289b754844ef20ff02df286409f505ed126fc3298fdf24708c94af9cc79ce50"
+        },
+        "gufo-2026-12-24-40a9e7e0-single-request": {
+          "engine": "gufo",
+          "version": "40a9e7e06665b12de7d1d5c2b0ebef8bf2788a64",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-24",
+          "host": "6289b754844ef20ff02df286409f505ed126fc3298fdf24708c94af9cc79ce50"
+        },
+        "gufo-2026-12-24-40a9e7e0-loading": {
+          "engine": "gufo",
+          "version": "40a9e7e06665b12de7d1d5c2b0ebef8bf2788a64",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-24",
+          "host": "6289b754844ef20ff02df286409f505ed126fc3298fdf24708c94af9cc79ce50"
         }
       },
       "suites": [
         {
           "id": "single-request",
-          "title": "Presets",
-          "fixed": {},
+          "title": "Five-second clip",
+          "description": "One clip with a new prompt on a server that already holds the weights.",
+          "fixed": {
+            "frames": 124
+          },
           "axes": [
             "preset"
           ],
           "metrics": [
+            "prompt_encode_s",
+            "denoise_s",
+            "denoise_step_s",
+            "vae_s",
+            "audio_decode_s",
             "wall_s"
           ],
           "results": [
@@ -9243,10 +9273,30 @@
                 "preset": "exact, 512x512"
               },
               "status": "measured",
-              "run": "gufo-2026-12-23-29151781-single-request",
+              "run": "gufo-2026-12-24-40a9e7e0-single-request",
               "metrics": {
+                "prompt_encode_s": {
+                  "value": 10.099,
+                  "n": 1
+                },
+                "denoise_s": {
+                  "value": 598.857,
+                  "n": 1
+                },
+                "denoise_step_s": {
+                  "value": 12.221,
+                  "n": 1
+                },
+                "vae_s": {
+                  "value": 58.557,
+                  "n": 1
+                },
+                "audio_decode_s": {
+                  "value": 0.393,
+                  "n": 1
+                },
                 "wall_s": {
-                  "value": 123.8,
+                  "value": 669.921,
                   "n": 1
                 }
               }
@@ -9256,35 +9306,65 @@
               "params": {
                 "preset": "exact-1344x768"
               },
-              "status": "todo",
-              "reason": "Complete-generation timing is not qualified yet."
+              "status": "measured",
+              "run": "gufo-2026-12-24-40a9e7e0-single-request",
+              "metrics": {
+                "prompt_encode_s": {
+                  "value": 3.405,
+                  "n": 1
+                },
+                "denoise_s": {
+                  "value": 4123.856,
+                  "n": 1
+                },
+                "denoise_step_s": {
+                  "value": 84.16,
+                  "n": 1
+                },
+                "vae_s": {
+                  "value": 183.625,
+                  "n": 1
+                },
+                "audio_decode_s": {
+                  "value": 0.395,
+                  "n": 1
+                },
+                "wall_s": {
+                  "value": 4317.441,
+                  "n": 1
+                }
+              }
             },
             {
               "engine": "gufo",
               "params": {
                 "preset": "fast"
               },
-              "status": "todo",
-              "reason": "Complete-generation timing is not qualified yet."
-            },
-            {
-              "engine": "gufo",
-              "params": {
-                "preset": "aggressive"
-              },
-              "status": "todo",
-              "reason": "Complete-generation timing is not qualified yet."
-            },
-            {
-              "engine": "gufo",
-              "params": {
-                "preset": "dev, selected frames"
-              },
               "status": "measured",
-              "run": "gufo-2026-12-23-29151781-single-request",
+              "run": "gufo-2026-12-24-40a9e7e0-single-request",
               "metrics": {
+                "prompt_encode_s": {
+                  "value": 10.116,
+                  "n": 1
+                },
+                "denoise_s": {
+                  "value": 56.27,
+                  "n": 1
+                },
+                "denoise_step_s": {
+                  "value": 5.627,
+                  "n": 1
+                },
+                "vae_s": {
+                  "value": 24.514,
+                  "n": 1
+                },
+                "audio_decode_s": {
+                  "value": 0.394,
+                  "n": 1
+                },
                 "wall_s": {
-                  "value": 29.6,
+                  "value": 92.906,
                   "n": 1
                 }
               }
@@ -9309,10 +9389,11 @@
                 "model_variant": "default"
               },
               "status": "measured",
-              "run": "gufo-2026-09-21-loading",
+              "run": "gufo-2026-12-24-40a9e7e0-loading",
               "metrics": {
                 "load_ready_s": {
-                  "value": 0.17
+                  "value": 0.102,
+                  "n": 3
                 }
               }
             }
@@ -9320,8 +9401,10 @@
         },
         {
           "id": "memory",
-          "title": "Peak resident memory",
-          "fixed": {},
+          "title": "Peak memory",
+          "fixed": {
+            "frames": 124
+          },
           "axes": [
             "preset"
           ],
@@ -9334,40 +9417,42 @@
               "params": {
                 "preset": "exact, 512x512"
               },
-              "status": "todo",
-              "reason": "Not measured yet."
+              "status": "measured",
+              "run": "gufo-2026-12-24-40a9e7e0-memory",
+              "metrics": {
+                "peak_resident_bytes": {
+                  "value": 52808245248,
+                  "n": 1
+                }
+              }
             },
             {
               "engine": "gufo",
               "params": {
                 "preset": "exact-1344x768"
               },
-              "status": "todo",
-              "reason": "Not measured yet."
+              "status": "measured",
+              "run": "gufo-2026-12-24-40a9e7e0-memory",
+              "metrics": {
+                "peak_resident_bytes": {
+                  "value": 55228207104,
+                  "n": 1
+                }
+              }
             },
             {
               "engine": "gufo",
               "params": {
                 "preset": "fast"
               },
-              "status": "todo",
-              "reason": "Not measured yet."
-            },
-            {
-              "engine": "gufo",
-              "params": {
-                "preset": "aggressive"
-              },
-              "status": "todo",
-              "reason": "Not measured yet."
-            },
-            {
-              "engine": "gufo",
-              "params": {
-                "preset": "dev, selected frames"
-              },
-              "status": "todo",
-              "reason": "Not measured yet."
+              "status": "measured",
+              "run": "gufo-2026-12-24-40a9e7e0-memory",
+              "metrics": {
+                "peak_resident_bytes": {
+                  "value": 48353742848,
+                  "n": 1
+                }
+              }
             }
           ]
         }
