@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "97e96ef1f4c472762aaefba55e6b47f6b88f1ca3"
+    "revision": "360075785fefe369b1aef1273d48800849ffef7d"
   },
   "gufo": [
     {
@@ -13130,6 +13130,2314 @@
                 "label": "Drafter",
                 "type": "string",
                 "description": "The speculative drafter a drafter suite measures, such as mtp, dflash2 or dspark: an attribute of the suite, not an axis, so drafter suites of one category compare whatever their drafter."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              }
+            },
+            "profiles": {
+              "llm": {
+                "label": "Text generation",
+                "required": [
+                  "single-ar",
+                  "multi-ar",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks single-user prefill and decode (pp2048/tg128) over the canonical depth grid, 0 to 1,048,576 tokens: every grid depth whose turn fits the model's `max_context` with its 0.5% depth tolerance free, plus the deepest 4,096-aligned depth that still fits. Also summed decode of 1 to 8 concurrent users, cold loading time and peak device memory, for AR and, when the model serves a drafter (`model.drafter`), the same with that drafter (`single-drafter`, `multi-drafter`; another drafter the model supports goes in `single-drafter-<drafter>`, outside the comparison), against llama.cpp. The headline is the prefill and decode curves over depth and decode at 8 users, with the drafter when the model serves one, as users run it. Re-measure when the model's kernels, scheduling or serving path change, and on a new reference build. Measured over HTTP on release binaries with tools/bench/model-bench.py. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "drafter": [
+                  "single-drafter",
+                  "multi-drafter"
+                ],
+                "suites": {
+                  "single-ar": {
+                    "axes": [
+                      "depth"
+                    ],
+                    "metrics": [
+                      "prefill_tok_s",
+                      "decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "concurrency": 1,
+                      "mode": "ar"
+                    },
+                    "grid": {
+                      "depth": [
+                        0,
+                        4096,
+                        8192,
+                        16384,
+                        32768,
+                        65536,
+                        131072,
+                        262144,
+                        524288,
+                        1000000
+                      ]
+                    },
+                    "context_fit": {
+                      "axis": "depth",
+                      "limit": "max_context",
+                      "align": 4096
+                    }
+                  },
+                  "single-drafter": {
+                    "axes": [
+                      "depth",
+                      "workload"
+                    ],
+                    "metrics": [
+                      "prefill_tok_s",
+                      "decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "concurrency": 1,
+                      "mode": "drafter"
+                    },
+                    "grid": {
+                      "depth": [
+                        0,
+                        4096,
+                        8192,
+                        16384,
+                        32768,
+                        65536,
+                        131072,
+                        262144,
+                        524288,
+                        1000000
+                      ],
+                      "workload": [
+                        "mixed",
+                        "repetitive"
+                      ]
+                    },
+                    "context_fit": {
+                      "axis": "depth",
+                      "limit": "max_context",
+                      "align": 4096
+                    }
+                  },
+                  "multi-ar": {
+                    "axes": [
+                      "concurrency"
+                    ],
+                    "metrics": [
+                      "aggregate_decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "context": 4096,
+                      "mode": "ar"
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        6,
+                        8
+                      ]
+                    }
+                  },
+                  "multi-drafter": {
+                    "axes": [
+                      "concurrency",
+                      "workload",
+                      "mode"
+                    ],
+                    "metrics": [
+                      "aggregate_decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "context": 4096
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        6,
+                        8
+                      ],
+                      "workload": [
+                        "mixed",
+                        "repetitive"
+                      ],
+                      "mode": [
+                        "ar",
+                        "drafter"
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "fixed": {
+                      "mode": "ar",
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "workload": [
+                        "pp2048 + tg128",
+                        "16K prefix, pp4096 + tg128"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-ar",
+                    "metric": "prefill_tok_s",
+                    "over": "depth",
+                    "label": "Prefill",
+                    "drafted": {
+                      "suite": "single-drafter",
+                      "params": {
+                        "workload": "mixed"
+                      }
+                    }
+                  },
+                  {
+                    "suite": "single-ar",
+                    "metric": "decode_tok_s",
+                    "over": "depth",
+                    "label": "Decode",
+                    "drafted": {
+                      "suite": "single-drafter",
+                      "params": {
+                        "workload": "mixed"
+                      }
+                    }
+                  },
+                  {
+                    "suite": "multi-ar",
+                    "metric": "aggregate_decode_tok_s",
+                    "params": {
+                      "concurrency": 8
+                    },
+                    "label": "Decode, 8 users",
+                    "drafted": {
+                      "suite": "multi-drafter",
+                      "params": {
+                        "concurrency": 8,
+                        "workload": "mixed",
+                        "mode": "drafter"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "muse_legacy",
+      "description": "Meta Muse Glimmer 1.0 with its Jacobian lens, the 1.0 and 1.5 BF16 models and the GGUF profiles kept from muse_glimmer 0.1.0-0.5.0, on Strix Halo (HIP). Text and still images, DFlash-2 with GGUF models. New Muse Glimmer 1.5 installs use muse_glimmer.",
+      "homepage": "https://github.com/mecattaf/muse-legacy-gufo-extension",
+      "source": "https://github.com/mecattaf/muse-legacy-gufo-extension",
+      "baseModel": "Muse Glimmer 1.0 and 1.5 30B",
+      "variantOf": "muse_glimmer",
+      "quantization": [
+        "BF16",
+        "INT4 Q4_K",
+        "UD-Q4_K_XL",
+        "UD-Q6_K_XL",
+        "Q8_0"
+      ],
+      "drafting": [
+        "dflash2"
+      ],
+      "imageInput": true,
+      "classes": {
+        "muse-glimmer-1.5-30b": "medium-dense",
+        "muse-glimmer-1.5-30b-int4-q4-k": "medium-dense",
+        "muse-glimmer-1.5-30b-q8-0": "medium-dense",
+        "muse-glimmer-1.5-30b-ud-q4-k-xl": "medium-dense",
+        "muse-glimmer-30b": "medium-dense",
+        "muse-glimmer-30b-jlens": "companion",
+        "muse-glimmer-30b-ud-q4-k-xl": "medium-dense",
+        "muse-glimmer-30b-ud-q6-k-xl": "medium-dense"
+      },
+      "labs": [
+        "Meta"
+      ],
+      "license": "MIT AND Apache-2.0 AND BSD-3-Clause",
+      "maintainers": [
+        "@mecattaf"
+      ],
+      "releases": [
+        {
+          "version": "0.6.2",
+          "revision": "d1d1094aa4ca7239fe9198b2aef89d4463ab428c",
+          "digest": "sha256:d79ff2ae7577080525669899163b22dae31adbe39129f073787410da4f74cb79",
+          "apiVersion": ">= 0.3.122",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "muse_glimmer 0.1.0-0.5.0 renamed: manifest muse_legacy, providers muse_legacy, muse_legacy_jlens and muse_legacy_gguf; model ids, keys and --muse-* options unchanged. Engine unchanged from 0.5.0. Built and measured on Gufo v0.44.0 (API 0.3.122); the module installs from the Git source once the tokenizer crates are fetched (cargo fetch --locked, see README). benchmarks: the seven text models (Muse Glimmer 1.5 and 1.0, BF16 and GGUF), AR at depth 0, one user, loading and memory; no unit tests rerun for 0.6.2 (the code is 0.6.1's, CPU-tested there), no GPU unit tests, no drafter, image or lens runs. Cannot be installed beside muse_glimmer 0.2.0+: both declare gguf:muse-glimmer."
+        }
+      ],
+      "providers": [
+        {
+          "id": "muse_legacy",
+          "capability": "text",
+          "keys": [
+            "safetensors:MuseGlimmerForConditionalGeneration"
+          ],
+          "modelIds": [
+            "muse-glimmer-1.5-30b",
+            "muse-glimmer-30b"
+          ]
+        },
+        {
+          "id": "muse_legacy_jlens",
+          "capability": "decision",
+          "keys": [
+            "safetensors:MuseGlimmerForConditionalGeneration"
+          ],
+          "modelIds": [
+            "muse-glimmer-30b-jlens"
+          ]
+        },
+        {
+          "id": "muse_legacy_gguf",
+          "capability": "text",
+          "keys": [
+            "gguf:muse-glimmer"
+          ],
+          "modelIds": [
+            "muse-glimmer-1.5-30b-int4-q4-k",
+            "muse-glimmer-30b-ud-q4-k-xl",
+            "muse-glimmer-30b-ud-q6-k-xl",
+            "muse-glimmer-30b-gguf",
+            "muse-glimmer-1.5-30b-ud-q4-k-xl",
+            "muse-glimmer-1.5-30b-q8-0"
+          ],
+          "speculative": [
+            "dflash2"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--muse-ctx",
+          "help": "Context tokens for Muse-Glimmer-30B (default: 8192, maximum: 32768). The default target key and value cache takes 52 KiB per token"
+        },
+        {
+          "name": "--muse-lens",
+          "help": "Muse-Glimmer-30B Jacobian lens: the folder holding Muse-Glimmer-30B_jacobian_lens.pt, or the file itself (default: the lens component of the model id muse-glimmer-30b-jlens)"
+        },
+        {
+          "name": "--muse-dflash",
+          "help": "DFlash drafter of the quantized Muse-Glimmer-30B: a GGUF file (default: the dflash component of the model id, or the drafter GGUF beside the model). Drafting is off without it"
+        },
+        {
+          "name": "--muse-mmproj",
+          "help": "Vision projector of the quantized Muse-Glimmer-30B: a GGUF file (default: the mmproj component of the model id, or the projector GGUF beside the model). Without it the model serves text only"
+        },
+        {
+          "name": "--muse-tokenizer",
+          "help": "Folder holding tokenizer.json and tokenizer_config.json of Muse-Glimmer-30B (default: the tokenizer component of the model id, or the folder of the model file)"
+        },
+        {
+          "name": "--muse-draft-max",
+          "help": "Most draft tokens per round, 0 to 15 (default: the host's draft tokens with --speculative dflash2, else 4 when a drafter is present). 0 turns drafting off. Use 15 for tool-calling turns, 3 to 4 for prose"
+        },
+        {
+          "name": "--muse-q4-kv",
+          "help": "Experimental 4-bit key and value cache for the 13 global layers of the 1.5 GGUF target. Sliding layers and the drafter retain FP16."
+        },
+        {
+          "name": "--muse-w4a8",
+          "help": "Experimental per-token INT8 activations on the 1.5 INT4 Q4_K target only. Changes model arithmetic. Off by default."
+        },
+        {
+          "name": "--muse-draft-adaptive",
+          "help": "Use DFlash-2 confidence to choose how many proposals to verify on 1.5 INT4. Other paths limit the next draft to twice the previous accepted count plus three. Both respect --muse-draft-max. Off by default."
+        }
+      ],
+      "benchmarks": [
+        {
+          "release": "0.6.2",
+          "path": "docs/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "muse-glimmer-1.5-30b",
+            "name": "Muse Glimmer 1.5 30B",
+            "category": "llm",
+            "summary": "Meta's Muse Glimmer 1.5 30B in the four profiles muse_legacy 0.6.2 serves: the BF16 safetensors model, Meta's INT4 Q4_K GGUF, and Unsloth's UD-Q4_K_XL and Q8_0 GGUF. A native HIP engine, one session, text only, no drafter, on the Gufo v0.44.0 release package.",
+            "platform": "Strix Halo",
+            "format": "BF16 safetensors; GGUF Q4_K, UD-Q4_K_XL and Q8_0",
+            "variants": {
+              "bf16": {
+                "label": "BF16"
+              },
+              "int4-q4-k": {
+                "label": "INT4 Q4_K (Meta)"
+              },
+              "ud-q4-k-xl": {
+                "label": "UD-Q4_K_XL (Unsloth)"
+              },
+              "q8-0": {
+                "label": "Q8_0 (Unsloth)"
+              }
+            },
+            "notes": [
+              "The model's own context length is 1,048,576 tokens; muse_legacy serves at most 32,768 positions, so max_context is the provider's limit.",
+              "Each variant is one model id of extension.json; BENCHMARKS.md beside this file lists them.",
+              "Single-user depths above 0 and the 16K-prefix memory workload are not measured: the provider reuses the cached prefix itself and reports cached_tokens 0 to Gufo, so model-bench cannot confirm the depth.",
+              "The weights were read over NFS from a network share, which the loading times include."
+            ],
+            "max_context": 32768
+          },
+          "hosts": {
+            "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.4.0-rc6",
+              "memoryTotalBytes": 134303920128,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            },
+            "llama.cpp": {
+              "name": "llama.cpp",
+              "role": "reference",
+              "homepage": "https://github.com/ggml-org/llama.cpp"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-24-6162ae2b-single-ar-ud-q4-k-xl": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-multi-ar-ud-q4-k-xl-ar": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-memory-ud-q4-k-xl": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-single-ar-int4-q4-k": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-multi-ar-int4-q4-k-ar": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-memory-int4-q4-k": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-single-ar-q8-0": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-multi-ar-q8-0-ar": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-memory-q8-0": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-single-ar-bf16": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-multi-ar-bf16-ar": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-memory-bf16": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-loading": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-ar-bf16",
+              "title": "Single user, autoregressive",
+              "variant": "bf16",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-single-ar-bf16",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 436.57,
+                      "sd": 2.37,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 2.72,
+                      "sd": 0.04,
+                      "n": 3
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "single-ar-int4-q4-k",
+              "title": "Single user, autoregressive",
+              "variant": "int4-q4-k",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-single-ar-int4-q4-k",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 303.43,
+                      "sd": 1.24,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 8.37,
+                      "sd": 0.04,
+                      "n": 3
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "single-ar-ud-q4-k-xl",
+              "title": "Single user, autoregressive",
+              "variant": "ud-q4-k-xl",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-single-ar-ud-q4-k-xl",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 303.94,
+                      "sd": 1.44,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 8.37,
+                      "sd": 0.05,
+                      "n": 3
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "single-ar-q8-0",
+              "title": "Single user, autoregressive",
+              "variant": "q8-0",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-single-ar-q8-0",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 215.58,
+                      "sd": 17.86,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 5.36,
+                      "sd": 0.03,
+                      "n": 3
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-ar-bf16",
+              "title": "Multiple users, autoregressive",
+              "variant": "bf16",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "mode": "ar"
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-multi-ar-bf16-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 3.738551181706886,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-ar-int4-q4-k",
+              "title": "Multiple users, autoregressive",
+              "variant": "int4-q4-k",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "mode": "ar"
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-multi-ar-int4-q4-k-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 13.511274684457323,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-ar-ud-q4-k-xl",
+              "title": "Multiple users, autoregressive",
+              "variant": "ud-q4-k-xl",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "mode": "ar"
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-multi-ar-ud-q4-k-xl-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 13.512056769144033,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-ar-q8-0",
+              "title": "Multiple users, autoregressive",
+              "variant": "q8-0",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "mode": "ar"
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-multi-ar-q8-0-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 7.576474686216755,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {
+                "context": 32768,
+                "concurrency": 1
+              },
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "bf16"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 337.541,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "int4-q4-k"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 102.959,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "q8-0"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 226.746,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "ud-q4-k-xl"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 136.154,
+                      "n": 1
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "memory-bf16",
+              "title": "Memory occupation",
+              "variant": "bf16",
+              "fixed": {
+                "context": 32768,
+                "mode": "ar",
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-memory-bf16",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 65573413191.68
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "memory-int4-q4-k",
+              "title": "Memory occupation",
+              "variant": "int4-q4-k",
+              "fixed": {
+                "context": 32768,
+                "mode": "ar",
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-memory-int4-q4-k",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 24996709662.72
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "memory-ud-q4-k-xl",
+              "title": "Memory occupation",
+              "variant": "ud-q4-k-xl",
+              "fixed": {
+                "context": 32768,
+                "mode": "ar",
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-memory-ud-q4-k-xl",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 24996709662.72
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "memory-q8-0",
+              "title": "Memory occupation",
+              "variant": "q8-0",
+              "fixed": {
+                "context": 32768,
+                "mode": "ar",
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-memory-q8-0",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 38880191447.04
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "prefill_tok_s": {
+                "label": "Prefill",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "New prompt tokens processed per second of server prefill time, for one request."
+              },
+              "decode_tok_s": {
+                "label": "Decode",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Generated tokens per second of server decode time, for one request."
+              },
+              "aggregate_decode_tok_s": {
+                "label": "Aggregate decode",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Sum of the individual request decode rates of one concurrent group, averaged across measured groups."
+              },
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              }
+            },
+            "parameters": {
+              "depth": {
+                "label": "Depth",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Cached conversation context before the measured turn."
+              },
+              "prompt_tokens": {
+                "label": "Prompt tokens",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "New prompt tokens of the measured turn."
+              },
+              "output_tokens": {
+                "label": "Output tokens",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Generated tokens per request."
+              },
+              "context": {
+                "label": "Context capacity",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Context the server is started with."
+              },
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "mode": {
+                "label": "Decoding mode",
+                "type": "string",
+                "values": [
+                  "ar",
+                  "drafter"
+                ],
+                "description": "ar, or drafter: speculative decoding with the suite's drafter (`fixed.drafter`)."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              }
+            },
+            "profiles": {
+              "llm": {
+                "label": "Text generation",
+                "required": [
+                  "single-ar",
+                  "multi-ar",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks single-user prefill and decode (pp2048/tg128) over the canonical depth grid, 0 to 1,048,576 tokens: every grid depth whose turn fits the model's `max_context` with its 0.5% depth tolerance free, plus the deepest 4,096-aligned depth that still fits. Also summed decode of 1 to 8 concurrent users, cold loading time and peak device memory, for AR and, when the model serves a drafter (`model.drafter`), the same with that drafter (`single-drafter`, `multi-drafter`; another drafter the model supports goes in `single-drafter-<drafter>`, outside the comparison), against llama.cpp. The headline is the prefill and decode curves over depth and decode at 8 users, with the drafter when the model serves one, as users run it. Re-measure when the model's kernels, scheduling or serving path change, and on a new reference build. Measured over HTTP on release binaries with tools/bench/model-bench.py. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "drafter": [
+                  "single-drafter",
+                  "multi-drafter"
+                ],
+                "suites": {
+                  "single-ar": {
+                    "axes": [
+                      "depth"
+                    ],
+                    "metrics": [
+                      "prefill_tok_s",
+                      "decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "concurrency": 1,
+                      "mode": "ar"
+                    },
+                    "grid": {
+                      "depth": [
+                        0,
+                        4096,
+                        8192,
+                        16384,
+                        32768,
+                        65536,
+                        131072,
+                        262144,
+                        524288,
+                        1000000
+                      ]
+                    },
+                    "context_fit": {
+                      "axis": "depth",
+                      "limit": "max_context",
+                      "align": 4096
+                    }
+                  },
+                  "single-drafter": {
+                    "axes": [
+                      "depth",
+                      "workload"
+                    ],
+                    "metrics": [
+                      "prefill_tok_s",
+                      "decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "concurrency": 1,
+                      "mode": "drafter"
+                    },
+                    "grid": {
+                      "depth": [
+                        0,
+                        4096,
+                        8192,
+                        16384,
+                        32768,
+                        65536,
+                        131072,
+                        262144,
+                        524288,
+                        1000000
+                      ],
+                      "workload": [
+                        "mixed",
+                        "repetitive"
+                      ]
+                    },
+                    "context_fit": {
+                      "axis": "depth",
+                      "limit": "max_context",
+                      "align": 4096
+                    }
+                  },
+                  "multi-ar": {
+                    "axes": [
+                      "concurrency"
+                    ],
+                    "metrics": [
+                      "aggregate_decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "context": 4096,
+                      "mode": "ar"
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        6,
+                        8
+                      ]
+                    }
+                  },
+                  "multi-drafter": {
+                    "axes": [
+                      "concurrency",
+                      "workload",
+                      "mode"
+                    ],
+                    "metrics": [
+                      "aggregate_decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "context": 4096
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        6,
+                        8
+                      ],
+                      "workload": [
+                        "mixed",
+                        "repetitive"
+                      ],
+                      "mode": [
+                        "ar",
+                        "drafter"
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "fixed": {
+                      "mode": "ar",
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "workload": [
+                        "pp2048 + tg128",
+                        "16K prefix, pp4096 + tg128"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-ar",
+                    "metric": "prefill_tok_s",
+                    "over": "depth",
+                    "label": "Prefill",
+                    "drafted": {
+                      "suite": "single-drafter",
+                      "params": {
+                        "workload": "mixed"
+                      }
+                    }
+                  },
+                  {
+                    "suite": "single-ar",
+                    "metric": "decode_tok_s",
+                    "over": "depth",
+                    "label": "Decode",
+                    "drafted": {
+                      "suite": "single-drafter",
+                      "params": {
+                        "workload": "mixed"
+                      }
+                    }
+                  },
+                  {
+                    "suite": "multi-ar",
+                    "metric": "aggregate_decode_tok_s",
+                    "params": {
+                      "concurrency": 8
+                    },
+                    "label": "Decode, 8 users",
+                    "drafted": {
+                      "suite": "multi-drafter",
+                      "params": {
+                        "concurrency": 8,
+                        "workload": "mixed",
+                        "mode": "drafter"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "release": "0.6.2",
+          "path": "docs/glimmer-1.0/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "muse-glimmer-30b",
+            "name": "Muse Glimmer 1.0 30B",
+            "category": "llm",
+            "summary": "Meta's Muse Glimmer 30B (1.0) in the three profiles muse_legacy 0.6.2 serves: the BF16 safetensors model and Unsloth's UD-Q4_K_XL and UD-Q6_K_XL GGUF. A native HIP engine, one session, text only, no drafter, on the Gufo v0.44.0 release package.",
+            "platform": "Strix Halo",
+            "format": "BF16 safetensors; GGUF UD-Q4_K_XL and UD-Q6_K_XL",
+            "variants": {
+              "bf16": {
+                "label": "BF16"
+              },
+              "ud-q4-k-xl": {
+                "label": "UD-Q4_K_XL (Unsloth)"
+              },
+              "ud-q6-k-xl": {
+                "label": "UD-Q6_K_XL (Unsloth)"
+              }
+            },
+            "notes": [
+              "The model's own context length is 131,072 tokens; muse_legacy serves at most 32,768 positions, so max_context is the provider's limit.",
+              "Each variant is one model id of extension.json; BENCHMARKS.md beside this file lists them.",
+              "Single-user depths above 0 and the 16K-prefix memory workload are not measured: the provider reuses the cached prefix itself and reports cached_tokens 0 to Gufo, so model-bench cannot confirm the depth.",
+              "The weights were read over NFS from a network share, which the loading times include."
+            ],
+            "max_context": 32768
+          },
+          "hosts": {
+            "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.4.0-rc6",
+              "memoryTotalBytes": 134303920128,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            },
+            "llama.cpp": {
+              "name": "llama.cpp",
+              "role": "reference",
+              "homepage": "https://github.com/ggml-org/llama.cpp"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-24-6162ae2b-single-ar-ud-q4-k-xl": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-multi-ar-ud-q4-k-xl-ar": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-memory-ud-q4-k-xl": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-single-ar-ud-q6-k-xl": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-multi-ar-ud-q6-k-xl-ar": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-memory-ud-q6-k-xl": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-single-ar-bf16": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-multi-ar-bf16-ar": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-memory-bf16": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            },
+            "gufo-2026-12-24-6162ae2b-loading": {
+              "engine": "gufo",
+              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-24",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "muse_legacy",
+                "version": "0.6.2",
+                "revision": "9a70c5c4f8d37b2b96012f40288964d7e204defe"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-ar-bf16",
+              "title": "Single user, autoregressive",
+              "variant": "bf16",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-single-ar-bf16",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 461.11,
+                      "sd": 27.66,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 2.77,
+                      "sd": 0.03,
+                      "n": 3
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "single-ar-ud-q4-k-xl",
+              "title": "Single user, autoregressive",
+              "variant": "ud-q4-k-xl",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-single-ar-ud-q4-k-xl",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 241.78,
+                      "sd": 6.46,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 7.44,
+                      "sd": 0.08,
+                      "n": 3
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "single-ar-ud-q6-k-xl",
+              "title": "Single user, autoregressive",
+              "variant": "ud-q6-k-xl",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-single-ar-ud-q6-k-xl",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 221.05,
+                      "sd": 5.41,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 5.59,
+                      "sd": 0.05,
+                      "n": 3
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-ar-bf16",
+              "title": "Multiple users, autoregressive",
+              "variant": "bf16",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "mode": "ar"
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-multi-ar-bf16-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 3.040415908742158,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-ar-ud-q4-k-xl",
+              "title": "Multiple users, autoregressive",
+              "variant": "ud-q4-k-xl",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "mode": "ar"
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-multi-ar-ud-q4-k-xl-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 12.042451826889488,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "multi-ar-ud-q6-k-xl",
+              "title": "Multiple users, autoregressive",
+              "variant": "ud-q6-k-xl",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "mode": "ar"
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-multi-ar-ud-q6-k-xl-ar",
+                  "metrics": {
+                    "aggregate_decode_tok_s": {
+                      "value": 6.114441776682608,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "unsupported",
+                  "reason": "muse_legacy serves one session; gufo serve --sessions above 1 is refused.",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {
+                "context": 32768,
+                "concurrency": 1
+              },
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "bf16"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 381.022,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "ud-q4-k-xl"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 131.698,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "ud-q6-k-xl"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 192.679,
+                      "n": 1
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "memory-bf16",
+              "title": "Memory occupation",
+              "variant": "bf16",
+              "fixed": {
+                "context": 32768,
+                "mode": "ar",
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-memory-bf16",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 65573413191.68
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "memory-ud-q4-k-xl",
+              "title": "Memory occupation",
+              "variant": "ud-q4-k-xl",
+              "fixed": {
+                "context": 32768,
+                "mode": "ar",
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-memory-ud-q4-k-xl",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 25179245772.8
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "memory-ud-q6-k-xl",
+              "title": "Memory occupation",
+              "variant": "ud-q6-k-xl",
+              "fixed": {
+                "context": 32768,
+                "mode": "ar",
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-24-6162ae2b-memory-ud-q6-k-xl",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 35390530519.04
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "prefill_tok_s": {
+                "label": "Prefill",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "New prompt tokens processed per second of server prefill time, for one request."
+              },
+              "decode_tok_s": {
+                "label": "Decode",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Generated tokens per second of server decode time, for one request."
+              },
+              "aggregate_decode_tok_s": {
+                "label": "Aggregate decode",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Sum of the individual request decode rates of one concurrent group, averaged across measured groups."
+              },
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              }
+            },
+            "parameters": {
+              "depth": {
+                "label": "Depth",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Cached conversation context before the measured turn."
+              },
+              "prompt_tokens": {
+                "label": "Prompt tokens",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "New prompt tokens of the measured turn."
+              },
+              "output_tokens": {
+                "label": "Output tokens",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Generated tokens per request."
+              },
+              "context": {
+                "label": "Context capacity",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Context the server is started with."
+              },
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "mode": {
+                "label": "Decoding mode",
+                "type": "string",
+                "values": [
+                  "ar",
+                  "drafter"
+                ],
+                "description": "ar, or drafter: speculative decoding with the suite's drafter (`fixed.drafter`)."
               },
               "workload": {
                 "label": "Workload",
