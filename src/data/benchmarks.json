@@ -1,7 +1,7 @@
 {
   "gufo": {
     "repository": "gufo-org/gufo",
-    "ref": "be73fd0ccba31dccee75056417a3cdd249d83279",
+    "ref": "bf393adc613dd6e7f9907668d9fdc225f19438c6",
     "date": "2026-12-24"
   },
   "schema": "gufo-benchmarks/2",
@@ -14171,6 +14171,7 @@
         },
         "sources": [
           "src/models/qwen3_asr/**",
+          "src/families/qwen/eager/**",
           "src/families/qwen/npu/**"
         ],
         "class": "companion"
@@ -14181,20 +14182,20 @@
           "osName": "Linux",
           "platform": "Strix Halo"
         },
-        "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6": {
+        "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e": {
           "cppStandard": "C++20",
           "cpuArchitecture": "x86_64",
           "cpuLogicalCores": 32,
           "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
           "cpuPhysicalCores": 16,
-          "cxxCompiler": "GCC 16.2.0",
+          "cxxCompiler": "Clang 24.0.0",
           "gpuArchitecture": "gfx1151",
-          "gpuComputeUnits": 40,
-          "gpuDriver": "amdgpu",
-          "gpuName": "AMD Radeon 8060S Graphics",
-          "gpuPciId": "1002:1586",
-          "kernelRelease": "7.3.7",
-          "memoryTotalBytes": 134304509952,
+          "gpuComputeUnits": 20,
+          "gpuDriver": "AMD display driver",
+          "gpuName": "AMD Radeon(TM) 8060S Graphics",
+          "gpuPciId": "unavailable",
+          "kernelRelease": "10.0.26300",
+          "memoryTotalBytes": 33981009920,
           "memoryType": "LPDDR5X (Unified)",
           "rocmVersion": "10.1.0",
           "schemaVersion": "1.0.0",
@@ -14214,37 +14215,37 @@
           "date": "2026-11-13",
           "host": "gfx1151-linux"
         },
-        "gufo-2026-12-19-ad4b485e-single-request-2": {
+        "gufo-2026-12-24-70474eaf-single-request-2": {
           "engine": "gufo",
-          "version": "ad4b485e542c6da31b68afa6160def7b4c51c31e",
+          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
           "dirty": true,
-          "build": "nix-release",
-          "date": "2026-12-19",
-          "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
+          "build": "windows-release",
+          "date": "2026-12-24",
+          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
         },
-        "gufo-2026-12-19-ad4b485e-multi-request": {
+        "gufo-2026-12-24-70474eaf-multi-request-2": {
           "engine": "gufo",
-          "version": "ad4b485e542c6da31b68afa6160def7b4c51c31e",
+          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
           "dirty": true,
-          "build": "nix-release",
-          "date": "2026-12-19",
-          "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
+          "build": "windows-release",
+          "date": "2026-12-24",
+          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
         },
-        "gufo-2026-12-19-ad4b485e-memory": {
+        "gufo-2026-12-24-70474eaf-loading-2": {
           "engine": "gufo",
-          "version": "ad4b485e542c6da31b68afa6160def7b4c51c31e",
+          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
           "dirty": true,
-          "build": "nix-release",
-          "date": "2026-12-19",
-          "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
+          "build": "windows-release",
+          "date": "2026-12-24",
+          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
         },
-        "gufo-2026-12-19-ad4b485e-loading": {
+        "gufo-2026-12-24-70474eaf-memory-2": {
           "engine": "gufo",
-          "version": "ad4b485e542c6da31b68afa6160def7b4c51c31e",
+          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
           "dirty": true,
-          "build": "nix-release",
-          "date": "2026-12-19",
-          "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
+          "build": "windows-release",
+          "date": "2026-12-24",
+          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
         }
       },
       "suites": [
@@ -14351,10 +14352,10 @@
                 "model_variant": "default"
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-loading",
+              "run": "gufo-2026-12-24-70474eaf-loading-2",
               "metrics": {
                 "load_ready_s": {
-                  "value": 1.27838,
+                  "value": 2.223778,
                   "digits": 2
                 }
               }
@@ -14378,10 +14379,10 @@
                 "workload": "10 s clip"
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-memory",
+              "run": "gufo-2026-12-24-70474eaf-memory-2",
               "metrics": {
                 "peak_device_memory_bytes": {
-                  "value": 5501490299
+                  "value": 7645151232
                 }
               }
             }
@@ -14412,27 +14413,27 @@
                 "audio_s": 10
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-single-request-2",
+              "run": "gufo-2026-12-24-70474eaf-single-request-2",
               "metrics": {
                 "request_median_s": {
-                  "value": 0.53744
+                  "value": 0.205211
                 },
                 "rtf": {
-                  "value": 0.053744,
+                  "value": 0.020521,
                   "digits": 4
                 },
                 "realtime_speed_x": {
-                  "value": 18.60672,
+                  "value": 48.730213,
                   "digits": 1
                 },
                 "first_text_s": {
-                  "value": 0.103913
+                  "value": 0.049333
                 },
                 "audio_encode_s": {
-                  "value": 0.02811
+                  "value": 0.012751
                 },
                 "text_generation_s": {
-                  "value": 0.507358
+                  "value": 0.18857
                 }
               }
             }
@@ -14441,7 +14442,7 @@
         {
           "id": "multi-request",
           "title": "Concurrent requests",
-          "description": "C streamed requests of the 10 s clip at once; GTT is `mem_info_gtt_used` over the warm server.",
+          "description": "C identical streamed requests of the 10 s clip at once.",
           "fixed": {
             "audio_s": 10
           },
@@ -14452,9 +14453,7 @@
             "request_median_s",
             "first_text_s",
             "request_realtime_speed_x",
-            "realtime_speed_x",
-            "gtt_peak_extra_bytes",
-            "gtt_idle_extra_bytes"
+            "realtime_speed_x"
           ],
           "results": [
             {
@@ -14463,29 +14462,21 @@
                 "concurrency": 1
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-multi-request",
+              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
               "metrics": {
                 "request_median_s": {
-                  "value": 0.538562
+                  "value": 0.202847
                 },
                 "first_text_s": {
-                  "value": 0.104935
+                  "value": 0.050146
                 },
                 "request_realtime_speed_x": {
-                  "value": 18.567968,
+                  "value": 49.298337,
                   "digits": 1
                 },
                 "realtime_speed_x": {
-                  "value": 18.544566,
+                  "value": 49.113622,
                   "digits": 1
-                },
-                "gtt_peak_extra_bytes": {
-                  "value": 75927552,
-                  "digits": 0
-                },
-                "gtt_idle_extra_bytes": {
-                  "value": 75927552,
-                  "digits": 0
                 }
               }
             },
@@ -14495,29 +14486,21 @@
                 "concurrency": 2
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-multi-request",
+              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
               "metrics": {
                 "request_median_s": {
-                  "value": 0.643944
+                  "value": 0.296436
                 },
                 "first_text_s": {
-                  "value": 0.156248
+                  "value": 0.093598
                 },
                 "request_realtime_speed_x": {
-                  "value": 15.529296,
+                  "value": 33.734111,
                   "digits": 1
                 },
                 "realtime_speed_x": {
-                  "value": 31.001142,
+                  "value": 63.80662,
                   "digits": 1
-                },
-                "gtt_peak_extra_bytes": {
-                  "value": 136744960,
-                  "digits": 0
-                },
-                "gtt_idle_extra_bytes": {
-                  "value": 78024704,
-                  "digits": 0
                 }
               }
             },
@@ -14527,29 +14510,21 @@
                 "concurrency": 4
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-multi-request",
+              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
               "metrics": {
                 "request_median_s": {
-                  "value": 0.844624
+                  "value": 0.486454
                 },
                 "first_text_s": {
-                  "value": 0.259801
+                  "value": 0.17202
                 },
                 "request_realtime_speed_x": {
-                  "value": 11.839588,
+                  "value": 20.55692,
                   "digits": 1
                 },
                 "realtime_speed_x": {
-                  "value": 47.271406,
+                  "value": 76.840444,
                   "digits": 1
-                },
-                "gtt_peak_extra_bytes": {
-                  "value": 258379776,
-                  "digits": 0
-                },
-                "gtt_idle_extra_bytes": {
-                  "value": 78024704,
-                  "digits": 0
                 }
               }
             },
@@ -14559,29 +14534,21 @@
                 "concurrency": 8
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-multi-request",
+              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
               "metrics": {
                 "request_median_s": {
-                  "value": 1.470578
+                  "value": 0.795164
                 },
                 "first_text_s": {
-                  "value": 0.448016
+                  "value": 0.299962
                 },
                 "request_realtime_speed_x": {
-                  "value": 6.800049,
+                  "value": 12.576017,
                   "digits": 1
                 },
                 "realtime_speed_x": {
-                  "value": 54.224154,
+                  "value": 94.124723,
                   "digits": 1
-                },
-                "gtt_peak_extra_bytes": {
-                  "value": 495357952,
-                  "digits": 0
-                },
-                "gtt_idle_extra_bytes": {
-                  "value": 78024704,
-                  "digits": 0
                 }
               }
             }
@@ -14600,91 +14567,91 @@
           "words": [
             {
               "text": "It",
-              "t": 1.832
+              "t": 1.748
             },
             {
               "text": "is",
-              "t": 2.436
+              "t": 2.352
             },
             {
               "text": "said",
-              "t": 3.023
+              "t": 2.963
             },
             {
               "text": "with",
-              "t": 3.023
+              "t": 2.963
             },
             {
               "text": "truth",
-              "t": 3.631
+              "t": 3.552
             },
             {
               "text": "that",
-              "t": 4.241
+              "t": 4.168
             },
             {
               "text": "every",
-              "t": 4.825
+              "t": 4.754
             },
             {
               "text": "building",
-              "t": 4.825
+              "t": 4.754
             },
             {
               "text": "is",
-              "t": 5.397
+              "t": 5.344
             },
             {
               "text": "constructed",
-              "t": 6.601
+              "t": 6.542
             },
             {
               "text": "stone",
-              "t": 6.601
+              "t": 6.542
             },
             {
               "text": "by",
-              "t": 6.601
+              "t": 6.542
             },
             {
               "text": "stone,",
-              "t": 7.882
+              "t": 7.786
             },
             {
               "text": "and",
-              "t": 8.47
+              "t": 8.382
             },
             {
               "text": "the",
-              "t": 8.47
+              "t": 8.382
             },
             {
               "text": "same",
-              "t": 8.47
+              "t": 8.382
             },
             {
               "text": "may",
-              "t": 9.071
+              "t": 8.979
             },
             {
               "text": "be",
-              "t": 9.071
+              "t": 8.979
             },
             {
               "text": "said",
-              "t": 9.629
+              "t": 9.56
             },
             {
               "text": "of",
-              "t": 9.629
+              "t": 9.56
             },
             {
               "text": "knowledge.",
-              "t": 10.066
+              "t": 9.988
             },
             {
               "text": "Extract.",
-              "t": 10.066
+              "t": 9.988
             }
           ],
           "captions": "Words as Gufo's live transcription sent them while the recording streamed at its own pace over /v1/realtime, timed from the start of the audio.",
@@ -14955,20 +14922,20 @@
           "osName": "Linux",
           "platform": "Strix Halo"
         },
-        "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6": {
+        "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e": {
           "cppStandard": "C++20",
           "cpuArchitecture": "x86_64",
           "cpuLogicalCores": 32,
           "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
           "cpuPhysicalCores": 16,
-          "cxxCompiler": "GCC 16.2.0",
+          "cxxCompiler": "Clang 24.0.0",
           "gpuArchitecture": "gfx1151",
-          "gpuComputeUnits": 40,
-          "gpuDriver": "amdgpu",
-          "gpuName": "AMD Radeon 8060S Graphics",
-          "gpuPciId": "1002:1586",
-          "kernelRelease": "7.3.7",
-          "memoryTotalBytes": 134304509952,
+          "gpuComputeUnits": 20,
+          "gpuDriver": "AMD display driver",
+          "gpuName": "AMD Radeon(TM) 8060S Graphics",
+          "gpuPciId": "unavailable",
+          "kernelRelease": "10.0.26300",
+          "memoryTotalBytes": 33981009920,
           "memoryType": "LPDDR5X (Unified)",
           "rocmVersion": "10.1.0",
           "schemaVersion": "1.0.0",
@@ -14982,72 +14949,67 @@
         }
       },
       "runs": {
-        "gufo-2026-09-20-8e4ba46f": {
-          "engine": "gufo",
-          "version": "sha256:8e4ba46f9dd0 (binary prefix)",
-          "build": "nix-release",
-          "date": "2026-09-20",
-          "host": "gfx1151-linux"
-        },
-        "gufo-2026-09-21-8e4ba46f-loading": {
-          "engine": "gufo",
-          "version": "sha256:8e4ba46f9dd0 (binary prefix)",
-          "build": "nix-release",
-          "date": "2026-09-21",
-          "host": "gfx1151-linux"
-        },
-        "gufo-2026-12-08-pr1808": {
-          "engine": "gufo",
-          "version": "PR #1808 (merged as 87f19ad18)",
-          "build": "release",
-          "date": "2026-12-08",
-          "host": "gfx1151-linux"
-        },
         "gufo-2026-11-13-npu": {
           "engine": "gufo",
           "version": "unrecorded",
           "date": "2026-11-13",
           "host": "gfx1151-linux"
         },
-        "gufo-2026-12-19-ad4b485e-single-request": {
+        "gufo-2026-12-24-70474eaf-single-request-2": {
           "engine": "gufo",
-          "version": "ad4b485e542c6da31b68afa6160def7b4c51c31e",
+          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
           "dirty": true,
-          "build": "nix-release",
-          "date": "2026-12-19",
-          "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
+          "build": "windows-release",
+          "date": "2026-12-24",
+          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
         },
-        "gufo-2026-12-19-ad4b485e-streaming": {
+        "gufo-2026-12-24-70474eaf-streaming-2": {
           "engine": "gufo",
-          "version": "ad4b485e542c6da31b68afa6160def7b4c51c31e",
+          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
           "dirty": true,
-          "build": "nix-release",
-          "date": "2026-12-19",
-          "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
+          "build": "windows-release",
+          "date": "2026-12-24",
+          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
         },
-        "gufo-2026-12-19-ad4b485e-concurrent-streaming": {
+        "gufo-2026-12-24-70474eaf-loading-2": {
           "engine": "gufo",
-          "version": "ad4b485e542c6da31b68afa6160def7b4c51c31e",
+          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
           "dirty": true,
-          "build": "nix-release",
-          "date": "2026-12-19",
-          "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
+          "build": "windows-release",
+          "date": "2026-12-24",
+          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
         },
-        "gufo-2026-12-19-ad4b485e-memory": {
+        "gufo-2026-12-24-70474eaf-concurrent-streaming-2": {
           "engine": "gufo",
-          "version": "ad4b485e542c6da31b68afa6160def7b4c51c31e",
+          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
           "dirty": true,
-          "build": "nix-release",
-          "date": "2026-12-19",
-          "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
+          "build": "windows-release",
+          "date": "2026-12-24",
+          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
         },
-        "gufo-2026-12-19-ad4b485e-loading": {
+        "gufo-2026-12-24-70474eaf-transports-2": {
           "engine": "gufo",
-          "version": "ad4b485e542c6da31b68afa6160def7b4c51c31e",
+          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
           "dirty": true,
-          "build": "nix-release",
-          "date": "2026-12-19",
-          "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
+          "build": "windows-release",
+          "date": "2026-12-24",
+          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
+        },
+        "gufo-2026-12-24-70474eaf-multi-request-2": {
+          "engine": "gufo",
+          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
+          "dirty": true,
+          "build": "windows-release",
+          "date": "2026-12-24",
+          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
+        },
+        "gufo-2026-12-24-70474eaf-memory-2": {
+          "engine": "gufo",
+          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
+          "dirty": true,
+          "build": "windows-release",
+          "date": "2026-12-24",
+          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
         }
       },
       "suites": [
@@ -15070,10 +15032,11 @@
                 "model_variant": "customvoice"
               },
               "status": "measured",
-              "run": "gufo-2026-09-21-8e4ba46f-loading",
+              "run": "gufo-2026-12-24-70474eaf-loading-2",
               "metrics": {
                 "load_ready_s": {
-                  "value": 1.59
+                  "value": 1.795517,
+                  "digits": 2
                 }
               }
             },
@@ -15083,10 +15046,11 @@
                 "model_variant": "voicedesign"
               },
               "status": "measured",
-              "run": "gufo-2026-09-21-8e4ba46f-loading",
+              "run": "gufo-2026-12-24-70474eaf-loading-2",
               "metrics": {
                 "load_ready_s": {
-                  "value": 1.48
+                  "value": 1.79457,
+                  "digits": 2
                 }
               }
             },
@@ -15096,10 +15060,10 @@
                 "model_variant": "base"
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-loading",
+              "run": "gufo-2026-12-24-70474eaf-loading-2",
               "metrics": {
                 "load_ready_s": {
-                  "value": 2.031976,
+                  "value": 2.236575,
                   "digits": 2
                 }
               }
@@ -15129,14 +15093,14 @@
                 "model_variant": "customvoice"
               },
               "status": "measured",
-              "run": "gufo-2026-09-20-8e4ba46f",
+              "run": "gufo-2026-12-24-70474eaf-single-request-2",
               "metrics": {
                 "wall_s": {
-                  "value": 2.018,
+                  "value": 1.303618,
                   "digits": 3
                 },
                 "rtf": {
-                  "value": 0.394,
+                  "value": 0.254613,
                   "digits": 3
                 }
               }
@@ -15147,14 +15111,14 @@
                 "model_variant": "voicedesign"
               },
               "status": "measured",
-              "run": "gufo-2026-09-20-8e4ba46f",
+              "run": "gufo-2026-12-24-70474eaf-single-request-2",
               "metrics": {
                 "wall_s": {
-                  "value": 2.024,
+                  "value": 1.302595,
                   "digits": 3
                 },
                 "rtf": {
-                  "value": 0.395,
+                  "value": 0.254413,
                   "digits": 3
                 }
               }
@@ -15165,14 +15129,14 @@
                 "model_variant": "base"
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-single-request",
+              "run": "gufo-2026-12-24-70474eaf-single-request-2",
               "metrics": {
                 "wall_s": {
-                  "value": 1.974439,
+                  "value": 1.310519,
                   "digits": 3
                 },
                 "rtf": {
-                  "value": 0.385633,
+                  "value": 0.255961,
                   "digits": 3
                 }
               }
@@ -15202,14 +15166,14 @@
                 "model_variant": "customvoice"
               },
               "status": "measured",
-              "run": "gufo-2026-09-20-8e4ba46f",
+              "run": "gufo-2026-12-24-70474eaf-streaming-2",
               "metrics": {
-                "first_audio_s": {
-                  "value": 0.201,
+                "wall_s": {
+                  "value": 1.329115,
                   "digits": 3
                 },
-                "wall_s": {
-                  "value": 2.059,
+                "first_audio_s": {
+                  "value": 0.016312,
                   "digits": 3
                 }
               }
@@ -15220,14 +15184,14 @@
                 "model_variant": "voicedesign"
               },
               "status": "measured",
-              "run": "gufo-2026-09-20-8e4ba46f",
+              "run": "gufo-2026-12-24-70474eaf-streaming-2",
               "metrics": {
-                "first_audio_s": {
-                  "value": 0.201,
+                "wall_s": {
+                  "value": 1.312686,
                   "digits": 3
                 },
-                "wall_s": {
-                  "value": 2.065,
+                "first_audio_s": {
+                  "value": 0.016263,
                   "digits": 3
                 }
               }
@@ -15238,14 +15202,14 @@
                 "model_variant": "base"
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-streaming",
+              "run": "gufo-2026-12-24-70474eaf-streaming-2",
               "metrics": {
                 "wall_s": {
-                  "value": 1.991366,
+                  "value": 1.318731,
                   "digits": 3
                 },
                 "first_audio_s": {
-                  "value": 0.088344,
+                  "value": 0.0181,
                   "digits": 3
                 }
               }
@@ -15274,14 +15238,16 @@
                 "transport": "PCM HTTP"
               },
               "status": "measured",
-              "run": "gufo-2026-09-20-8e4ba46f",
+              "run": "gufo-2026-12-24-70474eaf-transports-2",
               "metrics": {
                 "first_audio_s": {
-                  "value": 0.199,
+                  "value": 0.015666,
+                  "n": 5,
                   "digits": 3
                 },
                 "wall_s": {
-                  "value": 2.053,
+                  "value": 1.295212,
+                  "n": 5,
                   "digits": 3
                 }
               }
@@ -15292,14 +15258,16 @@
                 "transport": "SSE"
               },
               "status": "measured",
-              "run": "gufo-2026-09-20-8e4ba46f",
+              "run": "gufo-2026-12-24-70474eaf-transports-2",
               "metrics": {
                 "first_audio_s": {
-                  "value": 0.201,
+                  "value": 0.016236,
+                  "n": 5,
                   "digits": 3
                 },
                 "wall_s": {
-                  "value": 2.051,
+                  "value": 1.296458,
+                  "n": 5,
                   "digits": 3
                 }
               }
@@ -15310,14 +15278,16 @@
                 "transport": "WebSocket"
               },
               "status": "measured",
-              "run": "gufo-2026-09-20-8e4ba46f",
+              "run": "gufo-2026-12-24-70474eaf-transports-2",
               "metrics": {
                 "first_audio_s": {
-                  "value": 0.199,
+                  "value": 0.016161,
+                  "n": 5,
                   "digits": 3
                 },
                 "wall_s": {
-                  "value": 2.048,
+                  "value": 1.310232,
+                  "n": 5,
                   "digits": 3
                 }
               }
@@ -15347,14 +15317,17 @@
                 "model_variant": "customvoice"
               },
               "status": "measured",
-              "run": "gufo-2026-12-08-pr1808",
+              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
               "metrics": {
                 "wall_s": {
-                  "value": 1.968,
+                  "value": 1.297998,
+                  "n": 3,
                   "digits": 3
                 },
                 "realtime_speed_x": {
-                  "value": 2.6
+                  "value": 3.943205,
+                  "n": 3,
+                  "digits": 2
                 }
               }
             },
@@ -15365,14 +15338,17 @@
                 "model_variant": "base"
               },
               "status": "measured",
-              "run": "gufo-2026-12-08-pr1808",
+              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
               "metrics": {
                 "wall_s": {
-                  "value": 2.069,
+                  "value": 1.299396,
+                  "n": 3,
                   "digits": 3
                 },
                 "realtime_speed_x": {
-                  "value": 2.48
+                  "value": 3.938985,
+                  "n": 3,
+                  "digits": 2
                 }
               }
             },
@@ -15383,14 +15359,17 @@
                 "model_variant": "customvoice"
               },
               "status": "measured",
-              "run": "gufo-2026-12-08-pr1808",
+              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
               "metrics": {
                 "wall_s": {
-                  "value": 2.337,
+                  "value": 1.427726,
+                  "n": 6,
                   "digits": 3
                 },
                 "realtime_speed_x": {
-                  "value": 4.38
+                  "value": 7.154226,
+                  "n": 3,
+                  "digits": 2
                 }
               }
             },
@@ -15401,14 +15380,17 @@
                 "model_variant": "base"
               },
               "status": "measured",
-              "run": "gufo-2026-12-08-pr1808",
+              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
               "metrics": {
                 "wall_s": {
-                  "value": 2.57,
+                  "value": 1.357911,
+                  "n": 6,
                   "digits": 3
                 },
                 "realtime_speed_x": {
-                  "value": 3.99
+                  "value": 7.412041,
+                  "n": 3,
+                  "digits": 2
                 }
               }
             },
@@ -15419,14 +15401,17 @@
                 "model_variant": "customvoice"
               },
               "status": "measured",
-              "run": "gufo-2026-12-08-pr1808",
+              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
               "metrics": {
                 "wall_s": {
-                  "value": 2.978,
+                  "value": 1.455607,
+                  "n": 12,
                   "digits": 3
                 },
                 "realtime_speed_x": {
-                  "value": 6.88
+                  "value": 13.301115,
+                  "n": 3,
+                  "digits": 2
                 }
               }
             },
@@ -15437,14 +15422,17 @@
                 "model_variant": "base"
               },
               "status": "measured",
-              "run": "gufo-2026-12-08-pr1808",
+              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
               "metrics": {
                 "wall_s": {
-                  "value": 3.372,
+                  "value": 1.451761,
+                  "n": 12,
                   "digits": 3
                 },
                 "realtime_speed_x": {
-                  "value": 6.07
+                  "value": 13.300496,
+                  "n": 3,
+                  "digits": 2
                 }
               }
             },
@@ -15455,14 +15443,17 @@
                 "model_variant": "customvoice"
               },
               "status": "measured",
-              "run": "gufo-2026-12-08-pr1808",
+              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
               "metrics": {
                 "wall_s": {
-                  "value": 4.553,
+                  "value": 1.781993,
+                  "n": 24,
                   "digits": 3
                 },
                 "realtime_speed_x": {
-                  "value": 9
+                  "value": 20.986478,
+                  "n": 3,
+                  "digits": 2
                 }
               }
             },
@@ -15473,14 +15464,17 @@
                 "model_variant": "base"
               },
               "status": "measured",
-              "run": "gufo-2026-12-08-pr1808",
+              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
               "metrics": {
                 "wall_s": {
-                  "value": 5.274,
+                  "value": 1.837358,
+                  "n": 24,
                   "digits": 3
                 },
                 "realtime_speed_x": {
-                  "value": 7.77
+                  "value": 20.394133,
+                  "n": 3,
+                  "digits": 2
                 }
               }
             }
@@ -15488,95 +15482,6 @@
           "display": {
             "columns": "model_variant"
           }
-        },
-        {
-          "id": "gtt",
-          "title": "Extra GTT under concurrency",
-          "fixed": {
-            "frames": 64,
-            "context": 4096
-          },
-          "axes": [
-            "concurrency"
-          ],
-          "metrics": [
-            "gtt_peak_extra_bytes",
-            "gtt_idle_extra_bytes"
-          ],
-          "results": [
-            {
-              "engine": "gufo",
-              "params": {
-                "concurrency": 1
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-08-pr1808",
-              "metrics": {
-                "gtt_peak_extra_bytes": {
-                  "value": 0,
-                  "digits": 0
-                },
-                "gtt_idle_extra_bytes": {
-                  "value": 0,
-                  "digits": 0
-                }
-              }
-            },
-            {
-              "engine": "gufo",
-              "params": {
-                "concurrency": 2
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-08-pr1808",
-              "metrics": {
-                "gtt_peak_extra_bytes": {
-                  "value": 58720256,
-                  "digits": 0
-                },
-                "gtt_idle_extra_bytes": {
-                  "value": 0,
-                  "digits": 0
-                }
-              }
-            },
-            {
-              "engine": "gufo",
-              "params": {
-                "concurrency": 4
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-08-pr1808",
-              "metrics": {
-                "gtt_peak_extra_bytes": {
-                  "value": 176160768,
-                  "digits": 0
-                },
-                "gtt_idle_extra_bytes": {
-                  "value": 0,
-                  "digits": 0
-                }
-              }
-            },
-            {
-              "engine": "gufo",
-              "params": {
-                "concurrency": 8
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-08-pr1808",
-              "metrics": {
-                "gtt_peak_extra_bytes": {
-                  "value": 411041792,
-                  "digits": 0
-                },
-                "gtt_idle_extra_bytes": {
-                  "value": 0,
-                  "digits": 0
-                }
-              }
-            }
-          ]
         },
         {
           "id": "devices",
@@ -15647,10 +15552,10 @@
                 "workload": "64 frames"
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-memory",
+              "run": "gufo-2026-12-24-70474eaf-memory-2",
               "metrics": {
                 "peak_device_memory_bytes": {
-                  "value": 7000367104
+                  "value": 8477556736
                 }
               }
             }
@@ -15682,22 +15587,22 @@
                 "concurrency": 1
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-concurrent-streaming",
+              "run": "gufo-2026-12-24-70474eaf-concurrent-streaming-2",
               "metrics": {
                 "wall_s": {
-                  "value": 1.993794,
+                  "value": 1.319428,
                   "digits": 3
                 },
                 "first_audio_s": {
-                  "value": 0.087997,
+                  "value": 0.017629,
                   "digits": 3
                 },
                 "request_realtime_speed_x": {
-                  "value": 2.567969,
+                  "value": 3.880469,
                   "digits": 2
                 },
                 "realtime_speed_x": {
-                  "value": 2.567403,
+                  "value": 3.878963,
                   "digits": 2
                 }
               }
@@ -15709,22 +15614,22 @@
                 "concurrency": 2
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-concurrent-streaming",
+              "run": "gufo-2026-12-24-70474eaf-concurrent-streaming-2",
               "metrics": {
                 "wall_s": {
-                  "value": 2.306543,
+                  "value": 1.41612,
                   "digits": 3
                 },
                 "first_audio_s": {
-                  "value": 0.113575,
+                  "value": 0.022655,
                   "digits": 3
                 },
                 "request_realtime_speed_x": {
-                  "value": 2.219773,
+                  "value": 3.615513,
                   "digits": 2
                 },
                 "realtime_speed_x": {
-                  "value": 4.412092,
+                  "value": 7.205748,
                   "digits": 2
                 }
               }
@@ -15736,22 +15641,22 @@
                 "concurrency": 4
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-concurrent-streaming",
+              "run": "gufo-2026-12-24-70474eaf-concurrent-streaming-2",
               "metrics": {
                 "wall_s": {
-                  "value": 2.884991,
+                  "value": 1.606409,
                   "digits": 3
                 },
                 "first_audio_s": {
-                  "value": 0.180292,
+                  "value": 0.030274,
                   "digits": 3
                 },
                 "request_realtime_speed_x": {
-                  "value": 1.774703,
+                  "value": 3.187232,
                   "digits": 2
                 },
                 "realtime_speed_x": {
-                  "value": 6.961571,
+                  "value": 12.509952,
                   "digits": 2
                 }
               }
@@ -15763,22 +15668,22 @@
                 "concurrency": 8
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-concurrent-streaming",
+              "run": "gufo-2026-12-24-70474eaf-concurrent-streaming-2",
               "metrics": {
                 "wall_s": {
-                  "value": 4.292699,
+                  "value": 2.158076,
                   "digits": 3
                 },
                 "first_audio_s": {
-                  "value": 0.305975,
+                  "value": 0.082674,
                   "digits": 3
                 },
                 "request_realtime_speed_x": {
-                  "value": 1.192723,
+                  "value": 2.372484,
                   "digits": 2
                 },
                 "realtime_speed_x": {
-                  "value": 9.336324,
+                  "value": 18.834458,
                   "digits": 2
                 }
               }
@@ -15793,104 +15698,312 @@
           "kind": "speech",
           "variant": "base",
           "title": "Base ICL reading a text",
-          "audio_s": 8.56,
+          "audio_s": 8.32,
           "input": "Gufo runs speech models on your own machine. This voice was generated on the computer that measured the numbers on this page.",
           "voice": "cloned from the 10 s English recording the ASR sample transcribes",
-          "first_audio_s": 0.089,
-          "wall_s": 3.327,
+          "first_audio_s": 0.018,
+          "wall_s": 2.143,
           "text": "Guppo runs speech models on your own machine. This voice was generated on the computer that measured the numbers on this page.",
           "words": [
             {
               "text": "Guppo",
-              "t": 2.437
+              "t": 2.937
             },
             {
               "text": "runs",
-              "t": 2.437
+              "t": 2.937
             },
             {
               "text": "speech",
-              "t": 2.437
+              "t": 2.937
             },
             {
               "text": "models",
-              "t": 3.043
+              "t": 2.937
             },
             {
               "text": "on",
-              "t": 3.043
+              "t": 2.937
             },
             {
               "text": "your",
-              "t": 3.601
+              "t": 2.937
             },
             {
               "text": "own",
-              "t": 3.601
+              "t": 2.937
             },
             {
               "text": "machine.",
-              "t": 4.828
+              "t": 4.74
             },
             {
               "text": "This",
-              "t": 4.828
+              "t": 4.74
             },
             {
               "text": "voice",
-              "t": 5.434
+              "t": 4.74
             },
             {
               "text": "was",
-              "t": 6.07
+              "t": 4.74
             },
             {
               "text": "generated",
-              "t": 6.639
+              "t": 8.36
             },
             {
               "text": "on",
-              "t": 6.639
+              "t": 8.36
             },
             {
               "text": "the",
-              "t": 6.639
+              "t": 8.36
             },
             {
               "text": "computer",
-              "t": 8.975
+              "t": 8.36
             },
             {
               "text": "that",
-              "t": 8.975
+              "t": 8.36
             },
             {
               "text": "measured",
-              "t": 8.975
+              "t": 8.36
             },
             {
               "text": "the",
-              "t": 8.975
+              "t": 8.36
             },
             {
               "text": "numbers",
-              "t": 8.975
+              "t": 8.36
             },
             {
               "text": "on",
-              "t": 8.975
+              "t": 8.36
             },
             {
               "text": "this",
-              "t": 8.975
+              "t": 8.36
             },
             {
               "text": "page.",
-              "t": 8.975
+              "t": 8.36
             }
           ],
           "captions": "Words as Qwen3-ASR's live transcription heard the generated speech, streamed at its own pace over /v1/realtime; they also check that the speech says the input.",
           "url": "/benchmarks/samples/qwen3-tts/speech-base.opus"
+        },
+        {
+          "id": "speech-customvoice",
+          "kind": "speech",
+          "variant": "customvoice",
+          "title": "CustomVoice reading a text",
+          "audio_s": 7.2,
+          "input": "Gufo runs speech models on your own machine. This voice was generated on the computer that measured the numbers on this page.",
+          "voice": "the checkpoint's Ryan speaker",
+          "first_audio_s": 0.016,
+          "wall_s": 1.876,
+          "text": "You run speech models on your own machine. This voice was generated on the computer that measured the numbers on this page.",
+          "words": [
+            {
+              "text": "You",
+              "t": 2.937
+            },
+            {
+              "text": "run",
+              "t": 2.937
+            },
+            {
+              "text": "speech",
+              "t": 2.937
+            },
+            {
+              "text": "models",
+              "t": 2.937
+            },
+            {
+              "text": "on",
+              "t": 2.937
+            },
+            {
+              "text": "your",
+              "t": 2.937
+            },
+            {
+              "text": "own",
+              "t": 2.937
+            },
+            {
+              "text": "machine.",
+              "t": 5.976
+            },
+            {
+              "text": "This",
+              "t": 5.976
+            },
+            {
+              "text": "voice",
+              "t": 5.976
+            },
+            {
+              "text": "was",
+              "t": 5.976
+            },
+            {
+              "text": "generated",
+              "t": 5.976
+            },
+            {
+              "text": "on",
+              "t": 5.976
+            },
+            {
+              "text": "the",
+              "t": 5.976
+            },
+            {
+              "text": "computer",
+              "t": 5.976
+            },
+            {
+              "text": "that",
+              "t": 6.58
+            },
+            {
+              "text": "measured",
+              "t": 6.58
+            },
+            {
+              "text": "the",
+              "t": 7.169
+            },
+            {
+              "text": "numbers",
+              "t": 7.169
+            },
+            {
+              "text": "on",
+              "t": 7.169
+            },
+            {
+              "text": "this",
+              "t": 7.219
+            },
+            {
+              "text": "page.",
+              "t": 7.219
+            }
+          ],
+          "captions": "Words as Qwen3-ASR's live transcription heard the generated speech, streamed at its own pace over /v1/realtime; they also check that the speech says the input.",
+          "url": "/benchmarks/samples/qwen3-tts/speech-customvoice.opus"
+        },
+        {
+          "id": "speech-voicedesign",
+          "kind": "speech",
+          "variant": "voicedesign",
+          "title": "VoiceDesign reading a text",
+          "audio_s": 8.16,
+          "input": "Gufo runs speech models on your own machine. This voice was generated on the computer that measured the numbers on this page.",
+          "voice": "described as a calm, clear male voice",
+          "first_audio_s": 0.016,
+          "wall_s": 2.089,
+          "text": "Goofo runs speech models on your own machine. This voice was generated on the computer that measured the numbers on this page.",
+          "words": [
+            {
+              "text": "Goofo",
+              "t": 2.955
+            },
+            {
+              "text": "runs",
+              "t": 2.955
+            },
+            {
+              "text": "speech",
+              "t": 2.955
+            },
+            {
+              "text": "models",
+              "t": 2.955
+            },
+            {
+              "text": "on",
+              "t": 2.955
+            },
+            {
+              "text": "your",
+              "t": 2.955
+            },
+            {
+              "text": "own",
+              "t": 3.538
+            },
+            {
+              "text": "machine.",
+              "t": 4.77
+            },
+            {
+              "text": "This",
+              "t": 4.77
+            },
+            {
+              "text": "voice",
+              "t": 8.159
+            },
+            {
+              "text": "was",
+              "t": 8.159
+            },
+            {
+              "text": "generated",
+              "t": 8.159
+            },
+            {
+              "text": "on",
+              "t": 8.159
+            },
+            {
+              "text": "the",
+              "t": 8.159
+            },
+            {
+              "text": "computer",
+              "t": 8.159
+            },
+            {
+              "text": "that",
+              "t": 8.159
+            },
+            {
+              "text": "measured",
+              "t": 8.159
+            },
+            {
+              "text": "the",
+              "t": 8.159
+            },
+            {
+              "text": "numbers",
+              "t": 8.159
+            },
+            {
+              "text": "on",
+              "t": 8.159
+            },
+            {
+              "text": "this",
+              "t": 8.159
+            },
+            {
+              "text": "page.",
+              "t": 8.159
+            }
+          ],
+          "captions": "Words as Qwen3-ASR's live transcription heard the generated speech, streamed at its own pace over /v1/realtime; they also check that the speech says the input.",
+          "url": "/benchmarks/samples/qwen3-tts/speech-voicedesign.opus"
         }
       ]
     },
