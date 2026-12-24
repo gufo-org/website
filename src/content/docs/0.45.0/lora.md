@@ -1,0 +1,150 @@
+---
+title: "LoRA and steering"
+summary: "Change a model's style or behavior at run time without new weights: register LoRA adapters or steering vectors when the server starts, then pick them per request."
+source: "docs/lora.md"
+---
+
+Change a model's style or behavior at run time without new weights: register
+LoRA adapters or steering vectors when the server starts, then pick them per
+request.
+
+## Text adapters
+
+A **LoRA adapter** is a small file of low-rank weight updates trained for one
+base model. Gufo reads text adapters as GGUF files, the format llama.cpp's
+`convert_lora_to_gguf.py` writes, made for the same base GGUF.
+
+```sh
+gufo serve llm --model "$MODEL" --lora style.gguf --lora-scaled tone.gguf:0.5
+```
+
+- `--lora PATH` registers a file at scale 1; `--lora-scaled PATH:SCALE` sets
+  its default scale. Repeat either flag. IDs start at 0 in argument order.
+- `--lora-init-without-apply` registers every file at scale 0, so requests get
+  the stock model unless they ask for an adapter.
+- The same flags work with `chat`, `prompt` and `bench`. With an adapter
+  registered, `prompt` takes no image attachments and `bench` measures one
+  axis at a time: prefill with `-p` or decode with `-n`.
+- Several flags can be passed as one CSV row; quote fields that contain
+  commas: `--lora-scaled '"a,b.gguf:0.5",c.gguf:1'`.
+
+Each registered file stays in device memory, even at scale 0. Factors may have
+rank 1 to 512. Gufo stores them as F16 when they fit and keeps FP32 otherwise,
+so adapted output can differ slightly from FP32 arithmetic.
+
+### Select adapters per request
+
+Chat Completions, Responses and completions accept a `lora` list of IDs and
+scales:
+
+```json
+{"model": "qwen", "messages": [{"role": "user", "content": "Hello"}],
+ "lora": [{"id": 0, "scale": 1}, {"id": 1, "scale": 0.3}]}
+```
+
+- An omitted or empty `lora` uses the server's defaults.
+- A non-empty list replaces the defaults for that request; IDs it leaves out
+  run at scale 0. `[{"id": 0, "scale": 0}]` selects the stock model.
+- An unknown ID, an ID listed twice or an entry without `scale` returns 400.
+- Anthropic Messages ignores `lora` and uses the defaults.
+
+`GET /lora-adapters` lists the registered files with their `id`, `path` and
+current `scale`. POST a list in the same shape to replace the defaults for
+every later request:
+
+```sh
+curl -s http://127.0.0.1:8080/lora-adapters \
+  -H 'Content-Type: application/json' -d '[{"id":0,"scale":0.5}]'
+```
+
+### Speed and cache
+
+- With one eligible adapter, text-only requests at different scales, including
+  stock, decode together. This needs Strix Halo, Qwen4-35B-A3B UD-Q4_K_XL with
+  the Q8_0 MTP head and native context, and a rank-2 adapter with half-precision
+  factors that changes only `attn_output`, `ssm_out`, `ffn_down_shexp` and
+  `ffn_down_exps`.
+- You can leave the `mmproj` vision sidecar beside the model; Gufo loads it
+  automatically. A request with images, including images in cached conversation
+  history, never shares a pass with a different scale.
+- In every other configuration, including steering vectors and several
+  registered adapters, different selections decode in separate passes. While
+  an adapted request decodes, a stock request on the same server waits for its
+  pass, so its decode rate roughly halves.
+- Each selection has its own [cache](/docs/0.45.0/cache): a prompt cached with one
+  selection is never reused by another. Keep a conversation on one selection.
+- Draft models (DFlash2, MTP, DSpark) keep their original weights; the adapted
+  model verifies their proposals, so greedy output matches running without a
+  draft model.
+
+### Supported models
+
+Gufo refuses an adapter that touches any tensor not listed for its model.
+
+| Model | Tensors an adapter may change |
+| --- | --- |
+| [Qwen3.8 27B](/docs/0.45.0/models/qwen3.8-27b) | Attention `attn_q`, `attn_k`, `attn_v`, `attn_output`; recurrent `attn_qkv`, `attn_gate`, `ssm_alpha`, `ssm_beta`, `ssm_out`; FFN `ffn_gate`, `ffn_up`, `ffn_down` |
+| [Qwen3.8 Flash-Next](/docs/0.45.0/models/qwen3.8-flash-next) | Attention `attn_q`, `attn_k`, `attn_v`, `attn_output`; GDN `attn_qkv`, `attn_gate`, `ssm_out`; shared expert `ffn_gate_shexp`, `ffn_up_shexp`, `ffn_down_shexp`; untied head `output.weight` |
+| [Qwen4 35B-A3B](/docs/0.45.0/models/qwen4-35b-a3b) | Attention `attn_q`, `attn_k`, `attn_v`, `attn_output`; GDN `attn_qkv_gate`, `ssm_out`; shared expert `ffn_gate_shexp`, `ffn_up_shexp`, `ffn_down_shexp`; routed `ffn_down_exps`; untied head `output.weight` |
+| [Inkling 2 Mini](/docs/0.45.0/models/inkling-2-mini) | `token_embd`, `attn_output`, routed `ffn_down_exps` |
+| [DeepSeek V4.1 Flash](/docs/0.45.0/models/deepseek-v4.1-flash) | `attn_output_b`, `ffn_down_shexp`, routed `ffn_down_exps`, `engram_kv` |
+
+Use the base GGUF's tensor names and layout, as llama.cpp does: in `attn_q`,
+each head's query and output gate are interleaved. Several files may change the
+same projection; Gufo applies them in registration order. A routed-expert
+adapter must have as many experts as the loaded model. Adapters
+for Hadamard-folded (Prism) files and for draft layers are refused. Updates to gate and
+up projections cost extra time on each layer they touch.
+
+## Steering vectors
+
+A **steering vector** shifts a text model's hidden state at every layer. Gufo
+reads llama.cpp control-vector GGUF files: one F32 `direction.N` tensor of the
+model's hidden width per steered layer.
+
+```sh
+gufo serve llm --model "$MODEL" --steering-ablation refusal.gguf:1
+```
+
+- `--steering-ablation PATH:SCALE` removes each layer's direction from what
+  that layer writes. An abliteration (refusal) direction at scale 1 gives the
+  abliterated model.
+- `--steering-addition PATH:SCALE` adds the scaled vector to each layer's
+  output. On Qwen3.8 27B this matches llama.cpp `--control-vector`.
+
+Steering vectors share the ID sequence of the LoRA flags, appear in
+`GET /lora-adapters` with `"steering": "ablation"` or `"addition"`, and are
+selected by ID in the same `lora` request list. Qwen3.8 Flash-Next, Qwen3.8
+27B, Qwen4 35B-A3B and Inkling 2 Mini support them.
+
+## Image adapters
+
+[Qwen-Image-2.1](/docs/0.45.0/models/qwen-image-2.1) reads LoRA safetensors published
+for `Qwen/Qwen-Image-2.1` on Hugging Face, as they are. Register them by name:
+
+```sh
+gufo serve image --model "$MODEL" \
+  --lora voxel=/models/loras/Qwen-Image-2.1-Voxel-Style-3000.safetensors \
+  --lora fix=/models/loras/qwen-image-2.1-fix-1.0-comfy.safetensors \
+  --lora-default fix:0.8
+```
+
+- `--lora NAME=PATH` registers a file; names use `A-Z a-z 0-9 . _ -`, up to
+  64 characters. An unsupported file stops the server and names the tensor.
+- `--lora-default NAME:SCALE` adds an adapter to requests that don't choose.
+
+Generation and edit requests accept `loras`, applied in order:
+
+```json
+{"model": "Qwen-Image-2.1", "prompt": "A small cottage beside a lake at sunset",
+ "size": "1024x1024", "loras": [{"name": "voxel", "scale": 0.8}, {"name": "fix"}]}
+```
+
+- An omitted `loras` applies the `--lora-default` set; `[]` applies none.
+- `scale` defaults to 1 and is at most 10 in magnitude. Up to 16 entries,
+  each name once. Requests name registered adapters, never paths.
+- The same seed and the same `loras` list reproduce an image.
+
+`GET /sdapi/v1/loras` lists them in the Automatic1111 shape that Open WebUI
+and SillyTavern read. Gufo accepts the PEFT, DiffSynth, ComfyUI and bare
+`lora_A`/`lora_B` or `lora_down`/`lora_up` layouts.
