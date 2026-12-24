@@ -35,7 +35,8 @@ you'll reach for most; `gufo <command> --help` lists every option.
 | `gufo extension` | Builds and manages [extension modules](/docs/development/extensions#modules). |
 | `gufo model` | Downloads and manages the [model weights](/docs/development/models#model-files) extensions offer. |
 
-Every command accepts `--help` and `--version`. Unknown options and invalid
+Every command accepts `--help`; `gufo --version` prints the version and the
+built-in extensions. Unknown options and invalid
 combinations are errors, never silently ignored.
 
 ## Environment variables
