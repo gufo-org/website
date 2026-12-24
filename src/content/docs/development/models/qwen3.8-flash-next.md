@@ -93,7 +93,7 @@ another location. Images work the same way as for
 
 ## Performance
 
-As of December 24, 2026, on Gorgon Halo:
+As of December 24, 2026, measured on Gorgon Halo:
 
 | Workload | Speed |
 | --- | --- |
