@@ -1,8 +1,8 @@
 {
   "gufo": {
     "repository": "gufo-org/gufo",
-    "ref": "435b4d3f7498a063c823b00a75d1c0f350177ca6",
-    "date": "2026-12-24"
+    "ref": "1540a1752705d7fd0f86475acc2e05483ccad70d",
+    "date": "2026-12-26"
   },
   "schema": "gufo-benchmarks/2",
   "registry": {
@@ -14236,10 +14236,12 @@
         }
       },
       "runs": {
-        "gufo-2026-11-13-npu": {
+        "gufo-2026-12-25-npu": {
           "engine": "gufo",
-          "version": "unrecorded",
-          "date": "2026-11-13",
+          "version": "87d79697e667b7783520784f3e32f9442ea1b1e5",
+          "dirty": true,
+          "build": "release",
+          "date": "2026-12-25",
           "host": "gfx1151-linux"
         },
         "gufo-2026-12-24-70474eaf-single-request-2": {
@@ -14291,14 +14293,44 @@
             {
               "engine": "gufo",
               "params": {
+                "workload": "10 s clip, first text",
+                "device": "GPU"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-25-npu",
+              "metrics": {
+                "wall_s": {
+                  "value": 0.058,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "10 s clip, first text",
+                "device": "NPU"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-25-npu",
+              "metrics": {
+                "wall_s": {
+                  "value": 0.083,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
                 "workload": "10 s clip, total",
                 "device": "GPU"
               },
               "status": "measured",
-              "run": "gufo-2026-11-13-npu",
+              "run": "gufo-2026-12-25-npu",
               "metrics": {
                 "wall_s": {
-                  "value": 0.586,
+                  "value": 0.213,
                   "digits": 0
                 }
               }
@@ -14310,10 +14342,10 @@
                 "device": "NPU"
               },
               "status": "measured",
-              "run": "gufo-2026-11-13-npu",
+              "run": "gufo-2026-12-25-npu",
               "metrics": {
                 "wall_s": {
-                  "value": 1.27,
+                  "value": 0.309,
                   "digits": 0
                 }
               }
@@ -14325,10 +14357,10 @@
                 "device": "GPU"
               },
               "status": "measured",
-              "run": "gufo-2026-11-13-npu",
+              "run": "gufo-2026-12-25-npu",
               "metrics": {
                 "wall_s": {
-                  "value": 2.447,
+                  "value": 0.751,
                   "digits": 0
                 }
               }
@@ -14340,10 +14372,40 @@
                 "device": "NPU"
               },
               "status": "measured",
-              "run": "gufo-2026-11-13-npu",
+              "run": "gufo-2026-12-25-npu",
               "metrics": {
                 "wall_s": {
-                  "value": 4.748,
+                  "value": 1.214,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "8 clips of 10 s at once, total",
+                "device": "GPU"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-25-npu",
+              "metrics": {
+                "wall_s": {
+                  "value": 0.857,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "8 clips of 10 s at once, total",
+                "device": "NPU"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-25-npu",
+              "metrics": {
+                "wall_s": {
+                  "value": 0.947,
                   "digits": 0
                 }
               }
@@ -14976,10 +15038,12 @@
         }
       },
       "runs": {
-        "gufo-2026-11-13-npu": {
+        "gufo-2026-12-25-npu": {
           "engine": "gufo",
-          "version": "unrecorded",
-          "date": "2026-11-13",
+          "version": "87d79697e667b7783520784f3e32f9442ea1b1e5",
+          "dirty": true,
+          "build": "release",
+          "date": "2026-12-25",
           "host": "gfx1151-linux"
         },
         "gufo-2026-12-24-70474eaf-single-request-2": {
@@ -15529,10 +15593,10 @@
                 "device": "GPU"
               },
               "status": "measured",
-              "run": "gufo-2026-11-13-npu",
+              "run": "gufo-2026-12-25-npu",
               "metrics": {
                 "rtf": {
-                  "value": 0.396,
+                  "value": 0.248,
                   "digits": 3
                 }
               }
@@ -15544,10 +15608,11 @@
                 "device": "NPU"
               },
               "status": "measured",
-              "run": "gufo-2026-11-13-npu",
+              "run": "gufo-2026-12-25-npu",
               "metrics": {
                 "rtf": {
-                  "value": 0.72
+                  "value": 0.437,
+                  "digits": 3
                 }
               }
             }
