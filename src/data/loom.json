@@ -1,6 +1,6 @@
 {
   "source": "https://huggingface.co/loom-fun",
-  "synced": "2026-12-23",
+  "synced": "2026-12-26",
   "packages": [
     {
       "name": "amd-Qwen3.8-27B-Quark-AWQ-MXFP4-loom",
@@ -439,6 +439,21 @@
       "params": 34660610688,
       "architecture": "qwen35moe",
       "lab": "Qwen"
+    },
+    {
+      "name": "Hy4.1-flash-SPARK-4Bit-loom",
+      "revision": "45a2c4c04de6b6da95f0cf3999238083b607eea5",
+      "updated": "2026-12-26",
+      "baseModel": "AngelSlim/Hy4.1-flash-GGUF",
+      "license": "other",
+      "imageInput": false,
+      "tags": [
+        "mtp",
+        "strix-halo"
+      ],
+      "params": 222679844717,
+      "architecture": "hy_v4_flash",
+      "lab": "tencent"
     },
     {
       "name": "ibm-granite-granite-vision-5.0-4b-loom",
