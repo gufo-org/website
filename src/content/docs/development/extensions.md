@@ -113,7 +113,7 @@ once:
 
 | Gufo from | Toolchain |
 | --- | --- |
-| The `gufo-runtime` container | Included; mount a volume at `/home/gufo/.local/share/gufo/extensions` to keep the store, as in [install](/docs/development/install/container). |
+| The `gufo-runtime` container | Included; mount `~/.local/share/gufo` to keep the store, as in [install](/docs/development/install/container). |
 | The Debian package | `sudo apt install gufo-extension-sdk`; see [Debian](/docs/development/install/debian#extensions). |
 | Nix | `nix profile install github:gufo-org/gufo#sdk` (or `#release-sdk`) installs Gufo with its build toolchain. |
 | A source build | The build tree's `sdk`, or `<prefix>/lib/gufo/sdk` after installing, with the same system toolchain. |

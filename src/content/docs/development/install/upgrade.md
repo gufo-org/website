@@ -31,6 +31,11 @@ Then:
 3. Restart any running server, such as a [service](/docs/development/service); the old
    process keeps running the old binary.
 
+If your container keeps models in a folder mounted at `/models` or extensions
+in the volume `gufo-extensions`, move the contents of that folder into
+`~/.local/share/gufo/models`, install the extensions again, and start the
+container with the [data folder](/docs/development/install/container) mounted.
+
 ## Uninstall
 
 | Install | Remove |
