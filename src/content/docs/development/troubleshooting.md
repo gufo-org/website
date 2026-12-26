@@ -63,6 +63,10 @@ A GPU reset leaves the process unable to use the GPU again. Gufo returns 503
 instead of failing, `--stall-timeout-ms 120000` turns the hang into the same
 exit.
 
+On Windows, if this happens while a model loads or on its first request, set
+[Variable Graphics Memory](/docs/development/install/windows#memory-settings) to its largest
+value.
+
 ## Loading fails with error 719 on Windows
 
 `hipErrorLaunchFailure` (719, "unspecified launch failure") while a model
@@ -73,8 +77,8 @@ tables for the model, the desktop and every open browser share it.
 - Gufo starts the HIP runtime with `GPU_MAX_SUBALLOC_SIZE=0`, so its small
   buffers no longer need 64 MiB blocks there. If you set the variable
   yourself, unset it or set it to `0`.
-- Close programs that draw with the GPU, or raise the dedicated graphics
-  memory in the firmware setup.
+- Close programs that draw with the GPU, or raise
+  [the dedicated graphics memory](/docs/development/install/windows#memory-settings).
 
 ## Requests fail with `out of memory`
 
