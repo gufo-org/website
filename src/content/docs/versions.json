@@ -1744,6 +1744,10 @@
             "slug": "service"
           },
           {
+            "title": "Several servers",
+            "slug": "several-servers"
+          },
+          {
             "title": "Two machines",
             "slug": "two-machines",
             "children": [

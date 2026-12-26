@@ -30,6 +30,8 @@ install it, run models, and extend it with your own.
   pick adapters per request.
 - [Run as a service](/docs/development/service): keep a server running across reboots and
   GPU failures with systemd, in a container or from a package.
+- [Several servers](/docs/development/several-servers): run more than one `gufo serve` on a
+  machine, see what each one holds and get a warning when a model doesn't fit.
 - [Two machines](/docs/development/two-machines): serve one model from two machines joined
   by USB4.
 - [Troubleshooting](/docs/development/troubleshooting): diagnostics, logs and common failures.
