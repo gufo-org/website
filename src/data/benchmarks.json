@@ -1,8 +1,8 @@
 {
   "gufo": {
     "repository": "gufo-org/gufo",
-    "ref": "1540a1752705d7fd0f86475acc2e05483ccad70d",
-    "date": "2026-12-26"
+    "ref": "d2f7d5f4df1e2775ff5b4915bd55f8f201cd4cf5",
+    "date": "2026-12-27"
   },
   "schema": "gufo-benchmarks/2",
   "registry": {
@@ -14801,28 +14801,28 @@
         }
       },
       "runs": {
-        "gufo-2026-12-19-ad4b485e-requests": {
+        "gufo-2026-12-26-252a582c-requests": {
           "engine": "gufo",
-          "version": "ad4b485e542c6da31b68afa6160def7b4c51c31e",
-          "dirty": true,
+          "version": "252a582c46dc111c8276c6d915c7add28b4ef6a9",
+          "dirty": false,
           "build": "nix-release",
-          "date": "2026-12-19",
+          "date": "2026-12-26",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-19-ad4b485e-memory": {
+        "gufo-2026-12-26-252a582c-memory": {
           "engine": "gufo",
-          "version": "ad4b485e542c6da31b68afa6160def7b4c51c31e",
-          "dirty": true,
+          "version": "252a582c46dc111c8276c6d915c7add28b4ef6a9",
+          "dirty": false,
           "build": "nix-release",
-          "date": "2026-12-19",
+          "date": "2026-12-26",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-19-ad4b485e-loading": {
+        "gufo-2026-12-26-252a582c-loading": {
           "engine": "gufo",
-          "version": "ad4b485e542c6da31b68afa6160def7b4c51c31e",
-          "dirty": true,
+          "version": "252a582c46dc111c8276c6d915c7add28b4ef6a9",
+          "dirty": false,
           "build": "nix-release",
-          "date": "2026-12-19",
+          "date": "2026-12-26",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         }
       },
@@ -14848,14 +14848,14 @@
                 "concurrency": 1
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-requests",
+              "run": "gufo-2026-12-26-252a582c-requests",
               "metrics": {
                 "wall_s": {
-                  "value": 1.266421,
+                  "value": 1.065053,
                   "digits": 3
                 },
                 "input_tok_s": {
-                  "value": 33761.272216,
+                  "value": 40145.691436,
                   "digits": 0
                 }
               }
@@ -14876,14 +14876,14 @@
                 "concurrency": 1
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-requests",
+              "run": "gufo-2026-12-26-252a582c-requests",
               "metrics": {
                 "wall_s": {
-                  "value": 0.281725,
+                  "value": 0.232937,
                   "digits": 3
                 },
                 "input_tok_s": {
-                  "value": 31299.469339,
+                  "value": 37862.633745,
                   "digits": 0
                 }
               }
@@ -14895,14 +14895,14 @@
                 "concurrency": 4
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-requests",
+              "run": "gufo-2026-12-26-252a582c-requests",
               "metrics": {
                 "wall_s": {
-                  "value": 0.704172,
+                  "value": 0.591236,
                   "digits": 3
                 },
                 "input_tok_s": {
-                  "value": 31332.58342,
+                  "value": 37434.76489,
                   "digits": 0
                 }
               }
@@ -14932,10 +14932,10 @@
                 "model_variant": "default"
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-loading",
+              "run": "gufo-2026-12-26-252a582c-loading",
               "metrics": {
                 "load_ready_s": {
-                  "value": 1.4744,
+                  "value": 1.570141,
                   "digits": 2
                 }
               }
@@ -14959,10 +14959,10 @@
                 "workload": "40 documents"
               },
               "status": "measured",
-              "run": "gufo-2026-12-19-ad4b485e-memory",
+              "run": "gufo-2026-12-26-252a582c-memory",
               "metrics": {
                 "peak_device_memory_bytes": {
-                  "value": 3191427072
+                  "value": 3191209984
                 }
               }
             }
