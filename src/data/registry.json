@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "56f76bf77cd0b5447ed240c14593fb9fe2540892"
+    "revision": "20a9e84a49675a3eab186d2190fd22edb0188fcb"
   },
   "gufo": [
     {
@@ -35611,10 +35611,10 @@
     },
     {
       "name": "vibevoice_asr",
-      "description": "Microsoft VibeVoice-ASR: one-pass speaker-attributed, timestamped transcription of recordings up to an hour, original BF16 weights with native HIP, AOTriton attention and an exact DFlash2 draft on Strix Halo",
+      "description": "Speaker-attributed, timestamped speech recognition on Strix Halo with native HIP: Microsoft VibeVoice-ASR (recordings up to an hour, original BF16 weights, AOTriton attention, exact DFlash2 draft) and dots.scribe-mini and dots.scribe 30B (diarized transcription of recordings up to 20 minutes, BF16)",
       "homepage": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
       "source": "https://github.com/mecattaf/vibevoice-asr-gufo-extension",
-      "baseModel": "VibeVoice-ASR",
+      "baseModel": "VibeVoice-ASR, dots.scribe-mini and dots.scribe",
       "quantization": [
         "BF16"
       ],
@@ -35623,16 +35623,29 @@
       ],
       "imageInput": false,
       "classes": {
+        "dots-scribe": "companion",
+        "dots-scribe-mini": "companion",
         "vibevoice-asr": "companion"
       },
       "labs": [
-        "Microsoft"
+        "Microsoft",
+        "dots-studio"
       ],
       "license": "MIT AND Apache-2.0",
       "maintainers": [
         "@mecattaf"
       ],
       "releases": [
+        {
+          "version": "0.2.0",
+          "revision": "9c5b3e296efa90d17ae62c91b8ae27511163d766",
+          "digest": "sha256:d7320ee14c64e551dccfb097d853a7a5df77d804189341a6176dab2567333253",
+          "apiVersion": ">= 0.3.110",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Adds dots.scribe-mini (1.7B) and dots.scribe (30B, audio and text path of a Qwen3-Omni-MoE thinker), both BF16 with native HIP, to VibeVoice-ASR. The sources use only public Gufo headers and declare only the API floor; built and installed on Gufo v0.45.0 (API 0.3.138), and on main 80fa31892f3c (API 0.3.147), where both dots models transcribed a 30 s clip. Output of the dots models is close to upstream's Transformers run but not identical: audio attention is windowed as in upstream's vLLM path, not over the whole recording as in the Transformers reference. The dots models accept and ignore language and prompt hints, take at most 20 minutes and 22,000 output tokens per request, and dots.scribe runs slower than real time on recordings of 10 minutes and more. English meetings only. VibeVoice-ASR is unchanged: the optional community DFlash2 model downloads by default and requires --vibevoice-draft to run, utterance times only, some events have no speaker. Needs a Gufo with HIP; docs/QUALITY.md lists the measurements and what was not verified."
+        },
         {
           "version": "0.1.4",
           "revision": "bd2558b8926f9a58266346906983ff674f7008be",
@@ -35654,6 +35667,26 @@
           "modelIds": [
             "vibevoice-asr"
           ]
+        },
+        {
+          "id": "dots-scribe-mini",
+          "capability": "asr",
+          "keys": [
+            "safetensors:dots_scribe_mini"
+          ],
+          "modelIds": [
+            "dots-scribe-mini"
+          ]
+        },
+        {
+          "id": "dots-scribe",
+          "capability": "asr",
+          "keys": [
+            "safetensors:dots_scribe"
+          ],
+          "modelIds": [
+            "dots-scribe"
+          ]
         }
       ],
       "options": [
@@ -35672,6 +35705,1700 @@
         {
           "name": "--vibevoice-draft",
           "help": "Path to the DFlash2 draft (model.safetensors from gufo model install vibevoice-asr, or a checkpoint directory); empty or off disables it. Requires aotriton attention. Every emitted token is verified by the BF16 target."
+        }
+      ],
+      "benchmarks": [
+        {
+          "release": "0.2.0",
+          "path": "docs/vibevoice-asr/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "vibevoice-asr",
+            "name": "VibeVoice-ASR",
+            "short": "VibeVoice-ASR",
+            "category": "asr",
+            "summary": "Microsoft VibeVoice-ASR: speaker-attributed, timestamped transcription, original BF16 weights with the DFlash2 draft on native HIP.",
+            "platform": "Strix Halo",
+            "format": "BF16 safetensors",
+            "variants": {
+              "default": {
+                "label": "BF16 + DFlash2 draft"
+              }
+            },
+            "class": "companion"
+          },
+          "hosts": {
+            "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.4.0-rc6",
+              "memoryTotalBytes": 134303920128,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-27-3b440f24-single-request": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-27",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "vibevoice_asr",
+                "version": "0.2.0",
+                "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+              }
+            },
+            "gufo-2026-12-27-3b440f24-multi-request": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-27",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "vibevoice_asr",
+                "version": "0.2.0",
+                "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+              }
+            },
+            "gufo-2026-12-27-3b440f24-memory": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-27",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "vibevoice_asr",
+                "version": "0.2.0",
+                "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+              }
+            },
+            "gufo-2026-12-27-3b440f24-loading-2": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-27",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "vibevoice_asr",
+                "version": "0.2.0",
+                "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-request",
+              "title": "Single request",
+              "description": "The 10 s English fixture; wall time of the JSON response, first text from a streamed request, stage times from Server-Timing.",
+              "fixed": {
+                "concurrency": 1
+              },
+              "axes": [
+                "audio_s"
+              ],
+              "metrics": [
+                "request_median_s",
+                "rtf",
+                "realtime_speed_x",
+                "first_text_s",
+                "audio_encode_s",
+                "text_generation_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "audio_s": 10
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-single-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 1.667527
+                    },
+                    "rtf": {
+                      "value": 0.166753,
+                      "digits": 4
+                    },
+                    "realtime_speed_x": {
+                      "value": 5.996906,
+                      "digits": 1
+                    },
+                    "first_text_s": {
+                      "value": 1.565625
+                    },
+                    "audio_encode_s": {
+                      "value": 0.330073
+                    },
+                    "text_generation_s": {
+                      "value": 1.32808
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "multi-request",
+              "title": "Concurrent requests",
+              "description": "C streamed requests of the 10 s clip at once; GTT is `mem_info_gtt_used` over the warm server.",
+              "fixed": {
+                "audio_s": 10
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "request_median_s",
+                "first_text_s",
+                "request_realtime_speed_x",
+                "realtime_speed_x",
+                "gtt_peak_extra_bytes",
+                "gtt_idle_extra_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-multi-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 1.677459
+                    },
+                    "first_text_s": {
+                      "value": 1.572045
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 5.961399,
+                      "digits": 1
+                    },
+                    "realtime_speed_x": {
+                      "value": 5.955934,
+                      "digits": 1
+                    },
+                    "gtt_peak_extra_bytes": {
+                      "value": 1659666432,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 1569488896,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-multi-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 2.515592
+                    },
+                    "first_text_s": {
+                      "value": 2.410744
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 3.975207,
+                      "digits": 1
+                    },
+                    "realtime_speed_x": {
+                      "value": 5.966501,
+                      "digits": 1
+                    },
+                    "gtt_peak_extra_bytes": {
+                      "value": 1733066752,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 1607237632,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-multi-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 4.179407
+                    },
+                    "first_text_s": {
+                      "value": 4.073748
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 2.392684,
+                      "digits": 1
+                    },
+                    "realtime_speed_x": {
+                      "value": 5.983662,
+                      "digits": 1
+                    },
+                    "gtt_peak_extra_bytes": {
+                      "value": 1733066752,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 1607237632,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-multi-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 7.526995
+                    },
+                    "first_text_s": {
+                      "value": 7.421809
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 1.328551,
+                      "digits": 1
+                    },
+                    "realtime_speed_x": {
+                      "value": 5.982736,
+                      "digits": 1
+                    },
+                    "gtt_peak_extra_bytes": {
+                      "value": 1733066752,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 1607237632,
+                      "digits": 0
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-loading-2",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 11.301613,
+                      "digits": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory occupation",
+              "fixed": {},
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "10 s clip"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-memory",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 25449496576
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              },
+              "gtt_peak_extra_bytes": {
+                "label": "Extra GTT peak",
+                "unit": "B",
+                "display_unit": "MiB",
+                "better": "lower",
+                "description": "GTT peak above the idle server during the workload."
+              },
+              "gtt_idle_extra_bytes": {
+                "label": "Extra GTT idle",
+                "unit": "B",
+                "display_unit": "MiB",
+                "better": "lower",
+                "description": "GTT still held above the idle server after the workload."
+              },
+              "request_median_s": {
+                "label": "Median request",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Median client wall time per request."
+              },
+              "rtf": {
+                "label": "Real-time factor",
+                "unit": "x",
+                "better": "lower",
+                "description": "Wall seconds per second of audio, for one request."
+              },
+              "realtime_speed_x": {
+                "label": "Real-time speed",
+                "unit": "x",
+                "better": "higher",
+                "description": "Seconds of audio per wall second, summed over concurrent requests."
+              },
+              "audio_encode_s": {
+                "label": "Audio encoder",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Audio encoder stage of one request."
+              },
+              "text_generation_s": {
+                "label": "Text prefill and generation",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Text prefill and decode stage of one request."
+              },
+              "first_text_s": {
+                "label": "First text",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Request start to the first transcript text received, client side, on a streamed request."
+              },
+              "request_realtime_speed_x": {
+                "label": "Real-time speed per request",
+                "unit": "x",
+                "better": "higher",
+                "description": "Seconds of audio per wall second of one request: how much faster than real time each request finishes."
+              }
+            },
+            "parameters": {
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "audio_s": {
+                "label": "Audio length",
+                "unit": "s",
+                "type": "number",
+                "digits": 2,
+                "description": "Input or generated audio length."
+              }
+            },
+            "profiles": {
+              "asr": {
+                "label": "Speech recognition",
+                "required": [
+                  "single-request",
+                  "multi-request",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks single-request wall time, time to first text, real-time factor and encoder/text stage times for a fixed clip, concurrent request latency, first text and real-time speed (per request and together) with extra GTT, loading time and peak memory, on GPU and NPU where supported. Re-measure when the encoder, decoder, audio decode or batching change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "suites": {
+                  "single-request": {
+                    "axes": [
+                      "audio_s"
+                    ],
+                    "metrics": [
+                      "request_median_s",
+                      "rtf",
+                      "realtime_speed_x",
+                      "first_text_s",
+                      "audio_encode_s",
+                      "text_generation_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "audio_s": [
+                        10
+                      ]
+                    }
+                  },
+                  "multi-request": {
+                    "axes": [
+                      "concurrency"
+                    ],
+                    "metrics": [
+                      "request_median_s",
+                      "first_text_s",
+                      "request_realtime_speed_x",
+                      "realtime_speed_x"
+                    ],
+                    "fixed": {
+                      "audio_s": 10
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        8
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "grid": {
+                      "workload": [
+                        "10 s clip"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-request",
+                    "metric": "first_text_s",
+                    "params": {
+                      "audio_s": 10
+                    },
+                    "label": "First text, 10 s clip"
+                  },
+                  {
+                    "suite": "single-request",
+                    "metric": "realtime_speed_x",
+                    "params": {
+                      "audio_s": 10
+                    },
+                    "label": "Faster than real time"
+                  },
+                  {
+                    "suite": "multi-request",
+                    "metric": "realtime_speed_x",
+                    "params": {
+                      "concurrency": 8
+                    },
+                    "label": "8 requests together"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "release": "0.2.0",
+          "path": "docs/dots-scribe-mini/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "dots-scribe-mini",
+            "name": "dots.scribe-mini",
+            "short": "dots.scribe-mini",
+            "category": "asr",
+            "summary": "dots-studio dots.scribe-mini (1.7B): speaker-attributed, timestamped transcription, original BF16 weights on native HIP.",
+            "platform": "Strix Halo",
+            "format": "BF16 safetensors",
+            "variants": {
+              "default": {
+                "label": "BF16"
+              }
+            },
+            "class": "companion"
+          },
+          "hosts": {
+            "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.4.0-rc6",
+              "memoryTotalBytes": 134303920128,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-27-3b440f24-single-request": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-27",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "vibevoice_asr",
+                "version": "0.2.0",
+                "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+              }
+            },
+            "gufo-2026-12-27-3b440f24-multi-request": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-27",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "vibevoice_asr",
+                "version": "0.2.0",
+                "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+              }
+            },
+            "gufo-2026-12-27-3b440f24-memory": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-27",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "vibevoice_asr",
+                "version": "0.2.0",
+                "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+              }
+            },
+            "gufo-2026-12-27-3b440f24-loading-2": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-27",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "vibevoice_asr",
+                "version": "0.2.0",
+                "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-request",
+              "title": "Single request",
+              "description": "The 10 s English fixture; wall time of the JSON response, first text from a streamed request, stage times from Server-Timing.",
+              "fixed": {
+                "concurrency": 1
+              },
+              "axes": [
+                "audio_s"
+              ],
+              "metrics": [
+                "request_median_s",
+                "rtf",
+                "realtime_speed_x",
+                "first_text_s",
+                "audio_encode_s",
+                "text_generation_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "audio_s": 10
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-single-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 1.456551
+                    },
+                    "rtf": {
+                      "value": 0.145655,
+                      "digits": 4
+                    },
+                    "realtime_speed_x": {
+                      "value": 6.865533,
+                      "digits": 1
+                    },
+                    "first_text_s": {
+                      "value": 1.455953
+                    },
+                    "audio_encode_s": {
+                      "value": 0.034026
+                    },
+                    "text_generation_s": {
+                      "value": 1.41987
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "multi-request",
+              "title": "Concurrent requests",
+              "description": "C streamed requests of the 10 s clip at once; GTT is `mem_info_gtt_used` over the warm server.",
+              "fixed": {
+                "audio_s": 10
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "request_median_s",
+                "first_text_s",
+                "request_realtime_speed_x",
+                "realtime_speed_x",
+                "gtt_peak_extra_bytes",
+                "gtt_idle_extra_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-multi-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 1.45754
+                    },
+                    "first_text_s": {
+                      "value": 1.457331
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 6.860876,
+                      "digits": 1
+                    },
+                    "realtime_speed_x": {
+                      "value": 6.853893,
+                      "digits": 1
+                    },
+                    "gtt_peak_extra_bytes": {
+                      "value": 331112448,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 331112448,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-multi-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 2.186663
+                    },
+                    "first_text_s": {
+                      "value": 2.186491
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 4.573179,
+                      "digits": 1
+                    },
+                    "realtime_speed_x": {
+                      "value": 6.85991,
+                      "digits": 1
+                    },
+                    "gtt_peak_extra_bytes": {
+                      "value": 331112448,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 331112448,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-multi-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 3.642672
+                    },
+                    "first_text_s": {
+                      "value": 3.642444
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 2.745238,
+                      "digits": 1
+                    },
+                    "realtime_speed_x": {
+                      "value": 6.859508,
+                      "digits": 1
+                    },
+                    "gtt_peak_extra_bytes": {
+                      "value": 331112448,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 331112448,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-multi-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 6.546986
+                    },
+                    "first_text_s": {
+                      "value": 6.54676
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 1.52742,
+                      "digits": 1
+                    },
+                    "realtime_speed_x": {
+                      "value": 6.869474,
+                      "digits": 1
+                    },
+                    "gtt_peak_extra_bytes": {
+                      "value": 331112448,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 331112448,
+                      "digits": 0
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-loading-2",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 3.728988,
+                      "digits": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory occupation",
+              "fixed": {},
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "10 s clip"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-memory",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 7422275584
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              },
+              "gtt_peak_extra_bytes": {
+                "label": "Extra GTT peak",
+                "unit": "B",
+                "display_unit": "MiB",
+                "better": "lower",
+                "description": "GTT peak above the idle server during the workload."
+              },
+              "gtt_idle_extra_bytes": {
+                "label": "Extra GTT idle",
+                "unit": "B",
+                "display_unit": "MiB",
+                "better": "lower",
+                "description": "GTT still held above the idle server after the workload."
+              },
+              "request_median_s": {
+                "label": "Median request",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Median client wall time per request."
+              },
+              "rtf": {
+                "label": "Real-time factor",
+                "unit": "x",
+                "better": "lower",
+                "description": "Wall seconds per second of audio, for one request."
+              },
+              "realtime_speed_x": {
+                "label": "Real-time speed",
+                "unit": "x",
+                "better": "higher",
+                "description": "Seconds of audio per wall second, summed over concurrent requests."
+              },
+              "audio_encode_s": {
+                "label": "Audio encoder",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Audio encoder stage of one request."
+              },
+              "text_generation_s": {
+                "label": "Text prefill and generation",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Text prefill and decode stage of one request."
+              },
+              "first_text_s": {
+                "label": "First text",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Request start to the first transcript text received, client side, on a streamed request."
+              },
+              "request_realtime_speed_x": {
+                "label": "Real-time speed per request",
+                "unit": "x",
+                "better": "higher",
+                "description": "Seconds of audio per wall second of one request: how much faster than real time each request finishes."
+              }
+            },
+            "parameters": {
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "audio_s": {
+                "label": "Audio length",
+                "unit": "s",
+                "type": "number",
+                "digits": 2,
+                "description": "Input or generated audio length."
+              }
+            },
+            "profiles": {
+              "asr": {
+                "label": "Speech recognition",
+                "required": [
+                  "single-request",
+                  "multi-request",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks single-request wall time, time to first text, real-time factor and encoder/text stage times for a fixed clip, concurrent request latency, first text and real-time speed (per request and together) with extra GTT, loading time and peak memory, on GPU and NPU where supported. Re-measure when the encoder, decoder, audio decode or batching change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "suites": {
+                  "single-request": {
+                    "axes": [
+                      "audio_s"
+                    ],
+                    "metrics": [
+                      "request_median_s",
+                      "rtf",
+                      "realtime_speed_x",
+                      "first_text_s",
+                      "audio_encode_s",
+                      "text_generation_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "audio_s": [
+                        10
+                      ]
+                    }
+                  },
+                  "multi-request": {
+                    "axes": [
+                      "concurrency"
+                    ],
+                    "metrics": [
+                      "request_median_s",
+                      "first_text_s",
+                      "request_realtime_speed_x",
+                      "realtime_speed_x"
+                    ],
+                    "fixed": {
+                      "audio_s": 10
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        8
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "grid": {
+                      "workload": [
+                        "10 s clip"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-request",
+                    "metric": "first_text_s",
+                    "params": {
+                      "audio_s": 10
+                    },
+                    "label": "First text, 10 s clip"
+                  },
+                  {
+                    "suite": "single-request",
+                    "metric": "realtime_speed_x",
+                    "params": {
+                      "audio_s": 10
+                    },
+                    "label": "Faster than real time"
+                  },
+                  {
+                    "suite": "multi-request",
+                    "metric": "realtime_speed_x",
+                    "params": {
+                      "concurrency": 8
+                    },
+                    "label": "8 requests together"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "release": "0.2.0",
+          "path": "docs/dots-scribe/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "dots-scribe",
+            "name": "dots.scribe 30B",
+            "short": "dots.scribe 30B",
+            "category": "asr",
+            "summary": "dots-studio dots.scribe (30B-A3B): speaker-attributed, timestamped transcription, the audio and text path of a Qwen3-Omni-MoE thinker in original BF16 on native HIP.",
+            "platform": "Strix Halo",
+            "format": "BF16 safetensors",
+            "variants": {
+              "default": {
+                "label": "BF16"
+              }
+            },
+            "class": "companion"
+          },
+          "hosts": {
+            "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.4.0-rc6",
+              "memoryTotalBytes": 134303920128,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-27-3b440f24-loading": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-27",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "vibevoice_asr",
+                "version": "0.2.0",
+                "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+              }
+            },
+            "gufo-2026-12-27-3b440f24-single-request": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-27",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "vibevoice_asr",
+                "version": "0.2.0",
+                "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+              }
+            },
+            "gufo-2026-12-27-3b440f24-multi-request": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-27",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "vibevoice_asr",
+                "version": "0.2.0",
+                "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+              }
+            },
+            "gufo-2026-12-27-3b440f24-memory": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-27",
+              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "extension": {
+                "name": "vibevoice_asr",
+                "version": "0.2.0",
+                "revision": "0b4fdae470041a61cba3f20b8dcb1dd2497cc1d4"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-request",
+              "title": "Single request",
+              "description": "The 10 s English fixture; wall time of the JSON response, first text from a streamed request, stage times from Server-Timing.",
+              "fixed": {
+                "concurrency": 1
+              },
+              "axes": [
+                "audio_s"
+              ],
+              "metrics": [
+                "request_median_s",
+                "rtf",
+                "realtime_speed_x",
+                "first_text_s",
+                "audio_encode_s",
+                "text_generation_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "audio_s": 10
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-single-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 4.242242
+                    },
+                    "rtf": {
+                      "value": 0.424224,
+                      "digits": 4
+                    },
+                    "realtime_speed_x": {
+                      "value": 2.357244,
+                      "digits": 1
+                    },
+                    "first_text_s": {
+                      "value": 4.241434
+                    },
+                    "audio_encode_s": {
+                      "value": 0.059937
+                    },
+                    "text_generation_s": {
+                      "value": 4.18091
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "multi-request",
+              "title": "Concurrent requests",
+              "description": "C streamed requests of the 10 s clip at once; GTT is `mem_info_gtt_used` over the warm server.",
+              "fixed": {
+                "audio_s": 10
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "request_median_s",
+                "first_text_s",
+                "request_realtime_speed_x",
+                "realtime_speed_x",
+                "gtt_peak_extra_bytes",
+                "gtt_idle_extra_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-multi-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 4.24629
+                    },
+                    "first_text_s": {
+                      "value": 4.24619
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 2.354997,
+                      "digits": 1
+                    },
+                    "realtime_speed_x": {
+                      "value": 2.354221,
+                      "digits": 1
+                    },
+                    "gtt_peak_extra_bytes": {
+                      "value": 363159552,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 363159552,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-multi-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 6.366711
+                    },
+                    "first_text_s": {
+                      "value": 6.366491
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 1.57067,
+                      "digits": 1
+                    },
+                    "realtime_speed_x": {
+                      "value": 2.355443,
+                      "digits": 1
+                    },
+                    "gtt_peak_extra_bytes": {
+                      "value": 363159552,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 363159552,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-multi-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 10.614534
+                    },
+                    "first_text_s": {
+                      "value": 10.614471
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 0.942104,
+                      "digits": 1
+                    },
+                    "realtime_speed_x": {
+                      "value": 2.355479,
+                      "digits": 1
+                    },
+                    "gtt_peak_extra_bytes": {
+                      "value": 363159552,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 363159552,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-multi-request",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 19.113233
+                    },
+                    "first_text_s": {
+                      "value": 19.113155
+                    },
+                    "request_realtime_speed_x": {
+                      "value": 0.523198,
+                      "digits": 1
+                    },
+                    "realtime_speed_x": {
+                      "value": 2.354965,
+                      "digits": 1
+                    },
+                    "gtt_peak_extra_bytes": {
+                      "value": 363159552,
+                      "digits": 0
+                    },
+                    "gtt_idle_extra_bytes": {
+                      "value": 363159552,
+                      "digits": 0
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 454.274404,
+                      "digits": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory occupation",
+              "fixed": {},
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "10 s clip"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-27-3b440f24-memory",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 65031102464
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              },
+              "gtt_peak_extra_bytes": {
+                "label": "Extra GTT peak",
+                "unit": "B",
+                "display_unit": "MiB",
+                "better": "lower",
+                "description": "GTT peak above the idle server during the workload."
+              },
+              "gtt_idle_extra_bytes": {
+                "label": "Extra GTT idle",
+                "unit": "B",
+                "display_unit": "MiB",
+                "better": "lower",
+                "description": "GTT still held above the idle server after the workload."
+              },
+              "request_median_s": {
+                "label": "Median request",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Median client wall time per request."
+              },
+              "rtf": {
+                "label": "Real-time factor",
+                "unit": "x",
+                "better": "lower",
+                "description": "Wall seconds per second of audio, for one request."
+              },
+              "realtime_speed_x": {
+                "label": "Real-time speed",
+                "unit": "x",
+                "better": "higher",
+                "description": "Seconds of audio per wall second, summed over concurrent requests."
+              },
+              "audio_encode_s": {
+                "label": "Audio encoder",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Audio encoder stage of one request."
+              },
+              "text_generation_s": {
+                "label": "Text prefill and generation",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Text prefill and decode stage of one request."
+              },
+              "first_text_s": {
+                "label": "First text",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Request start to the first transcript text received, client side, on a streamed request."
+              },
+              "request_realtime_speed_x": {
+                "label": "Real-time speed per request",
+                "unit": "x",
+                "better": "higher",
+                "description": "Seconds of audio per wall second of one request: how much faster than real time each request finishes."
+              }
+            },
+            "parameters": {
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "audio_s": {
+                "label": "Audio length",
+                "unit": "s",
+                "type": "number",
+                "digits": 2,
+                "description": "Input or generated audio length."
+              }
+            },
+            "profiles": {
+              "asr": {
+                "label": "Speech recognition",
+                "required": [
+                  "single-request",
+                  "multi-request",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks single-request wall time, time to first text, real-time factor and encoder/text stage times for a fixed clip, concurrent request latency, first text and real-time speed (per request and together) with extra GTT, loading time and peak memory, on GPU and NPU where supported. Re-measure when the encoder, decoder, audio decode or batching change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "suites": {
+                  "single-request": {
+                    "axes": [
+                      "audio_s"
+                    ],
+                    "metrics": [
+                      "request_median_s",
+                      "rtf",
+                      "realtime_speed_x",
+                      "first_text_s",
+                      "audio_encode_s",
+                      "text_generation_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "audio_s": [
+                        10
+                      ]
+                    }
+                  },
+                  "multi-request": {
+                    "axes": [
+                      "concurrency"
+                    ],
+                    "metrics": [
+                      "request_median_s",
+                      "first_text_s",
+                      "request_realtime_speed_x",
+                      "realtime_speed_x"
+                    ],
+                    "fixed": {
+                      "audio_s": 10
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        8
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "grid": {
+                      "workload": [
+                        "10 s clip"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-request",
+                    "metric": "first_text_s",
+                    "params": {
+                      "audio_s": 10
+                    },
+                    "label": "First text, 10 s clip"
+                  },
+                  {
+                    "suite": "single-request",
+                    "metric": "realtime_speed_x",
+                    "params": {
+                      "audio_s": 10
+                    },
+                    "label": "Faster than real time"
+                  },
+                  {
+                    "suite": "multi-request",
+                    "metric": "realtime_speed_x",
+                    "params": {
+                      "concurrency": 8
+                    },
+                    "label": "8 requests together"
+                  }
+                ]
+              }
+            }
+          }
         }
       ]
     },
