@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "7f850687b2a73fda9a95ac277efe19890065e469"
+    "revision": "9bb3636e60769a07b93842d0051d58f253930a95"
   },
   "gufo": [
     {
@@ -22574,13 +22574,16 @@
       "source": "https://github.com/ConjunctionCreature/pplx-decider-gufo-extension",
       "baseModel": "pplx-decider v1.3",
       "quantization": [
-        "Q8_0"
+        "Q8_0",
+        "INT4"
       ],
       "drafting": [],
       "imageInput": true,
       "classes": {
         "pplx-decider-flash-v1.3": "companion",
-        "pplx-decider-v1.3": "companion"
+        "pplx-decider-flash-v1.3-int4": "companion",
+        "pplx-decider-v1.3": "companion",
+        "pplx-decider-v1.3-int4": "companion"
       },
       "labs": [
         "Perplexity"
@@ -22590,6 +22593,16 @@
         "@TMcManus"
       ],
       "releases": [
+        {
+          "version": "0.2.0",
+          "revision": "37b72213a12df01446a5e4c1421167407e5fa4d9",
+          "digest": "sha256:59bf7d925f81b169ae639d921901c4e587e5945ff99b7af2214b9fb9ec9339e5",
+          "apiVersion": ">= 0.3.67",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Adds int4 files for both models (pplx-decider-v1.3-int4, pplx-decider-flash-v1.3-int4): faster and smaller, with more changed answers. Faster on long texts with the Q8_0 files; refuses model files with wrong-shaped weights; Q4_K, Q5_K and Q6_K files no longer load. Tested on Linux gfx1151 only."
+        },
         {
           "version": "0.1.2",
           "revision": "e03b0ad1a4778c3ad208364e9a359c723f016073",
@@ -22632,6 +22645,2988 @@
         {
           "name": "--decider-locate",
           "help": "the checkpoint's locate-span folder, or its locate_config.json, for locate questions"
+        }
+      ],
+      "benchmarks": [
+        {
+          "release": "0.2.0",
+          "path": "docs/pplx-decider-v1.3/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "pplx-decider-v1.3",
+            "name": "pplx-decider v1.3 (27B)",
+            "category": "decision",
+            "summary": "Perplexity pplx-decider v1.3 (27B), Q8_0 GGUF with a BF16 output layer, served by gufo's pplx_decider extension 0.2.0.",
+            "platform": "Strix Halo",
+            "variants": {
+              "default": {
+                "label": "Q8_0, BF16 output layer"
+              }
+            }
+          },
+          "hosts": {
+            "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.3.5",
+              "memoryTotalBytes": 133627912192,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-26-3b440f24-requests": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-26",
+              "host": "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074",
+              "extension": {
+                "name": "pplx_decider",
+                "version": "0.2.0",
+                "revision": "cb97875a94c39376d1ff903fe9ac78afdd05d4bf"
+              }
+            },
+            "gufo-2026-12-26-3b440f24-loading": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-26",
+              "host": "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074",
+              "extension": {
+                "name": "pplx_decider",
+                "version": "0.2.0",
+                "revision": "cb97875a94c39376d1ff903fe9ac78afdd05d4bf"
+              }
+            },
+            "gufo-2026-12-26-3b440f24-memory": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-26",
+              "host": "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074",
+              "extension": {
+                "name": "pplx_decider",
+                "version": "0.2.0",
+                "revision": "cb97875a94c39376d1ff903fe9ac78afdd05d4bf"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "requests",
+              "title": "Decision requests",
+              "description": "One request at a time; the words are those of the text beside the questions, and a picture or a recording adds to them.",
+              "fixed": {
+                "concurrency": 1
+              },
+              "axes": [
+                "workload",
+                "input_words",
+                "questions"
+              ],
+              "metrics": [
+                "request_median_s",
+                "decisions_per_s",
+                "input_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 32,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 0.256818
+                    },
+                    "decisions_per_s": {
+                      "value": 3.893804,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 436.106081,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 512,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 1.216676
+                    },
+                    "decisions_per_s": {
+                      "value": 0.821912,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 521.913999,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 4096,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 7.825304
+                    },
+                    "decisions_per_s": {
+                      "value": 0.127791,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 579.658017,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 512,
+                    "questions": 16
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 19.581228
+                    },
+                    "decisions_per_s": {
+                      "value": 0.817109,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 523.103053,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "image",
+                    "input_words": 32,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 2.554365
+                    },
+                    "decisions_per_s": {
+                      "value": 0.391487,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 447.469351,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "audio",
+                    "input_words": 32,
+                    "questions": 1
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "reason": "The model takes text and pictures."
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 7.155257,
+                      "digits": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory occupation",
+              "description": "Peak device memory of the server over its longest canonical text request, the 16-question one, or one with a picture or a recording.",
+              "fixed": {},
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-memory",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 29759717376
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "image"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-memory",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 31053266944
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "audio"
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2026-12-26-3b440f24-memory",
+                  "reason": "The model takes text and pictures."
+                }
+              ]
+            }
+          ],
+          "samples": [
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "receipt",
+              "title": "What does the receipt show?",
+              "media": "A drawn receipt of an invented cafe: a total of 27.40 EUR and two card payments of that amount, stamped CHARGED TWICE.",
+              "input": "A customer sent this picture.",
+              "questions": {
+                "twice": {
+                  "type": "noul",
+                  "instructions": "Does the receipt in the picture show the same card payment twice?"
+                },
+                "place": {
+                  "type": "choice",
+                  "instructions": "What kind of business printed the receipt?",
+                  "criteria": {
+                    "cafe": "A cafe",
+                    "garage": "A car repair shop",
+                    "pharmacy": "A pharmacy"
+                  }
+                }
+              },
+              "expected": {
+                "twice": true,
+                "place": "cafe"
+              },
+              "answers": {
+                "twice": {
+                  "type": "noul",
+                  "noul": 0.998270770583088
+                },
+                "place": {
+                  "type": "choice",
+                  "probabilities": {
+                    "cafe": 0.9995530034700789,
+                    "garage": 0.00019705125069285735,
+                    "pharmacy": 0.0002499452792281349
+                  },
+                  "choice": "cafe",
+                  "confidence": 0.9993295052051182
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests",
+              "media_type": "image",
+              "url": "/benchmarks/extension-samples/pplx_decider/pplx-decider-v1.3/decision-receipt.webp"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "refund",
+              "title": "Is this a refund request?",
+              "input": "Hello, I was charged two times for order 5512. Please send one of the payments back to my card. Thank you!",
+              "questions": {
+                "refund": {
+                  "type": "noul",
+                  "instructions": "Is the customer asking for a refund?"
+                },
+                "angry": {
+                  "type": "noul",
+                  "instructions": "Does the customer insult anyone?"
+                }
+              },
+              "expected": {
+                "refund": true,
+                "angry": false
+              },
+              "answers": {
+                "refund": {
+                  "type": "noul",
+                  "noul": 0.9956938473105483
+                },
+                "angry": {
+                  "type": "noul",
+                  "noul": 0.0005948044039310901
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "review",
+              "title": "Three questions about one review",
+              "input": "The headphones sound great and the battery lasts for days. The left ear pad came off after a week, though, and the shop took ten days to send a new one.",
+              "questions": {
+                "praise": {
+                  "type": "noul",
+                  "instructions": "Does the reviewer praise the sound?"
+                },
+                "problem": {
+                  "type": "choice",
+                  "instructions": "What went wrong with the product?",
+                  "criteria": {
+                    "battery": "The battery",
+                    "ear_pad": "An ear pad",
+                    "sound": "The sound",
+                    "nothing": "Nothing"
+                  }
+                },
+                "rating": {
+                  "type": "score",
+                  "instructions": "How satisfied is the reviewer overall?",
+                  "criteria": [
+                    "Not at all",
+                    "Partly",
+                    "Completely"
+                  ]
+                }
+              },
+              "expected": {
+                "praise": true,
+                "problem": "ear_pad",
+                "rating": 1
+              },
+              "answers": {
+                "praise": {
+                  "type": "noul",
+                  "noul": 0.9981632799923429
+                },
+                "problem": {
+                  "type": "choice",
+                  "probabilities": {
+                    "battery": 0.00021398224011608775,
+                    "ear_pad": 0.9988798869823398,
+                    "sound": 0.0003093390585992804,
+                    "nothing": 0.0005967917189449986
+                  },
+                  "choice": "ear_pad",
+                  "confidence": 0.998506515976453
+                },
+                "rating": {
+                  "type": "score",
+                  "probabilities": {
+                    "0": 0.007431883852096529,
+                    "1": 0.9449803183202543,
+                    "2": 0.04758779782764913
+                  },
+                  "legend": {
+                    "0": "Not at all",
+                    "1": "Partly",
+                    "2": "Completely"
+                  },
+                  "score": 1.0401559139755525,
+                  "confidence": 0.9174704774803815
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "routing",
+              "title": "Which team should answer?",
+              "input": "Since this morning the app closes as soon as I open my calendar. I reinstalled it twice and restarted the phone, but it still crashes.",
+              "questions": {
+                "team": {
+                  "type": "choice",
+                  "instructions": "Which team should handle this message?",
+                  "criteria": {
+                    "billing": "Charges, invoices and refunds",
+                    "technical": "Bugs, crashes and outages",
+                    "sales": "Prices and new contracts"
+                  }
+                }
+              },
+              "expected": {
+                "team": "technical"
+              },
+              "answers": {
+                "team": {
+                  "type": "choice",
+                  "probabilities": {
+                    "billing": 0.00023672481242470813,
+                    "technical": 0.9994155445333662,
+                    "sales": 0.00034773065420905654
+                  },
+                  "choice": "technical",
+                  "confidence": 0.9991233168000492
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "urgency",
+              "title": "How urgent is it?",
+              "input": "The cold room stopped cooling an hour ago and all the vaccines for tomorrow's clinic are inside. We need somebody here now.",
+              "questions": {
+                "urgency": {
+                  "type": "score",
+                  "instructions": "How urgent is this message?",
+                  "criteria": [
+                    "It can wait",
+                    "This week",
+                    "Today",
+                    "Right now"
+                  ]
+                }
+              },
+              "expected": {
+                "urgency": 3
+              },
+              "answers": {
+                "urgency": {
+                  "type": "score",
+                  "probabilities": {
+                    "0": 0.00020934695295787115,
+                    "1": 0.00019770572841952026,
+                    "2": 0.00201999932471612,
+                    "3": 0.9975729479939065
+                  },
+                  "legend": {
+                    "0": "It can wait",
+                    "1": "This week",
+                    "2": "Today",
+                    "3": "Right now"
+                  },
+                  "score": 2.9969565483595715,
+                  "confidence": 0.9969565483595713
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "voice",
+              "title": "What is in the recording?",
+              "media": "Ten seconds of one person reading English aloud.",
+              "input": "A caller left this recording.",
+              "questions": {
+                "speech": {
+                  "type": "noul",
+                  "instructions": "Does a person speak in the recording?"
+                },
+                "language": {
+                  "type": "choice",
+                  "instructions": "Which language is spoken?",
+                  "criteria": {
+                    "english": "English",
+                    "german": "German",
+                    "italian": "Italian"
+                  }
+                }
+              },
+              "expected": {
+                "speech": true,
+                "language": "english"
+              },
+              "unsupported": "The model takes text and pictures.",
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              },
+              "request_median_s": {
+                "label": "Median request",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Median client wall time per request."
+              },
+              "input_tok_s": {
+                "label": "Input throughput",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Input tokens processed per wall second, summed over concurrent requests."
+              },
+              "decisions_per_s": {
+                "label": "Decisions",
+                "unit": "decisions/s",
+                "better": "higher",
+                "description": "Questions answered per wall second, summed over concurrent requests."
+              }
+            },
+            "parameters": {
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "input_words": {
+                "label": "Words per input",
+                "type": "integer",
+                "description": "Words of each text input."
+              },
+              "questions": {
+                "label": "Questions per request",
+                "type": "integer",
+                "description": "Questions one decision request asks about its input."
+              }
+            },
+            "profiles": {
+              "decision": {
+                "label": "Decisions",
+                "required": [
+                  "requests",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks the latency of served decision requests, the questions answered per second and the input token throughput over input length and questions per request, for text, one 1024×1024 picture and a 10 s recording, plus loading time and peak memory per kind of input. Every model answers the same requests, made of the question types decision models share (`noul`, `choice`, `score`); a kind of input the model does not take is `unsupported`. Input tokens per request differ between models and are in the run's notes. Requests run one at a time: Gufo serializes the calls of a decision model, so concurrent requests queue. No accuracy is reported. Re-measure when the backbone, a media encoder, question packing or the readout change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "suites": {
+                  "requests": {
+                    "axes": [
+                      "workload",
+                      "input_words",
+                      "questions"
+                    ],
+                    "metrics": [
+                      "request_median_s",
+                      "decisions_per_s",
+                      "input_tok_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "points": [
+                      {
+                        "workload": "text",
+                        "input_words": 32,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "text",
+                        "input_words": 512,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "text",
+                        "input_words": 4096,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "text",
+                        "input_words": 512,
+                        "questions": 16
+                      },
+                      {
+                        "workload": "image",
+                        "input_words": 32,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "audio",
+                        "input_words": 32,
+                        "questions": 1
+                      }
+                    ]
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "grid": {
+                      "workload": [
+                        "text",
+                        "image",
+                        "audio"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "requests",
+                    "metric": "request_median_s",
+                    "params": {
+                      "workload": "text",
+                      "input_words": 512,
+                      "questions": 1
+                    },
+                    "label": "One decision, 512 words"
+                  },
+                  {
+                    "suite": "requests",
+                    "metric": "decisions_per_s",
+                    "params": {
+                      "workload": "text",
+                      "input_words": 512,
+                      "questions": 16
+                    },
+                    "label": "16 questions per request"
+                  },
+                  {
+                    "suite": "requests",
+                    "metric": "input_tok_s",
+                    "params": {
+                      "workload": "text",
+                      "input_words": 4096,
+                      "questions": 1
+                    },
+                    "label": "Reading 4,096 words"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "release": "0.2.0",
+          "path": "docs/pplx-decider-v1.3-int4/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "pplx-decider-v1.3-int4",
+            "name": "pplx-decider v1.3 (27B), int4",
+            "category": "decision",
+            "summary": "Perplexity pplx-decider v1.3 (27B), int4 GGUF: 4-bit feed-forward weights and inputs, everything else as the Q8_0 file, served by gufo's pplx_decider extension 0.2.0.",
+            "platform": "Strix Halo",
+            "variants": {
+              "default": {
+                "label": "int4"
+              }
+            }
+          },
+          "hosts": {
+            "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.3.5",
+              "memoryTotalBytes": 133627912192,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-26-3b440f24-requests": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-26",
+              "host": "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074",
+              "extension": {
+                "name": "pplx_decider",
+                "version": "0.2.0",
+                "revision": "cb97875a94c39376d1ff903fe9ac78afdd05d4bf"
+              }
+            },
+            "gufo-2026-12-26-3b440f24-loading": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-26",
+              "host": "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074",
+              "extension": {
+                "name": "pplx_decider",
+                "version": "0.2.0",
+                "revision": "cb97875a94c39376d1ff903fe9ac78afdd05d4bf"
+              }
+            },
+            "gufo-2026-12-26-3b440f24-memory": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-26",
+              "host": "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074",
+              "extension": {
+                "name": "pplx_decider",
+                "version": "0.2.0",
+                "revision": "cb97875a94c39376d1ff903fe9ac78afdd05d4bf"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "requests",
+              "title": "Decision requests",
+              "description": "One request at a time; the words are those of the text beside the questions, and a picture or a recording adds to them.",
+              "fixed": {
+                "concurrency": 1
+              },
+              "axes": [
+                "workload",
+                "input_words",
+                "questions"
+              ],
+              "metrics": [
+                "request_median_s",
+                "decisions_per_s",
+                "input_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 32,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 0.198584
+                    },
+                    "decisions_per_s": {
+                      "value": 5.035641,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 563.99174,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 512,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 0.870433
+                    },
+                    "decisions_per_s": {
+                      "value": 1.148854,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 729.522339,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 4096,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 5.724714
+                    },
+                    "decisions_per_s": {
+                      "value": 0.174681,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 792.354054,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 512,
+                    "questions": 16
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 14.044448
+                    },
+                    "decisions_per_s": {
+                      "value": 1.13924,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 729.32737,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "image",
+                    "input_words": 32,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 1.977765
+                    },
+                    "decisions_per_s": {
+                      "value": 0.505621,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 577.925214,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "audio",
+                    "input_words": 32,
+                    "questions": 1
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "reason": "The model takes text and pictures."
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 4.889647,
+                      "digits": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory occupation",
+              "description": "Peak device memory of the server over its longest canonical text request, the 16-question one, or one with a picture or a recording.",
+              "fixed": {},
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-memory",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 20534714368
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "image"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-memory",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 21828263936
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "audio"
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2026-12-26-3b440f24-memory",
+                  "reason": "The model takes text and pictures."
+                }
+              ]
+            }
+          ],
+          "samples": [
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "receipt",
+              "title": "What does the receipt show?",
+              "media": "A drawn receipt of an invented cafe: a total of 27.40 EUR and two card payments of that amount, stamped CHARGED TWICE.",
+              "input": "A customer sent this picture.",
+              "questions": {
+                "twice": {
+                  "type": "noul",
+                  "instructions": "Does the receipt in the picture show the same card payment twice?"
+                },
+                "place": {
+                  "type": "choice",
+                  "instructions": "What kind of business printed the receipt?",
+                  "criteria": {
+                    "cafe": "A cafe",
+                    "garage": "A car repair shop",
+                    "pharmacy": "A pharmacy"
+                  }
+                }
+              },
+              "expected": {
+                "twice": true,
+                "place": "cafe"
+              },
+              "answers": {
+                "twice": {
+                  "type": "noul",
+                  "noul": 0.9878206399853919
+                },
+                "place": {
+                  "type": "choice",
+                  "probabilities": {
+                    "cafe": 0.999657189914767,
+                    "garage": 0.00014234070517553957,
+                    "pharmacy": 0.00020046938005758194
+                  },
+                  "choice": "cafe",
+                  "confidence": 0.9994857848721506
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests",
+              "media_type": "image",
+              "url": "/benchmarks/extension-samples/pplx_decider/pplx-decider-v1.3-int4/decision-receipt.webp"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "refund",
+              "title": "Is this a refund request?",
+              "input": "Hello, I was charged two times for order 5512. Please send one of the payments back to my card. Thank you!",
+              "questions": {
+                "refund": {
+                  "type": "noul",
+                  "instructions": "Is the customer asking for a refund?"
+                },
+                "angry": {
+                  "type": "noul",
+                  "instructions": "Does the customer insult anyone?"
+                }
+              },
+              "expected": {
+                "refund": true,
+                "angry": false
+              },
+              "answers": {
+                "refund": {
+                  "type": "noul",
+                  "noul": 0.9964930629558425
+                },
+                "angry": {
+                  "type": "noul",
+                  "noul": 0.0007620656211607566
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "review",
+              "title": "Three questions about one review",
+              "input": "The headphones sound great and the battery lasts for days. The left ear pad came off after a week, though, and the shop took ten days to send a new one.",
+              "questions": {
+                "praise": {
+                  "type": "noul",
+                  "instructions": "Does the reviewer praise the sound?"
+                },
+                "problem": {
+                  "type": "choice",
+                  "instructions": "What went wrong with the product?",
+                  "criteria": {
+                    "battery": "The battery",
+                    "ear_pad": "An ear pad",
+                    "sound": "The sound",
+                    "nothing": "Nothing"
+                  }
+                },
+                "rating": {
+                  "type": "score",
+                  "instructions": "How satisfied is the reviewer overall?",
+                  "criteria": [
+                    "Not at all",
+                    "Partly",
+                    "Completely"
+                  ]
+                }
+              },
+              "expected": {
+                "praise": true,
+                "problem": "ear_pad",
+                "rating": 1
+              },
+              "answers": {
+                "praise": {
+                  "type": "noul",
+                  "noul": 0.9975506125260175
+                },
+                "problem": {
+                  "type": "choice",
+                  "probabilities": {
+                    "battery": 0.0002663403583132203,
+                    "ear_pad": 0.9985418882344381,
+                    "sound": 0.00033887188107732067,
+                    "nothing": 0.0008528995261711803
+                  },
+                  "choice": "ear_pad",
+                  "confidence": 0.9980558509792509
+                },
+                "rating": {
+                  "type": "score",
+                  "probabilities": {
+                    "0": 0.008504385349100165,
+                    "1": 0.9324453868604313,
+                    "2": 0.059050227790468375
+                  },
+                  "legend": {
+                    "0": "Not at all",
+                    "1": "Partly",
+                    "2": "Completely"
+                  },
+                  "score": 1.050545842441368,
+                  "confidence": 0.8986680802906472
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "routing",
+              "title": "Which team should answer?",
+              "input": "Since this morning the app closes as soon as I open my calendar. I reinstalled it twice and restarted the phone, but it still crashes.",
+              "questions": {
+                "team": {
+                  "type": "choice",
+                  "instructions": "Which team should handle this message?",
+                  "criteria": {
+                    "billing": "Charges, invoices and refunds",
+                    "technical": "Bugs, crashes and outages",
+                    "sales": "Prices and new contracts"
+                  }
+                }
+              },
+              "expected": {
+                "team": "technical"
+              },
+              "answers": {
+                "team": {
+                  "type": "choice",
+                  "probabilities": {
+                    "billing": 0.0004909347432599872,
+                    "technical": 0.9988656070493418,
+                    "sales": 0.000643458207398348
+                  },
+                  "choice": "technical",
+                  "confidence": 0.9982984105740127
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "urgency",
+              "title": "How urgent is it?",
+              "input": "The cold room stopped cooling an hour ago and all the vaccines for tomorrow's clinic are inside. We need somebody here now.",
+              "questions": {
+                "urgency": {
+                  "type": "score",
+                  "instructions": "How urgent is this message?",
+                  "criteria": [
+                    "It can wait",
+                    "This week",
+                    "Today",
+                    "Right now"
+                  ]
+                }
+              },
+              "expected": {
+                "urgency": 3
+              },
+              "answers": {
+                "urgency": {
+                  "type": "score",
+                  "probabilities": {
+                    "0": 0.00028244085594970414,
+                    "1": 0.00027856794240866073,
+                    "2": 0.0038740970769916257,
+                    "3": 0.9955648941246499
+                  },
+                  "legend": {
+                    "0": "It can wait",
+                    "1": "This week",
+                    "2": "Today",
+                    "3": "Right now"
+                  },
+                  "score": 2.9947214444703416,
+                  "confidence": 0.9947214444703419
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "voice",
+              "title": "What is in the recording?",
+              "media": "Ten seconds of one person reading English aloud.",
+              "input": "A caller left this recording.",
+              "questions": {
+                "speech": {
+                  "type": "noul",
+                  "instructions": "Does a person speak in the recording?"
+                },
+                "language": {
+                  "type": "choice",
+                  "instructions": "Which language is spoken?",
+                  "criteria": {
+                    "english": "English",
+                    "german": "German",
+                    "italian": "Italian"
+                  }
+                }
+              },
+              "expected": {
+                "speech": true,
+                "language": "english"
+              },
+              "unsupported": "The model takes text and pictures.",
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              },
+              "request_median_s": {
+                "label": "Median request",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Median client wall time per request."
+              },
+              "input_tok_s": {
+                "label": "Input throughput",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Input tokens processed per wall second, summed over concurrent requests."
+              },
+              "decisions_per_s": {
+                "label": "Decisions",
+                "unit": "decisions/s",
+                "better": "higher",
+                "description": "Questions answered per wall second, summed over concurrent requests."
+              }
+            },
+            "parameters": {
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "input_words": {
+                "label": "Words per input",
+                "type": "integer",
+                "description": "Words of each text input."
+              },
+              "questions": {
+                "label": "Questions per request",
+                "type": "integer",
+                "description": "Questions one decision request asks about its input."
+              }
+            },
+            "profiles": {
+              "decision": {
+                "label": "Decisions",
+                "required": [
+                  "requests",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks the latency of served decision requests, the questions answered per second and the input token throughput over input length and questions per request, for text, one 1024×1024 picture and a 10 s recording, plus loading time and peak memory per kind of input. Every model answers the same requests, made of the question types decision models share (`noul`, `choice`, `score`); a kind of input the model does not take is `unsupported`. Input tokens per request differ between models and are in the run's notes. Requests run one at a time: Gufo serializes the calls of a decision model, so concurrent requests queue. No accuracy is reported. Re-measure when the backbone, a media encoder, question packing or the readout change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "suites": {
+                  "requests": {
+                    "axes": [
+                      "workload",
+                      "input_words",
+                      "questions"
+                    ],
+                    "metrics": [
+                      "request_median_s",
+                      "decisions_per_s",
+                      "input_tok_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "points": [
+                      {
+                        "workload": "text",
+                        "input_words": 32,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "text",
+                        "input_words": 512,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "text",
+                        "input_words": 4096,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "text",
+                        "input_words": 512,
+                        "questions": 16
+                      },
+                      {
+                        "workload": "image",
+                        "input_words": 32,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "audio",
+                        "input_words": 32,
+                        "questions": 1
+                      }
+                    ]
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "grid": {
+                      "workload": [
+                        "text",
+                        "image",
+                        "audio"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "requests",
+                    "metric": "request_median_s",
+                    "params": {
+                      "workload": "text",
+                      "input_words": 512,
+                      "questions": 1
+                    },
+                    "label": "One decision, 512 words"
+                  },
+                  {
+                    "suite": "requests",
+                    "metric": "decisions_per_s",
+                    "params": {
+                      "workload": "text",
+                      "input_words": 512,
+                      "questions": 16
+                    },
+                    "label": "16 questions per request"
+                  },
+                  {
+                    "suite": "requests",
+                    "metric": "input_tok_s",
+                    "params": {
+                      "workload": "text",
+                      "input_words": 4096,
+                      "questions": 1
+                    },
+                    "label": "Reading 4,096 words"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "release": "0.2.0",
+          "path": "docs/pplx-decider-flash-v1.3/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "pplx-decider-flash-v1.3",
+            "name": "pplx-decider-flash v1.3",
+            "category": "decision",
+            "summary": "Perplexity pplx-decider-flash v1.3, Q8_0 GGUF with a BF16 output layer, served by gufo's pplx_decider extension 0.2.0.",
+            "platform": "Strix Halo",
+            "variants": {
+              "default": {
+                "label": "Q8_0, BF16 output layer"
+              }
+            }
+          },
+          "hosts": {
+            "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.3.5",
+              "memoryTotalBytes": 133627912192,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-26-3b440f24-requests": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-26",
+              "host": "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074",
+              "extension": {
+                "name": "pplx_decider",
+                "version": "0.2.0",
+                "revision": "cb97875a94c39376d1ff903fe9ac78afdd05d4bf"
+              }
+            },
+            "gufo-2026-12-26-3b440f24-loading": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-26",
+              "host": "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074",
+              "extension": {
+                "name": "pplx_decider",
+                "version": "0.2.0",
+                "revision": "cb97875a94c39376d1ff903fe9ac78afdd05d4bf"
+              }
+            },
+            "gufo-2026-12-26-3b440f24-memory": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-26",
+              "host": "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074",
+              "extension": {
+                "name": "pplx_decider",
+                "version": "0.2.0",
+                "revision": "cb97875a94c39376d1ff903fe9ac78afdd05d4bf"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "requests",
+              "title": "Decision requests",
+              "description": "One request at a time; the words are those of the text beside the questions, and a picture or a recording adds to them.",
+              "fixed": {
+                "concurrency": 1
+              },
+              "axes": [
+                "workload",
+                "input_words",
+                "questions"
+              ],
+              "metrics": [
+                "request_median_s",
+                "decisions_per_s",
+                "input_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 32,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 0.043924
+                    },
+                    "decisions_per_s": {
+                      "value": 22.766504,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 2549.848457,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 512,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 0.192866
+                    },
+                    "decisions_per_s": {
+                      "value": 5.184942,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 3292.438303,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 4096,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 1.407178
+                    },
+                    "decisions_per_s": {
+                      "value": 0.710642,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 3223.473138,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 512,
+                    "questions": 16
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 3.443659
+                    },
+                    "decisions_per_s": {
+                      "value": 4.646221,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 2974.452461,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "image",
+                    "input_words": 32,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 0.738709
+                    },
+                    "decisions_per_s": {
+                      "value": 1.353713,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 1547.293995,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "audio",
+                    "input_words": 32,
+                    "questions": 1
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "reason": "The model takes text and pictures."
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 1.666154,
+                      "digits": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory occupation",
+              "description": "Peak device memory of the server over its longest canonical text request, the 16-question one, or one with a picture or a recording.",
+              "fixed": {},
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-memory",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 6168854528
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "image"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-memory",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 7093305344
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "audio"
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2026-12-26-3b440f24-memory",
+                  "reason": "The model takes text and pictures."
+                }
+              ]
+            }
+          ],
+          "samples": [
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "receipt",
+              "title": "What does the receipt show?",
+              "media": "A drawn receipt of an invented cafe: a total of 27.40 EUR and two card payments of that amount, stamped CHARGED TWICE.",
+              "input": "A customer sent this picture.",
+              "questions": {
+                "twice": {
+                  "type": "noul",
+                  "instructions": "Does the receipt in the picture show the same card payment twice?"
+                },
+                "place": {
+                  "type": "choice",
+                  "instructions": "What kind of business printed the receipt?",
+                  "criteria": {
+                    "cafe": "A cafe",
+                    "garage": "A car repair shop",
+                    "pharmacy": "A pharmacy"
+                  }
+                }
+              },
+              "expected": {
+                "twice": true,
+                "place": "cafe"
+              },
+              "answers": {
+                "twice": {
+                  "type": "noul",
+                  "noul": 0.39003790483615436
+                },
+                "place": {
+                  "type": "choice",
+                  "probabilities": {
+                    "cafe": 0.9992934175380825,
+                    "garage": 0.0002625158169843043,
+                    "pharmacy": 0.0004440666449331442
+                  },
+                  "choice": "cafe",
+                  "confidence": 0.9989401263071238
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests",
+              "media_type": "image",
+              "url": "/benchmarks/extension-samples/pplx_decider/pplx-decider-flash-v1.3/decision-receipt.webp"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "refund",
+              "title": "Is this a refund request?",
+              "input": "Hello, I was charged two times for order 5512. Please send one of the payments back to my card. Thank you!",
+              "questions": {
+                "refund": {
+                  "type": "noul",
+                  "instructions": "Is the customer asking for a refund?"
+                },
+                "angry": {
+                  "type": "noul",
+                  "instructions": "Does the customer insult anyone?"
+                }
+              },
+              "expected": {
+                "refund": true,
+                "angry": false
+              },
+              "answers": {
+                "refund": {
+                  "type": "noul",
+                  "noul": 0.993118200797599
+                },
+                "angry": {
+                  "type": "noul",
+                  "noul": 0.0007251440569185543
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "review",
+              "title": "Three questions about one review",
+              "input": "The headphones sound great and the battery lasts for days. The left ear pad came off after a week, though, and the shop took ten days to send a new one.",
+              "questions": {
+                "praise": {
+                  "type": "noul",
+                  "instructions": "Does the reviewer praise the sound?"
+                },
+                "problem": {
+                  "type": "choice",
+                  "instructions": "What went wrong with the product?",
+                  "criteria": {
+                    "battery": "The battery",
+                    "ear_pad": "An ear pad",
+                    "sound": "The sound",
+                    "nothing": "Nothing"
+                  }
+                },
+                "rating": {
+                  "type": "score",
+                  "instructions": "How satisfied is the reviewer overall?",
+                  "criteria": [
+                    "Not at all",
+                    "Partly",
+                    "Completely"
+                  ]
+                }
+              },
+              "expected": {
+                "praise": true,
+                "problem": "ear_pad",
+                "rating": 1
+              },
+              "answers": {
+                "praise": {
+                  "type": "noul",
+                  "noul": 0.9981624190215507
+                },
+                "problem": {
+                  "type": "choice",
+                  "probabilities": {
+                    "battery": 0.0003150836416250328,
+                    "ear_pad": 0.9983315386882087,
+                    "sound": 0.00025472482523630416,
+                    "nothing": 0.001098652844930128
+                  },
+                  "choice": "ear_pad",
+                  "confidence": 0.9977753849176115
+                },
+                "rating": {
+                  "type": "score",
+                  "probabilities": {
+                    "0": 0.02591490757807052,
+                    "1": 0.8885340911872153,
+                    "2": 0.08555100123471403
+                  },
+                  "legend": {
+                    "0": "Not at all",
+                    "1": "Partly",
+                    "2": "Completely"
+                  },
+                  "score": 1.0596360936566434,
+                  "confidence": 0.8328011367808231
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "routing",
+              "title": "Which team should answer?",
+              "input": "Since this morning the app closes as soon as I open my calendar. I reinstalled it twice and restarted the phone, but it still crashes.",
+              "questions": {
+                "team": {
+                  "type": "choice",
+                  "instructions": "Which team should handle this message?",
+                  "criteria": {
+                    "billing": "Charges, invoices and refunds",
+                    "technical": "Bugs, crashes and outages",
+                    "sales": "Prices and new contracts"
+                  }
+                }
+              },
+              "expected": {
+                "team": "technical"
+              },
+              "answers": {
+                "team": {
+                  "type": "choice",
+                  "probabilities": {
+                    "billing": 0.0005069600696448208,
+                    "technical": 0.9988921768252407,
+                    "sales": 0.0006008631051144987
+                  },
+                  "choice": "technical",
+                  "confidence": 0.9983382652378608
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "urgency",
+              "title": "How urgent is it?",
+              "input": "The cold room stopped cooling an hour ago and all the vaccines for tomorrow's clinic are inside. We need somebody here now.",
+              "questions": {
+                "urgency": {
+                  "type": "score",
+                  "instructions": "How urgent is this message?",
+                  "criteria": [
+                    "It can wait",
+                    "This week",
+                    "Today",
+                    "Right now"
+                  ]
+                }
+              },
+              "expected": {
+                "urgency": 3
+              },
+              "answers": {
+                "urgency": {
+                  "type": "score",
+                  "probabilities": {
+                    "0": 0.0005379765650863928,
+                    "1": 0.0011488997099517798,
+                    "2": 0.01926573373256256,
+                    "3": 0.9790473899923993
+                  },
+                  "legend": {
+                    "0": "It can wait",
+                    "1": "This week",
+                    "2": "Today",
+                    "3": "Right now"
+                  },
+                  "score": 2.9768225371522745,
+                  "confidence": 0.9768225371522747
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "voice",
+              "title": "What is in the recording?",
+              "media": "Ten seconds of one person reading English aloud.",
+              "input": "A caller left this recording.",
+              "questions": {
+                "speech": {
+                  "type": "noul",
+                  "instructions": "Does a person speak in the recording?"
+                },
+                "language": {
+                  "type": "choice",
+                  "instructions": "Which language is spoken?",
+                  "criteria": {
+                    "english": "English",
+                    "german": "German",
+                    "italian": "Italian"
+                  }
+                }
+              },
+              "expected": {
+                "speech": true,
+                "language": "english"
+              },
+              "unsupported": "The model takes text and pictures.",
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              },
+              "request_median_s": {
+                "label": "Median request",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Median client wall time per request."
+              },
+              "input_tok_s": {
+                "label": "Input throughput",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Input tokens processed per wall second, summed over concurrent requests."
+              },
+              "decisions_per_s": {
+                "label": "Decisions",
+                "unit": "decisions/s",
+                "better": "higher",
+                "description": "Questions answered per wall second, summed over concurrent requests."
+              }
+            },
+            "parameters": {
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "input_words": {
+                "label": "Words per input",
+                "type": "integer",
+                "description": "Words of each text input."
+              },
+              "questions": {
+                "label": "Questions per request",
+                "type": "integer",
+                "description": "Questions one decision request asks about its input."
+              }
+            },
+            "profiles": {
+              "decision": {
+                "label": "Decisions",
+                "required": [
+                  "requests",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks the latency of served decision requests, the questions answered per second and the input token throughput over input length and questions per request, for text, one 1024×1024 picture and a 10 s recording, plus loading time and peak memory per kind of input. Every model answers the same requests, made of the question types decision models share (`noul`, `choice`, `score`); a kind of input the model does not take is `unsupported`. Input tokens per request differ between models and are in the run's notes. Requests run one at a time: Gufo serializes the calls of a decision model, so concurrent requests queue. No accuracy is reported. Re-measure when the backbone, a media encoder, question packing or the readout change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "suites": {
+                  "requests": {
+                    "axes": [
+                      "workload",
+                      "input_words",
+                      "questions"
+                    ],
+                    "metrics": [
+                      "request_median_s",
+                      "decisions_per_s",
+                      "input_tok_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "points": [
+                      {
+                        "workload": "text",
+                        "input_words": 32,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "text",
+                        "input_words": 512,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "text",
+                        "input_words": 4096,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "text",
+                        "input_words": 512,
+                        "questions": 16
+                      },
+                      {
+                        "workload": "image",
+                        "input_words": 32,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "audio",
+                        "input_words": 32,
+                        "questions": 1
+                      }
+                    ]
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "grid": {
+                      "workload": [
+                        "text",
+                        "image",
+                        "audio"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "requests",
+                    "metric": "request_median_s",
+                    "params": {
+                      "workload": "text",
+                      "input_words": 512,
+                      "questions": 1
+                    },
+                    "label": "One decision, 512 words"
+                  },
+                  {
+                    "suite": "requests",
+                    "metric": "decisions_per_s",
+                    "params": {
+                      "workload": "text",
+                      "input_words": 512,
+                      "questions": 16
+                    },
+                    "label": "16 questions per request"
+                  },
+                  {
+                    "suite": "requests",
+                    "metric": "input_tok_s",
+                    "params": {
+                      "workload": "text",
+                      "input_words": 4096,
+                      "questions": 1
+                    },
+                    "label": "Reading 4,096 words"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "release": "0.2.0",
+          "path": "docs/pplx-decider-flash-v1.3-int4/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "pplx-decider-flash-v1.3-int4",
+            "name": "pplx-decider-flash v1.3, int4",
+            "category": "decision",
+            "summary": "Perplexity pplx-decider-flash v1.3, int4 GGUF: 4-bit feed-forward weights and inputs, everything else as the Q8_0 file, served by gufo's pplx_decider extension 0.2.0.",
+            "platform": "Strix Halo",
+            "variants": {
+              "default": {
+                "label": "int4"
+              }
+            }
+          },
+          "hosts": {
+            "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.3.5",
+              "memoryTotalBytes": 133627912192,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-26-3b440f24-requests": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-26",
+              "host": "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074",
+              "extension": {
+                "name": "pplx_decider",
+                "version": "0.2.0",
+                "revision": "cb97875a94c39376d1ff903fe9ac78afdd05d4bf"
+              }
+            },
+            "gufo-2026-12-26-3b440f24-loading": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-26",
+              "host": "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074",
+              "extension": {
+                "name": "pplx_decider",
+                "version": "0.2.0",
+                "revision": "cb97875a94c39376d1ff903fe9ac78afdd05d4bf"
+              }
+            },
+            "gufo-2026-12-26-3b440f24-memory": {
+              "engine": "gufo",
+              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-26",
+              "host": "db2a433ef8718851de35931fccacabcbcac1a5346b9431fc897f9cbc7640f074",
+              "extension": {
+                "name": "pplx_decider",
+                "version": "0.2.0",
+                "revision": "cb97875a94c39376d1ff903fe9ac78afdd05d4bf"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "requests",
+              "title": "Decision requests",
+              "description": "One request at a time; the words are those of the text beside the questions, and a picture or a recording adds to them.",
+              "fixed": {
+                "concurrency": 1
+              },
+              "axes": [
+                "workload",
+                "input_words",
+                "questions"
+              ],
+              "metrics": [
+                "request_median_s",
+                "decisions_per_s",
+                "input_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 32,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 0.039308
+                    },
+                    "decisions_per_s": {
+                      "value": 25.439987,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 2849.278592,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 512,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 0.177741
+                    },
+                    "decisions_per_s": {
+                      "value": 5.62615,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 3572.60495,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 4096,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 1.314061
+                    },
+                    "decisions_per_s": {
+                      "value": 0.761,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 3451.894204,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text",
+                    "input_words": 512,
+                    "questions": 16
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 3.148936
+                    },
+                    "decisions_per_s": {
+                      "value": 5.081081,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 3252.844843,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "image",
+                    "input_words": 32,
+                    "questions": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "metrics": {
+                    "request_median_s": {
+                      "value": 0.705537
+                    },
+                    "decisions_per_s": {
+                      "value": 1.417361,
+                      "digits": 1
+                    },
+                    "input_tok_s": {
+                      "value": 1620.043357,
+                      "digits": 0
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "audio",
+                    "input_words": 32,
+                    "questions": 1
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2026-12-26-3b440f24-requests",
+                  "reason": "The model takes text and pictures."
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 1.515522,
+                      "digits": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory occupation",
+              "description": "Peak device memory of the server over its longest canonical text request, the 16-question one, or one with a picture or a recording.",
+              "fixed": {},
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "text"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-memory",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 5521203200
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "image"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-26-3b440f24-memory",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 6445654016
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "audio"
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2026-12-26-3b440f24-memory",
+                  "reason": "The model takes text and pictures."
+                }
+              ]
+            }
+          ],
+          "samples": [
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "receipt",
+              "title": "What does the receipt show?",
+              "media": "A drawn receipt of an invented cafe: a total of 27.40 EUR and two card payments of that amount, stamped CHARGED TWICE.",
+              "input": "A customer sent this picture.",
+              "questions": {
+                "twice": {
+                  "type": "noul",
+                  "instructions": "Does the receipt in the picture show the same card payment twice?"
+                },
+                "place": {
+                  "type": "choice",
+                  "instructions": "What kind of business printed the receipt?",
+                  "criteria": {
+                    "cafe": "A cafe",
+                    "garage": "A car repair shop",
+                    "pharmacy": "A pharmacy"
+                  }
+                }
+              },
+              "expected": {
+                "twice": true,
+                "place": "cafe"
+              },
+              "answers": {
+                "twice": {
+                  "type": "noul",
+                  "noul": 0.45091195986267607
+                },
+                "place": {
+                  "type": "choice",
+                  "probabilities": {
+                    "cafe": 0.9991704759271379,
+                    "garage": 0.00029089452660262575,
+                    "pharmacy": 0.0005386295462595163
+                  },
+                  "choice": "cafe",
+                  "confidence": 0.9987557138907067
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests",
+              "media_type": "image",
+              "url": "/benchmarks/extension-samples/pplx_decider/pplx-decider-flash-v1.3-int4/decision-receipt.webp"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "refund",
+              "title": "Is this a refund request?",
+              "input": "Hello, I was charged two times for order 5512. Please send one of the payments back to my card. Thank you!",
+              "questions": {
+                "refund": {
+                  "type": "noul",
+                  "instructions": "Is the customer asking for a refund?"
+                },
+                "angry": {
+                  "type": "noul",
+                  "instructions": "Does the customer insult anyone?"
+                }
+              },
+              "expected": {
+                "refund": true,
+                "angry": false
+              },
+              "answers": {
+                "refund": {
+                  "type": "noul",
+                  "noul": 0.9857039896859815
+                },
+                "angry": {
+                  "type": "noul",
+                  "noul": 0.0007073602268756069
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "review",
+              "title": "Three questions about one review",
+              "input": "The headphones sound great and the battery lasts for days. The left ear pad came off after a week, though, and the shop took ten days to send a new one.",
+              "questions": {
+                "praise": {
+                  "type": "noul",
+                  "instructions": "Does the reviewer praise the sound?"
+                },
+                "problem": {
+                  "type": "choice",
+                  "instructions": "What went wrong with the product?",
+                  "criteria": {
+                    "battery": "The battery",
+                    "ear_pad": "An ear pad",
+                    "sound": "The sound",
+                    "nothing": "Nothing"
+                  }
+                },
+                "rating": {
+                  "type": "score",
+                  "instructions": "How satisfied is the reviewer overall?",
+                  "criteria": [
+                    "Not at all",
+                    "Partly",
+                    "Completely"
+                  ]
+                }
+              },
+              "expected": {
+                "praise": true,
+                "problem": "ear_pad",
+                "rating": 1
+              },
+              "answers": {
+                "praise": {
+                  "type": "noul",
+                  "noul": 0.9979947079197036
+                },
+                "problem": {
+                  "type": "choice",
+                  "probabilities": {
+                    "battery": 0.0003682336148945542,
+                    "ear_pad": 0.9978026421578122,
+                    "sound": 0.00031225144571863327,
+                    "nothing": 0.0015168727815746965
+                  },
+                  "choice": "ear_pad",
+                  "confidence": 0.9970701895437496
+                },
+                "rating": {
+                  "type": "score",
+                  "probabilities": {
+                    "0": 0.021266757511573395,
+                    "1": 0.9141280531677737,
+                    "2": 0.06460518932065282
+                  },
+                  "legend": {
+                    "0": "Not at all",
+                    "1": "Partly",
+                    "2": "Completely"
+                  },
+                  "score": 1.0433384318090793,
+                  "confidence": 0.8711920797516607
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "routing",
+              "title": "Which team should answer?",
+              "input": "Since this morning the app closes as soon as I open my calendar. I reinstalled it twice and restarted the phone, but it still crashes.",
+              "questions": {
+                "team": {
+                  "type": "choice",
+                  "instructions": "Which team should handle this message?",
+                  "criteria": {
+                    "billing": "Charges, invoices and refunds",
+                    "technical": "Bugs, crashes and outages",
+                    "sales": "Prices and new contracts"
+                  }
+                }
+              },
+              "expected": {
+                "team": "technical"
+              },
+              "answers": {
+                "team": {
+                  "type": "choice",
+                  "probabilities": {
+                    "billing": 0.0005071627019616107,
+                    "technical": 0.998847019360076,
+                    "sales": 0.000645817937962366
+                  },
+                  "choice": "technical",
+                  "confidence": 0.998270529040114
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "urgency",
+              "title": "How urgent is it?",
+              "input": "The cold room stopped cooling an hour ago and all the vaccines for tomorrow's clinic are inside. We need somebody here now.",
+              "questions": {
+                "urgency": {
+                  "type": "score",
+                  "instructions": "How urgent is this message?",
+                  "criteria": [
+                    "It can wait",
+                    "This week",
+                    "Today",
+                    "Right now"
+                  ]
+                }
+              },
+              "expected": {
+                "urgency": 3
+              },
+              "answers": {
+                "urgency": {
+                  "type": "score",
+                  "probabilities": {
+                    "0": 0.0005734278557656425,
+                    "1": 0.0013180279349489354,
+                    "2": 0.02180226031790833,
+                    "3": 0.9763062838913771
+                  },
+                  "legend": {
+                    "0": "It can wait",
+                    "1": "This week",
+                    "2": "Today",
+                    "3": "Right now"
+                  },
+                  "score": 2.9738414002448965,
+                  "confidence": 0.9738414002448968
+                }
+              },
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            },
+            {
+              "kind": "decision",
+              "set": "standard",
+              "id": "voice",
+              "title": "What is in the recording?",
+              "media": "Ten seconds of one person reading English aloud.",
+              "input": "A caller left this recording.",
+              "questions": {
+                "speech": {
+                  "type": "noul",
+                  "instructions": "Does a person speak in the recording?"
+                },
+                "language": {
+                  "type": "choice",
+                  "instructions": "Which language is spoken?",
+                  "criteria": {
+                    "english": "English",
+                    "german": "German",
+                    "italian": "Italian"
+                  }
+                }
+              },
+              "expected": {
+                "speech": true,
+                "language": "english"
+              },
+              "unsupported": "The model takes text and pictures.",
+              "run": "gufo-2026-12-26-3b440f24-requests"
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              },
+              "request_median_s": {
+                "label": "Median request",
+                "unit": "s",
+                "display_unit": "ms",
+                "better": "lower",
+                "description": "Median client wall time per request."
+              },
+              "input_tok_s": {
+                "label": "Input throughput",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Input tokens processed per wall second, summed over concurrent requests."
+              },
+              "decisions_per_s": {
+                "label": "Decisions",
+                "unit": "decisions/s",
+                "better": "higher",
+                "description": "Questions answered per wall second, summed over concurrent requests."
+              }
+            },
+            "parameters": {
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "input_words": {
+                "label": "Words per input",
+                "type": "integer",
+                "description": "Words of each text input."
+              },
+              "questions": {
+                "label": "Questions per request",
+                "type": "integer",
+                "description": "Questions one decision request asks about its input."
+              }
+            },
+            "profiles": {
+              "decision": {
+                "label": "Decisions",
+                "required": [
+                  "requests",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks the latency of served decision requests, the questions answered per second and the input token throughput over input length and questions per request, for text, one 1024×1024 picture and a 10 s recording, plus loading time and peak memory per kind of input. Every model answers the same requests, made of the question types decision models share (`noul`, `choice`, `score`); a kind of input the model does not take is `unsupported`. Input tokens per request differ between models and are in the run's notes. Requests run one at a time: Gufo serializes the calls of a decision model, so concurrent requests queue. No accuracy is reported. Re-measure when the backbone, a media encoder, question packing or the readout change. Measured over HTTP on release binaries. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "suites": {
+                  "requests": {
+                    "axes": [
+                      "workload",
+                      "input_words",
+                      "questions"
+                    ],
+                    "metrics": [
+                      "request_median_s",
+                      "decisions_per_s",
+                      "input_tok_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "points": [
+                      {
+                        "workload": "text",
+                        "input_words": 32,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "text",
+                        "input_words": 512,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "text",
+                        "input_words": 4096,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "text",
+                        "input_words": 512,
+                        "questions": 16
+                      },
+                      {
+                        "workload": "image",
+                        "input_words": 32,
+                        "questions": 1
+                      },
+                      {
+                        "workload": "audio",
+                        "input_words": 32,
+                        "questions": 1
+                      }
+                    ]
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "grid": {
+                      "workload": [
+                        "text",
+                        "image",
+                        "audio"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "requests",
+                    "metric": "request_median_s",
+                    "params": {
+                      "workload": "text",
+                      "input_words": 512,
+                      "questions": 1
+                    },
+                    "label": "One decision, 512 words"
+                  },
+                  {
+                    "suite": "requests",
+                    "metric": "decisions_per_s",
+                    "params": {
+                      "workload": "text",
+                      "input_words": 512,
+                      "questions": 16
+                    },
+                    "label": "16 questions per request"
+                  },
+                  {
+                    "suite": "requests",
+                    "metric": "input_tok_s",
+                    "params": {
+                      "workload": "text",
+                      "input_words": 4096,
+                      "questions": 1
+                    },
+                    "label": "Reading 4,096 words"
+                  }
+                ]
+              }
+            }
+          }
         }
       ]
     },
