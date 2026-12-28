@@ -21,7 +21,8 @@ speech, images, video, reranking and decisions.
   ([LoRA and steering](/docs/development/lora#image-adapters)).
 - **Video:** `gufo serve video` and `gufo video`; see
   [MiniMax H3](/docs/development/models/minimax-h3) and
-  [Video in the terminal](#video-in-the-terminal).
+  [Video in the terminal](#video-in-the-terminal). Both apply LoRAs with `--lora`
+  ([LoRA and steering](/docs/development/lora#video-adapters)).
 - **Reranking:** `gufo serve rerank --model DIR` scores documents against a
   query; see [Qwen3-Reranker 0.6B](/docs/development/models/qwen3-reranker-0.6b). Models from
   extensions may add their own options.
