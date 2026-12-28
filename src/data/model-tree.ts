@@ -1,9 +1,13 @@
 // The models built into Gufo by machine, class and slot: the homepage tree and
 // llms.txt read it. Keep it aligned with gufo's README model table and its
 // docs/figures/model-classes.svg; each slot holds at most two models.
-import { docsUrl, latest } from '../lib/docs';
+import { docsUrl, latest, versions, type DocsVersion } from '../lib/docs';
 
-export const doc = (slug: string) => docsUrl(latest.version, slug);
+const hasPage = (v: DocsVersion, slug: string) =>
+  v.nav.some((g) => g.items.some((item) => item.slug === slug || item.children?.some((c) => c.slug === slug)));
+
+/** A page of the newest release's docs; for a model newer than that release, of the first version that has it. */
+export const doc = (slug: string) => docsUrl((hasPage(latest, slug) ? latest : versions.find((v) => hasPage(v, slug)) ?? latest).version, slug);
 
 export interface Model { name: string; href: string; npu?: boolean }
 export interface Slot { label: string; models: Model[]; note?: string; tone: string; pending?: boolean }
@@ -35,7 +39,7 @@ export const companion: Slot[] = [
   { label: 'Reranking', tone: 'teal', models: [{ name: 'Qwen3-Reranker 0.6B', href: doc('models/qwen3-reranker-0.6b') }] },
   { label: 'Speech to text', tone: 'teal', models: [{ name: 'Qwen3-ASR 1.7B', href: doc('models/qwen3-asr'), npu: true }] },
   { label: 'Text to speech', tone: 'teal', models: [{ name: 'Qwen3-TTS 1.7B', href: doc('models/qwen3-tts'), npu: true }] },
-  { label: 'Decision', tone: 'muted', note: 'In progress', models: [], pending: true },
+  { label: 'Decision', tone: 'teal', models: [{ name: 'Clef-2', href: doc('models/clef-2') }] },
 ];
 
 export const studio: Slot[] = [
