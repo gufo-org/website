@@ -1,8 +1,8 @@
 {
   "gufo": {
     "repository": "gufo-org/gufo",
-    "ref": "c230d29ef5c0d73e2fc1e6ca9035e312eb7e7192",
-    "date": "2026-12-27"
+    "ref": "22e94b541ede6d49af089b5f6485cde4186565bf",
+    "date": "2026-12-28"
   },
   "schema": "gufo-benchmarks/2",
   "registry": {
@@ -1528,6 +1528,793 @@
     }
   },
   "models": [
+    {
+      "schema": "gufo-benchmarks/2",
+      "model": {
+        "id": "clef-2",
+        "name": "Clef-2",
+        "short": "Clef-2",
+        "category": "decision",
+        "summary": "Clef-2 answering typed questions about a text or an image through `gufo serve decision`; the official implementation has no GPU build to compare with here.",
+        "platform": "Strix Halo",
+        "format": "GGUF Q4_K_M and Q8_0 (ggml-org/Clef-2-GGUF, revision 0f829642)",
+        "variants": {
+          "q4": {
+            "label": "Q4_K_M"
+          },
+          "q8": {
+            "label": "Q8_0"
+          }
+        },
+        "sources": [
+          "src/models/clef_2/**",
+          "src/families/qwen/qwen4exp_engine/**"
+        ],
+        "class": "companion"
+      },
+      "hosts": {
+        "d0f7939099e0cd17d44ff2ff70e071d3883ed70a4aa59f0476128020155a8f46": {
+          "cppStandard": "C++20",
+          "cpuArchitecture": "x86_64",
+          "cpuLogicalCores": 32,
+          "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+          "cpuPhysicalCores": 16,
+          "cxxCompiler": "GCC 16.2.0",
+          "gpuArchitecture": "gfx1151",
+          "gpuComputeUnits": 40,
+          "gpuDriver": "amdgpu",
+          "gpuName": "AMD Radeon 8060S Graphics",
+          "gpuPciId": "1002:1586",
+          "kernelRelease": "7.3.7",
+          "memoryTotalBytes": 132566843392,
+          "memoryType": "LPDDR5X (Unified)",
+          "rocmVersion": "10.1.0",
+          "schemaVersion": "1.0.0",
+          "platform": "Strix Halo"
+        }
+      },
+      "engines": {
+        "gufo": {
+          "name": "Gufo",
+          "role": "subject"
+        }
+      },
+      "runs": {
+        "gufo-2026-12-28-0eba3d62-requests-q8": {
+          "engine": "gufo",
+          "version": "0eba3d6216b06f3ce586f17082153a3065fdbaee",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-28",
+          "host": "d0f7939099e0cd17d44ff2ff70e071d3883ed70a4aa59f0476128020155a8f46"
+        },
+        "gufo-2026-12-28-0eba3d62-loading": {
+          "engine": "gufo",
+          "version": "0eba3d6216b06f3ce586f17082153a3065fdbaee",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-28",
+          "host": "d0f7939099e0cd17d44ff2ff70e071d3883ed70a4aa59f0476128020155a8f46"
+        },
+        "gufo-2026-12-28-0eba3d62-memory-q4": {
+          "engine": "gufo",
+          "version": "0eba3d6216b06f3ce586f17082153a3065fdbaee",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-28",
+          "host": "d0f7939099e0cd17d44ff2ff70e071d3883ed70a4aa59f0476128020155a8f46"
+        },
+        "gufo-2026-12-28-0eba3d62-memory-q8": {
+          "engine": "gufo",
+          "version": "0eba3d6216b06f3ce586f17082153a3065fdbaee",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-28",
+          "host": "d0f7939099e0cd17d44ff2ff70e071d3883ed70a4aa59f0476128020155a8f46"
+        },
+        "gufo-2026-12-28-0eba3d62-requests-q4-2": {
+          "engine": "gufo",
+          "version": "0eba3d6216b06f3ce586f17082153a3065fdbaee",
+          "dirty": true,
+          "build": "nix-release",
+          "date": "2026-12-28",
+          "host": "d0f7939099e0cd17d44ff2ff70e071d3883ed70a4aa59f0476128020155a8f46"
+        }
+      },
+      "suites": [
+        {
+          "id": "requests-q4",
+          "title": "Decision requests (Q4_K_M)",
+          "description": "One request at a time; the words are those of the text beside the questions, and a picture or a recording adds to them.",
+          "variant": "q4",
+          "fixed": {
+            "concurrency": 1
+          },
+          "axes": [
+            "workload",
+            "input_words",
+            "questions"
+          ],
+          "metrics": [
+            "request_median_s",
+            "decisions_per_s",
+            "input_tok_s"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "text",
+                "input_words": 32,
+                "questions": 1
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-requests-q4-2",
+              "metrics": {
+                "request_median_s": {
+                  "value": 0.12118
+                },
+                "decisions_per_s": {
+                  "value": 8.252199,
+                  "digits": 1
+                },
+                "input_tok_s": {
+                  "value": 1526.656806,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "text",
+                "input_words": 512,
+                "questions": 1
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-requests-q4-2",
+              "metrics": {
+                "request_median_s": {
+                  "value": 0.267904
+                },
+                "decisions_per_s": {
+                  "value": 3.732673,
+                  "digits": 1
+                },
+                "input_tok_s": {
+                  "value": 2642.73279,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "text",
+                "input_words": 4096,
+                "questions": 1
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-requests-q4-2",
+              "metrics": {
+                "request_median_s": {
+                  "value": 1.370214
+                },
+                "decisions_per_s": {
+                  "value": 0.729813,
+                  "digits": 1
+                },
+                "input_tok_s": {
+                  "value": 3363.707658,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "text",
+                "input_words": 512,
+                "questions": 16
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-requests-q4-2",
+              "metrics": {
+                "request_median_s": {
+                  "value": 0.625285
+                },
+                "decisions_per_s": {
+                  "value": 25.58835,
+                  "digits": 1
+                },
+                "input_tok_s": {
+                  "value": 3224.13205,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "image",
+                "input_words": 32,
+                "questions": 1
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-requests-q4-2",
+              "metrics": {
+                "request_median_s": {
+                  "value": 0.419028
+                },
+                "decisions_per_s": {
+                  "value": 2.386474,
+                  "digits": 1
+                },
+                "input_tok_s": {
+                  "value": 2904.338394,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "audio",
+                "input_words": 32,
+                "questions": 1
+              },
+              "status": "unsupported",
+              "run": "gufo-2026-12-28-0eba3d62-requests-q4-2",
+              "reason": "the model has no audio input"
+            }
+          ]
+        },
+        {
+          "id": "requests-q8",
+          "title": "Decision requests (Q8_0)",
+          "description": "One request at a time; the words are those of the text beside the questions, and a picture or a recording adds to them.",
+          "variant": "q8",
+          "fixed": {
+            "concurrency": 1
+          },
+          "axes": [
+            "workload",
+            "input_words",
+            "questions"
+          ],
+          "metrics": [
+            "request_median_s",
+            "decisions_per_s",
+            "input_tok_s"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "text",
+                "input_words": 32,
+                "questions": 1
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-requests-q8",
+              "metrics": {
+                "request_median_s": {
+                  "value": 0.151628
+                },
+                "decisions_per_s": {
+                  "value": 6.595072,
+                  "digits": 1
+                },
+                "input_tok_s": {
+                  "value": 1220.088263,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "text",
+                "input_words": 512,
+                "questions": 1
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-requests-q8",
+              "metrics": {
+                "request_median_s": {
+                  "value": 0.278139
+                },
+                "decisions_per_s": {
+                  "value": 3.595327,
+                  "digits": 1
+                },
+                "input_tok_s": {
+                  "value": 2545.491671,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "text",
+                "input_words": 4096,
+                "questions": 1
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-requests-q8",
+              "metrics": {
+                "request_median_s": {
+                  "value": 1.186073
+                },
+                "decisions_per_s": {
+                  "value": 0.843119,
+                  "digits": 1
+                },
+                "input_tok_s": {
+                  "value": 3885.933793,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "text",
+                "input_words": 512,
+                "questions": 16
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-requests-q8",
+              "metrics": {
+                "request_median_s": {
+                  "value": 0.571498
+                },
+                "decisions_per_s": {
+                  "value": 27.996621,
+                  "digits": 1
+                },
+                "input_tok_s": {
+                  "value": 3527.574212,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "image",
+                "input_words": 32,
+                "questions": 1
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-requests-q8",
+              "metrics": {
+                "request_median_s": {
+                  "value": 0.402373
+                },
+                "decisions_per_s": {
+                  "value": 2.485254,
+                  "digits": 1
+                },
+                "input_tok_s": {
+                  "value": 3024.553615,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "audio",
+                "input_words": 32,
+                "questions": 1
+              },
+              "status": "unsupported",
+              "run": "gufo-2026-12-28-0eba3d62-requests-q8",
+              "reason": "the model has no audio input"
+            }
+          ]
+        },
+        {
+          "id": "loading",
+          "title": "Loading time",
+          "fixed": {},
+          "axes": [
+            "model_variant"
+          ],
+          "metrics": [
+            "load_ready_s"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "q4"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-loading",
+              "metrics": {
+                "load_ready_s": {
+                  "value": 5.6447,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "q8"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-loading",
+              "metrics": {
+                "load_ready_s": {
+                  "value": 9.329618,
+                  "digits": 2
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "memory-q4",
+          "title": "Memory occupation (Q4_K_M)",
+          "description": "Peak device memory of the server over its longest canonical text request, the 16-question one, or one with a picture or a recording.",
+          "variant": "q4",
+          "fixed": {},
+          "axes": [
+            "workload"
+          ],
+          "metrics": [
+            "peak_device_memory_bytes"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "text"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-memory-q4",
+              "metrics": {
+                "peak_device_memory_bytes": {
+                  "value": 26524704768
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "image"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-memory-q4",
+              "metrics": {
+                "peak_device_memory_bytes": {
+                  "value": 25102495744
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "audio"
+              },
+              "status": "unsupported",
+              "run": "gufo-2026-12-28-0eba3d62-memory-q4",
+              "reason": "the model has no audio input"
+            }
+          ]
+        },
+        {
+          "id": "memory-q8",
+          "title": "Memory occupation (Q8_0)",
+          "description": "Peak device memory of the server over its longest canonical text request, the 16-question one, or one with a picture or a recording.",
+          "variant": "q8",
+          "fixed": {},
+          "axes": [
+            "workload"
+          ],
+          "metrics": [
+            "peak_device_memory_bytes"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "text"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-memory-q8",
+              "metrics": {
+                "peak_device_memory_bytes": {
+                  "value": 42631446528
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "image"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-28-0eba3d62-memory-q8",
+              "metrics": {
+                "peak_device_memory_bytes": {
+                  "value": 41209409536
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "audio"
+              },
+              "status": "unsupported",
+              "run": "gufo-2026-12-28-0eba3d62-memory-q8",
+              "reason": "the model has no audio input"
+            }
+          ]
+        }
+      ],
+      "doc": "docs/internal/models/clef-2/BENCHMARKS.md",
+      "samples": [
+        {
+          "kind": "decision",
+          "set": "standard",
+          "id": "receipt",
+          "title": "What does the receipt show?",
+          "media": "A drawn receipt of an invented cafe: a total of 27.40 EUR and two card payments of that amount, stamped CHARGED TWICE.",
+          "input": "A customer sent this picture.",
+          "questions": {
+            "twice": {
+              "type": "noul",
+              "instructions": "Does the receipt in the picture show the same card payment twice?"
+            },
+            "place": {
+              "type": "choice",
+              "instructions": "What kind of business printed the receipt?",
+              "criteria": {
+                "cafe": "A cafe",
+                "garage": "A car repair shop",
+                "pharmacy": "A pharmacy"
+              }
+            }
+          },
+          "expected": {
+            "twice": true,
+            "place": "cafe"
+          },
+          "answers": {
+            "twice": {
+              "type": "noul",
+              "noul": 0.9925
+            },
+            "place": {
+              "type": "choice",
+              "choice": "cafe",
+              "confidence": 0.9979,
+              "probabilities": {
+                "cafe": 0.9979,
+                "garage": 0.0011,
+                "pharmacy": 0.001
+              }
+            }
+          },
+          "run": "gufo-2026-12-28-0eba3d62-requests-q4-2",
+          "media_type": "image",
+          "url": "/benchmarks/samples/clef-2/decision-receipt.webp"
+        },
+        {
+          "kind": "decision",
+          "set": "standard",
+          "id": "refund",
+          "title": "Is this a refund request?",
+          "input": "Hello, I was charged two times for order 5512. Please send one of the payments back to my card. Thank you!",
+          "questions": {
+            "refund": {
+              "type": "noul",
+              "instructions": "Is the customer asking for a refund?"
+            },
+            "angry": {
+              "type": "noul",
+              "instructions": "Does the customer insult anyone?"
+            }
+          },
+          "expected": {
+            "refund": true,
+            "angry": false
+          },
+          "answers": {
+            "refund": {
+              "type": "noul",
+              "noul": 0.9741
+            },
+            "angry": {
+              "type": "noul",
+              "noul": 0.0091
+            }
+          },
+          "run": "gufo-2026-12-28-0eba3d62-requests-q4-2"
+        },
+        {
+          "kind": "decision",
+          "set": "standard",
+          "id": "review",
+          "title": "Three questions about one review",
+          "input": "The headphones sound great and the battery lasts for days. The left ear pad came off after a week, though, and the shop took ten days to send a new one.",
+          "questions": {
+            "praise": {
+              "type": "noul",
+              "instructions": "Does the reviewer praise the sound?"
+            },
+            "problem": {
+              "type": "choice",
+              "instructions": "What went wrong with the product?",
+              "criteria": {
+                "battery": "The battery",
+                "ear_pad": "An ear pad",
+                "sound": "The sound",
+                "nothing": "Nothing"
+              }
+            },
+            "rating": {
+              "type": "score",
+              "instructions": "How satisfied is the reviewer overall?",
+              "criteria": [
+                "Not at all",
+                "Partly",
+                "Completely"
+              ]
+            }
+          },
+          "expected": {
+            "praise": true,
+            "problem": "ear_pad",
+            "rating": 1
+          },
+          "answers": {
+            "praise": {
+              "type": "noul",
+              "noul": 0.9863
+            },
+            "problem": {
+              "type": "choice",
+              "choice": "ear_pad",
+              "confidence": 0.9974,
+              "probabilities": {
+                "battery": 0.0008,
+                "ear_pad": 0.9974,
+                "sound": 0.0008,
+                "nothing": 0.001
+              }
+            },
+            "rating": {
+              "type": "score",
+              "score": 1.0549,
+              "confidence": 0.9307,
+              "legend": {
+                "0": "Not at all",
+                "1": "Partly",
+                "2": "Completely"
+              },
+              "probabilities": {
+                "0": 0.0072,
+                "1": 0.9307,
+                "2": 0.0621
+              }
+            }
+          },
+          "run": "gufo-2026-12-28-0eba3d62-requests-q4-2"
+        },
+        {
+          "kind": "decision",
+          "set": "standard",
+          "id": "routing",
+          "title": "Which team should answer?",
+          "input": "Since this morning the app closes as soon as I open my calendar. I reinstalled it twice and restarted the phone, but it still crashes.",
+          "questions": {
+            "team": {
+              "type": "choice",
+              "instructions": "Which team should handle this message?",
+              "criteria": {
+                "billing": "Charges, invoices and refunds",
+                "technical": "Bugs, crashes and outages",
+                "sales": "Prices and new contracts"
+              }
+            }
+          },
+          "expected": {
+            "team": "technical"
+          },
+          "answers": {
+            "team": {
+              "type": "choice",
+              "choice": "technical",
+              "confidence": 0.9948,
+              "probabilities": {
+                "billing": 0.0028,
+                "technical": 0.9948,
+                "sales": 0.0025
+              }
+            }
+          },
+          "run": "gufo-2026-12-28-0eba3d62-requests-q4-2"
+        },
+        {
+          "kind": "decision",
+          "set": "standard",
+          "id": "urgency",
+          "title": "How urgent is it?",
+          "input": "The cold room stopped cooling an hour ago and all the vaccines for tomorrow's clinic are inside. We need somebody here now.",
+          "questions": {
+            "urgency": {
+              "type": "score",
+              "instructions": "How urgent is this message?",
+              "criteria": [
+                "It can wait",
+                "This week",
+                "Today",
+                "Right now"
+              ]
+            }
+          },
+          "expected": {
+            "urgency": 3
+          },
+          "answers": {
+            "urgency": {
+              "type": "score",
+              "score": 2.9705,
+              "confidence": 0.9741,
+              "legend": {
+                "0": "It can wait",
+                "1": "This week",
+                "2": "Today",
+                "3": "Right now"
+              },
+              "probabilities": {
+                "0": 0.0011,
+                "1": 0.0013,
+                "2": 0.0235,
+                "3": 0.9741
+              }
+            }
+          },
+          "run": "gufo-2026-12-28-0eba3d62-requests-q4-2"
+        },
+        {
+          "kind": "decision",
+          "set": "standard",
+          "id": "voice",
+          "title": "What is in the recording?",
+          "media": "Ten seconds of one person reading English aloud.",
+          "input": "A caller left this recording.",
+          "questions": {
+            "speech": {
+              "type": "noul",
+              "instructions": "Does a person speak in the recording?"
+            },
+            "language": {
+              "type": "choice",
+              "instructions": "Which language is spoken?",
+              "criteria": {
+                "english": "English",
+                "german": "German",
+                "italian": "Italian"
+              }
+            }
+          },
+          "expected": {
+            "speech": true,
+            "language": "english"
+          },
+          "unsupported": "the model has no audio input",
+          "run": "gufo-2026-12-28-0eba3d62-requests-q4-2"
+        }
+      ]
+    },
     {
       "schema": "gufo-benchmarks/2",
       "model": {
