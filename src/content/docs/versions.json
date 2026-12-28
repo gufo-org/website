@@ -1856,6 +1856,10 @@
             "title": "Companion",
             "children": [
               {
+                "title": "Clef-2",
+                "slug": "models/clef-2"
+              },
+              {
                 "title": "EmbeddingGemma 2",
                 "slug": "models/embeddinggemma-2"
               },
