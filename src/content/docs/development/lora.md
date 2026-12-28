@@ -87,6 +87,7 @@ Gufo refuses an adapter that touches any tensor not listed for its model.
 | [Qwen3.8 Flash-Next](/docs/development/models/qwen3.8-flash-next) | Attention `attn_q`, `attn_k`, `attn_v`, `attn_output`; GDN `attn_qkv`, `attn_gate`, `ssm_out`; shared expert `ffn_gate_shexp`, `ffn_up_shexp`, `ffn_down_shexp`; untied head `output.weight` |
 | [Qwen4 35B-A3B](/docs/development/models/qwen4-35b-a3b) | Attention `attn_q`, `attn_k`, `attn_v`, `attn_output`; GDN `attn_qkv_gate`, `ssm_out`; shared expert `ffn_gate_shexp`, `ffn_up_shexp`, `ffn_down_shexp`; routed `ffn_down_exps`; untied head `output.weight` |
 | [Inkling 2 Mini](/docs/development/models/inkling-2-mini) | `token_embd`, `attn_output`, routed `ffn_down_exps` |
+| [NemoChonk Nano](/docs/development/models/nemochonk-nano) | `token_embd`, `output.weight`; attention `attn_q`, `attn_k`, `attn_v`, `attn_output`; GDP `attn_gate`, `ssm_alpha`, `ssm_beta`; dense `ffn_up`, `ffn_down`; shared `ffn_up_shexp`, `ffn_down_shexp`; routed `ffn_latent_down`, `ffn_up_exps`, `ffn_down_exps`, `ffn_latent_up` |
 | [DeepSeek V4.1 Flash](/docs/development/models/deepseek-v4.1-flash) | `attn_output_b`, `ffn_down_shexp`, routed `ffn_down_exps`, `engram_kv` |
 
 Use the base GGUF's tensor names and layout, as llama.cpp does: in `attn_q`,
@@ -115,7 +116,7 @@ gufo serve llm --model "$MODEL" --steering-ablation refusal.gguf:1
 Steering vectors share the ID sequence of the LoRA flags, appear in
 `GET /lora-adapters` with `"steering": "ablation"` or `"addition"`, and are
 selected by ID in the same `lora` request list. Qwen3.8 Flash-Next, Qwen3.8
-27B, Qwen4 35B-A3B and Inkling 2 Mini support them.
+27B, Qwen4 35B-A3B, Inkling 2 Mini and NemoChonk Nano support them.
 
 ## Image adapters
 
