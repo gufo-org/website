@@ -68,8 +68,8 @@ Video generation is asynchronous, as in the OpenAI video API:
 
 Finished videos survive a restart until `--ttl` expires them; queued and
 running jobs are lost. The
-fields, presets and keyframes are on the [MiniMax H3](/docs/development/models/minimax-h3)
-page.
+fields, presets, keyframes and references are on the
+[MiniMax H3](/docs/development/models/minimax-h3) page.
 
 ## Media jobs
 

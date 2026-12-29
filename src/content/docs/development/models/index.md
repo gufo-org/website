@@ -113,7 +113,7 @@ On Gorgon Halo, DeepSeek V4.1 Flash `UD-Q2_K_XL` peaks at 156 GiB. The
 | Qwen3-ASR 1.7B | Companion | BF16 safetensors; audio to text | [Usage](/docs/development/models/qwen3-asr) |
 | Qwen3-Reranker 0.6B | Companion | BF16 safetensors; query and text documents to relevance scores | [Usage](/docs/development/models/qwen3-reranker-0.6b) |
 | Qwen3-TTS 12Hz 1.7B | Companion | BF16 safetensors; text/reference audio to speech | [Voice modes](/docs/development/models/qwen3-tts) |
-| MiniMax H3 FL2VA | Studio | Pinned safetensors; text to audiovisual output | [Presets and usage](/docs/development/models/minimax-h3) |
+| MiniMax H3 | Studio | Pinned safetensors; text, keyframes or references to audiovisual output | [Presets and usage](/docs/development/models/minimax-h3) |
 | Qwen-Image-2.1 | Studio | BF16 safetensors; generation and image editing | [Usage](/docs/development/models/qwen-image-2.1) |
 | YuE2 3B | Studio | BF16 safetensors and an FP32 Oobleck decoder; style and lyrics to a 48 kHz stereo song with an ABC score | [Usage](/docs/development/models/yue2) |
 | Loom packages | Other | loom-fun packages: GGUF models on AMD Loom kernels | [Usage](/docs/development/models/loom) |
