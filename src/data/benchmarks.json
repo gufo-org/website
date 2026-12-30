@@ -1,7 +1,7 @@
 {
   "gufo": {
     "repository": "gufo-org/gufo",
-    "ref": "b426a27517a3255364f381bbe4fa23837d921161",
+    "ref": "a3bd0070ce6c9f85bf8b4dcd3e4a7e836aac8510",
     "date": "2026-12-30"
   },
   "schema": "gufo-benchmarks/2",
@@ -15006,23 +15006,28 @@
           "osName": "Linux",
           "platform": "Strix Halo"
         },
-        "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e": {
+        "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02": {
           "cppStandard": "C++20",
           "cpuArchitecture": "x86_64",
           "cpuLogicalCores": 32,
-          "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+          "cpuModel": "AMD Ryzen AI Max+ PRO 495 w/ Radeon 8065S",
           "cpuPhysicalCores": 16,
-          "cxxCompiler": "Clang 24.0.0",
+          "cxxCompiler": "GCC 16.2.0",
           "gpuArchitecture": "gfx1151",
-          "gpuComputeUnits": 20,
-          "gpuDriver": "AMD display driver",
-          "gpuName": "AMD Radeon(TM) 8060S Graphics",
-          "gpuPciId": "unavailable",
-          "kernelRelease": "10.0.26300",
-          "memoryTotalBytes": 33981009920,
+          "gpuComputeUnits": 40,
+          "gpuDriver": "amdgpu",
+          "gpuName": "AMD Radeon 8065S",
+          "gpuPciId": "1002:1586",
+          "kernelRelease": "7.3.9",
+          "memoryTotalBytes": 201728774144,
           "memoryType": "LPDDR5X (Unified)",
           "rocmVersion": "10.1.0",
           "schemaVersion": "1.0.0",
+          "platform": "Gorgon Halo"
+        },
+        "gfx1151-linux-strix-halo": {
+          "gpuArchitecture": "gfx1151",
+          "osName": "Linux",
           "platform": "Strix Halo"
         }
       },
@@ -15041,37 +15046,69 @@
           "date": "2026-12-25",
           "host": "gfx1151-linux"
         },
-        "gufo-2026-12-24-70474eaf-single-request-2": {
+        "gufo-2026-12-30-a925c950-single-request": {
           "engine": "gufo",
-          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
-          "dirty": true,
-          "build": "windows-release",
-          "date": "2026-12-24",
-          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02"
         },
-        "gufo-2026-12-24-70474eaf-multi-request-2": {
+        "gufo-2026-12-30-a925c950-multi-request": {
           "engine": "gufo",
-          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
-          "dirty": true,
-          "build": "windows-release",
-          "date": "2026-12-24",
-          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02"
         },
-        "gufo-2026-12-24-70474eaf-loading-2": {
+        "gufo-2026-12-30-a925c950-memory": {
           "engine": "gufo",
-          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
-          "dirty": true,
-          "build": "windows-release",
-          "date": "2026-12-24",
-          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02"
         },
-        "gufo-2026-12-24-70474eaf-memory-2": {
+        "gufo-2026-12-30-a925c950-loading": {
           "engine": "gufo",
-          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
-          "dirty": true,
-          "build": "windows-release",
-          "date": "2026-12-24",
-          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02"
+        },
+        "gufo-2026-12-30-a925c950-loading-strix-halo": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "gfx1151-linux-strix-halo"
+        },
+        "gufo-2026-12-30-a925c950-memory-strix-halo": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "gfx1151-linux-strix-halo"
+        },
+        "gufo-2026-12-30-a925c950-single-request-strix-halo": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "gfx1151-linux-strix-halo"
+        },
+        "gufo-2026-12-30-a925c950-multi-request-strix-halo": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "gfx1151-linux-strix-halo"
         }
       },
       "suites": [
@@ -15238,10 +15275,24 @@
                 "model_variant": "default"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-loading-2",
+              "run": "gufo-2026-12-30-a925c950-loading",
               "metrics": {
                 "load_ready_s": {
-                  "value": 2.223778,
+                  "value": 2.425835,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "default"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-loading-strix-halo",
+              "metrics": {
+                "load_ready_s": {
+                  "value": 2.425835,
                   "digits": 2
                 }
               }
@@ -15265,10 +15316,23 @@
                 "workload": "10 s clip"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-memory-2",
+              "run": "gufo-2026-12-30-a925c950-memory",
               "metrics": {
                 "peak_device_memory_bytes": {
-                  "value": 7645151232
+                  "value": 7550664704
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "10 s clip"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-memory-strix-halo",
+              "metrics": {
+                "peak_device_memory_bytes": {
+                  "value": 7550664704
                 }
               }
             }
@@ -15299,27 +15363,57 @@
                 "audio_s": 10
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-single-request-2",
+              "run": "gufo-2026-12-30-a925c950-single-request",
               "metrics": {
                 "request_median_s": {
-                  "value": 0.205211
+                  "value": 0.192849
                 },
                 "rtf": {
-                  "value": 0.020521,
+                  "value": 0.019285,
                   "digits": 4
                 },
                 "realtime_speed_x": {
-                  "value": 48.730213,
+                  "value": 51.85392,
                   "digits": 1
                 },
                 "first_text_s": {
-                  "value": 0.049333
+                  "value": 0.0492
                 },
                 "audio_encode_s": {
-                  "value": 0.012751
+                  "value": 0.013351
                 },
                 "text_generation_s": {
-                  "value": 0.18857
+                  "value": 0.178426
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "audio_s": 10
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-single-request-strix-halo",
+              "metrics": {
+                "request_median_s": {
+                  "value": 0.192849
+                },
+                "rtf": {
+                  "value": 0.019285,
+                  "digits": 4
+                },
+                "realtime_speed_x": {
+                  "value": 51.85392,
+                  "digits": 1
+                },
+                "first_text_s": {
+                  "value": 0.0492
+                },
+                "audio_encode_s": {
+                  "value": 0.013351
+                },
+                "text_generation_s": {
+                  "value": 0.178426
                 }
               }
             }
@@ -15328,7 +15422,7 @@
         {
           "id": "multi-request",
           "title": "Concurrent requests",
-          "description": "C identical streamed requests of the 10 s clip at once.",
+          "description": "C streamed requests of the 10 s clip at once; GTT is `mem_info_gtt_used` over the warm server.",
           "fixed": {
             "audio_s": 10
           },
@@ -15339,7 +15433,9 @@
             "request_median_s",
             "first_text_s",
             "request_realtime_speed_x",
-            "realtime_speed_x"
+            "realtime_speed_x",
+            "gtt_peak_extra_bytes",
+            "gtt_idle_extra_bytes"
           ],
           "results": [
             {
@@ -15348,21 +15444,29 @@
                 "concurrency": 1
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
+              "run": "gufo-2026-12-30-a925c950-multi-request",
               "metrics": {
                 "request_median_s": {
-                  "value": 0.202847
+                  "value": 0.193038
                 },
                 "first_text_s": {
-                  "value": 0.050146
+                  "value": 0.049032
                 },
                 "request_realtime_speed_x": {
-                  "value": 49.298337,
+                  "value": 51.803362,
                   "digits": 1
                 },
                 "realtime_speed_x": {
-                  "value": 49.113622,
+                  "value": 51.609488,
                   "digits": 1
+                },
+                "gtt_peak_extra_bytes": {
+                  "value": 68722688,
+                  "digits": 0
+                },
+                "gtt_idle_extra_bytes": {
+                  "value": 62431232,
+                  "digits": 0
                 }
               }
             },
@@ -15372,21 +15476,29 @@
                 "concurrency": 2
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
+              "run": "gufo-2026-12-30-a925c950-multi-request",
               "metrics": {
                 "request_median_s": {
-                  "value": 0.296436
+                  "value": 0.282107
                 },
                 "first_text_s": {
-                  "value": 0.093598
+                  "value": 0.090095
                 },
                 "request_realtime_speed_x": {
-                  "value": 33.734111,
+                  "value": 35.447497,
                   "digits": 1
                 },
                 "realtime_speed_x": {
-                  "value": 63.80662,
+                  "value": 66.916585,
                   "digits": 1
+                },
+                "gtt_peak_extra_bytes": {
+                  "value": 127442944,
+                  "digits": 0
+                },
+                "gtt_idle_extra_bytes": {
+                  "value": 62431232,
+                  "digits": 0
                 }
               }
             },
@@ -15396,21 +15508,29 @@
                 "concurrency": 4
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
+              "run": "gufo-2026-12-30-a925c950-multi-request",
               "metrics": {
                 "request_median_s": {
-                  "value": 0.486454
+                  "value": 0.46906
                 },
                 "first_text_s": {
-                  "value": 0.17202
+                  "value": 0.169259
                 },
                 "request_realtime_speed_x": {
-                  "value": 20.55692,
+                  "value": 21.319225,
                   "digits": 1
                 },
                 "realtime_speed_x": {
-                  "value": 76.840444,
+                  "value": 79.951552,
                   "digits": 1
+                },
+                "gtt_peak_extra_bytes": {
+                  "value": 244883456,
+                  "digits": 0
+                },
+                "gtt_idle_extra_bytes": {
+                  "value": 62431232,
+                  "digits": 0
                 }
               }
             },
@@ -15420,21 +15540,157 @@
                 "concurrency": 8
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
+              "run": "gufo-2026-12-30-a925c950-multi-request",
               "metrics": {
                 "request_median_s": {
-                  "value": 0.795164
+                  "value": 0.779437
                 },
                 "first_text_s": {
-                  "value": 0.299962
+                  "value": 0.300715
                 },
                 "request_realtime_speed_x": {
-                  "value": 12.576017,
+                  "value": 12.829778,
                   "digits": 1
                 },
                 "realtime_speed_x": {
-                  "value": 94.124723,
+                  "value": 95.605647,
                   "digits": 1
+                },
+                "gtt_peak_extra_bytes": {
+                  "value": 479764480,
+                  "digits": 0
+                },
+                "gtt_idle_extra_bytes": {
+                  "value": 62431232,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request-strix-halo",
+              "metrics": {
+                "request_median_s": {
+                  "value": 0.193038
+                },
+                "first_text_s": {
+                  "value": 0.049032
+                },
+                "request_realtime_speed_x": {
+                  "value": 51.803362,
+                  "digits": 1
+                },
+                "realtime_speed_x": {
+                  "value": 51.609488,
+                  "digits": 1
+                },
+                "gtt_peak_extra_bytes": {
+                  "value": 68722688,
+                  "digits": 0
+                },
+                "gtt_idle_extra_bytes": {
+                  "value": 62431232,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request-strix-halo",
+              "metrics": {
+                "request_median_s": {
+                  "value": 0.282107
+                },
+                "first_text_s": {
+                  "value": 0.090095
+                },
+                "request_realtime_speed_x": {
+                  "value": 35.447497,
+                  "digits": 1
+                },
+                "realtime_speed_x": {
+                  "value": 66.916585,
+                  "digits": 1
+                },
+                "gtt_peak_extra_bytes": {
+                  "value": 127442944,
+                  "digits": 0
+                },
+                "gtt_idle_extra_bytes": {
+                  "value": 62431232,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request-strix-halo",
+              "metrics": {
+                "request_median_s": {
+                  "value": 0.46906
+                },
+                "first_text_s": {
+                  "value": 0.169259
+                },
+                "request_realtime_speed_x": {
+                  "value": 21.319225,
+                  "digits": 1
+                },
+                "realtime_speed_x": {
+                  "value": 79.951552,
+                  "digits": 1
+                },
+                "gtt_peak_extra_bytes": {
+                  "value": 244883456,
+                  "digits": 0
+                },
+                "gtt_idle_extra_bytes": {
+                  "value": 62431232,
+                  "digits": 0
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request-strix-halo",
+              "metrics": {
+                "request_median_s": {
+                  "value": 0.779437
+                },
+                "first_text_s": {
+                  "value": 0.300715
+                },
+                "request_realtime_speed_x": {
+                  "value": 12.829778,
+                  "digits": 1
+                },
+                "realtime_speed_x": {
+                  "value": 95.605647,
+                  "digits": 1
+                },
+                "gtt_peak_extra_bytes": {
+                  "value": 479764480,
+                  "digits": 0
+                },
+                "gtt_idle_extra_bytes": {
+                  "value": 62431232,
+                  "digits": 0
                 }
               }
             }
@@ -15457,19 +15713,19 @@
             },
             {
               "text": "is",
-              "t": 2.352
+              "t": 2.353
             },
             {
               "text": "said",
-              "t": 2.963
+              "t": 2.961
             },
             {
               "text": "with",
-              "t": 2.963
+              "t": 2.961
             },
             {
               "text": "truth",
-              "t": 3.552
+              "t": 3.551
             },
             {
               "text": "that",
@@ -15477,11 +15733,11 @@
             },
             {
               "text": "every",
-              "t": 4.754
+              "t": 4.752
             },
             {
               "text": "building",
-              "t": 4.754
+              "t": 4.752
             },
             {
               "text": "is",
@@ -15489,55 +15745,55 @@
             },
             {
               "text": "constructed",
-              "t": 6.542
+              "t": 6.543
             },
             {
               "text": "stone",
-              "t": 6.542
+              "t": 6.543
             },
             {
               "text": "by",
-              "t": 6.542
+              "t": 6.543
             },
             {
               "text": "stone,",
-              "t": 7.786
+              "t": 7.783
             },
             {
               "text": "and",
-              "t": 8.382
+              "t": 8.377
             },
             {
               "text": "the",
-              "t": 8.382
+              "t": 8.377
             },
             {
               "text": "same",
-              "t": 8.382
+              "t": 8.377
             },
             {
               "text": "may",
-              "t": 8.979
+              "t": 8.977
             },
             {
               "text": "be",
-              "t": 8.979
+              "t": 8.977
             },
             {
               "text": "said",
-              "t": 9.56
+              "t": 9.557
             },
             {
               "text": "of",
-              "t": 9.56
+              "t": 9.557
             },
             {
               "text": "knowledge.",
-              "t": 9.988
+              "t": 9.987
             },
             {
               "text": "Extract.",
-              "t": 9.988
+              "t": 9.987
             }
           ],
           "captions": "Words as Gufo's live transcription sent them while the recording streamed at its own pace over /v1/realtime, timed from the start of the audio.",
@@ -15826,6 +16082,30 @@
           "rocmVersion": "10.1.0",
           "schemaVersion": "1.0.0",
           "platform": "Strix Halo"
+        },
+        "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02": {
+          "cppStandard": "C++20",
+          "cpuArchitecture": "x86_64",
+          "cpuLogicalCores": 32,
+          "cpuModel": "AMD Ryzen AI Max+ PRO 495 w/ Radeon 8065S",
+          "cpuPhysicalCores": 16,
+          "cxxCompiler": "GCC 16.2.0",
+          "gpuArchitecture": "gfx1151",
+          "gpuComputeUnits": 40,
+          "gpuDriver": "amdgpu",
+          "gpuName": "AMD Radeon 8065S",
+          "gpuPciId": "1002:1586",
+          "kernelRelease": "7.3.9",
+          "memoryTotalBytes": 201728774144,
+          "memoryType": "LPDDR5X (Unified)",
+          "rocmVersion": "10.1.0",
+          "schemaVersion": "1.0.0",
+          "platform": "Gorgon Halo"
+        },
+        "gfx1151-linux-strix-halo": {
+          "gpuArchitecture": "gfx1151",
+          "osName": "Linux",
+          "platform": "Strix Halo"
         }
       },
       "engines": {
@@ -15867,37 +16147,117 @@
           "date": "2026-12-24",
           "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
         },
-        "gufo-2026-12-24-70474eaf-concurrent-streaming-2": {
+        "gufo-2026-12-30-a925c950-single-request": {
           "engine": "gufo",
-          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
-          "dirty": true,
-          "build": "windows-release",
-          "date": "2026-12-24",
-          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02"
         },
-        "gufo-2026-12-24-70474eaf-transports-2": {
+        "gufo-2026-12-30-a925c950-streaming": {
           "engine": "gufo",
-          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
-          "dirty": true,
-          "build": "windows-release",
-          "date": "2026-12-24",
-          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02"
         },
-        "gufo-2026-12-24-70474eaf-multi-request-2": {
+        "gufo-2026-12-30-a925c950-concurrent-streaming": {
           "engine": "gufo",
-          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
-          "dirty": true,
-          "build": "windows-release",
-          "date": "2026-12-24",
-          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02"
         },
-        "gufo-2026-12-24-70474eaf-memory-2": {
+        "gufo-2026-12-30-a925c950-loading": {
           "engine": "gufo",
-          "version": "70474eafc818ebff0a9393132ff7c40dd88cdbe5",
-          "dirty": true,
-          "build": "windows-release",
-          "date": "2026-12-24",
-          "host": "3315980f3527d74f75dda7a865840150602b385a964343b13a97d73a067d657e"
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02"
+        },
+        "gufo-2026-12-30-a925c950-multi-request": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02"
+        },
+        "gufo-2026-12-30-a925c950-transports": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02"
+        },
+        "gufo-2026-12-30-a925c950-memory-2": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02"
+        },
+        "gufo-2026-12-30-a925c950-loading-strix-halo": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "gfx1151-linux-strix-halo"
+        },
+        "gufo-2026-12-30-a925c950-single-request-strix-halo": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "gfx1151-linux-strix-halo"
+        },
+        "gufo-2026-12-30-a925c950-streaming-strix-halo": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "gfx1151-linux-strix-halo"
+        },
+        "gufo-2026-12-30-a925c950-transports-strix-halo": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "gfx1151-linux-strix-halo"
+        },
+        "gufo-2026-12-30-a925c950-memory-2-strix-halo": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "gfx1151-linux-strix-halo"
+        },
+        "gufo-2026-12-30-a925c950-concurrent-streaming-strix-halo": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "gfx1151-linux-strix-halo"
+        },
+        "gufo-2026-12-30-a925c950-multi-request-strix-halo": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "gfx1151-linux-strix-halo"
         }
       },
       "suites": [
@@ -15917,20 +16277,6 @@
             {
               "engine": "gufo",
               "params": {
-                "model_variant": "customvoice"
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-loading-2",
-              "metrics": {
-                "load_ready_s": {
-                  "value": 1.795517,
-                  "digits": 2
-                }
-              }
-            },
-            {
-              "engine": "gufo",
-              "params": {
                 "model_variant": "voicedesign"
               },
               "status": "measured",
@@ -15945,13 +16291,55 @@
             {
               "engine": "gufo",
               "params": {
+                "model_variant": "customvoice"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-loading",
+              "metrics": {
+                "load_ready_s": {
+                  "value": 1.722086,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
                 "model_variant": "base"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-loading-2",
+              "run": "gufo-2026-12-30-a925c950-loading",
               "metrics": {
                 "load_ready_s": {
-                  "value": 2.236575,
+                  "value": 2.419208,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "customvoice"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-loading-strix-halo",
+              "metrics": {
+                "load_ready_s": {
+                  "value": 1.722086,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "base"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-loading-strix-halo",
+              "metrics": {
+                "load_ready_s": {
+                  "value": 2.419208,
                   "digits": 2
                 }
               }
@@ -15978,24 +16366,6 @@
             {
               "engine": "gufo",
               "params": {
-                "model_variant": "customvoice"
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-single-request-2",
-              "metrics": {
-                "wall_s": {
-                  "value": 1.303618,
-                  "digits": 3
-                },
-                "rtf": {
-                  "value": 0.254613,
-                  "digits": 3
-                }
-              }
-            },
-            {
-              "engine": "gufo",
-              "params": {
                 "model_variant": "voicedesign"
               },
               "status": "measured",
@@ -16014,17 +16384,71 @@
             {
               "engine": "gufo",
               "params": {
-                "model_variant": "base"
+                "model_variant": "customvoice"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-single-request-2",
+              "run": "gufo-2026-12-30-a925c950-single-request",
               "metrics": {
                 "wall_s": {
-                  "value": 1.310519,
+                  "value": 1.169137,
                   "digits": 3
                 },
                 "rtf": {
-                  "value": 0.255961,
+                  "value": 0.228347,
+                  "digits": 3
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "base"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-single-request",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.174893,
+                  "digits": 3
+                },
+                "rtf": {
+                  "value": 0.229471,
+                  "digits": 3
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "customvoice"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-single-request-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.169137,
+                  "digits": 3
+                },
+                "rtf": {
+                  "value": 0.228347,
+                  "digits": 3
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "base"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-single-request-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.174893,
+                  "digits": 3
+                },
+                "rtf": {
+                  "value": 0.229471,
                   "digits": 3
                 }
               }
@@ -16051,24 +16475,6 @@
             {
               "engine": "gufo",
               "params": {
-                "model_variant": "customvoice"
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-streaming-2",
-              "metrics": {
-                "wall_s": {
-                  "value": 1.329115,
-                  "digits": 3
-                },
-                "first_audio_s": {
-                  "value": 0.016312,
-                  "digits": 3
-                }
-              }
-            },
-            {
-              "engine": "gufo",
-              "params": {
                 "model_variant": "voicedesign"
               },
               "status": "measured",
@@ -16087,17 +16493,71 @@
             {
               "engine": "gufo",
               "params": {
-                "model_variant": "base"
+                "model_variant": "customvoice"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-streaming-2",
+              "run": "gufo-2026-12-30-a925c950-streaming",
               "metrics": {
                 "wall_s": {
-                  "value": 1.318731,
+                  "value": 1.195521,
                   "digits": 3
                 },
                 "first_audio_s": {
-                  "value": 0.0181,
+                  "value": 0.014821,
+                  "digits": 3
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "base"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-streaming",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.200803,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.015144,
+                  "digits": 3
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "customvoice"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-streaming-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.195521,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.014821,
+                  "digits": 3
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "base"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-streaming-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.200803,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.015144,
                   "digits": 3
                 }
               }
@@ -16126,15 +16586,15 @@
                 "transport": "PCM HTTP"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-transports-2",
+              "run": "gufo-2026-12-30-a925c950-transports",
               "metrics": {
                 "first_audio_s": {
-                  "value": 0.015666,
+                  "value": 0.014279,
                   "n": 5,
                   "digits": 3
                 },
                 "wall_s": {
-                  "value": 1.295212,
+                  "value": 1.195647,
                   "n": 5,
                   "digits": 3
                 }
@@ -16146,15 +16606,15 @@
                 "transport": "SSE"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-transports-2",
+              "run": "gufo-2026-12-30-a925c950-transports",
               "metrics": {
                 "first_audio_s": {
-                  "value": 0.016236,
+                  "value": 0.014102,
                   "n": 5,
                   "digits": 3
                 },
                 "wall_s": {
-                  "value": 1.296458,
+                  "value": 1.195413,
                   "n": 5,
                   "digits": 3
                 }
@@ -16166,210 +16626,81 @@
                 "transport": "WebSocket"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-transports-2",
+              "run": "gufo-2026-12-30-a925c950-transports",
               "metrics": {
                 "first_audio_s": {
-                  "value": 0.016161,
+                  "value": 0.014656,
                   "n": 5,
                   "digits": 3
                 },
                 "wall_s": {
-                  "value": 1.310232,
+                  "value": 1.20153,
+                  "n": 5,
+                  "digits": 3
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "transport": "PCM HTTP"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-transports-strix-halo",
+              "metrics": {
+                "first_audio_s": {
+                  "value": 0.014279,
+                  "n": 5,
+                  "digits": 3
+                },
+                "wall_s": {
+                  "value": 1.195647,
+                  "n": 5,
+                  "digits": 3
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "transport": "SSE"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-transports-strix-halo",
+              "metrics": {
+                "first_audio_s": {
+                  "value": 0.014102,
+                  "n": 5,
+                  "digits": 3
+                },
+                "wall_s": {
+                  "value": 1.195413,
+                  "n": 5,
+                  "digits": 3
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "transport": "WebSocket"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-transports-strix-halo",
+              "metrics": {
+                "first_audio_s": {
+                  "value": 0.014656,
+                  "n": 5,
+                  "digits": 3
+                },
+                "wall_s": {
+                  "value": 1.20153,
                   "n": 5,
                   "digits": 3
                 }
               }
             }
           ]
-        },
-        {
-          "id": "multi-request",
-          "title": "Concurrency",
-          "description": "Wall time of each 64-frame request and the summed real-time speed of the group.",
-          "fixed": {
-            "frames": 64
-          },
-          "axes": [
-            "concurrency",
-            "model_variant"
-          ],
-          "metrics": [
-            "wall_s",
-            "realtime_speed_x"
-          ],
-          "results": [
-            {
-              "engine": "gufo",
-              "params": {
-                "concurrency": 1,
-                "model_variant": "customvoice"
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
-              "metrics": {
-                "wall_s": {
-                  "value": 1.297998,
-                  "n": 3,
-                  "digits": 3
-                },
-                "realtime_speed_x": {
-                  "value": 3.943205,
-                  "n": 3,
-                  "digits": 2
-                }
-              }
-            },
-            {
-              "engine": "gufo",
-              "params": {
-                "concurrency": 1,
-                "model_variant": "base"
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
-              "metrics": {
-                "wall_s": {
-                  "value": 1.299396,
-                  "n": 3,
-                  "digits": 3
-                },
-                "realtime_speed_x": {
-                  "value": 3.938985,
-                  "n": 3,
-                  "digits": 2
-                }
-              }
-            },
-            {
-              "engine": "gufo",
-              "params": {
-                "concurrency": 2,
-                "model_variant": "customvoice"
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
-              "metrics": {
-                "wall_s": {
-                  "value": 1.427726,
-                  "n": 6,
-                  "digits": 3
-                },
-                "realtime_speed_x": {
-                  "value": 7.154226,
-                  "n": 3,
-                  "digits": 2
-                }
-              }
-            },
-            {
-              "engine": "gufo",
-              "params": {
-                "concurrency": 2,
-                "model_variant": "base"
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
-              "metrics": {
-                "wall_s": {
-                  "value": 1.357911,
-                  "n": 6,
-                  "digits": 3
-                },
-                "realtime_speed_x": {
-                  "value": 7.412041,
-                  "n": 3,
-                  "digits": 2
-                }
-              }
-            },
-            {
-              "engine": "gufo",
-              "params": {
-                "concurrency": 4,
-                "model_variant": "customvoice"
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
-              "metrics": {
-                "wall_s": {
-                  "value": 1.455607,
-                  "n": 12,
-                  "digits": 3
-                },
-                "realtime_speed_x": {
-                  "value": 13.301115,
-                  "n": 3,
-                  "digits": 2
-                }
-              }
-            },
-            {
-              "engine": "gufo",
-              "params": {
-                "concurrency": 4,
-                "model_variant": "base"
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
-              "metrics": {
-                "wall_s": {
-                  "value": 1.451761,
-                  "n": 12,
-                  "digits": 3
-                },
-                "realtime_speed_x": {
-                  "value": 13.300496,
-                  "n": 3,
-                  "digits": 2
-                }
-              }
-            },
-            {
-              "engine": "gufo",
-              "params": {
-                "concurrency": 8,
-                "model_variant": "customvoice"
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
-              "metrics": {
-                "wall_s": {
-                  "value": 1.781993,
-                  "n": 24,
-                  "digits": 3
-                },
-                "realtime_speed_x": {
-                  "value": 20.986478,
-                  "n": 3,
-                  "digits": 2
-                }
-              }
-            },
-            {
-              "engine": "gufo",
-              "params": {
-                "concurrency": 8,
-                "model_variant": "base"
-              },
-              "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-multi-request-2",
-              "metrics": {
-                "wall_s": {
-                  "value": 1.837358,
-                  "n": 24,
-                  "digits": 3
-                },
-                "realtime_speed_x": {
-                  "value": 20.394133,
-                  "n": 3,
-                  "digits": 2
-                }
-              }
-            }
-          ],
-          "display": {
-            "columns": "model_variant"
-          }
         },
         {
           "id": "devices",
@@ -16441,10 +16772,23 @@
                 "workload": "64 frames"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-memory-2",
+              "run": "gufo-2026-12-30-a925c950-memory-2",
               "metrics": {
                 "peak_device_memory_bytes": {
-                  "value": 8477556736
+                  "value": 8276492288
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "64 frames"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-memory-2-strix-halo",
+              "metrics": {
+                "peak_device_memory_bytes": {
+                  "value": 8276492288
                 }
               }
             }
@@ -16472,26 +16816,134 @@
             {
               "engine": "gufo",
               "params": {
+                "model_variant": "customvoice",
+                "concurrency": 1
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.194897,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.013903,
+                  "digits": 3
+                },
+                "request_realtime_speed_x": {
+                  "value": 4.284887,
+                  "digits": 2
+                },
+                "realtime_speed_x": {
+                  "value": 4.28359,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "customvoice",
+                "concurrency": 2
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.278221,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.017717,
+                  "digits": 3
+                },
+                "request_realtime_speed_x": {
+                  "value": 4.005567,
+                  "digits": 2
+                },
+                "realtime_speed_x": {
+                  "value": 7.987695,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "customvoice",
+                "concurrency": 4
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.449991,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.023384,
+                  "digits": 3
+                },
+                "request_realtime_speed_x": {
+                  "value": 3.531055,
+                  "digits": 2
+                },
+                "realtime_speed_x": {
+                  "value": 13.846409,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "customvoice",
+                "concurrency": 8
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.911468,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.066252,
+                  "digits": 3
+                },
+                "request_realtime_speed_x": {
+                  "value": 2.67857,
+                  "digits": 2
+                },
+                "realtime_speed_x": {
+                  "value": 21.138234,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
                 "model_variant": "base",
                 "concurrency": 1
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-concurrent-streaming-2",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming",
               "metrics": {
                 "wall_s": {
-                  "value": 1.319428,
+                  "value": 1.200542,
                   "digits": 3
                 },
                 "first_audio_s": {
-                  "value": 0.017629,
+                  "value": 0.015381,
                   "digits": 3
                 },
                 "request_realtime_speed_x": {
-                  "value": 3.880469,
+                  "value": 4.264742,
                   "digits": 2
                 },
                 "realtime_speed_x": {
-                  "value": 3.878963,
+                  "value": 4.263526,
                   "digits": 2
                 }
               }
@@ -16503,22 +16955,22 @@
                 "concurrency": 2
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-concurrent-streaming-2",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming",
               "metrics": {
                 "wall_s": {
-                  "value": 1.41612,
+                  "value": 1.289075,
                   "digits": 3
                 },
                 "first_audio_s": {
-                  "value": 0.022655,
+                  "value": 0.019371,
                   "digits": 3
                 },
                 "request_realtime_speed_x": {
-                  "value": 3.615513,
+                  "value": 3.971839,
                   "digits": 2
                 },
                 "realtime_speed_x": {
-                  "value": 7.205748,
+                  "value": 7.925602,
                   "digits": 2
                 }
               }
@@ -16530,22 +16982,22 @@
                 "concurrency": 4
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-concurrent-streaming-2",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming",
               "metrics": {
                 "wall_s": {
-                  "value": 1.606409,
+                  "value": 1.471151,
                   "digits": 3
                 },
                 "first_audio_s": {
-                  "value": 0.030274,
+                  "value": 0.028564,
                   "digits": 3
                 },
                 "request_realtime_speed_x": {
-                  "value": 3.187232,
+                  "value": 3.480267,
                   "digits": 2
                 },
                 "realtime_speed_x": {
-                  "value": 12.509952,
+                  "value": 13.639239,
                   "digits": 2
                 }
               }
@@ -16557,27 +17009,568 @@
                 "concurrency": 8
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-70474eaf-concurrent-streaming-2",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming",
               "metrics": {
                 "wall_s": {
-                  "value": 2.158076,
+                  "value": 1.95962,
                   "digits": 3
                 },
                 "first_audio_s": {
-                  "value": 0.082674,
+                  "value": 0.079893,
                   "digits": 3
                 },
                 "request_realtime_speed_x": {
-                  "value": 2.372484,
+                  "value": 2.612752,
                   "digits": 2
                 },
                 "realtime_speed_x": {
-                  "value": 18.834458,
+                  "value": 20.625538,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "customvoice",
+                "concurrency": 1
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.194897,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.013903,
+                  "digits": 3
+                },
+                "request_realtime_speed_x": {
+                  "value": 4.284887,
+                  "digits": 2
+                },
+                "realtime_speed_x": {
+                  "value": 4.28359,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "customvoice",
+                "concurrency": 2
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.278221,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.017717,
+                  "digits": 3
+                },
+                "request_realtime_speed_x": {
+                  "value": 4.005567,
+                  "digits": 2
+                },
+                "realtime_speed_x": {
+                  "value": 7.987695,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "customvoice",
+                "concurrency": 4
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.449991,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.023384,
+                  "digits": 3
+                },
+                "request_realtime_speed_x": {
+                  "value": 3.531055,
+                  "digits": 2
+                },
+                "realtime_speed_x": {
+                  "value": 13.846409,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "customvoice",
+                "concurrency": 8
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.911468,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.066252,
+                  "digits": 3
+                },
+                "request_realtime_speed_x": {
+                  "value": 2.67857,
+                  "digits": 2
+                },
+                "realtime_speed_x": {
+                  "value": 21.138234,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "base",
+                "concurrency": 1
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.200542,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.015381,
+                  "digits": 3
+                },
+                "request_realtime_speed_x": {
+                  "value": 4.264742,
+                  "digits": 2
+                },
+                "realtime_speed_x": {
+                  "value": 4.263526,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "base",
+                "concurrency": 2
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.289075,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.019371,
+                  "digits": 3
+                },
+                "request_realtime_speed_x": {
+                  "value": 3.971839,
+                  "digits": 2
+                },
+                "realtime_speed_x": {
+                  "value": 7.925602,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "base",
+                "concurrency": 4
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.471151,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.028564,
+                  "digits": 3
+                },
+                "request_realtime_speed_x": {
+                  "value": 3.480267,
+                  "digits": 2
+                },
+                "realtime_speed_x": {
+                  "value": 13.639239,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "base",
+                "concurrency": 8
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-concurrent-streaming-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.95962,
+                  "digits": 3
+                },
+                "first_audio_s": {
+                  "value": 0.079893,
+                  "digits": 3
+                },
+                "request_realtime_speed_x": {
+                  "value": 2.612752,
+                  "digits": 2
+                },
+                "realtime_speed_x": {
+                  "value": 20.625538,
                   "digits": 2
                 }
               }
             }
           ]
+        },
+        {
+          "id": "multi-request",
+          "title": "Concurrency",
+          "description": "Wall time of each 64-frame request and the summed real-time speed of the group.",
+          "fixed": {
+            "frames": 64
+          },
+          "axes": [
+            "concurrency",
+            "model_variant"
+          ],
+          "metrics": [
+            "wall_s",
+            "realtime_speed_x"
+          ],
+          "results": [
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "model_variant": "customvoice"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.171279,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 4.369795,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "model_variant": "customvoice"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.213164,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 8.287764,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "model_variant": "customvoice"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.321141,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 14.756574,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "model_variant": "customvoice"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.580032,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 23.382841,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "model_variant": "base"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.176321,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 4.351149,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "model_variant": "base"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.222811,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 8.220813,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "model_variant": "base"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.339162,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 14.558285,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "model_variant": "base"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.628661,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 22.689306,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "model_variant": "customvoice"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.171279,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 4.369795,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "model_variant": "customvoice"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.213164,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 8.287764,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "model_variant": "customvoice"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.321141,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 14.756574,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "model_variant": "customvoice"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.580032,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 23.382841,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 1,
+                "model_variant": "base"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.176321,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 4.351149,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 2,
+                "model_variant": "base"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.222811,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 8.220813,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 4,
+                "model_variant": "base"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.339162,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 14.558285,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "concurrency": 8,
+                "model_variant": "base"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-multi-request-strix-halo",
+              "metrics": {
+                "wall_s": {
+                  "value": 1.628661,
+                  "digits": 3
+                },
+                "realtime_speed_x": {
+                  "value": 22.689306,
+                  "digits": 2
+                }
+              }
+            }
+          ],
+          "display": {
+            "columns": "model_variant"
+          }
         }
       ],
       "doc": "docs/internal/models/qwen3-tts/BENCHMARKS.md",
@@ -16590,97 +17583,97 @@
           "audio_s": 8.32,
           "input": "Gufo runs speech models on your own machine. This voice was generated on the computer that measured the numbers on this page.",
           "voice": "cloned from the 10 s English recording the ASR sample transcribes",
-          "first_audio_s": 0.018,
-          "wall_s": 2.143,
-          "text": "Guppo runs speech models on your own machine. This voice was generated on the computer that measured the numbers on this page.",
+          "first_audio_s": 0.016,
+          "wall_s": 1.952,
+          "text": "Goofo runs speech models on your own machine. This voice was generated on the computer that measured the numbers on this page.",
           "words": [
             {
-              "text": "Guppo",
-              "t": 2.937
+              "text": "Goofo",
+              "t": 2.953
             },
             {
               "text": "runs",
-              "t": 2.937
+              "t": 2.953
             },
             {
               "text": "speech",
-              "t": 2.937
+              "t": 2.953
             },
             {
               "text": "models",
-              "t": 2.937
+              "t": 2.953
             },
             {
               "text": "on",
-              "t": 2.937
+              "t": 2.953
             },
             {
               "text": "your",
-              "t": 2.937
+              "t": 2.953
             },
             {
               "text": "own",
-              "t": 2.937
+              "t": 3.567
             },
             {
               "text": "machine.",
-              "t": 4.74
+              "t": 4.16
             },
             {
               "text": "This",
-              "t": 4.74
+              "t": 4.757
             },
             {
               "text": "voice",
-              "t": 4.74
+              "t": 4.757
             },
             {
               "text": "was",
-              "t": 4.74
+              "t": 6.568
             },
             {
               "text": "generated",
-              "t": 8.36
+              "t": 6.568
             },
             {
               "text": "on",
-              "t": 8.36
+              "t": 6.568
             },
             {
               "text": "the",
-              "t": 8.36
+              "t": 6.568
             },
             {
               "text": "computer",
-              "t": 8.36
+              "t": 7.173
             },
             {
               "text": "that",
-              "t": 8.36
+              "t": 7.173
             },
             {
               "text": "measured",
-              "t": 8.36
+              "t": 7.778
             },
             {
               "text": "the",
-              "t": 8.36
+              "t": 7.778
             },
             {
               "text": "numbers",
-              "t": 8.36
+              "t": 8.358
             },
             {
               "text": "on",
-              "t": 8.36
+              "t": 8.358
             },
             {
               "text": "this",
-              "t": 8.36
+              "t": 8.358
             },
             {
               "text": "page.",
-              "t": 8.36
+              "t": 8.358
             }
           ],
           "captions": "Words as Qwen3-ASR's live transcription heard the generated speech, streamed at its own pace over /v1/realtime; they also check that the speech says the input.",
@@ -16691,100 +17684,100 @@
           "kind": "speech",
           "variant": "customvoice",
           "title": "CustomVoice reading a text",
-          "audio_s": 7.2,
+          "audio_s": 7.28,
           "input": "Gufo runs speech models on your own machine. This voice was generated on the computer that measured the numbers on this page.",
           "voice": "the checkpoint's Ryan speaker",
-          "first_audio_s": 0.016,
-          "wall_s": 1.876,
-          "text": "You run speech models on your own machine. This voice was generated on the computer that measured the numbers on this page.",
+          "first_audio_s": 0.014,
+          "wall_s": 1.703,
+          "text": "UFO runs speech models on your own machine. This voice was generated on the computer that measured the numbers on this page.",
           "words": [
             {
-              "text": "You",
-              "t": 2.937
+              "text": "UFO",
+              "t": 1.16
             },
             {
-              "text": "run",
-              "t": 2.937
+              "text": "runs",
+              "t": 1.766
             },
             {
               "text": "speech",
-              "t": 2.937
+              "t": 3.57
             },
             {
               "text": "models",
-              "t": 2.937
+              "t": 3.57
             },
             {
               "text": "on",
-              "t": 2.937
+              "t": 3.57
             },
             {
               "text": "your",
-              "t": 2.937
+              "t": 3.57
             },
             {
               "text": "own",
-              "t": 2.937
+              "t": 3.57
             },
             {
               "text": "machine.",
-              "t": 5.976
+              "t": 4.172
             },
             {
               "text": "This",
-              "t": 5.976
+              "t": 4.172
             },
             {
               "text": "voice",
-              "t": 5.976
+              "t": 4.782
             },
             {
               "text": "was",
-              "t": 5.976
+              "t": 4.782
             },
             {
               "text": "generated",
-              "t": 5.976
+              "t": 5.363
             },
             {
               "text": "on",
-              "t": 5.976
+              "t": 5.363
             },
             {
               "text": "the",
-              "t": 5.976
+              "t": 5.978
             },
             {
               "text": "computer",
-              "t": 5.976
+              "t": 5.978
             },
             {
               "text": "that",
-              "t": 6.58
+              "t": 6.582
             },
             {
               "text": "measured",
-              "t": 6.58
+              "t": 6.582
             },
             {
               "text": "the",
-              "t": 7.169
+              "t": 7.172
             },
             {
               "text": "numbers",
-              "t": 7.169
+              "t": 7.172
             },
             {
               "text": "on",
-              "t": 7.169
+              "t": 7.172
             },
             {
               "text": "this",
-              "t": 7.219
+              "t": 7.253
             },
             {
               "text": "page.",
-              "t": 7.219
+              "t": 7.253
             }
           ],
           "captions": "Words as Qwen3-ASR's live transcription heard the generated speech, streamed at its own pace over /v1/realtime; they also check that the speech says the input.",
