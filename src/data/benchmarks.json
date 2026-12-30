@@ -1,7 +1,7 @@
 {
   "gufo": {
     "repository": "gufo-org/gufo",
-    "ref": "a3bd0070ce6c9f85bf8b4dcd3e4a7e836aac8510",
+    "ref": "f51c51a451570ae9a15bc43e16c3ecf6f0119ee6",
     "date": "2026-12-30"
   },
   "schema": "gufo-benchmarks/2",
@@ -33376,23 +33376,28 @@
         "class": "studio"
       },
       "hosts": {
-        "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6": {
+        "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02": {
           "cppStandard": "C++20",
           "cpuArchitecture": "x86_64",
           "cpuLogicalCores": 32,
-          "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+          "cpuModel": "AMD Ryzen AI Max+ PRO 495 w/ Radeon 8065S",
           "cpuPhysicalCores": 16,
           "cxxCompiler": "GCC 16.2.0",
           "gpuArchitecture": "gfx1151",
           "gpuComputeUnits": 40,
           "gpuDriver": "amdgpu",
-          "gpuName": "AMD Radeon 8060S Graphics",
+          "gpuName": "AMD Radeon 8065S",
           "gpuPciId": "1002:1586",
-          "kernelRelease": "7.3.7",
-          "memoryTotalBytes": 134304509952,
+          "kernelRelease": "7.3.9",
+          "memoryTotalBytes": 201728774144,
           "memoryType": "LPDDR5X (Unified)",
           "rocmVersion": "10.1.0",
           "schemaVersion": "1.0.0",
+          "platform": "Gorgon Halo"
+        },
+        "gfx1151-linux-strix-halo": {
+          "gpuArchitecture": "gfx1151",
+          "osName": "Linux",
           "platform": "Strix Halo"
         }
       },
@@ -33403,13 +33408,21 @@
         }
       },
       "runs": {
-        "gufo-2026-12-24-c8e9575c-song": {
+        "gufo-2026-12-30-a925c950-song": {
           "engine": "gufo",
-          "version": "c8e9575c59f9ddd7c7225a2c84e25c54d401ad51",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
           "dirty": false,
           "build": "nix-release",
-          "date": "2026-12-24",
-          "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
+          "date": "2026-12-30",
+          "host": "a8efbf7aaabddd518fde03cffa55e2952c3be94b316fd9d3e198522319cfca02"
+        },
+        "gufo-2026-12-30-a925c950-song-strix-halo": {
+          "engine": "gufo",
+          "version": "a925c950db0fb3cacd952f21e4c5ad52efa8349c",
+          "dirty": false,
+          "build": "nix-release",
+          "date": "2026-12-30",
+          "host": "gfx1151-linux-strix-halo"
         }
       },
       "suites": [
@@ -33433,30 +33446,64 @@
                 "workload": "examples/song.json with examples/score.abc"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-c8e9575c-song",
+              "run": "gufo-2026-12-30-a925c950-song",
               "metrics": {
                 "semantic_s": {
-                  "value": 12.25,
-                  "sd": 0.008,
-                  "n": 5,
+                  "value": 11.834,
+                  "sd": 0.0021,
+                  "n": 3,
                   "digits": 2
                 },
                 "acoustic_s": {
-                  "value": 10.53,
-                  "sd": 0.012,
-                  "n": 5,
+                  "value": 9.5436,
+                  "sd": 0.0063,
+                  "n": 3,
                   "digits": 2
                 },
                 "audio_decode_s": {
-                  "value": 0.81,
-                  "sd": 0.005,
-                  "n": 5,
+                  "value": 0.7721,
+                  "sd": 0.0005,
+                  "n": 3,
                   "digits": 2
                 },
                 "wall_s": {
-                  "value": 23.75,
-                  "sd": 0.013,
-                  "n": 5,
+                  "value": 22.2986,
+                  "sd": 0.0048,
+                  "n": 3,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "examples/song.json with examples/score.abc"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-song-strix-halo",
+              "metrics": {
+                "semantic_s": {
+                  "value": 11.834,
+                  "sd": 0.0021,
+                  "n": 3,
+                  "digits": 2
+                },
+                "acoustic_s": {
+                  "value": 9.5436,
+                  "sd": 0.0063,
+                  "n": 3,
+                  "digits": 2
+                },
+                "audio_decode_s": {
+                  "value": 0.7721,
+                  "sd": 0.0005,
+                  "n": 3,
+                  "digits": 2
+                },
+                "wall_s": {
+                  "value": 22.2986,
+                  "sd": 0.0048,
+                  "n": 3,
                   "digits": 2
                 }
               }
@@ -33480,11 +33527,27 @@
                 "model_variant": "default"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-c8e9575c-song",
+              "run": "gufo-2026-12-30-a925c950-song",
               "metrics": {
                 "load_ready_s": {
-                  "value": 2.33,
-                  "sd": 0.228,
+                  "value": 4.0629,
+                  "sd": 0.9987,
+                  "n": 3,
+                  "digits": 2
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "model_variant": "default"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-song-strix-halo",
+              "metrics": {
+                "load_ready_s": {
+                  "value": 4.0629,
+                  "sd": 0.9987,
                   "n": 3,
                   "digits": 2
                 }
@@ -33509,10 +33572,25 @@
                 "workload": "examples/song.json with examples/score.abc"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-c8e9575c-song",
+              "run": "gufo-2026-12-30-a925c950-song",
               "metrics": {
                 "peak_resident_bytes": {
-                  "value": 13424549888
+                  "value": 13315604480,
+                  "n": 1
+                }
+              }
+            },
+            {
+              "engine": "gufo",
+              "params": {
+                "workload": "examples/song.json with examples/score.abc"
+              },
+              "status": "measured",
+              "run": "gufo-2026-12-30-a925c950-song-strix-halo",
+              "metrics": {
+                "peak_resident_bytes": {
+                  "value": 13315604480,
+                  "n": 1
                 }
               }
             }
