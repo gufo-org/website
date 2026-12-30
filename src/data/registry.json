@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "579e83812b07e561b41aa41272075524614ae1c4"
+    "revision": "5b4df68c40c6b7e17e4af42a52a391de9a8024d8"
   },
   "gufo": [
     {
@@ -13806,19 +13806,19 @@
     },
     {
       "name": "minimax_m31",
-      "description": "MiniMax-M3.1-Flash on Strix Halo: routed experts streamed from the SSD through a GPU cache, sparse attention, images and tool calls",
+      "description": "MiniMax-M3.1-Flash, primitive-ai's pruned build (84 of 128 routed experts per layer), on Strix Halo: routed experts streamed from the SSD through a GPU cache, sparse attention, images, tool calls and optional DSpark drafting",
       "homepage": "https://github.com/felladrin/minimax-m31-gufo-extension",
       "source": "https://github.com/felladrin/minimax-m31-gufo-extension",
       "baseModel": "MiniMax-M3.1-Flash",
       "quantization": [
-        "UD-IQ2_XXS",
-        "UD-IQ3_S"
+        "UD-IQ2_XXS"
       ],
-      "drafting": [],
+      "drafting": [
+        "dspark"
+      ],
       "imageInput": true,
       "classes": {
-        "minimax-m31-iq2xxs": "frontier",
-        "minimax-m31-iq3s": "frontier"
+        "minimax-m31-pruned-285b-iq2xxs": "frontier"
       },
       "labs": [
         "MiniMax"
@@ -13828,6 +13828,16 @@
         "@felladrin"
       ],
       "releases": [
+        {
+          "version": "2.0.0",
+          "revision": "921a5ab44c3aa685ce40ff263a0153a8b126ac00",
+          "digest": "sha256:331926217ff7da98efe5588b06ca165fa4f076e0d84ec2332d0bdef53c3c4d43",
+          "apiVersion": ">= 0.3.138, < 0.3.139",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Prefill about 2.5x and decode about 1.7x faster than 1.0.0 on the same file; serves only the pruned GGUF (Felladrin/gguf-MiniMax-M3.1-Flash-pruned-285B); optional DSpark drafter; requires Gufo 0.45.0. In Portuguese and Chinese, the pruned model does worse than the full one (it mixes English words into the answers)."
+        },
         {
           "version": "1.0.0",
           "revision": "22b03249511b7d8be125a9fca400330c83c4abe6",
@@ -13878,6 +13888,9 @@
           ],
           "modelIds": [
             "MiniMax-M3.1-Flash"
+          ],
+          "speculative": [
+            "dspark"
           ]
         }
       ],
@@ -13893,16 +13906,16 @@
       ],
       "benchmarks": [
         {
-          "release": "1.0.0",
+          "release": "2.0.0",
           "path": "docs/benchmarks.json",
           "schema": "gufo-benchmarks/2",
           "model": {
-            "id": "minimax-m3.1-flash",
-            "name": "MiniMax-M3.1-Flash UD-IQ2_XXS",
+            "id": "minimax-m3.1-flash-pruned-285b",
+            "name": "MiniMax-M3.1-Flash pruned 285B UD-IQ2_XXS",
             "category": "llm",
-            "summary": "MiniMax-M3.1-Flash (427B MoE, 4 of 128 experts active per layer, MiniMax Sparse Attention), served by the minimax_m31 extension from the unsloth UD-IQ2_XXS GGUF, with the routed experts streamed from the file into a 40 GiB GPU expert cache (the default). Measured with thinking off and greedy decoding, at depth 0 (see the single-ar suite).",
+            "summary": "MiniMax-M3.1-Flash with 84 of the 128 routed experts per layer (primitive-ai's pruned build, 4 active per layer, MiniMax Sparse Attention), served by the minimax_m31 extension from unsloth's UD-IQ2_XXS GGUF cut to those experts, with the routed experts streamed from the file into a 40 GiB GPU expert cache (the default). Measured with thinking off and greedy decoding, without a drafter and with MiniMax's DSpark drafter (unsloth's Q8_0).",
             "platform": "Strix Halo",
-            "format": "unsloth UD-IQ2_XXS GGUF",
+            "format": "unsloth UD-IQ2_XXS GGUF cut to 84 routed experts per layer (Felladrin/gguf-MiniMax-M3.1-Flash-pruned-285B)",
             "variants": {
               "default": {
                 "label": "UD-IQ2_XXS"
@@ -13943,17 +13956,30 @@
             }
           },
           "runs": {
-            "gufo-2026-12-29-3b440f24-single-ar": {
+            "gufo-2026-12-30-1738cc78-single-ar": {
               "engine": "gufo",
-              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "version": "1738cc78d719f122eea941963bf711d19098e246",
               "dirty": false,
               "build": "nix-release",
-              "date": "2026-12-29",
+              "date": "2026-12-30",
               "host": "41cf9f11bbcad851e6c718dcdf59731b9258663698d455488ec2e74bf0c43f3c",
               "extension": {
                 "name": "minimax_m31",
-                "version": "1.0.0",
-                "revision": "d01f4d30ff919c683e65633643ad502a76886904"
+                "version": "2.0.0",
+                "revision": "55036078faaa341facd6bc25ff9f4f7f31bc508f"
+              }
+            },
+            "gufo-2026-12-30-1738cc78-single-drafter": {
+              "engine": "gufo",
+              "version": "1738cc78d719f122eea941963bf711d19098e246",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2026-12-30",
+              "host": "41cf9f11bbcad851e6c718dcdf59731b9258663698d455488ec2e74bf0c43f3c",
+              "extension": {
+                "name": "minimax_m31",
+                "version": "2.0.0",
+                "revision": "55036078faaa341facd6bc25ff9f4f7f31bc508f"
               }
             }
           },
@@ -13961,7 +13987,6 @@
             {
               "id": "single-ar",
               "title": "Single user, autoregressive",
-              "description": "Measured at depth 0 only. At deeper depths model-bench takes the template's whole overhead (192 tokens: the system and developer turns MiniMax's template writes into every prompt) off the measured turn, though those turns are already in the cached prefix, so the turn came out at about 1,860 tokens, outside its 32-token tolerance, in all 4 attempts at each depth.",
               "fixed": {
                 "prompt_tokens": 2048,
                 "output_tokens": 128,
@@ -13982,14 +14007,14 @@
                     "depth": 0
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-29-3b440f24-single-ar",
+                  "run": "gufo-2026-12-30-1738cc78-single-ar",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 160.76,
+                      "value": 395.14,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 6.77,
+                      "value": 11.42,
                       "n": 1
                     }
                   }
@@ -13999,28 +14024,183 @@
                   "params": {
                     "depth": 4096
                   },
-                  "status": "todo"
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-1738cc78-single-ar",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 381.61,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 11.72,
+                      "n": 1
+                    }
+                  }
                 },
                 {
                   "engine": "gufo",
                   "params": {
                     "depth": 8192
                   },
-                  "status": "todo"
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-1738cc78-single-ar",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 367.65,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 11.51,
+                      "n": 1
+                    }
+                  }
                 },
                 {
                   "engine": "gufo",
                   "params": {
                     "depth": 16384
                   },
-                  "status": "todo"
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-1738cc78-single-ar",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 361.53,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 11.54,
+                      "n": 1
+                    }
+                  }
                 },
                 {
                   "engine": "gufo",
                   "params": {
                     "depth": 32768
                   },
-                  "status": "todo"
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-1738cc78-single-ar",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 358.37,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 11.39,
+                      "n": 1
+                    }
+                  }
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "single-drafter",
+              "title": "Single user, DSpark",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "drafter",
+                "drafter": "dspark"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-1738cc78-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 403.48,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 14.95,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-1738cc78-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 386.54,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 13.62,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 8192
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-1738cc78-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 368.64,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 13.24,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-1738cc78-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 373.43,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 12.48,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-1738cc78-single-drafter",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 364.68,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 13.33,
+                      "n": 1
+                    }
+                  }
                 }
               ],
               "compare": "llama.cpp"
@@ -14205,6 +14385,11 @@
                   "drafter"
                 ],
                 "description": "ar, or drafter: speculative decoding with the suite's drafter (`fixed.drafter`)."
+              },
+              "drafter": {
+                "label": "Drafter",
+                "type": "string",
+                "description": "The speculative drafter a drafter suite measures, such as mtp, dflash2 or dspark: an attribute of the suite, not an axis, so drafter suites of one category compare whatever their drafter."
               },
               "workload": {
                 "label": "Workload",
