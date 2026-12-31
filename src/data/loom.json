@@ -1,6 +1,6 @@
 {
   "source": "https://huggingface.co/loom-fun",
-  "synced": "2026-12-28",
+  "synced": "2026-12-31",
   "packages": [
     {
       "name": "amd-Qwen3.8-27B-Quark-AWQ-MXFP4-loom",
@@ -14,7 +14,7 @@
         "radeon-r9700",
         "vision"
       ],
-      "params": 15606149872,
+      "params": 27781427952,
       "architecture": "qwen3_5",
       "lab": "Qwen"
     },
@@ -797,7 +797,7 @@
       "tags": [
         "strix-halo"
       ],
-      "params": 26388646440,
+      "params": 26388641280,
       "architecture": "inkling2_loop",
       "lab": "thinkingmachines"
     },
