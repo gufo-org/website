@@ -1,7 +1,7 @@
 {
   "gufo": {
     "repository": "gufo-org/gufo",
-    "ref": "acf0a2aeefc8ecc24ac93c0783ed4b462c9eb615",
+    "ref": "0b3a923b5e9807cceca1990119e2e1ae5e6abee2",
     "date": "2026-12-31"
   },
   "schema": "gufo-benchmarks/2",
@@ -33917,7 +33917,7 @@
         }
       },
       "runs": {
-        "gufo-2026-12-24-1f90fcbc-single-ar": {
+        "gufo-2026-12-24-1f90fcbc-single-ar-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -33925,7 +33925,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-ar-ar": {
+        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -33933,7 +33933,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-2": {
+        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-2-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -33941,7 +33941,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-3": {
+        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-3-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -33949,7 +33949,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-4": {
+        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-4-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -33957,7 +33957,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-5": {
+        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-5-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -33965,7 +33965,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-memory": {
+        "gufo-2026-12-24-1f90fcbc-memory-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -33973,7 +33973,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-mixed-ar": {
+        "gufo-2026-12-24-1f90fcbc-multi-mixed-ar-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -33981,7 +33981,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-repetition-ar": {
+        "gufo-2026-12-24-1f90fcbc-multi-repetition-ar-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -33989,7 +33989,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp": {
+        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -33997,7 +33997,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-2": {
+        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-2-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -34005,7 +34005,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-3": {
+        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-3-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -34013,7 +34013,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-4": {
+        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-4-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -34021,7 +34021,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-5": {
+        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-5-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -34029,7 +34029,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp": {
+        "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -34037,7 +34037,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-2": {
+        "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-2-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -34045,7 +34045,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-single-drafter": {
+        "gufo-2026-12-24-1f90fcbc-single-drafter-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -34053,7 +34053,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-single-drafter-repetition": {
+        "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -34061,7 +34061,7 @@
           "date": "2026-12-24",
           "host": "899dd03173a1b64c54f19427996a44df11d0cd33eb0acdc77413c164b3846242"
         },
-        "gufo-2026-12-24-1f90fcbc-loading": {
+        "gufo-2026-12-24-1f90fcbc-loading-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -34094,7 +34094,7 @@
                 "depth": 0
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2929.64,
@@ -34112,7 +34112,7 @@
                 "depth": 4096
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2839.27,
@@ -34130,7 +34130,7 @@
                 "depth": 8192
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2815.92,
@@ -34148,7 +34148,7 @@
                 "depth": 12288
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2804.68,
@@ -34166,7 +34166,7 @@
                 "depth": 16384
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2775.45,
@@ -34184,7 +34184,7 @@
                 "depth": 32768
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2660.09,
@@ -34202,7 +34202,7 @@
                 "depth": 65536
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2502.36,
@@ -34220,7 +34220,7 @@
                 "depth": 131072
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2250.04,
@@ -34238,7 +34238,7 @@
                 "depth": 262144
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 1908.01,
@@ -34256,7 +34256,7 @@
                 "depth": 524288
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 1474.8,
@@ -34274,7 +34274,7 @@
                 "depth": 1000000
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 916.47,
@@ -34379,7 +34379,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2966.4,
@@ -34398,7 +34398,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2972.27,
@@ -34417,7 +34417,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2873.95,
@@ -34436,7 +34436,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2888.4,
@@ -34455,7 +34455,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2850.9,
@@ -34474,7 +34474,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2861.3,
@@ -34493,7 +34493,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2838.65,
@@ -34512,7 +34512,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2833.85,
@@ -34531,7 +34531,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2780.43,
@@ -34550,7 +34550,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2788.99,
@@ -34569,7 +34569,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2679,
@@ -34588,7 +34588,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2676.06,
@@ -34607,7 +34607,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2509.78,
@@ -34626,7 +34626,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2524.19,
@@ -34645,7 +34645,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2314.49,
@@ -34664,7 +34664,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2330.23,
@@ -34683,7 +34683,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2067.96,
@@ -34702,7 +34702,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2099.28,
@@ -34721,7 +34721,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 1682.58,
@@ -34740,7 +34740,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 1688.83,
@@ -34759,7 +34759,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 1222.88,
@@ -34778,7 +34778,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 1232.17,
@@ -34815,7 +34815,7 @@
                 "concurrency": 1
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 43.732937566648225,
@@ -34829,7 +34829,7 @@
                 "concurrency": 2
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-2",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-2-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 82.55375368066785,
@@ -34843,7 +34843,7 @@
                 "concurrency": 4
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-3",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-3-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 148.90852299673938,
@@ -34857,7 +34857,7 @@
                 "concurrency": 6
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-4",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-4-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 189.0116239511753,
@@ -34871,7 +34871,7 @@
                 "concurrency": 8
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-5",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-5-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 227.44780395450525,
@@ -34948,7 +34948,7 @@
                 "mode": "ar"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-ar-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 43.796188754444316,
@@ -34964,7 +34964,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 76.92143624061596,
@@ -34980,7 +34980,7 @@
                 "mode": "ar"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-ar-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 43.70970015374146,
@@ -34996,7 +34996,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 70.01743067526324,
@@ -35012,7 +35012,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-2",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-2-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 129.46132111489004,
@@ -35028,7 +35028,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-2",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-2-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 116.85493453548347,
@@ -35044,7 +35044,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-3",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-3-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 201.93539904849493,
@@ -35070,7 +35070,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-4",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-4-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 253.63950663023076,
@@ -35096,7 +35096,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-5",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-5-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 282.0625303812992,
@@ -35137,7 +35137,7 @@
                 "model_variant": "default"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-loading",
+              "run": "gufo-2026-12-24-1f90fcbc-loading-carried",
               "metrics": {
                 "load_ready_s": {
                   "value": 19.865,
@@ -35177,7 +35177,7 @@
                 "workload": "16K prefix, pp4096 + tg128"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-memory",
+              "run": "gufo-2026-12-24-1f90fcbc-memory-carried",
               "metrics": {
                 "peak_device_memory_bytes": {
                   "value": 62996432814.08
@@ -35190,7 +35190,7 @@
                 "workload": "pp2048 + tg128"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-memory",
+              "run": "gufo-2026-12-24-1f90fcbc-memory-carried",
               "metrics": {
                 "peak_device_memory_bytes": {
                   "value": 62996432814.08
@@ -35283,7 +35283,7 @@
         }
       },
       "runs": {
-        "gufo-2026-12-24-1f90fcbc-single-ar": {
+        "gufo-2026-12-24-1f90fcbc-single-ar-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35291,7 +35291,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-ar-ar": {
+        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35299,7 +35299,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-2": {
+        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-2-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35307,7 +35307,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-3": {
+        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-3-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35315,7 +35315,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-4": {
+        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-4-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35323,7 +35323,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-5": {
+        "gufo-2026-12-24-1f90fcbc-multi-ar-ar-5-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35331,7 +35331,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-memory": {
+        "gufo-2026-12-24-1f90fcbc-memory-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35339,7 +35339,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-mixed-ar": {
+        "gufo-2026-12-24-1f90fcbc-multi-mixed-ar-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35347,7 +35347,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-repetition-ar": {
+        "gufo-2026-12-24-1f90fcbc-multi-repetition-ar-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35355,7 +35355,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp": {
+        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35363,7 +35363,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-2": {
+        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-2-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35371,7 +35371,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-3": {
+        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-3-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35379,7 +35379,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-4": {
+        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-4-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35387,7 +35387,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-5": {
+        "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-5-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35395,7 +35395,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp": {
+        "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35403,7 +35403,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-2": {
+        "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-2-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35411,7 +35411,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-3": {
+        "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-3-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35419,7 +35419,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-4": {
+        "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-4-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35427,7 +35427,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-5": {
+        "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-5-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35435,7 +35435,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-single-drafter": {
+        "gufo-2026-12-24-1f90fcbc-single-drafter-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35443,7 +35443,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-single-drafter-repetition": {
+        "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35451,7 +35451,7 @@
           "date": "2026-12-24",
           "host": "7f965b419004259d44489a42e2c3af01698901a1c2e82c7aae360b1c57673df6"
         },
-        "gufo-2026-12-24-1f90fcbc-loading": {
+        "gufo-2026-12-24-1f90fcbc-loading-carried": {
           "engine": "gufo",
           "version": "1f90fcbcc0e91ea01d3835b079e1d84df541b3a7",
           "dirty": false,
@@ -35484,7 +35484,7 @@
                 "depth": 0
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3743.93,
@@ -35502,7 +35502,7 @@
                 "depth": 4096
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3626.12,
@@ -35520,7 +35520,7 @@
                 "depth": 8192
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3550.84,
@@ -35538,7 +35538,7 @@
                 "depth": 12288
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3594.02,
@@ -35556,7 +35556,7 @@
                 "depth": 16384
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3597.7,
@@ -35574,7 +35574,7 @@
                 "depth": 32768
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3605.38,
@@ -35592,7 +35592,7 @@
                 "depth": 65536
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3522.4,
@@ -35610,7 +35610,7 @@
                 "depth": 131072
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3408.9,
@@ -35628,7 +35628,7 @@
                 "depth": 262144
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3484.99,
@@ -35646,7 +35646,7 @@
                 "depth": 524288
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3245.9,
@@ -35664,7 +35664,7 @@
                 "depth": 1000000
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-single-ar-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2988.57,
@@ -35769,7 +35769,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3985.24,
@@ -35788,7 +35788,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 4022.47,
@@ -35807,7 +35807,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3638.37,
@@ -35826,7 +35826,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3732.34,
@@ -35845,7 +35845,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3617.45,
@@ -35864,7 +35864,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3600.35,
@@ -35883,7 +35883,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3800.4,
@@ -35902,7 +35902,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3612.09,
@@ -35921,7 +35921,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3619.3,
@@ -35940,7 +35940,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3639.09,
@@ -35959,7 +35959,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3560.18,
@@ -35978,7 +35978,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3589.16,
@@ -35997,7 +35997,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3459.58,
@@ -36016,7 +36016,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3467.92,
@@ -36035,7 +36035,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3432.45,
@@ -36054,7 +36054,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3343.35,
@@ -36073,7 +36073,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3316.1,
@@ -36092,7 +36092,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3356.37,
@@ -36111,7 +36111,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3073.65,
@@ -36130,7 +36130,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 3122.74,
@@ -36149,7 +36149,7 @@
                 "workload": "mixed"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2806.19,
@@ -36168,7 +36168,7 @@
                 "workload": "repetitive"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition",
+              "run": "gufo-2026-12-24-1f90fcbc-single-drafter-repetition-carried",
               "metrics": {
                 "prefill_tok_s": {
                   "value": 2833.82,
@@ -36403,7 +36403,7 @@
                 "concurrency": 1
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 58.04928885843412,
@@ -36417,7 +36417,7 @@
                 "concurrency": 2
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-2",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-2-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 101.83964579749804,
@@ -36431,7 +36431,7 @@
                 "concurrency": 4
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-3",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-3-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 185.01266883461193,
@@ -36445,7 +36445,7 @@
                 "concurrency": 6
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-4",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-4-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 250.16564346979516,
@@ -36459,7 +36459,7 @@
                 "concurrency": 8
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-5",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-ar-ar-5-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 309.01001745002975,
@@ -36536,7 +36536,7 @@
                 "mode": "ar"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-ar-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 58.34001673678451,
@@ -36552,7 +36552,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 86.45578218277284,
@@ -36568,7 +36568,7 @@
                 "mode": "ar"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-ar",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-ar-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 58.50058871404747,
@@ -36584,7 +36584,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 276.48700527383625,
@@ -36600,7 +36600,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-2",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-2-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 163.5265172300862,
@@ -36616,7 +36616,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-2",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-2-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 313.5168631986286,
@@ -36632,7 +36632,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-3",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-3-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 273.33138952172044,
@@ -36648,7 +36648,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-3",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-3-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 519.2670276048837,
@@ -36664,7 +36664,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-4",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-4-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 362.37947831814944,
@@ -36680,7 +36680,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-4",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-4-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 408.5727580714433,
@@ -36696,7 +36696,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-5",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-mixed-mtp-5-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 435.67899064548226,
@@ -36712,7 +36712,7 @@
                 "mode": "drafter"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-5",
+              "run": "gufo-2026-12-24-1f90fcbc-multi-repetition-mtp-5-carried",
               "metrics": {
                 "aggregate_decode_tok_s": {
                   "value": 529.639721983441,
@@ -36863,7 +36863,7 @@
                 "model_variant": "default"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-loading",
+              "run": "gufo-2026-12-24-1f90fcbc-loading-carried",
               "metrics": {
                 "load_ready_s": {
                   "value": 8.485,
@@ -36903,7 +36903,7 @@
                 "workload": "16K prefix, pp4096 + tg128"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-memory",
+              "run": "gufo-2026-12-24-1f90fcbc-memory-carried",
               "metrics": {
                 "peak_device_memory_bytes": {
                   "value": 36818607144.96
@@ -36916,7 +36916,7 @@
                 "workload": "pp2048 + tg128"
               },
               "status": "measured",
-              "run": "gufo-2026-12-24-1f90fcbc-memory",
+              "run": "gufo-2026-12-24-1f90fcbc-memory-carried",
               "metrics": {
                 "peak_device_memory_bytes": {
                   "value": 36818607144.96
