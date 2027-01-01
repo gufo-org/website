@@ -9,7 +9,9 @@ it yourself.
 
 Each release attaches `gufo-vX.Y.Z-windows-x86_64.zip`. Extract the whole ZIP
 and keep `gufo.exe` next to its DLLs and kernel folders. To build it yourself,
-see [building on Windows](https://github.com/gufo-org/gufo/blob/main/BUILD-WINDOWS.md).
+see [building on Windows](https://github.com/gufo-org/gufo/blob/main/BUILD-WINDOWS.md). The ZIP targets Strix Halo
+(`gfx1151`). For a Radeon 880M or 890M (`gfx1150`), see the
+[local build instructions](https://github.com/gufo-org/gufo/blob/main/BUILD-WINDOWS.md#building-for-strix-point-and-gorgon-point-gfx1150).
 
 ## Memory settings
 
