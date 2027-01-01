@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "0b4f4fd051176053ec156ba885a4ed9ca76e55aa"
+    "revision": "ce4f7712d019990ef4d70d771a2978e823687a04"
   },
   "gufo": [
     {
@@ -17011,6 +17011,16 @@
       ],
       "releases": [
         {
+          "version": "2.0.1",
+          "revision": "c6bad62a4fd095f4e703f2832cad32a0ec273d76",
+          "digest": "sha256:a6965f91b45ca65722d39eb0daa2813d1c5f305bd45375dc5f123846b3c40f77",
+          "apiVersion": ">= 0.3.138, < 0.3.155",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "The code of 2.0.0, with the extension API range raised to allow Gufo 0.46.0. In model-bench on Gufo 0.46.0, prefill is within -1.8 % to +4.2 % of 2.0.0's on Gufo 0.45.0, and decode within -3.7 % to -0.7 %; with DSpark, decode moves with the drafts accepted per step. In Portuguese and Chinese, the pruned model does worse than the full one (it mixes English words into the answers)."
+        },
+        {
           "version": "2.0.0",
           "revision": "921a5ab44c3aa685ce40ff263a0153a8b126ac00",
           "digest": "sha256:331926217ff7da98efe5588b06ca165fa4f076e0d84ec2332d0bdef53c3c4d43",
@@ -17088,7 +17098,7 @@
       ],
       "benchmarks": [
         {
-          "release": "2.0.0",
+          "release": "2.0.1",
           "path": "docs/benchmarks.json",
           "schema": "gufo-benchmarks/2",
           "model": {
@@ -17138,30 +17148,30 @@
             }
           },
           "runs": {
-            "gufo-2026-12-30-1738cc78-single-ar": {
+            "gufo-2027-01-01-bfb658d4-single-ar": {
               "engine": "gufo",
-              "version": "1738cc78d719f122eea941963bf711d19098e246",
+              "version": "bfb658d4fc406042e2bac270613df935a41678f9",
               "dirty": false,
               "build": "nix-release",
-              "date": "2026-12-30",
+              "date": "2027-01-01",
               "host": "41cf9f11bbcad851e6c718dcdf59731b9258663698d455488ec2e74bf0c43f3c",
               "extension": {
                 "name": "minimax_m31",
-                "version": "2.0.0",
-                "revision": "55036078faaa341facd6bc25ff9f4f7f31bc508f"
+                "version": "2.0.1",
+                "revision": "3d1724a77b69ee21806226cb85085c5ee226817b"
               }
             },
-            "gufo-2026-12-30-1738cc78-single-drafter": {
+            "gufo-2027-01-01-bfb658d4-single-drafter": {
               "engine": "gufo",
-              "version": "1738cc78d719f122eea941963bf711d19098e246",
+              "version": "bfb658d4fc406042e2bac270613df935a41678f9",
               "dirty": false,
               "build": "nix-release",
-              "date": "2026-12-30",
+              "date": "2027-01-01",
               "host": "41cf9f11bbcad851e6c718dcdf59731b9258663698d455488ec2e74bf0c43f3c",
               "extension": {
                 "name": "minimax_m31",
-                "version": "2.0.0",
-                "revision": "55036078faaa341facd6bc25ff9f4f7f31bc508f"
+                "version": "2.0.1",
+                "revision": "3d1724a77b69ee21806226cb85085c5ee226817b"
               }
             }
           },
@@ -17189,10 +17199,64 @@
                     "depth": 0
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-1738cc78-single-ar",
+                  "run": "gufo-2027-01-01-bfb658d4-single-ar",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 395.14,
+                      "value": 387.9,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 11.19,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-01-bfb658d4-single-ar",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 387.67,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 11.64,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 8192
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-01-bfb658d4-single-ar",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 372.5,
+                      "n": 1
+                    },
+                    "decode_tok_s": {
+                      "value": 11.08,
+                      "n": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-01-bfb658d4-single-ar",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 374.3,
                       "n": 1
                     },
                     "decode_tok_s": {
@@ -17204,71 +17268,17 @@
                 {
                   "engine": "gufo",
                   "params": {
-                    "depth": 4096
-                  },
-                  "status": "measured",
-                  "run": "gufo-2026-12-30-1738cc78-single-ar",
-                  "metrics": {
-                    "prefill_tok_s": {
-                      "value": 381.61,
-                      "n": 1
-                    },
-                    "decode_tok_s": {
-                      "value": 11.72,
-                      "n": 1
-                    }
-                  }
-                },
-                {
-                  "engine": "gufo",
-                  "params": {
-                    "depth": 8192
-                  },
-                  "status": "measured",
-                  "run": "gufo-2026-12-30-1738cc78-single-ar",
-                  "metrics": {
-                    "prefill_tok_s": {
-                      "value": 367.65,
-                      "n": 1
-                    },
-                    "decode_tok_s": {
-                      "value": 11.51,
-                      "n": 1
-                    }
-                  }
-                },
-                {
-                  "engine": "gufo",
-                  "params": {
-                    "depth": 16384
-                  },
-                  "status": "measured",
-                  "run": "gufo-2026-12-30-1738cc78-single-ar",
-                  "metrics": {
-                    "prefill_tok_s": {
-                      "value": 361.53,
-                      "n": 1
-                    },
-                    "decode_tok_s": {
-                      "value": 11.54,
-                      "n": 1
-                    }
-                  }
-                },
-                {
-                  "engine": "gufo",
-                  "params": {
                     "depth": 32768
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-1738cc78-single-ar",
+                  "run": "gufo-2027-01-01-bfb658d4-single-ar",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 358.37,
+                      "value": 365.9,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 11.39,
+                      "value": 11.3,
                       "n": 1
                     }
                   }
@@ -17300,14 +17310,14 @@
                     "depth": 0
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-1738cc78-single-drafter",
+                  "run": "gufo-2027-01-01-bfb658d4-single-drafter",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 403.48,
+                      "value": 408.02,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 14.95,
+                      "value": 15.17,
                       "n": 1
                     }
                   }
@@ -17318,14 +17328,14 @@
                     "depth": 4096
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-1738cc78-single-drafter",
+                  "run": "gufo-2027-01-01-bfb658d4-single-drafter",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 386.54,
+                      "value": 386.95,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 13.62,
+                      "value": 14.09,
                       "n": 1
                     }
                   }
@@ -17336,14 +17346,14 @@
                     "depth": 8192
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-1738cc78-single-drafter",
+                  "run": "gufo-2027-01-01-bfb658d4-single-drafter",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 368.64,
+                      "value": 384.04,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 13.24,
+                      "value": 13.33,
                       "n": 1
                     }
                   }
@@ -17354,14 +17364,14 @@
                     "depth": 16384
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-1738cc78-single-drafter",
+                  "run": "gufo-2027-01-01-bfb658d4-single-drafter",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 373.43,
+                      "value": 377.04,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 12.48,
+                      "value": 14.69,
                       "n": 1
                     }
                   }
@@ -17372,14 +17382,14 @@
                     "depth": 32768
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-1738cc78-single-drafter",
+                  "run": "gufo-2027-01-01-bfb658d4-single-drafter",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 364.68,
+                      "value": 367.35,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 13.33,
+                      "value": 12.06,
                       "n": 1
                     }
                   }
@@ -33291,7 +33301,7 @@
     },
     {
       "name": "qwen3_reranker_4b",
-      "description": "Qwen3-Reranker-4B yes/no cross-encoder for gufo serve rerank on gfx1151: self-contained kernels, FP32-parity ranking, 7,574-8,467 tokens/s at 1-8 streams, 6.87x-7.70x over llama.cpp b13171",
+      "description": "Qwen3-Reranker-4B yes/no cross-encoder for gufo serve rerank on gfx1151: self-contained kernels, FP32-parity ranking, 8,367-9,647 tokens/s at 1-8 streams, 3.06x-3.71x over llama.cpp b13368",
       "homepage": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo",
       "source": "https://github.com/alextaujenis-ai/qwen3-reranker-4b-gufo",
       "baseModel": "Qwen3-Reranker-4B",
@@ -33311,6 +33321,16 @@
         "@alextaujenis-ai"
       ],
       "releases": [
+        {
+          "version": "0.6.0",
+          "revision": "4da4051cafee38d46cef88da961f732e3f4cd06b",
+          "digest": "sha256:3ab557ea2acfa0e42be32114098a75ebf942d1d2d75e871fb69f59af4fa2fe27",
+          "apiVersion": ">= 0.3.111, < 0.3.155",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Certified 2026-12-31 on stock Gufo v0.46.0 (gfx1151): 8,367-9,647 tok/s at 1-8 streams, 3.06x-3.71x llama.cpp b13368 over identical corpus bytes, +32.0% to +72.4% at every input-length rung to 8,192 tok/document. FP32 golden parity PASS: Spearman 1.0, zero rank flips, mean margin 0.0077. Cold ready 2.02 s, peak device memory 12.80 GiB. Source MIT; weights Apache-2.0 via gufo model install, not bundled."
+        },
         {
           "version": "0.5.2",
           "revision": "cbfbcc4da52dd6b8f1208abbfe547ba1f5ced2dd",
@@ -33371,16 +33391,16 @@
         },
         {
           "name": "--max-length",
-          "help": "Token cap per framed document (default 8192); the document body is right-trimmed so the answer position keeps the last position."
+          "help": "Token cap per framed document (default 16384: 128 x 128, a nominal 8192-token document with tokenizer expansion headroom); the document body is right-trimmed so the answer position keeps the last position."
         },
         {
           "name": "--max-batch-tokens",
-          "help": "Token budget for one fused forward (default and ceiling 8192, the checkpoint's context window); documents pack under it, so a smaller value means more, narrower forwards. A larger value is clamped to 8192."
+          "help": "Token budget for one fused forward (default and ceiling 16384, 128 x 128); documents pack under it, so a smaller value means more, narrower forwards. A larger value is clamped to 16384."
         }
       ],
       "benchmarks": [
         {
-          "release": "0.5.2",
+          "release": "0.6.0",
           "path": "docs/benchmarks.json",
           "schema": "gufo-benchmarks/2",
           "model": {
@@ -33394,29 +33414,24 @@
             "variants": {
               "default": {
                 "label": "BF16",
-                "description": "Official BF16 safetensors at /opt/models/gufo/qwen3-reranker-4b, hipBLASLt plans warmed from the tuned plan database."
+                "description": "Official BF16 safetensors; hipBLASLt plans warmed from the tuned plan database."
               }
             },
+            "notes": [
+              "Golden parity vs the fp32 reference: Spearman 1.0, rank flips 0 (100% rank agreement). Measured 2026-12-31 with tools/compare_ref.py.",
+              "Score margin vs fp32 golden: mean 0.0077, p99 0.0235."
+            ],
             "class": "companion"
           },
           "hosts": {
-            "b2879ae96fcc6bfc312a7c41bc731dbc1131c805dae5039a58aee626897f11d3": {
-              "cppStandard": "C++20",
-              "cpuArchitecture": "x86_64",
-              "cpuLogicalCores": 32,
+            "strix-halo-b": {
               "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
-              "cpuPhysicalCores": 16,
-              "cxxCompiler": "GCC 15.2.0",
               "gpuArchitecture": "gfx1151",
-              "gpuComputeUnits": 40,
-              "gpuDriver": "amdgpu",
-              "gpuName": "AMD Radeon 8060S Graphics",
-              "gpuPciId": "1002:1586",
-              "kernelRelease": "7.0.0-44-generic",
-              "memoryTotalBytes": 132569010176,
-              "memoryType": "LPDDR5X (Unified)",
-              "rocmVersion": "10.1.0",
-              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            },
+            "strix-halo-a": {
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "gpuArchitecture": "gfx1151",
               "platform": "Strix Halo"
             }
           },
@@ -33432,48 +33447,80 @@
             }
           },
           "runs": {
-            "gufo-2026-12-21-6162ae2b-requests": {
+            "gufo-2026-12-31-13d91cd9-requests-length": {
               "engine": "gufo",
-              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
-              "dirty": false,
-              "date": "2026-12-21",
-              "host": "b2879ae96fcc6bfc312a7c41bc731dbc1131c805dae5039a58aee626897f11d3",
+              "version": "bfb658d4fc406042e2bac270613df935a41678f9",
+              "date": "2026-12-31",
+              "host": "strix-halo-b",
               "extension": {
                 "name": "qwen3_reranker_4b",
-                "version": "0.5.2",
-                "revision": "0c7ae7b59093ba667b782c2c8860ab965b4e8603"
+                "version": "0.6.0",
+                "revision": "13d91cd97d6ff1e1f0d3b35ee41b3bd4da556acc"
               }
             },
-            "gufo-2026-12-21-6162ae2b-loading": {
+            "gufo-2026-12-31-13d91cd9-loading": {
               "engine": "gufo",
-              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
-              "dirty": false,
-              "date": "2026-12-21",
-              "host": "b2879ae96fcc6bfc312a7c41bc731dbc1131c805dae5039a58aee626897f11d3",
+              "version": "bfb658d4fc406042e2bac270613df935a41678f9",
+              "date": "2026-12-31",
+              "host": "strix-halo-b",
               "extension": {
                 "name": "qwen3_reranker_4b",
-                "version": "0.5.2",
-                "revision": "0c7ae7b59093ba667b782c2c8860ab965b4e8603"
+                "version": "0.6.0",
+                "revision": "13d91cd97d6ff1e1f0d3b35ee41b3bd4da556acc"
               }
             },
-            "gufo-2026-12-21-6162ae2b-memory": {
+            "gufo-2026-12-31-13d91cd9-memory": {
               "engine": "gufo",
-              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
-              "dirty": false,
-              "date": "2026-12-21",
-              "host": "b2879ae96fcc6bfc312a7c41bc731dbc1131c805dae5039a58aee626897f11d3",
+              "version": "bfb658d4fc406042e2bac270613df935a41678f9",
+              "date": "2026-12-31",
+              "host": "strix-halo-b",
               "extension": {
                 "name": "qwen3_reranker_4b",
-                "version": "0.5.2",
-                "revision": "0c7ae7b59093ba667b782c2c8860ab965b4e8603"
+                "version": "0.6.0",
+                "revision": "13d91cd97d6ff1e1f0d3b35ee41b3bd4da556acc"
               }
+            },
+            "gufo-2026-12-31-13d91cd9-requests": {
+              "engine": "gufo",
+              "version": "bfb658d4fc406042e2bac270613df935a41678f9",
+              "date": "2026-12-31",
+              "host": "strix-halo-b",
+              "extension": {
+                "name": "qwen3_reranker_4b",
+                "version": "0.6.0",
+                "revision": "13d91cd97d6ff1e1f0d3b35ee41b3bd4da556acc"
+              }
+            },
+            "llama.cpp-2026-12-30-b13368-requests-length": {
+              "engine": "llama.cpp",
+              "version": "b13368-7b923e60",
+              "date": "2026-12-30",
+              "host": "strix-halo-a"
+            },
+            "llama.cpp-2026-12-30-b13368-loading": {
+              "engine": "llama.cpp",
+              "version": "b13368-7b923e60",
+              "date": "2026-12-30",
+              "host": "strix-halo-a"
+            },
+            "llama.cpp-2026-12-30-b13368-memory": {
+              "engine": "llama.cpp",
+              "version": "b13368-7b923e60",
+              "date": "2026-12-30",
+              "host": "strix-halo-a"
+            },
+            "llama.cpp-2026-12-30-b13368-requests": {
+              "engine": "llama.cpp",
+              "version": "b13368-7b923e60",
+              "date": "2026-12-30",
+              "host": "strix-halo-a"
             }
           },
           "suites": [
             {
               "id": "requests",
               "title": "Served request",
-              "description": "Median request latency and aggregate input throughput. 16-document cells run corpus e2d50d47… (1,612 tokens per request); the canonical 40-document cell runs corpus 60e11e64… (42,780 tokens per request). The llama.cpp reference was not re-measured in this window.",
+              "description": "Median request latency (wall_s) and aggregate input throughput (input_tok_s, usage.total_tokens over wall) for the web-search (16 documents x ~128 tok) and RAG (40 documents x ~1k tok) corpora across the concurrency sweep, measured medians of the cert repeats.",
               "fixed": {},
               "axes": [
                 "documents",
@@ -33487,47 +33534,46 @@
                 {
                   "engine": "gufo",
                   "params": {
-                    "documents": 40,
+                    "documents": 16,
                     "concurrency": 1
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-21-6162ae2b-requests",
+                  "run": "gufo-2026-12-31-13d91cd9-requests",
                   "metrics": {
                     "wall_s": {
-                      "value": 14.497,
-                      "digits": 3
+                      "value": 0.19240000000000002,
+                      "sd": 0.000737,
+                      "n": 3,
+                      "digits": 4
                     },
                     "input_tok_s": {
-                      "value": 2949.7,
-                      "digits": 0
+                      "value": 8367.2,
+                      "sd": 31.917863,
+                      "n": 3,
+                      "digits": 1
                     }
                   }
                 },
                 {
                   "engine": "llama.cpp",
                   "params": {
-                    "documents": 40,
-                    "concurrency": 1
-                  },
-                  "status": "unsupported",
-                  "reason": "llama.cpp b13171 is the frozen reference column and was not re-measured against host v0.44.0 in this window; its rates (1,102.5 / 1,110.2 / 1,098.8 / 1,099.0 tok/s at 1/2/4/8 streams, corpus e2d50d47…) live in docs/BENCHMARKS.md."
-                },
-                {
-                  "engine": "gufo",
-                  "params": {
                     "documents": 16,
                     "concurrency": 1
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-21-6162ae2b-requests",
+                  "run": "llama.cpp-2026-12-30-b13368-requests",
                   "metrics": {
                     "wall_s": {
-                      "value": 0.2128,
+                      "value": 0.5893999999999999,
+                      "sd": 0.000643,
+                      "n": 3,
                       "digits": 4
                     },
                     "input_tok_s": {
-                      "value": 7573.6,
-                      "digits": 0
+                      "value": 2734.4,
+                      "sd": 2.97041,
+                      "n": 3,
+                      "digits": 1
                     }
                   }
                 },
@@ -33538,15 +33584,42 @@
                     "concurrency": 2
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-21-6162ae2b-requests",
+                  "run": "gufo-2026-12-31-13d91cd9-requests",
                   "metrics": {
                     "wall_s": {
-                      "value": 0.4214,
+                      "value": 0.3826,
+                      "sd": 0.000416,
+                      "n": 3,
                       "digits": 4
                     },
                     "input_tok_s": {
-                      "value": 7636.5,
-                      "digits": 0
+                      "value": 8410.4,
+                      "sd": 11.633715,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "documents": 16,
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 1.1717,
+                      "sd": 0.001833,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 2746.5,
+                      "sd": 3.121431,
+                      "n": 3,
+                      "digits": 1
                     }
                   }
                 },
@@ -33557,15 +33630,88 @@
                     "concurrency": 4
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-21-6162ae2b-requests",
+                  "run": "gufo-2026-12-31-13d91cd9-requests",
                   "metrics": {
                     "wall_s": {
-                      "value": 0.7853,
+                      "value": 0.7078,
+                      "sd": 0.001212,
+                      "n": 3,
                       "digits": 4
                     },
                     "input_tok_s": {
-                      "value": 8205.8,
-                      "digits": 0
+                      "value": 9068.1,
+                      "sd": 26.33654,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "documents": 16,
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 2.3463000000000003,
+                      "sd": 0.003134,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 2744.8,
+                      "sd": 2.5,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "documents": 16,
+                    "concurrency": 6
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-31-13d91cd9-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 1.0105,
+                      "sd": 0.002888,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 9562.6,
+                      "sd": 20.957815,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "documents": 16,
+                    "concurrency": 6
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 3.5185999999999997,
+                      "sd": 0.003223,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 2739.6,
+                      "sd": 5.081666,
+                      "n": 3,
+                      "digits": 1
                     }
                   }
                 },
@@ -33576,15 +33722,601 @@
                     "concurrency": 8
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-21-6162ae2b-requests",
+                  "run": "gufo-2026-12-31-13d91cd9-requests",
                   "metrics": {
                     "wall_s": {
-                      "value": 1.4924,
+                      "value": 1.3346,
+                      "sd": 0.002597,
+                      "n": 3,
                       "digits": 4
                     },
                     "input_tok_s": {
-                      "value": 8467.3,
-                      "digits": 0
+                      "value": 9646.6,
+                      "sd": 15.080119,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "documents": 16,
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 4.8008999999999995,
+                      "sd": 0.070863,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 2666,
+                      "sd": 31.455577,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "documents": 40,
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-31-13d91cd9-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 0.4392,
+                      "sd": 0.0016,
+                      "n": 3,
+                      "digits": 3
+                    },
+                    "input_tok_s": {
+                      "value": 9406.6,
+                      "sd": 33.500448,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "documents": 40,
+                    "concurrency": 1
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 1.4922,
+                      "sd": 0.001301,
+                      "n": 3,
+                      "digits": 3
+                    },
+                    "input_tok_s": {
+                      "value": 2769.5,
+                      "sd": 2.550163,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "documents": 40,
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-31-13d91cd9-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 0.8629,
+                      "sd": 0.00121,
+                      "n": 3,
+                      "digits": 3
+                    },
+                    "input_tok_s": {
+                      "value": 9547.7,
+                      "sd": 9.67178,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "documents": 40,
+                    "concurrency": 2
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 3.0111999999999997,
+                      "sd": 0.022823,
+                      "n": 3,
+                      "digits": 3
+                    },
+                    "input_tok_s": {
+                      "value": 2721.3,
+                      "sd": 32.806453,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "documents": 40,
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-31-13d91cd9-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 1.6654,
+                      "sd": 0.002572,
+                      "n": 3,
+                      "digits": 3
+                    },
+                    "input_tok_s": {
+                      "value": 9879,
+                      "sd": 27.939637,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "documents": 40,
+                    "concurrency": 4
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 6.185,
+                      "sd": 0.046073,
+                      "n": 3,
+                      "digits": 3
+                    },
+                    "input_tok_s": {
+                      "value": 2666.1,
+                      "sd": 15.703927,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "documents": 40,
+                    "concurrency": 6
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-31-13d91cd9-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 2.3137,
+                      "sd": 0.028828,
+                      "n": 3,
+                      "digits": 3
+                    },
+                    "input_tok_s": {
+                      "value": 9784.5,
+                      "sd": 114.22812,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "documents": 40,
+                    "concurrency": 6
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 9.302100000000001,
+                      "sd": 0.007835,
+                      "n": 3,
+                      "digits": 3
+                    },
+                    "input_tok_s": {
+                      "value": 2662.6,
+                      "sd": 2.400694,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "documents": 40,
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-31-13d91cd9-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 2.9599,
+                      "sd": 0.002914,
+                      "n": 3,
+                      "digits": 3
+                    },
+                    "input_tok_s": {
+                      "value": 9760.2,
+                      "sd": 31.017146,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "documents": 40,
+                    "concurrency": 8
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 12.4249,
+                      "sd": 0.007992,
+                      "n": 3,
+                      "digits": 3
+                    },
+                    "input_tok_s": {
+                      "value": 2659.2,
+                      "sd": 2.306513,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                }
+              ],
+              "display": {
+                "units": {
+                  "input_tok_s": "ktok/s"
+                }
+              },
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "requests-length",
+              "title": "Input throughput by input length",
+              "description": "Single-request input throughput across the document-length sweep: 16 documents at 128..8192 tokens per document; the input_tokens axis is the per-request total after tokenization (16 x the per-document length).",
+              "fixed": {},
+              "axes": [
+                "input_tokens"
+              ],
+              "metrics": [
+                "wall_s",
+                "input_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "input_tokens": 131072
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-31-13d91cd9-requests-length",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 56.068,
+                      "sd": 0.00591,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 1921.8,
+                      "sd": 0.2,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "input_tokens": 131072
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests-length",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 79.6125,
+                      "sd": 0.040089,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 1353.5,
+                      "sd": 0.70946,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "input_tokens": 16384
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-31-13d91cd9-requests-length",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 4.1894,
+                      "sd": 0.024826,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 3491.5,
+                      "sd": 20.929007,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "input_tokens": 16384
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests-length",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 5.5293,
+                      "sd": 0.018785,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 2645.4,
+                      "sd": 9.073221,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "input_tokens": 2048
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-31-13d91cd9-requests-length",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 0.5778,
+                      "sd": 0.000651,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 5153.5,
+                      "sd": 5.551877,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "input_tokens": 2048
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests-length",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 0.9965,
+                      "sd": 0.000462,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 2988.9,
+                      "sd": 1.327906,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "input_tokens": 32768
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-31-13d91cd9-requests-length",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 8.685,
+                      "sd": 0.046748,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 3216.1,
+                      "sd": 17.170906,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "input_tokens": 32768
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests-length",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 11.603299999999999,
+                      "sd": 0.006317,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 2407.2,
+                      "sd": 1.305118,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "input_tokens": 4096
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-31-13d91cd9-requests-length",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 1.084,
+                      "sd": 0.008368,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 4286,
+                      "sd": 32.625808,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "input_tokens": 4096
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests-length",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 1.6113,
+                      "sd": 0.002211,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 2883.5,
+                      "sd": 3.988734,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "input_tokens": 65536
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-31-13d91cd9-requests-length",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 20.2241,
+                      "sd": 0.10246,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 2697.1,
+                      "sd": 13.539695,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "input_tokens": 65536
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests-length",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 27.9056,
+                      "sd": 0.007171,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 1954.7,
+                      "sd": 0.52915,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "input_tokens": 8192
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-31-13d91cd9-requests-length",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 2.1129000000000002,
+                      "sd": 0.017529,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 3778.5,
+                      "sd": 31.645905,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "input_tokens": 8192
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-requests-length",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 2.9081,
+                      "sd": 0.040234,
+                      "n": 3,
+                      "digits": 4
+                    },
+                    "input_tok_s": {
+                      "value": 2745.4,
+                      "sd": 38.835079,
+                      "n": 3,
+                      "digits": 1
                     }
                   }
                 }
@@ -33599,7 +34331,7 @@
             {
               "id": "loading",
               "title": "Loading time",
-              "description": "Server launch to first HTTP 200 on /health, cold page cache, exec-to-health.",
+              "description": "Server launch to first HTTP 200 on /health, cold page cache, exec-to-health, for the BF16 variant.",
               "fixed": {},
               "axes": [
                 "model_variant"
@@ -33614,42 +34346,65 @@
                     "model_variant": "default"
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-21-6162ae2b-loading",
+                  "run": "gufo-2026-12-31-13d91cd9-loading",
                   "metrics": {
                     "load_ready_s": {
-                      "value": 14.33,
+                      "value": 2.02,
+                      "digits": 2
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 2.02,
                       "digits": 2
                     }
                   }
                 }
-              ]
+              ],
+              "compare": "llama.cpp"
             },
             {
               "id": "memory",
               "title": "Memory occupation",
-              "description": "Peak device (GTT) memory in use during the 40-document cell on the quiet host.",
+              "description": "Peak device (GTT) memory per engine: the max sample over the whole cert run window. The arena is pack-capped, so the plateau is workload-independent.",
               "fixed": {},
-              "axes": [
-                "workload"
-              ],
+              "axes": [],
               "metrics": [
                 "peak_device_memory_bytes"
               ],
               "results": [
                 {
                   "engine": "gufo",
-                  "params": {
-                    "workload": "40 documents"
-                  },
+                  "params": {},
                   "status": "measured",
-                  "run": "gufo-2026-12-21-6162ae2b-memory",
+                  "run": "gufo-2026-12-31-13d91cd9-memory",
                   "metrics": {
                     "peak_device_memory_bytes": {
-                      "value": 11047567360
+                      "value": 13742415872
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {},
+                  "status": "measured",
+                  "run": "llama.cpp-2026-12-30-b13368-memory",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 10393796608
                     }
                   }
                 }
-              ]
+              ],
+              "compare": "llama.cpp"
             }
           ],
           "registry": {
@@ -33695,6 +34450,12 @@
                 "label": "Variant",
                 "type": "string",
                 "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "input_tokens": {
+                "label": "Tokens per request",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Input tokens of one request after tokenization."
               },
               "documents": {
                 "label": "Documents per request",
