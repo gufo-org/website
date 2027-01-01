@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "ce4f7712d019990ef4d70d771a2978e823687a04"
+    "revision": "7099049190a10fa861c94bc78bd12d497e9a418e"
   },
   "gufo": [
     {
@@ -8563,6 +8563,1663 @@
                       "height": 1024
                     },
                     "label": "1024×1024 generation"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "inkling2_small",
+      "description": "Inkling 2 Small, text and pictures, split over two Strix Halo machines",
+      "homepage": "https://github.com/spragnode/inkling2-small-gufo",
+      "source": "https://github.com/spragnode/inkling2-small-gufo",
+      "baseModel": "Inkling 2 Small",
+      "quantization": [
+        "UD-IQ3_XXS"
+      ],
+      "drafting": [
+        "dspark",
+        "prompt-lookup"
+      ],
+      "imageInput": true,
+      "classes": {
+        "inkling-2-small": "large-moe"
+      },
+      "labs": [
+        "Thinking Machines"
+      ],
+      "license": "MIT",
+      "maintainers": [
+        "@spragnode"
+      ],
+      "releases": [
+        {
+          "version": "0.2.0",
+          "revision": "9aa017df1b8619033b11149e11aaed661de759d0",
+          "digest": "sha256:4e5fb1982a92dcc36c54de627b0653545ccb771e7c8c1917695ec0c6ef96b3ff",
+          "apiVersion": ">= 0.3.122, < 0.3.155",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Two machines joined by USB4, 128 GB each, one conversation. With the DSpark drafter, at 4,096 and 262,144 tokens of context: reading 919 and 538 tokens a second, writing 37 and 26. Measured on December 30, 2026, see docs/benchmarks.json."
+        }
+      ],
+      "providers": [
+        {
+          "id": "inkling2-small",
+          "capability": "text",
+          "keys": [
+            "gguf:inkling2_small"
+          ],
+          "modelIds": [
+            "inkling-2-small"
+          ],
+          "speculative": [
+            "dspark"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--plain",
+          "help": "Start from the plain path, not from the set a pair starts with; options named beside it are added"
+        },
+        {
+          "name": "--dspark-model",
+          "help": "DSpark drafter GGUF for --speculative dspark"
+        },
+        {
+          "name": "--guesses",
+          "help": "Most tokens the drafter guesses in a round, 1 to 7 (default 6 on a pair, else 3); needs --speculative dspark --dspark-model FILE and --sessions 1"
+        },
+        {
+          "name": "--quick-drafter",
+          "help": "The drafter picks each guess in two short launches; the same guesses"
+        },
+        {
+          "name": "--shared-drafter",
+          "help": "Each machine holds and computes half of the drafter; needs --quick-drafter"
+        },
+        {
+          "name": "--sure-guesses",
+          "help": "Check a guess only when the chance that it and all before it are right, by the drafter's own numbers, is at least this many percent, 1 to 99; 0 (default) checks as many as paid lately; needs --quick-drafter; takes the place of --learned-costs"
+        },
+        {
+          "name": "--learned-costs",
+          "help": "Whether to guess, and how many guesses to check, follows what rounds have cost here so far; needs --quick-drafter, takes the place of --sure-guesses"
+        },
+        {
+          "name": "--no-spare-guesses",
+          "help": "The drafter stops as soon as no further guess could be checked; needs --learned-costs or --sure-guesses"
+        },
+        {
+          "name": "--read-piece",
+          "help": "Most prompt tokens in one pass: 256, 512, 1024, 1280, 2048, 3072 or 4096 (default 2048 on a pair, 1280 there with pictures, else 1024)"
+        },
+        {
+          "name": "--wide-experts",
+          "help": "Read prompts with the matrix-unit kernels for the experts"
+        },
+        {
+          "name": "--wide-dense",
+          "help": "Read prompts with the matrix-unit kernels for the dense products"
+        },
+        {
+          "name": "--wide-attention",
+          "help": "Read prompts with the matrix-unit kernels for attention"
+        },
+        {
+          "name": "--wide-router",
+          "help": "The router's product with the wide kernel in passes of 32 tokens and more; needs --wide-dense"
+        },
+        {
+          "name": "--split-router",
+          "help": "Each machine chooses the experts of half of the tokens in passes of 256 tokens and more; needs --wide-router"
+        },
+        {
+          "name": "--wide-overlap",
+          "help": "Compute one part of the experts while another crosses the cables; needs --wide-experts"
+        },
+        {
+          "name": "--halves",
+          "help": "Read prompts in two parts of tokens, one crossing the cables while the other is computed; needs --wide-dense and --wide-attention"
+        },
+        {
+          "name": "--early-steps",
+          "help": "What follows for one part of a pass begins while the other part crosses the cables; needs --halves and --fused-steps"
+        },
+        {
+          "name": "--half-outputs",
+          "help": "Send what attention and the experts add across the cables in half precision, for passes of 32 tokens and more"
+        },
+        {
+          "name": "--half-experts",
+          "help": "The experts' output rows in half precision in passes of 32 tokens and more; needs --wide-experts"
+        },
+        {
+          "name": "--whole-stores",
+          "help": "Stores the experts' output rows 16 numbers at a time; needs --half-experts"
+        },
+        {
+          "name": "--sum-output",
+          "help": "Join attention's output products over the cable instead of its heads; needs --half-outputs"
+        },
+        {
+          "name": "--fused-steps",
+          "help": "The small steps around the products in fewer launches, for passes of up to 8 tokens"
+        },
+        {
+          "name": "--free-start",
+          "help": "Products of attention that do not need one another start side by side, in passes of up to 8 tokens; needs --fused-steps"
+        },
+        {
+          "name": "--fewer-launches",
+          "help": "Small launches and copies around the exchanges are part of their neighbors, in passes of up to 8 tokens; needs --fused-steps and --sum-output"
+        },
+        {
+          "name": "--half-rounds",
+          "help": "Send what steps of up to 8 tokens exchange in half precision; needs --fewer-launches"
+        },
+        {
+          "name": "--spread-small",
+          "help": "Products with small matrices, of up to 32 rows, use the kernel that divides them among more compute units"
+        },
+        {
+          "name": "--long-attention",
+          "help": "Write after a long text with the kernel that reads each key once"
+        },
+        {
+          "name": "--matrix-attention",
+          "help": "The matrix units read the far part of a long text while writing; needs --long-attention"
+        },
+        {
+          "name": "--far-pieces",
+          "help": "Divide the far part of a text of more than 66,560 tokens among more of the chip while writing; needs --matrix-attention"
+        },
+        {
+          "name": "--less-scratch",
+          "help": "No room for what only the plain kernels need in long passes; needs the three --wide kernels"
+        },
+        {
+          "name": "--rows-in-place",
+          "help": "Saved conversations leave the rows of the global layers in the session; for --sessions 1; on a pair the start above a context of 98,304 tokens"
+        },
+        {
+          "name": "--full-rounds",
+          "help": "Attention of a long prompt in launches that leave no compute units idle; the same bits; needs --wide-attention and --long-attention"
+        },
+        {
+          "name": "--last-first",
+          "help": "Attention far into a text starts with the last rows of a pass; the same bits; needs --wide-attention"
+        },
+        {
+          "name": "--quick-staging",
+          "help": "The wide products write their next inputs to shared memory ahead of other blocks; the same bits; needs --wide-dense and --wide-experts"
+        },
+        {
+          "name": "--small-router",
+          "help": "Up to 1,280 rows choose their experts in blocks of 64 rows; the same bits; needs --wide-router"
+        },
+        {
+          "name": "--packed-router",
+          "help": "The routers are read as 16 bits a number if no number has more, else as they are; the same bits; needs --wide-router"
+        },
+        {
+          "name": "--direct-sums",
+          "help": "The other machine's rows are added where they arrive; the same bits; needs --halves and --half-outputs"
+        },
+        {
+          "name": "--spread-states",
+          "help": "Residual blocks lie 256 bytes apart in the cache; the same bits"
+        },
+        {
+          "name": "--side-starts",
+          "help": "Attention's products of a long pass are launched side by side; the same bits; needs --wide-dense"
+        },
+        {
+          "name": "--early-products",
+          "help": "The next layer's products start while the experts' sum is on its way; the same bits; needs --early-steps and --wide-dense"
+        },
+        {
+          "name": "--row-gap",
+          "help": "Attention's rows lie 128 bytes further apart; the same bits; needs --wide-attention, --wide-dense and --sum-output"
+        },
+        {
+          "name": "--input-gap",
+          "help": "The rows attention's products read lie 128 bytes further apart; the same bits; needs --wide-dense"
+        },
+        {
+          "name": "--fill-gaps",
+          "help": "An empty launch after each long product, so that the next starts sooner; the same bits"
+        },
+        {
+          "name": "--piece-far",
+          "help": "Passes that start at token 155,648 or later take 1,280 tokens, those before 2,048; off unless named; needs --read-piece 2048"
+        },
+        {
+          "name": "--split-rounds",
+          "help": "Passes of this many tokens to 8 work out the experts in two parts, one crossing the cables while the other is computed: 2 to 8, or 0 for never (default 4 on a pair, else 0); the same bits; needs --fewer-launches"
+        },
+        {
+          "name": "--matrix-drafter",
+          "help": "The drafter's attention on the matrix units; a guess can differ, the text cannot; needs --speculative dspark"
+        },
+        {
+          "name": "--wide-drafter",
+          "help": "While a prompt is read, the drafter uses the wide products; a guess can differ, the text cannot; needs --speculative dspark"
+        },
+        {
+          "name": "--drafter-recent",
+          "help": "While a long prompt is read, the drafter skips the tokens it would no longer hold at its end; the same guesses; needs --speculative dspark"
+        },
+        {
+          "name": "--short-last",
+          "help": "In the passes --drafter-recent skips, the last layer leaves out the rows nobody reads; the same text; needs --drafter-recent"
+        },
+        {
+          "name": "--copied-guesses",
+          "help": "Most tokens copied from the conversation when its last 12 stood there before, 0 to 7 (default 6 on a pair, else 0); for --sessions 1"
+        },
+        {
+          "name": "--long-copies",
+          "help": "Up to 15 tokens copied in a round while long copies are right; needs --copied-guesses and --fewer-launches; 22 MB more on each machine"
+        },
+        {
+          "name": "--far-copies",
+          "help": "Tokens to copy are found however far back they stand in the conversation; needs --copied-guesses"
+        },
+        {
+          "name": "--copy-views",
+          "help": "Tokens are also copied from the prompt's numbered files without their numbers, and from its text as a JSON string; needs --copied-guesses"
+        },
+        {
+          "name": "--quick-draws",
+          "help": "The draw that refuses a guess is kept, and a round of copies makes its draws at the same time; the same text; needs --guesses or --copied-guesses"
+        },
+        {
+          "name": "--fast-draws",
+          "help": "Find the token that Gufo's sampler draws faster, where temperature is the only setting"
+        },
+        {
+          "name": "--picture-tokens",
+          "help": "The most tokens one picture may take, 64 to 4096 (default 1024); a larger picture is scaled down"
+        }
+      ],
+      "benchmarks": [
+        {
+          "release": "0.2.0",
+          "path": "docs/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "inkling-2-small",
+            "name": "Inkling 2 Small",
+            "category": "llm",
+            "summary": "Inkling 2 Small, a mixture of experts with 48 layers and 384 experts a layer, as a 3-bit file split over two machines, with its DSpark drafter.",
+            "platform": "Strix Halo",
+            "format": "GGUF, UD-IQ3_XXS",
+            "variants": {
+              "UD-IQ3_XXS": {
+                "label": "UD-IQ3_XXS",
+                "description": "226 GB in 6 files, half on each machine"
+              }
+            },
+            "notes": [
+              "Two machines, tensor parallel over USB4. Numbers are for the pair."
+            ],
+            "max_context": 1048576,
+            "drafter": "dspark",
+            "class": "frontier",
+            "max_nodes": 2
+          },
+          "hosts": {
+            "pair": {
+              "gpuArchitecture": "gfx1151",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "memoryTotalBytes": 134149836800,
+              "kernelRelease": "7.3.10",
+              "rocmVersion": "10.1.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject",
+              "homepage": "https://github.com/gufo-org/gufo"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-30-single-ar-tp2": {
+              "engine": "gufo",
+              "version": "0.44.0",
+              "date": "2026-12-30",
+              "host": "pair",
+              "extension": {
+                "name": "inkling2_small",
+                "version": "0.2.0",
+                "revision": "e010789100257c648c1cf01dfe53b773f7deb4e0"
+              }
+            },
+            "gufo-2026-12-30-single-drafter-tp2": {
+              "engine": "gufo",
+              "version": "0.44.0",
+              "date": "2026-12-30",
+              "host": "pair",
+              "extension": {
+                "name": "inkling2_small",
+                "version": "0.2.0",
+                "revision": "e010789100257c648c1cf01dfe53b773f7deb4e0"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-ar",
+              "title": "One conversation",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-ar-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-ar-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 8192
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-ar-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-ar-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-ar-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 65536
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-ar-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 131072
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-ar-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 262144
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-ar-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 524288
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-ar-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 1000000
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-ar-tp2.",
+                  "declared": true
+                }
+              ]
+            },
+            {
+              "id": "single-drafter",
+              "title": "One conversation, with the drafter",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "drafter",
+                "drafter": "dspark"
+              },
+              "axes": [
+                "depth",
+                "workload"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0,
+                    "workload": "repetitive"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "repetitive"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 8192,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 8192,
+                    "workload": "repetitive"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384,
+                    "workload": "repetitive"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "repetitive"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 65536,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 65536,
+                    "workload": "repetitive"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 131072,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 131072,
+                    "workload": "repetitive"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 262144,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 262144,
+                    "workload": "repetitive"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 524288,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 524288,
+                    "workload": "repetitive"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 1000000,
+                    "workload": "mixed"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 1000000,
+                    "workload": "repetitive"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. The pair's numbers are in single-drafter-tp2.",
+                  "declared": true
+                }
+              ]
+            },
+            {
+              "id": "multi-ar",
+              "title": "Several conversations",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "mode": "ar"
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. Several conversations on the pair were not measured for this release.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. Several conversations on the pair were not measured for this release.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. Several conversations on the pair were not measured for this release.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. Several conversations on the pair were not measured for this release.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. Several conversations on the pair were not measured for this release.",
+                  "declared": true
+                }
+              ]
+            },
+            {
+              "id": "multi-drafter",
+              "title": "Several conversations, with the drafter",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "drafter": "dspark"
+              },
+              "axes": [
+                "concurrency",
+                "workload",
+                "mode"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "repetitive",
+                    "mode": "ar"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "repetitive",
+                    "mode": "ar"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "repetitive",
+                    "mode": "ar"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6,
+                    "workload": "repetitive",
+                    "mode": "ar"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "mixed",
+                    "mode": "ar"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "mixed",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "repetitive",
+                    "mode": "ar"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8,
+                    "workload": "repetitive",
+                    "mode": "drafter"
+                  },
+                  "status": "unsupported",
+                  "reason": "One machine cannot hold this model, which needs two. On the pair the drafter follows one conversation only: it needs --sessions 1.",
+                  "declared": true
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading",
+              "fixed": {
+                "concurrency": 1
+              },
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "UD-IQ3_XXS"
+                  },
+                  "status": "todo",
+                  "reason": "Not measured in this release."
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory",
+              "fixed": {
+                "mode": "ar",
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "pp2048 + tg128"
+                  },
+                  "status": "todo",
+                  "reason": "Not measured in this release."
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "16K prefix, pp4096 + tg128"
+                  },
+                  "status": "todo",
+                  "reason": "Not measured in this release."
+                }
+              ]
+            },
+            {
+              "id": "single-ar-tp2",
+              "title": "One conversation, no guesses",
+              "variant": "UD-IQ3_XXS",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth",
+                "tp_ranks"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096,
+                    "tp_ranks": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-single-ar-tp2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 872.89,
+                      "sd": 7.16,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 27.06,
+                      "sd": 0.16,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768,
+                    "tp_ranks": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-single-ar-tp2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 892.79,
+                      "sd": 8.17,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 25.53,
+                      "sd": 0.06,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 131072,
+                    "tp_ranks": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-single-ar-tp2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 684.93,
+                      "sd": 0.66,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 20.54,
+                      "sd": 0.11,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 262144,
+                    "tp_ranks": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-single-ar-tp2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 446.67,
+                      "sd": 0.07,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 17.23,
+                      "sd": 0.06,
+                      "n": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "single-drafter-tp2",
+              "title": "One conversation, DSpark and copied tokens",
+              "variant": "UD-IQ3_XXS",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "drafter",
+                "drafter": "dspark"
+              },
+              "axes": [
+                "depth",
+                "workload",
+                "tp_ranks"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "mixed",
+                    "tp_ranks": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 919.03,
+                      "sd": 25.02,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 37.37,
+                      "sd": 4.11,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096,
+                    "workload": "repetitive",
+                    "tp_ranks": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 914.63,
+                      "sd": 25.68,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 34.78,
+                      "sd": 2.63,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "mixed",
+                    "tp_ranks": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 898.87,
+                      "sd": 1.47,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 32.41,
+                      "sd": 1.34,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 32768,
+                    "workload": "repetitive",
+                    "tp_ranks": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 900.37,
+                      "sd": 9.27,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 33.42,
+                      "sd": 0.56,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 131072,
+                    "workload": "mixed",
+                    "tp_ranks": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 653.93,
+                      "sd": 50.6,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 29.99,
+                      "sd": 1.39,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 131072,
+                    "workload": "repetitive",
+                    "tp_ranks": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 686.51,
+                      "sd": 0.41,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 26.44,
+                      "sd": 2.33,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 262144,
+                    "workload": "mixed",
+                    "tp_ranks": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 538.29,
+                      "sd": 1.39,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 26.37,
+                      "sd": 4.71,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 262144,
+                    "workload": "repetitive",
+                    "tp_ranks": 2
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "metrics": {
+                    "prefill_tok_s": {
+                      "value": 539.53,
+                      "sd": 1.06,
+                      "n": 3
+                    },
+                    "decode_tok_s": {
+                      "value": 25.2,
+                      "sd": 1.94,
+                      "n": 3
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "prefill_tok_s": {
+                "label": "Prefill",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "New prompt tokens processed per second of server prefill time, for one request."
+              },
+              "decode_tok_s": {
+                "label": "Decode",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Generated tokens per second of server decode time, for one request."
+              },
+              "aggregate_decode_tok_s": {
+                "label": "Aggregate decode",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Sum of the individual request decode rates of one concurrent group, averaged across measured groups."
+              },
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              }
+            },
+            "parameters": {
+              "depth": {
+                "label": "Depth",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Cached conversation context before the measured turn."
+              },
+              "prompt_tokens": {
+                "label": "Prompt tokens",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "New prompt tokens of the measured turn."
+              },
+              "output_tokens": {
+                "label": "Output tokens",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Generated tokens per request."
+              },
+              "context": {
+                "label": "Context capacity",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Context the server is started with."
+              },
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "mode": {
+                "label": "Decoding mode",
+                "type": "string",
+                "values": [
+                  "ar",
+                  "drafter"
+                ],
+                "description": "ar, or drafter: speculative decoding with the suite's drafter (`fixed.drafter`)."
+              },
+              "drafter": {
+                "label": "Drafter",
+                "type": "string",
+                "description": "The speculative drafter a drafter suite measures, such as mtp, dflash2 or dspark: an attribute of the suite, not an axis, so drafter suites of one category compare whatever their drafter."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "tp_ranks": {
+                "label": "Tensor-parallel ranks",
+                "type": "integer",
+                "description": "Ranks (hosts) serving one model with tensor parallelism."
+              }
+            },
+            "profiles": {
+              "llm": {
+                "label": "Text generation",
+                "required": [
+                  "single-ar",
+                  "multi-ar",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks single-user prefill and decode (pp2048/tg128) over the canonical depth grid, 0 to 1,048,576 tokens: every grid depth whose turn fits the model's `max_context` with its 0.5% depth tolerance free, plus the deepest 4,096-aligned depth that still fits. Also summed decode of 1 to 8 concurrent users, cold loading time and peak device memory, for AR and, when the model serves a drafter (`model.drafter`), the same with that drafter (`single-drafter`, `multi-drafter`; another drafter the model supports goes in `single-drafter-<drafter>`, outside the comparison), against llama.cpp. The headline is the prefill and decode curves over depth and decode at 8 users, with the drafter when the model serves one, as users run it. Re-measure when the model's kernels, scheduling or serving path change, and on a new reference build. Measured over HTTP on release binaries with tools/bench/model-bench.py. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "drafter": [
+                  "single-drafter",
+                  "multi-drafter"
+                ],
+                "suites": {
+                  "single-ar": {
+                    "axes": [
+                      "depth"
+                    ],
+                    "metrics": [
+                      "prefill_tok_s",
+                      "decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "concurrency": 1,
+                      "mode": "ar"
+                    },
+                    "grid": {
+                      "depth": [
+                        0,
+                        4096,
+                        8192,
+                        16384,
+                        32768,
+                        65536,
+                        131072,
+                        262144,
+                        524288,
+                        1000000
+                      ]
+                    },
+                    "context_fit": {
+                      "axis": "depth",
+                      "limit": "max_context",
+                      "align": 4096
+                    }
+                  },
+                  "single-drafter": {
+                    "axes": [
+                      "depth",
+                      "workload"
+                    ],
+                    "metrics": [
+                      "prefill_tok_s",
+                      "decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "concurrency": 1,
+                      "mode": "drafter"
+                    },
+                    "grid": {
+                      "depth": [
+                        0,
+                        4096,
+                        8192,
+                        16384,
+                        32768,
+                        65536,
+                        131072,
+                        262144,
+                        524288,
+                        1000000
+                      ],
+                      "workload": [
+                        "mixed",
+                        "repetitive"
+                      ]
+                    },
+                    "context_fit": {
+                      "axis": "depth",
+                      "limit": "max_context",
+                      "align": 4096
+                    }
+                  },
+                  "multi-ar": {
+                    "axes": [
+                      "concurrency"
+                    ],
+                    "metrics": [
+                      "aggregate_decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "context": 4096,
+                      "mode": "ar"
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        6,
+                        8
+                      ]
+                    }
+                  },
+                  "multi-drafter": {
+                    "axes": [
+                      "concurrency",
+                      "workload",
+                      "mode"
+                    ],
+                    "metrics": [
+                      "aggregate_decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "context": 4096
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        6,
+                        8
+                      ],
+                      "workload": [
+                        "mixed",
+                        "repetitive"
+                      ],
+                      "mode": [
+                        "ar",
+                        "drafter"
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "fixed": {
+                      "mode": "ar",
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "workload": [
+                        "pp2048 + tg128",
+                        "16K prefix, pp4096 + tg128"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-ar",
+                    "metric": "prefill_tok_s",
+                    "over": "depth",
+                    "label": "Prefill",
+                    "drafted": {
+                      "suite": "single-drafter",
+                      "params": {
+                        "workload": "mixed"
+                      }
+                    }
+                  },
+                  {
+                    "suite": "single-ar",
+                    "metric": "decode_tok_s",
+                    "over": "depth",
+                    "label": "Decode",
+                    "drafted": {
+                      "suite": "single-drafter",
+                      "params": {
+                        "workload": "mixed"
+                      }
+                    }
+                  },
+                  {
+                    "suite": "multi-ar",
+                    "metric": "aggregate_decode_tok_s",
+                    "params": {
+                      "concurrency": 8
+                    },
+                    "label": "Decode, 8 users",
+                    "drafted": {
+                      "suite": "multi-drafter",
+                      "params": {
+                        "concurrency": 8,
+                        "workload": "mixed",
+                        "mode": "drafter"
+                      }
+                    }
                   }
                 ]
               }
