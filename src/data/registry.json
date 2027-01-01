@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "7099049190a10fa861c94bc78bd12d497e9a418e"
+    "revision": "0587f0acb6f3b1b313ffb23b67442f1f0a3bd5d3"
   },
   "gufo": [
     {
@@ -45843,8 +45843,8 @@
       "releases": [
         {
           "version": "0.1.0",
-          "revision": "1aeaffc5320cb00f255ac0362a168633bca6f0fc",
-          "digest": "sha256:5da31692c636cebcca211580fbf7e8f56d9bd5dfaf98a8613680d182a462a138",
+          "revision": "e93df5fe053ae959e20d20d1f57c93f573ef8ed7",
+          "digest": "sha256:ebd06641b2699be3645a0e0377486551910d102ea2f3e4519f227cf9402a5850",
           "apiVersion": ">= 0.3.141",
           "platforms": [
             "windows"
@@ -45928,7 +45928,7 @@
               "extension": {
                 "name": "sheetsage2",
                 "version": "0.1.0",
-                "revision": "dfa7ff94a7c47b34ce176688b3714cee0fc7ecfd"
+                "revision": "d43b4b0dd70221edd97aa210f6d47041ed963aa2"
               }
             }
           },
