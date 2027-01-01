@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "7bb2b75bd3ae46e181ee09b0815fba893c1ea337"
+    "revision": "0b4f4fd051176053ec156ba885a4ed9ca76e55aa"
   },
   "gufo": [
     {
@@ -15504,6 +15504,26 @@
       ],
       "releases": [
         {
+          "version": "1.1.1",
+          "revision": "c6bcd8001a4d5f649aaf7dbbeb481471717ed7d2",
+          "digest": "sha256:7a8a11a9eb883f5c7699dafcdaa59fa8cc856af37c978724c7f3dc57b20aa618",
+          "apiVersion": ">= 0.3.92, < 0.3.155",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "The code of 1.1.0, with the extension API range raised to allow Gufo 0.46.0. docs/benchmarks.json has model-bench's numbers for this version on Gufo 0.46.0, with every routed expert in GPU memory, from depth 0 to 32,768 at a 36,864-token context: 673.79 to 414.96 tok/s prefill and 24.46 to 21.82 tok/s decode, or 29.98 to 27.44 tok/s with one-token MTP drafts, within -1.1 % to +0.8 % of 1.1.0's on Gufo 0.45.0. Loading, memory and several users are TODO: model-bench can't drop the page cache or read device memory from a containerized Gufo, and the extension has only been tested with one session."
+        },
+        {
+          "version": "1.1.0",
+          "revision": "b13b864a8a323081f931b3ac4dff80429520e71f",
+          "digest": "sha256:b0715af9336deeb927993c0ff62ea073783bc6fb9e73fe183247b28a877458c2",
+          "apiVersion": ">= 0.3.92, < 0.3.139",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "The vendored ggml moves to llama.cpp 627e27c65c, the router runs as ggml's fused top-k kernel with every expert resident, and prefill passes of 512 tokens or more run their big matmuls through hipBLASLt and, for the routed experts, an F16 WMMA kernel. docs/benchmarks.json has model-bench's numbers for this version on Gufo 0.45.0, with every routed expert in GPU memory, from depth 0 to 32,768 at a 36,864-token context: 674.36 to 415.31 tok/s prefill (+37.0 % to +57.9 % over 1.0.0), and 24.73 to 21.94 tok/s decode (+3.0 % to +3.8 %), or 30.15 to 27.56 tok/s with one-token MTP drafts (-2.3 % to +1.8 %). --prefill-ubatch above 2048 now loads. Loading, memory and several users are TODO: model-bench can't drop the page cache or read device memory from a containerized Gufo, and the extension has only been tested with one session."
+        },
+        {
           "version": "1.0.0",
           "revision": "90a1eb304d795623a350ead4c1821f5e27775b2d",
           "digest": "sha256:19beaf8e582da882a7609567c50b2aeec44163bd5c961f182c3bd1263696d73f",
@@ -15606,7 +15626,7 @@
       ],
       "benchmarks": [
         {
-          "release": "1.0.0",
+          "release": "1.1.1",
           "path": "docs/benchmarks.json",
           "schema": "gufo-benchmarks/2",
           "model": {
@@ -15657,30 +15677,30 @@
             }
           },
           "runs": {
-            "gufo-2026-12-29-3b440f24-single-ar": {
+            "gufo-2027-01-01-bfb658d4-single-ar": {
               "engine": "gufo",
-              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "version": "bfb658d4fc406042e2bac270613df935a41678f9",
               "dirty": false,
               "build": "nix-release",
-              "date": "2026-12-29",
+              "date": "2027-01-01",
               "host": "41cf9f11bbcad851e6c718dcdf59731b9258663698d455488ec2e74bf0c43f3c",
               "extension": {
                 "name": "mimo_v26",
-                "version": "1.0.0",
-                "revision": "29683e20ea85a7dc7d212c65186c2b0c2e90a010"
+                "version": "1.1.1",
+                "revision": "46afe9e8f2be29390bbab43e2ebacbeb61c0661b"
               }
             },
-            "gufo-2026-12-29-3b440f24-single-drafter": {
+            "gufo-2027-01-01-bfb658d4-single-drafter": {
               "engine": "gufo",
-              "version": "3b440f2445c2901626220821dc0f0ebb7b6a52c1",
+              "version": "bfb658d4fc406042e2bac270613df935a41678f9",
               "dirty": false,
               "build": "nix-release",
-              "date": "2026-12-29",
+              "date": "2027-01-01",
               "host": "41cf9f11bbcad851e6c718dcdf59731b9258663698d455488ec2e74bf0c43f3c",
               "extension": {
                 "name": "mimo_v26",
-                "version": "1.0.0",
-                "revision": "29683e20ea85a7dc7d212c65186c2b0c2e90a010"
+                "version": "1.1.1",
+                "revision": "46afe9e8f2be29390bbab43e2ebacbeb61c0661b"
               }
             }
           },
@@ -15711,14 +15731,14 @@
                     "workload": "mixed"
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-29-3b440f24-single-drafter",
+                  "run": "gufo-2027-01-01-bfb658d4-single-drafter",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 423.55,
+                      "value": 668.87,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 30.87,
+                      "value": 29.98,
                       "n": 1
                     }
                   }
@@ -15730,14 +15750,14 @@
                     "workload": "mixed"
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-29-3b440f24-single-drafter",
+                  "run": "gufo-2027-01-01-bfb658d4-single-drafter",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 404.34,
+                      "value": 621.63,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 29.62,
+                      "value": 29.09,
                       "n": 1
                     }
                   }
@@ -15749,14 +15769,14 @@
                     "workload": "mixed"
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-29-3b440f24-single-drafter",
+                  "run": "gufo-2027-01-01-bfb658d4-single-drafter",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 383.67,
+                      "value": 576.88,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 29.06,
+                      "value": 29.39,
                       "n": 1
                     }
                   }
@@ -15768,14 +15788,14 @@
                     "workload": "mixed"
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-29-3b440f24-single-drafter",
+                  "run": "gufo-2027-01-01-bfb658d4-single-drafter",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 359.11,
+                      "value": 523.02,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 28.56,
+                      "value": 28.94,
                       "n": 1
                     }
                   }
@@ -15787,14 +15807,14 @@
                     "workload": "mixed"
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-29-3b440f24-single-drafter",
+                  "run": "gufo-2027-01-01-bfb658d4-single-drafter",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 303.43,
+                      "value": 412.6,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 27.73,
+                      "value": 27.44,
                       "n": 1
                     }
                   }
@@ -15825,14 +15845,14 @@
                     "depth": 0
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-29-3b440f24-single-ar",
+                  "run": "gufo-2027-01-01-bfb658d4-single-ar",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 426.96,
+                      "value": 673.79,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 23.88,
+                      "value": 24.46,
                       "n": 1
                     }
                   }
@@ -15843,14 +15863,14 @@
                     "depth": 4096
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-29-3b440f24-single-ar",
+                  "run": "gufo-2027-01-01-bfb658d4-single-ar",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 411.57,
+                      "value": 631.96,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 23.41,
+                      "value": 24.13,
                       "n": 1
                     }
                   }
@@ -15861,14 +15881,14 @@
                     "depth": 8192
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-29-3b440f24-single-ar",
+                  "run": "gufo-2027-01-01-bfb658d4-single-ar",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 385.66,
+                      "value": 582.71,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 23.17,
+                      "value": 23.8,
                       "n": 1
                     }
                   }
@@ -15879,14 +15899,14 @@
                     "depth": 16384
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-29-3b440f24-single-ar",
+                  "run": "gufo-2027-01-01-bfb658d4-single-ar",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 361.6,
+                      "value": 529.1,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 22.5,
+                      "value": 23.1,
                       "n": 1
                     }
                   }
@@ -15897,14 +15917,14 @@
                     "depth": 32768
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-29-3b440f24-single-ar",
+                  "run": "gufo-2027-01-01-bfb658d4-single-ar",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 303.04,
+                      "value": 414.96,
                       "n": 1
                     },
                     "decode_tok_s": {
-                      "value": 21.21,
+                      "value": 21.82,
                       "n": 1
                     }
                   }
