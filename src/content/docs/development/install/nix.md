@@ -79,7 +79,7 @@ models = [ "qwen27-q4" ]; }` returns the same executable without a service or ti
 }
 ```
 
-By default the module patches the kernel, so the first switch builds it
-locally. [Set up the link on NixOS](/docs/development/two-machines/link#on-nixos)
-covers the options, including `ringfix.enable` to skip that build, the tools and
-H2H.
+By default the module builds a patched thunderbolt driver for your kernel; the
+kernel itself still comes from the binary cache.
+[Set up the link on NixOS](/docs/development/two-machines/link#on-nixos) covers the options,
+including `ringfix.enable` to keep the stock driver, the tools and H2H.
