@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "92f2099a54cfa73ed5e2a0cc1842defa9f02d23e"
+    "revision": "d7a54b4f388bb75a90b80c79d43fd71bc7ef8173"
   },
   "gufo": [
     {
@@ -10724,6 +10724,16 @@
       ],
       "releases": [
         {
+          "version": "0.2.1",
+          "revision": "d079d6174438152d6677bc50b1195e297fc3c6b6",
+          "digest": "sha256:ba2fd241822bc224ac65edecce51f71d746d9d17dd9ebe9b7826413286020c9a",
+          "apiVersion": ">= 0.3.122, < 0.3.155",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Checks what one machine gets from the other before using it, which 0.2.0 did not. Speeds are those of 0.2.0 to within 2%, measured on January 1, 2027, see docs/benchmarks.json."
+        },
+        {
           "version": "0.2.0",
           "revision": "9aa017df1b8619033b11149e11aaed661de759d0",
           "digest": "sha256:4e5fb1982a92dcc36c54de627b0653545ccb771e7c8c1917695ec0c6ef96b3ff",
@@ -10977,7 +10987,7 @@
       ],
       "benchmarks": [
         {
-          "release": "0.2.0",
+          "release": "0.2.1",
           "path": "docs/benchmarks.json",
           "schema": "gufo-benchmarks/2",
           "model": {
@@ -11020,26 +11030,26 @@
             }
           },
           "runs": {
-            "gufo-2026-12-30-single-ar-tp2": {
+            "gufo-2027-01-01-single-ar-tp2": {
               "engine": "gufo",
               "version": "0.44.0",
-              "date": "2026-12-30",
+              "date": "2027-01-01",
               "host": "pair",
               "extension": {
                 "name": "inkling2_small",
-                "version": "0.2.0",
-                "revision": "e010789100257c648c1cf01dfe53b773f7deb4e0"
+                "version": "0.2.1",
+                "revision": "ed066df01c8e933e766d0a5e9ddb50095952e7fe"
               }
             },
-            "gufo-2026-12-30-single-drafter-tp2": {
+            "gufo-2027-01-01-single-drafter-tp2": {
               "engine": "gufo",
               "version": "0.44.0",
-              "date": "2026-12-30",
+              "date": "2027-01-01",
               "host": "pair",
               "extension": {
                 "name": "inkling2_small",
-                "version": "0.2.0",
-                "revision": "e010789100257c648c1cf01dfe53b773f7deb4e0"
+                "version": "0.2.1",
+                "revision": "ed066df01c8e933e766d0a5e9ddb50095952e7fe"
               }
             }
           },
@@ -11758,16 +11768,16 @@
                     "tp_ranks": 2
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-single-ar-tp2",
+                  "run": "gufo-2027-01-01-single-ar-tp2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 872.89,
-                      "sd": 7.16,
+                      "value": 876.22,
+                      "sd": 6.49,
                       "n": 3
                     },
                     "decode_tok_s": {
-                      "value": 27.06,
-                      "sd": 0.16,
+                      "value": 27.01,
+                      "sd": 0.41,
                       "n": 3
                     }
                   }
@@ -11779,16 +11789,16 @@
                     "tp_ranks": 2
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-single-ar-tp2",
+                  "run": "gufo-2027-01-01-single-ar-tp2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 892.79,
-                      "sd": 8.17,
+                      "value": 894.17,
+                      "sd": 8.94,
                       "n": 3
                     },
                     "decode_tok_s": {
-                      "value": 25.53,
-                      "sd": 0.06,
+                      "value": 25.5,
+                      "sd": 0.09,
                       "n": 3
                     }
                   }
@@ -11800,15 +11810,15 @@
                     "tp_ranks": 2
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-single-ar-tp2",
+                  "run": "gufo-2027-01-01-single-ar-tp2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 684.93,
-                      "sd": 0.66,
+                      "value": 684.47,
+                      "sd": 2.36,
                       "n": 3
                     },
                     "decode_tok_s": {
-                      "value": 20.54,
+                      "value": 20.64,
                       "sd": 0.11,
                       "n": 3
                     }
@@ -11821,16 +11831,16 @@
                     "tp_ranks": 2
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-single-ar-tp2",
+                  "run": "gufo-2027-01-01-single-ar-tp2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 446.67,
-                      "sd": 0.07,
+                      "value": 447.69,
+                      "sd": 1.06,
                       "n": 3
                     },
                     "decode_tok_s": {
-                      "value": 17.23,
-                      "sd": 0.06,
+                      "value": 17.2,
+                      "sd": 0.09,
                       "n": 3
                     }
                   }
@@ -11866,16 +11876,16 @@
                     "tp_ranks": 2
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "run": "gufo-2027-01-01-single-drafter-tp2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 919.03,
-                      "sd": 25.02,
+                      "value": 913.3,
+                      "sd": 21.86,
                       "n": 3
                     },
                     "decode_tok_s": {
-                      "value": 37.37,
-                      "sd": 4.11,
+                      "value": 37.36,
+                      "sd": 4.31,
                       "n": 3
                     }
                   }
@@ -11888,16 +11898,16 @@
                     "tp_ranks": 2
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "run": "gufo-2027-01-01-single-drafter-tp2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 914.63,
-                      "sd": 25.68,
+                      "value": 914.99,
+                      "sd": 30.17,
                       "n": 3
                     },
                     "decode_tok_s": {
-                      "value": 34.78,
-                      "sd": 2.63,
+                      "value": 34.52,
+                      "sd": 2.58,
                       "n": 3
                     }
                   }
@@ -11910,16 +11920,16 @@
                     "tp_ranks": 2
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "run": "gufo-2027-01-01-single-drafter-tp2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 898.87,
-                      "sd": 1.47,
+                      "value": 900.03,
+                      "sd": 1.81,
                       "n": 3
                     },
                     "decode_tok_s": {
-                      "value": 32.41,
-                      "sd": 1.34,
+                      "value": 32.32,
+                      "sd": 1.53,
                       "n": 3
                     }
                   }
@@ -11932,16 +11942,16 @@
                     "tp_ranks": 2
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "run": "gufo-2027-01-01-single-drafter-tp2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 900.37,
-                      "sd": 9.27,
+                      "value": 898.81,
+                      "sd": 7.81,
                       "n": 3
                     },
                     "decode_tok_s": {
-                      "value": 33.42,
-                      "sd": 0.56,
+                      "value": 33.2,
+                      "sd": 0.67,
                       "n": 3
                     }
                   }
@@ -11954,16 +11964,16 @@
                     "tp_ranks": 2
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "run": "gufo-2027-01-01-single-drafter-tp2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 653.93,
-                      "sd": 50.6,
+                      "value": 656.36,
+                      "sd": 51.14,
                       "n": 3
                     },
                     "decode_tok_s": {
-                      "value": 29.99,
-                      "sd": 1.39,
+                      "value": 29.51,
+                      "sd": 1.01,
                       "n": 3
                     }
                   }
@@ -11976,16 +11986,16 @@
                     "tp_ranks": 2
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "run": "gufo-2027-01-01-single-drafter-tp2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 686.51,
-                      "sd": 0.41,
+                      "value": 686.93,
+                      "sd": 1.1,
                       "n": 3
                     },
                     "decode_tok_s": {
-                      "value": 26.44,
-                      "sd": 2.33,
+                      "value": 26.07,
+                      "sd": 2.25,
                       "n": 3
                     }
                   }
@@ -11998,16 +12008,16 @@
                     "tp_ranks": 2
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "run": "gufo-2027-01-01-single-drafter-tp2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 538.29,
-                      "sd": 1.39,
+                      "value": 538.69,
+                      "sd": 1.75,
                       "n": 3
                     },
                     "decode_tok_s": {
-                      "value": 26.37,
-                      "sd": 4.71,
+                      "value": 26.43,
+                      "sd": 4.16,
                       "n": 3
                     }
                   }
@@ -12020,16 +12030,16 @@
                     "tp_ranks": 2
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-30-single-drafter-tp2",
+                  "run": "gufo-2027-01-01-single-drafter-tp2",
                   "metrics": {
                     "prefill_tok_s": {
-                      "value": 539.53,
-                      "sd": 1.06,
+                      "value": 541,
+                      "sd": 0.78,
                       "n": 3
                     },
                     "decode_tok_s": {
-                      "value": 25.2,
-                      "sd": 1.94,
+                      "value": 25.15,
+                      "sd": 1.95,
                       "n": 3
                     }
                   }
