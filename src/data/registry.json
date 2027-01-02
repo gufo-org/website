@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "a977301d561d99f161c48c3bc370d6354aea50b4"
+    "revision": "41549970b6b6cc9624f25df3ff9de7f9f6de1c10"
   },
   "gufo": [
     {
@@ -4471,6 +4471,1079 @@
                         "mode": "drafter"
                       }
                     }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "gufo3d",
+      "description": "Image to 3D on Strix Halo with HIP: TripoSG and TRELLIS.2 plus the Hi3D and Direct3D-V3 mesh refiners as object_generation providers, with a print step (watertight STL/GLB). The Hi3D port (provider hi3d only) is licensed under the Hi3D Open License Agreement 1.0, not MIT",
+      "homepage": "https://github.com/D3rPapst/3d-gufo-extension",
+      "source": "https://github.com/D3rPapst/3d-gufo-extension",
+      "baseModel": "TripoSG, TRELLIS.2, Hi3D, Direct3D-V3",
+      "quantization": [
+        "BF16",
+        "FP32"
+      ],
+      "drafting": [],
+      "imageInput": true,
+      "classes": {
+        "direct3d-v3": "studio",
+        "hi3d": "studio",
+        "trellis2": "studio",
+        "triposg": "studio"
+      },
+      "labs": [
+        "VAST",
+        "Microsoft"
+      ],
+      "license": "MIT AND Apache-2.0 AND BSD-3-Clause AND LicenseRef-Hi3D-Open-License-1.0",
+      "maintainers": [
+        "@D3rPapst"
+      ],
+      "releases": [
+        {
+          "version": "0.4.0",
+          "revision": "780c5295d967cf634598a213784b3bbeb20f3421",
+          "digest": "sha256:c1e1eb409e4bae52fae977c4e59775b5939d47b6ef3ba65719a1f1698d4f7539",
+          "apiVersion": ">= 0.3.82",
+          "platforms": [
+            "windows"
+          ],
+          "notes": "First listed release of the core package: providers triposg, trellis2, hi3d and direct3d. The ports of Tencent's Hunyuan3D sources are not part of this package, nor is TripoSG's optional FlashVDM-derived flash decoder path. Only the hi3d provider uses src/models/hi3d, which is under the Hi3D Open License Agreement 1.0 (distribution conditions of section 4, \"Powered by Hi3D 1.0\" for commercial products, separate licence above 200,000 monthly active users or USD 1,000,000 monthly revenue); the DINOv3 encoder ports follow DINOv3ViTModel of Hugging Face Transformers (Apache-2.0), the DINOv3 License applies to the weights, which are not bundled. TripoSG: resolution 1024 by default, 1536 and 2048 new, local surface level, blob guard and removal of loose parts. TRELLIS.2: narrow-band remesh before decimation, texture sampled on the raw decoder surface, metallic_scale. Request input is checked: GLB readers check every index, size and offset; images with a side above 8192 px are refused; Hi3D's voxeliser needs one bit per voxel whatever the face count. Benchmarks: one default request per test object (three procedural objects) on gfx1151 / Windows, hi3d and direct3d-v3 refining the triposg result; mean wall time triposg 336 s, trellis2 59 s, hi3d 298 s and direct3d-v3 302 s (two objects each; the cup did not finish within the time limit); loading time not measured. Weights are not bundled."
+        }
+      ],
+      "providers": [
+        {
+          "id": "triposg",
+          "capability": "object",
+          "keys": [
+            "safetensors:gufo.triposg"
+          ],
+          "modelIds": [
+            "triposg"
+          ]
+        },
+        {
+          "id": "trellis2",
+          "capability": "object",
+          "keys": [
+            "safetensors:gufo.trellis2"
+          ],
+          "modelIds": [
+            "trellis2"
+          ]
+        },
+        {
+          "id": "hi3d",
+          "capability": "object",
+          "keys": [
+            "diffusers:Sparc3DPipeline"
+          ],
+          "modelIds": [
+            "hi3d"
+          ]
+        },
+        {
+          "id": "direct3d",
+          "capability": "object",
+          "keys": [
+            "diffusers:Direct3DV3Pipeline"
+          ],
+          "modelIds": [
+            "direct3d-v3"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--trellis2-texture",
+          "help": "Also load the TRELLIS.2 texture flow and decoder, so requests can ask for gufo.texture"
+        },
+        {
+          "name": "--direct3d-image-encoder",
+          "help": "Direct3D-V3: the facebook/dinov3-vith16plus-pretrain-lvd1689m snapshot (default: searched next to the model snapshot)"
+        }
+      ],
+      "benchmarks": [
+        {
+          "release": "0.4.0",
+          "path": "docs/benchmarks/triposg/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "triposg",
+            "name": "TripoSG (gufo3d extension)",
+            "short": "TripoSG",
+            "category": "3d",
+            "summary": "VAST-AI TripoSG, image to closed 3D shape (DINOv2 image encoder, rectified-flow DiT, SDF decoder with blockwise refinement), served through `gufo serve object-generation` by the gufo3d extension on Windows.",
+            "platform": "Strix Halo",
+            "format": "BF16 + FP32 safetensors",
+            "variants": {
+              "default": {
+                "label": "TripoSG"
+              }
+            },
+            "class": "studio"
+          },
+          "hosts": {
+            "fc27570b77aceec92e09a6bdccabe907fbeab7db748f54b82f98d83db4489f3b": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "Clang 23.0.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 20,
+              "gpuDriver": "AMD display driver",
+              "gpuName": "AMD Radeon(TM) 8060S Graphics",
+              "gpuPciId": "unavailable",
+              "kernelRelease": "10.0.26300",
+              "memoryTotalBytes": 16801140736,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.0.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-30-2033813b-bench3d": {
+              "engine": "gufo",
+              "version": "2033813bea1aae7341e2d35cfe04887e0b041e3b",
+              "dirty": false,
+              "build": "windows-release",
+              "date": "2026-12-30",
+              "host": "fc27570b77aceec92e09a6bdccabe907fbeab7db748f54b82f98d83db4489f3b",
+              "extension": {
+                "name": "gufo3d",
+                "version": "0.4.0",
+                "revision": "de37057dc00b124c7063008c1e35b40dc1d57f96"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-request",
+              "title": "One asset",
+              "description": "One request per bench3d object (cup, stool, figure) with the model's default settings and seed 42; the mean over these objects.",
+              "fixed": {
+                "concurrency": 1
+              },
+              "axes": [
+                "preset"
+              ],
+              "metrics": [
+                "wall_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "preset": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-2033813b-bench3d",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 335.6,
+                      "sd": 189.519381,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "todo",
+                  "reason": "The worker reports ready before the weights are on the GPU; launch-to-ready does not measure loading."
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Peak memory",
+              "fixed": {},
+              "axes": [
+                "preset"
+              ],
+              "metrics": [
+                "peak_resident_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "preset": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-2033813b-bench3d",
+                  "metrics": {
+                    "peak_resident_bytes": {
+                      "value": 11195314176,
+                      "n": 3,
+                      "digits": 0
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_resident_bytes": {
+                "label": "Peak memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak resident memory of the server process, host and device."
+              },
+              "wall_s": {
+                "label": "Total",
+                "unit": "s",
+                "better": "lower",
+                "description": "Wall time of one complete request, client side."
+              }
+            },
+            "parameters": {
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "preset": {
+                "label": "Preset",
+                "type": "string",
+                "description": "Named quality or speed preset of a generator."
+              }
+            },
+            "profiles": {
+              "3d": {
+                "label": "3D generation",
+                "required": [
+                  "single-request",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks single-request wall time and per-stage times per preset, loading time and peak resident memory. Re-measure when the generator's kernels or scheduling change. Measured on release binaries with a fixed seed. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint.",
+                "suites": {
+                  "single-request": {
+                    "axes": [
+                      "preset"
+                    ],
+                    "metrics": [
+                      "wall_s"
+                    ],
+                    "grid": {
+                      "preset": [
+                        "default"
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "preset"
+                    ],
+                    "metrics": [
+                      "peak_resident_bytes"
+                    ],
+                    "grid": {
+                      "preset": [
+                        "default"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-request",
+                    "metric": "wall_s",
+                    "params": {
+                      "preset": "default"
+                    },
+                    "label": "One asset"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "release": "0.4.0",
+          "path": "docs/benchmarks/trellis2/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "trellis2",
+            "name": "TRELLIS.2 (gufo3d extension)",
+            "short": "TRELLIS.2",
+            "category": "3d",
+            "summary": "Microsoft TRELLIS.2-4B, image to 3D shape (DINOv3 image encoder, sparse-structure and shape flows, sparse decoders), served through `gufo serve object-generation` by the gufo3d extension on Windows.",
+            "platform": "Strix Halo",
+            "format": "BF16 + FP32 safetensors",
+            "variants": {
+              "default": {
+                "label": "TRELLIS.2"
+              }
+            },
+            "class": "studio"
+          },
+          "hosts": {
+            "fc27570b77aceec92e09a6bdccabe907fbeab7db748f54b82f98d83db4489f3b": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "Clang 23.0.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 20,
+              "gpuDriver": "AMD display driver",
+              "gpuName": "AMD Radeon(TM) 8060S Graphics",
+              "gpuPciId": "unavailable",
+              "kernelRelease": "10.0.26300",
+              "memoryTotalBytes": 16801140736,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.0.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-30-2033813b-bench3d": {
+              "engine": "gufo",
+              "version": "2033813bea1aae7341e2d35cfe04887e0b041e3b",
+              "dirty": false,
+              "build": "windows-release",
+              "date": "2026-12-30",
+              "host": "fc27570b77aceec92e09a6bdccabe907fbeab7db748f54b82f98d83db4489f3b",
+              "extension": {
+                "name": "gufo3d",
+                "version": "0.4.0",
+                "revision": "de37057dc00b124c7063008c1e35b40dc1d57f96"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-request",
+              "title": "One asset",
+              "description": "One request per bench3d object (cup, stool, figure) with the model's default settings and seed 42; the mean over these objects.",
+              "fixed": {
+                "concurrency": 1
+              },
+              "axes": [
+                "preset"
+              ],
+              "metrics": [
+                "wall_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "preset": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-2033813b-bench3d",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 58.6,
+                      "sd": 39.718066,
+                      "n": 3,
+                      "digits": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "todo",
+                  "reason": "The worker reports ready before the weights are on the GPU; launch-to-ready does not measure loading."
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Peak memory",
+              "fixed": {},
+              "axes": [
+                "preset"
+              ],
+              "metrics": [
+                "peak_resident_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "preset": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-2033813b-bench3d",
+                  "metrics": {
+                    "peak_resident_bytes": {
+                      "value": 21109870592,
+                      "n": 3,
+                      "digits": 0
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_resident_bytes": {
+                "label": "Peak memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak resident memory of the server process, host and device."
+              },
+              "wall_s": {
+                "label": "Total",
+                "unit": "s",
+                "better": "lower",
+                "description": "Wall time of one complete request, client side."
+              }
+            },
+            "parameters": {
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "preset": {
+                "label": "Preset",
+                "type": "string",
+                "description": "Named quality or speed preset of a generator."
+              }
+            },
+            "profiles": {
+              "3d": {
+                "label": "3D generation",
+                "required": [
+                  "single-request",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks single-request wall time and per-stage times per preset, loading time and peak resident memory. Re-measure when the generator's kernels or scheduling change. Measured on release binaries with a fixed seed. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint.",
+                "suites": {
+                  "single-request": {
+                    "axes": [
+                      "preset"
+                    ],
+                    "metrics": [
+                      "wall_s"
+                    ],
+                    "grid": {
+                      "preset": [
+                        "default"
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "preset"
+                    ],
+                    "metrics": [
+                      "peak_resident_bytes"
+                    ],
+                    "grid": {
+                      "preset": [
+                        "default"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-request",
+                    "metric": "wall_s",
+                    "params": {
+                      "preset": "default"
+                    },
+                    "label": "One asset"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "release": "0.4.0",
+          "path": "docs/benchmarks/hi3d/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "hi3d",
+            "name": "Hi3D v1.0 (gufo3d extension)",
+            "short": "Hi3D",
+            "category": "3d",
+            "summary": "Hi3D v1.0 mesh refiner, coarse mesh plus image to a fine closed mesh, served through `gufo serve object-generation` by the gufo3d extension on Windows.",
+            "platform": "Strix Halo",
+            "format": "official safetensors (F16 + F32)",
+            "variants": {
+              "default": {
+                "label": "Hi3D"
+              }
+            },
+            "class": "studio"
+          },
+          "hosts": {
+            "fc27570b77aceec92e09a6bdccabe907fbeab7db748f54b82f98d83db4489f3b": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "Clang 23.0.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 20,
+              "gpuDriver": "AMD display driver",
+              "gpuName": "AMD Radeon(TM) 8060S Graphics",
+              "gpuPciId": "unavailable",
+              "kernelRelease": "10.0.26300",
+              "memoryTotalBytes": 16801140736,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.0.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-30-2033813b-bench3d": {
+              "engine": "gufo",
+              "version": "2033813bea1aae7341e2d35cfe04887e0b041e3b",
+              "dirty": false,
+              "build": "windows-release",
+              "date": "2026-12-30",
+              "host": "fc27570b77aceec92e09a6bdccabe907fbeab7db748f54b82f98d83db4489f3b",
+              "extension": {
+                "name": "gufo3d",
+                "version": "0.4.0",
+                "revision": "de37057dc00b124c7063008c1e35b40dc1d57f96"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-request",
+              "title": "One asset",
+              "description": "One request per bench3d object (stool, figure) with the model's default settings and seed 42; the mean over these objects.",
+              "fixed": {
+                "concurrency": 1
+              },
+              "axes": [
+                "preset"
+              ],
+              "metrics": [
+                "wall_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "preset": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-2033813b-bench3d",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 298,
+                      "sd": 154.920025,
+                      "n": 2,
+                      "digits": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "todo",
+                  "reason": "The worker reports ready before the weights are on the GPU; launch-to-ready does not measure loading."
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Peak memory",
+              "fixed": {},
+              "axes": [
+                "preset"
+              ],
+              "metrics": [
+                "peak_resident_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "preset": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-2033813b-bench3d",
+                  "metrics": {
+                    "peak_resident_bytes": {
+                      "value": 20640296960,
+                      "n": 2,
+                      "digits": 0
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_resident_bytes": {
+                "label": "Peak memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak resident memory of the server process, host and device."
+              },
+              "wall_s": {
+                "label": "Total",
+                "unit": "s",
+                "better": "lower",
+                "description": "Wall time of one complete request, client side."
+              }
+            },
+            "parameters": {
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "preset": {
+                "label": "Preset",
+                "type": "string",
+                "description": "Named quality or speed preset of a generator."
+              }
+            },
+            "profiles": {
+              "3d": {
+                "label": "3D generation",
+                "required": [
+                  "single-request",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks single-request wall time and per-stage times per preset, loading time and peak resident memory. Re-measure when the generator's kernels or scheduling change. Measured on release binaries with a fixed seed. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint.",
+                "suites": {
+                  "single-request": {
+                    "axes": [
+                      "preset"
+                    ],
+                    "metrics": [
+                      "wall_s"
+                    ],
+                    "grid": {
+                      "preset": [
+                        "default"
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "preset"
+                    ],
+                    "metrics": [
+                      "peak_resident_bytes"
+                    ],
+                    "grid": {
+                      "preset": [
+                        "default"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-request",
+                    "metric": "wall_s",
+                    "params": {
+                      "preset": "default"
+                    },
+                    "label": "One asset"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "release": "0.4.0",
+          "path": "docs/benchmarks/direct3d-v3/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "direct3d-v3",
+            "name": "Direct3D-V3-1.1 (gufo3d extension)",
+            "short": "Direct3D-V3",
+            "category": "3d",
+            "summary": "Direct3D-V3-1.1 mesh refiner, aligned coarse mesh plus image to a fine mesh (DINOv3 ViT-H+ image encoder, sparse SDF transformer cascade), served through `gufo serve object-generation` by the gufo3d extension on Windows.",
+            "platform": "Strix Halo",
+            "format": "official safetensors (F32, run as F16)",
+            "variants": {
+              "default": {
+                "label": "Direct3D-V3"
+              }
+            },
+            "class": "studio"
+          },
+          "hosts": {
+            "fc27570b77aceec92e09a6bdccabe907fbeab7db748f54b82f98d83db4489f3b": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "Clang 23.0.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 20,
+              "gpuDriver": "AMD display driver",
+              "gpuName": "AMD Radeon(TM) 8060S Graphics",
+              "gpuPciId": "unavailable",
+              "kernelRelease": "10.0.26300",
+              "memoryTotalBytes": 16801140736,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.0.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2026-12-30-2033813b-bench3d": {
+              "engine": "gufo",
+              "version": "2033813bea1aae7341e2d35cfe04887e0b041e3b",
+              "dirty": false,
+              "build": "windows-release",
+              "date": "2026-12-30",
+              "host": "fc27570b77aceec92e09a6bdccabe907fbeab7db748f54b82f98d83db4489f3b",
+              "extension": {
+                "name": "gufo3d",
+                "version": "0.4.0",
+                "revision": "de37057dc00b124c7063008c1e35b40dc1d57f96"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-request",
+              "title": "One asset",
+              "description": "One request per bench3d object (stool, figure) with the model's default settings and seed 42; the mean over these objects.",
+              "fixed": {
+                "concurrency": 1
+              },
+              "axes": [
+                "preset"
+              ],
+              "metrics": [
+                "wall_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "preset": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-2033813b-bench3d",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 301.9,
+                      "sd": 145.791276,
+                      "n": 2,
+                      "digits": 1
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "todo",
+                  "reason": "The worker reports ready before the weights are on the GPU; launch-to-ready does not measure loading."
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Peak memory",
+              "fixed": {},
+              "axes": [
+                "preset"
+              ],
+              "metrics": [
+                "peak_resident_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "preset": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2026-12-30-2033813b-bench3d",
+                  "metrics": {
+                    "peak_resident_bytes": {
+                      "value": 22068412416,
+                      "n": 2,
+                      "digits": 0
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_resident_bytes": {
+                "label": "Peak memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak resident memory of the server process, host and device."
+              },
+              "wall_s": {
+                "label": "Total",
+                "unit": "s",
+                "better": "lower",
+                "description": "Wall time of one complete request, client side."
+              }
+            },
+            "parameters": {
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              },
+              "preset": {
+                "label": "Preset",
+                "type": "string",
+                "description": "Named quality or speed preset of a generator."
+              }
+            },
+            "profiles": {
+              "3d": {
+                "label": "3D generation",
+                "required": [
+                  "single-request",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks single-request wall time and per-stage times per preset, loading time and peak resident memory. Re-measure when the generator's kernels or scheduling change. Measured on release binaries with a fixed seed. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint.",
+                "suites": {
+                  "single-request": {
+                    "axes": [
+                      "preset"
+                    ],
+                    "metrics": [
+                      "wall_s"
+                    ],
+                    "grid": {
+                      "preset": [
+                        "default"
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "preset"
+                    ],
+                    "metrics": [
+                      "peak_resident_bytes"
+                    ],
+                    "grid": {
+                      "preset": [
+                        "default"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-request",
+                    "metric": "wall_s",
+                    "params": {
+                      "preset": "default"
+                    },
+                    "label": "One asset"
                   }
                 ]
               }
