@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "d7a54b4f388bb75a90b80c79d43fd71bc7ef8173"
+    "revision": "e102011b6706970bcf89f0bfc64a9eeb9a043a94"
   },
   "gufo": [
     {
@@ -30,6 +30,360 @@
     }
   ],
   "extensions": [
+    {
+      "name": "ace_music_flash",
+      "description": "ACE Music V1 Flash song generation: a description and lyrics to a 48 kHz stereo song on Strix Halo",
+      "homepage": "https://github.com/yelliver/ace-music-flash-gufo-extension",
+      "source": "https://github.com/yelliver/ace-music-flash-gufo-extension",
+      "baseModel": "ACE Music V1 Flash",
+      "quantization": [
+        "BF16"
+      ],
+      "drafting": [],
+      "imageInput": false,
+      "classes": {
+        "ace-music-v1-flash": "studio"
+      },
+      "labs": [
+        "ACE Studio"
+      ],
+      "license": "Apache-2.0",
+      "maintainers": [
+        "@yelliver"
+      ],
+      "releases": [
+        {
+          "version": "0.1.0",
+          "revision": "f8641a7cc8deee3e2ff0c3e8a59d3188bbc5aeab",
+          "digest": "sha256:bc3781dc52e1465610e1269d898807c7349b74eabe2e52fc2121d4427f1fd12e",
+          "apiVersion": ">= 0.3.144",
+          "platforms": [
+            "windows"
+          ],
+          "notes": "Provider ace-music-flash of the experimental audio_generation capability (gufo serve audio-generation, POST /v1/audio/music, gufo-org/gufo#1832): model ID ace-music-v1-flash. Declares prompt, lyrics, language, duration (1 to 600 s), score, plan_only, steps (1 to 100), seed and gufo.write_score; everything else returns 400. The BF16 weights are not bundled: gufo model install ace-music-v1-flash fetches ACE-Music/ACE-Music-V1-Flash from Hugging Face under the ACE Music agreement (attribution required; a separate license above USD 500,000 yearly revenue or for a music generation service for others). The language model's weights are packed to 12 bits without loss. GPU-validated on Strix Halo (gfx1151, Windows): a 30 s song in 49.6 s, load 11.6 s, 12501 MiB; the same request and seed give the same audio."
+        }
+      ],
+      "providers": [
+        {
+          "id": "ace-music-flash",
+          "capability": "audio",
+          "keys": [
+            "safetensors:ace_music_flash"
+          ],
+          "modelIds": [
+            "ace-music-v1-flash"
+          ]
+        }
+      ],
+      "options": [],
+      "benchmarks": [
+        {
+          "release": "0.1.0",
+          "path": "docs/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "ace_music_flash",
+            "name": "ACE Music V1 Flash",
+            "short": "ACE Music Flash",
+            "category": "music",
+            "summary": "ACE Music V1 Flash song generation (looped Qwen3.5 2B language model, delta-rule DiT, FP32 waveform decoder) from a description and lyrics: stage times of one fixed song, loading and peak memory on gfx1151.",
+            "platform": "Strix Halo",
+            "format": "BF16 safetensors",
+            "variants": {
+              "default": {
+                "label": "BF16"
+              }
+            },
+            "class": "studio"
+          },
+          "hosts": {
+            "61bd6783d240a040fdf1d9d018ef0e4b48a0a53f735480bc2738ebc65a3f1578": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "Clang 24.0.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 20,
+              "gpuDriver": "AMD display driver",
+              "gpuName": "AMD Radeon(TM) 8060S Graphics",
+              "gpuPciId": "unavailable",
+              "kernelRelease": "10.0.26300",
+              "memoryTotalBytes": 34014564352,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2027-01-02-cadf1bc-song": {
+              "engine": "gufo",
+              "version": "69aac66a943bd7b22bd56af07f8101290d754e1d",
+              "dirty": false,
+              "build": "ace",
+              "date": "2027-01-02",
+              "host": "61bd6783d240a040fdf1d9d018ef0e4b48a0a53f735480bc2738ebc65a3f1578",
+              "extension": {
+                "name": "ace_music_flash",
+                "version": "0.1.0",
+                "revision": "cadf1bcbdf28e50c52e1b0da14b765499ecbf864"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-request",
+              "title": "One fixed song",
+              "fixed": {},
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "wall_s",
+                "semantic_s",
+                "acoustic_s",
+                "audio_decode_s",
+                "rtf",
+                "realtime_speed_x"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "seed 7, 30 s of audio, 750 music tokens"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-02-cadf1bc-song",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 49.59,
+                      "sd": 0.09,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "semantic_s": {
+                      "value": 31.32,
+                      "sd": 0.04,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "acoustic_s": {
+                      "value": 9.22,
+                      "sd": 0.01,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "audio_decode_s": {
+                      "value": 9,
+                      "sd": 0.05,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "rtf": {
+                      "value": 1.653,
+                      "n": 3
+                    },
+                    "realtime_speed_x": {
+                      "value": 0.605,
+                      "n": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-02-cadf1bc-song",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 11.61,
+                      "sd": 2.48,
+                      "n": 3,
+                      "digits": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory occupation",
+              "fixed": {},
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_resident_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "seed 7, 30 s of audio, 750 music tokens"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-02-cadf1bc-song",
+                  "metrics": {
+                    "peak_resident_bytes": {
+                      "value": 13108248576,
+                      "n": 3
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_resident_bytes": {
+                "label": "Peak memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak resident memory of the server process, host and device."
+              },
+              "wall_s": {
+                "label": "Total",
+                "unit": "s",
+                "better": "lower",
+                "description": "Wall time of one complete request, client side."
+              },
+              "rtf": {
+                "label": "Real-time factor",
+                "unit": "x",
+                "better": "lower",
+                "description": "Wall seconds per second of audio, for one request."
+              },
+              "realtime_speed_x": {
+                "label": "Real-time speed",
+                "unit": "x",
+                "better": "higher",
+                "description": "Seconds of audio per wall second, summed over concurrent requests."
+              },
+              "semantic_s": {
+                "label": "Semantic",
+                "unit": "s",
+                "better": "lower",
+                "description": "Semantic (codec token) stage of one generation."
+              },
+              "acoustic_s": {
+                "label": "Acoustic",
+                "unit": "s",
+                "better": "lower",
+                "description": "Acoustic stage of one generation."
+              },
+              "audio_decode_s": {
+                "label": "Audio decode",
+                "unit": "s",
+                "better": "lower",
+                "description": "Codec or VAE decode of the generated audio."
+              }
+            },
+            "parameters": {
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              }
+            },
+            "profiles": {
+              "music": {
+                "label": "Music generation",
+                "required": [
+                  "single-request",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks per-stage times (plan, semantic, acoustic, audio decode) and total wall time of one fixed song, loading time and peak memory. Re-measure when any stage's kernels or the sampler change. Measured on release binaries with a fixed seed and score. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint.",
+                "suites": {
+                  "single-request": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "wall_s"
+                    ],
+                    "grid": {
+                      "workload": [
+                        "examples/song.json with examples/score.abc"
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_resident_bytes"
+                    ],
+                    "grid": {
+                      "workload": [
+                        "examples/song.json with examples/score.abc"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-request",
+                    "metric": "wall_s",
+                    "params": {
+                      "workload": "examples/song.json with examples/score.abc"
+                    },
+                    "label": "One song"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
     {
       "name": "ace_step",
       "description": "ACE-Step 1.5 XL music generation (turbo, sft and base DiT with the 5 Hz planner) as a native HIP audio_generation provider",
