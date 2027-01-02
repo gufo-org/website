@@ -54,6 +54,7 @@ curl --fail-with-body http://127.0.0.1:8080/v1/images/edits \
 | `strength` | 0.01 to 1 (the default). Below 1, as Diffusers' image to image, only the last `steps` × `strength` steps run, from the noised start image. With `size` `auto`, the output keeps the start image's size, rounded to multiples of 32. |
 | `image` | Start image of a JSON generation: base64 PNG or JPEG, or a `data:` URL. URLs are not fetched. |
 | `mask` | Edits only: a PNG the size of the first image. Gufo resizes it to the output size and repaints every 16 × 16 block holding a pixel with alpha below 128; the rest is kept, at any `strength` (at 1 from pure noise). A mask that repaints no block is refused. Describe the whole new image; upload the image twice to also keep it as a reference. |
+| `--cache-threshold` | Server flag, off by default (`0`). Speeds up the base checkpoint by skipping steps that barely change the image. Use at most `0.05`: about 1.4× faster with nearly the same image. Higher values are faster but can distort hands and bodies ([comparison](https://github.com/gufo-org/gufo/blob/main/docs/internal/models/qwen-image-2.1/QUALITY.md#first-block-cache)). For more speed, use Turbo. |
 
 Output is base64 PNG; URL output, streaming and `input_fidelity` aren't
 supported and unknown fields are ignored. Pass `seed`, `steps`, `negative_prompt`,
@@ -105,12 +106,13 @@ the limits and the file layouts Gufo reads.
 
 ## Performance
 
-As of December 30, 2026, one 1024 × 1024 image takes the following on Strix
-Halo:
+As of December 30, 2026 (the cache row: January 2, 2027), one 1024 × 1024 image
+takes the following on Strix Halo:
 
 | Checkpoint | Steps | Time |
 | --- | --- | --- |
 | Qwen-Image-2.1 | 40 | 64.1 s |
+| Qwen-Image-2.1, `--cache-threshold 0.05` | 40 | 45.9 s |
 | Qwen-Image-2.1, editing one reference | 40 | 75.2 s |
 | Qwen-Image-2.1-Turbo | 8 | 13.1 s |
 
