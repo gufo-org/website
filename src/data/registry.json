@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "67ac363a8799366becaa2efa15f7f6ff7b3a0446"
+    "revision": "d2d708558bc68004d002cb187cdc31dcd4002876"
   },
   "gufo": [
     {
@@ -10709,6 +10709,16 @@
       ],
       "releases": [
         {
+          "version": "0.2.0",
+          "revision": "a35f1171429264d67e741ec602009d5b5e0817b1",
+          "digest": "sha256:7cbae1d673b31bc961cf6f147f50dd67fe2158e1f7b4dc4fb1b86f7c6294e6e5",
+          "apiVersion": ">= 0.3.154",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "Adds --ideogram46-magic-prompt (off by default), written by @starnix74: rewrites plain prompts of generations and edits into JSON captions with the model's own magic prompt LoRA, an optional model component of 2.9 GB. Needs Gufo 0.46.0. With the option off, images are byte-identical to 0.1.2's. Benchmarks are measured with the option off."
+        },
+        {
           "version": "0.1.2",
           "revision": "5f08936a6b2764e4dd14fc817996f9e45aa5d7c4",
           "digest": "sha256:06f74813e1227b7ae79b21158d44bd91c422bd0f341ba64170e3d04e014a3e4f",
@@ -10745,11 +10755,15 @@
         {
           "name": "--ideogram46-attention",
           "help": "DiT attention kernel: auto (default; resolves to fused), generic (GEMM and softmax, any head size) or fused (head_dim 256 flash attention)"
+        },
+        {
+          "name": "--ideogram46-magic-prompt",
+          "help": "Rewrite plain prompts of generations and edits into JSON captions with the model's magic prompt LoRA; needs the optional magic-prompt files (off by default)"
         }
       ],
       "benchmarks": [
         {
-          "release": "0.1.2",
+          "release": "0.2.0",
           "path": "docs/benchmarks.json",
           "schema": "gufo-benchmarks/2",
           "model": {
@@ -10768,7 +10782,7 @@
             "class": "studio"
           },
           "hosts": {
-            "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1": {
+            "cd4d3ceb80b045167b1fda7019580c81867f3cd378631d5cc156f3c76f67cc73": {
               "cppStandard": "C++20",
               "cpuArchitecture": "x86_64",
               "cpuLogicalCores": 32,
@@ -10780,8 +10794,8 @@
               "gpuDriver": "amdgpu",
               "gpuName": "AMD Radeon 8060S Graphics",
               "gpuPciId": "1002:1586",
-              "kernelRelease": "7.4.0-rc6",
-              "memoryTotalBytes": 134303920128,
+              "kernelRelease": "7.4.0",
+              "memoryTotalBytes": 134303985664,
               "memoryType": "LPDDR5X (Unified)",
               "rocmVersion": "10.1.0",
               "schemaVersion": "1.0.0",
@@ -10795,55 +10809,55 @@
             }
           },
           "runs": {
-            "gufo-2026-12-24-6162ae2b-memory": {
+            "gufo-2027-01-02-bfb658d4-memory": {
               "engine": "gufo",
-              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "version": "bfb658d4fc406042e2bac270613df935a41678f9",
               "dirty": false,
               "build": "nix-release",
-              "date": "2026-12-24",
-              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "date": "2027-01-02",
+              "host": "cd4d3ceb80b045167b1fda7019580c81867f3cd378631d5cc156f3c76f67cc73",
               "extension": {
                 "name": "ideogram46",
-                "version": "0.1.1",
-                "revision": "2c1d11a03e105e7f08a5445df200d4912793c3e3"
+                "version": "0.2.0",
+                "revision": "fccbf6fe72fe3115b47354de4b1f8b802e0d5eaa"
               }
             },
-            "gufo-2026-12-24-6162ae2b-single-request": {
+            "gufo-2027-01-02-bfb658d4-single-request": {
               "engine": "gufo",
-              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "version": "bfb658d4fc406042e2bac270613df935a41678f9",
               "dirty": false,
               "build": "nix-release",
-              "date": "2026-12-24",
-              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "date": "2027-01-02",
+              "host": "cd4d3ceb80b045167b1fda7019580c81867f3cd378631d5cc156f3c76f67cc73",
               "extension": {
                 "name": "ideogram46",
-                "version": "0.1.1",
-                "revision": "2c1d11a03e105e7f08a5445df200d4912793c3e3"
+                "version": "0.2.0",
+                "revision": "fccbf6fe72fe3115b47354de4b1f8b802e0d5eaa"
               }
             },
-            "gufo-2026-12-24-6162ae2b-loading": {
+            "gufo-2027-01-02-bfb658d4-loading": {
               "engine": "gufo",
-              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "version": "bfb658d4fc406042e2bac270613df935a41678f9",
               "dirty": false,
               "build": "nix-release",
-              "date": "2026-12-24",
-              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "date": "2027-01-02",
+              "host": "cd4d3ceb80b045167b1fda7019580c81867f3cd378631d5cc156f3c76f67cc73",
               "extension": {
                 "name": "ideogram46",
-                "version": "0.1.1",
-                "revision": "2c1d11a03e105e7f08a5445df200d4912793c3e3"
+                "version": "0.2.0",
+                "revision": "fccbf6fe72fe3115b47354de4b1f8b802e0d5eaa"
               }
             },
-            "gufo-2026-12-24-6162ae2b-edit-one-reference": {
+            "gufo-2027-01-02-bfb658d4-edit-one-reference": {
               "engine": "gufo",
-              "version": "6162ae2b8e6a1368fa421eddf60ecca300c2869d",
+              "version": "bfb658d4fc406042e2bac270613df935a41678f9",
               "dirty": false,
-              "date": "2026-12-24",
-              "host": "2517e9d0dadf3a5f324a44f782256ecccdf3717a28d2ffec496e3b7f61cf8ff1",
+              "date": "2027-01-02",
+              "host": "cd4d3ceb80b045167b1fda7019580c81867f3cd378631d5cc156f3c76f67cc73",
               "extension": {
                 "name": "ideogram46",
-                "version": "0.1.1",
-                "revision": "2c1d11a03e105e7f08a5445df200d4912793c3e3"
+                "version": "0.2.0",
+                "revision": "fccbf6fe72fe3115b47354de4b1f8b802e0d5eaa"
               }
             }
           },
@@ -10876,22 +10890,22 @@
                     "steps": 12
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-24-6162ae2b-single-request",
+                  "run": "gufo-2027-01-02-bfb658d4-single-request",
                   "metrics": {
                     "wall_s": {
-                      "value": 8.471309,
+                      "value": 8.303832,
                       "digits": 2
                     },
                     "prompt_encode_s": {
-                      "value": 0.117397,
+                      "value": 0.109732,
                       "digits": 3
                     },
                     "denoise_s": {
-                      "value": 8.15792,
+                      "value": 8.01385,
                       "digits": 3
                     },
                     "vae_s": {
-                      "value": 0.157073,
+                      "value": 0.155056,
                       "digits": 3
                     }
                   }
@@ -10905,22 +10919,22 @@
                     "steps": 12
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-24-6162ae2b-single-request",
+                  "run": "gufo-2027-01-02-bfb658d4-single-request",
                   "metrics": {
                     "wall_s": {
-                      "value": 35.99364,
+                      "value": 35.432271,
                       "digits": 2
                     },
                     "prompt_encode_s": {
-                      "value": 0.119119,
+                      "value": 0.11034,
                       "digits": 3
                     },
                     "denoise_s": {
-                      "value": 34.937,
+                      "value": 34.4099,
                       "digits": 3
                     },
                     "vae_s": {
-                      "value": 0.862697,
+                      "value": 0.858531,
                       "digits": 3
                     }
                   }
@@ -10934,22 +10948,22 @@
                     "steps": 12
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-24-6162ae2b-single-request",
+                  "run": "gufo-2027-01-02-bfb658d4-single-request",
                   "metrics": {
                     "wall_s": {
-                      "value": 72.500997,
+                      "value": 70.161439,
                       "digits": 2
                     },
                     "prompt_encode_s": {
-                      "value": 0.118348,
+                      "value": 0.109693,
                       "digits": 3
                     },
                     "denoise_s": {
-                      "value": 70.2027,
+                      "value": 67.9427,
                       "digits": 3
                     },
                     "vae_s": {
-                      "value": 2.06619,
+                      "value": 2.03068,
                       "digits": 3
                     }
                   }
@@ -10963,22 +10977,22 @@
                     "steps": 12
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-24-6162ae2b-single-request",
+                  "run": "gufo-2027-01-02-bfb658d4-single-request",
                   "metrics": {
                     "wall_s": {
-                      "value": 58.684216,
+                      "value": 56.777469,
                       "digits": 2
                     },
                     "prompt_encode_s": {
-                      "value": 0.119797,
+                      "value": 0.109314,
                       "digits": 3
                     },
                     "denoise_s": {
-                      "value": 56.8831,
+                      "value": 55.0303,
                       "digits": 3
                     },
                     "vae_s": {
-                      "value": 1.59069,
+                      "value": 1.57433,
                       "digits": 3
                     }
                   }
@@ -10992,22 +11006,22 @@
                     "steps": 12
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-24-6162ae2b-single-request",
+                  "run": "gufo-2027-01-02-bfb658d4-single-request",
                   "metrics": {
                     "wall_s": {
-                      "value": 66.206631,
+                      "value": 56.89564,
                       "digits": 2
                     },
                     "prompt_encode_s": {
-                      "value": 0.133408,
+                      "value": 0.109454,
                       "digits": 3
                     },
                     "denoise_s": {
-                      "value": 63.8935,
+                      "value": 55.0484,
                       "digits": 3
                     },
                     "vae_s": {
-                      "value": 2.08323,
+                      "value": 1.66866,
                       "digits": 3
                     }
                   }
@@ -11021,22 +11035,22 @@
                     "steps": 12
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-24-6162ae2b-edit-one-reference",
+                  "run": "gufo-2027-01-02-bfb658d4-edit-one-reference",
                   "metrics": {
                     "wall_s": {
-                      "value": 48.134,
+                      "value": 46.522,
                       "digits": 2
                     },
                     "prompt_encode_s": {
-                      "value": 0.737086,
+                      "value": 0.695842,
                       "digits": 3
                     },
                     "denoise_s": {
-                      "value": 46.4513,
+                      "value": 44.9021,
                       "digits": 3
                     },
                     "vae_s": {
-                      "value": 0.8638250000000001,
+                      "value": 0.859274,
                       "digits": 3
                     }
                   }
@@ -11061,10 +11075,10 @@
                     "model_variant": "default"
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-24-6162ae2b-loading",
+                  "run": "gufo-2027-01-02-bfb658d4-loading",
                   "metrics": {
                     "load_ready_s": {
-                      "value": 0.256382,
+                      "value": 0.305527,
                       "digits": 2
                     }
                   }
@@ -11090,10 +11104,10 @@
                     "height": 512
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-24-6162ae2b-memory",
+                  "run": "gufo-2027-01-02-bfb658d4-memory",
                   "metrics": {
                     "peak_resident_bytes": {
-                      "value": 35346341888
+                      "value": 35416498176
                     }
                   }
                 },
@@ -11104,10 +11118,10 @@
                     "height": 1024
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-24-6162ae2b-memory",
+                  "run": "gufo-2027-01-02-bfb658d4-memory",
                   "metrics": {
                     "peak_resident_bytes": {
-                      "value": 37430894592
+                      "value": 38910840832
                     }
                   }
                 },
@@ -11118,10 +11132,10 @@
                     "height": 1344
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-24-6162ae2b-memory",
+                  "run": "gufo-2027-01-02-bfb658d4-memory",
                   "metrics": {
                     "peak_resident_bytes": {
-                      "value": 39424278528
+                      "value": 39518605312
                     }
                   }
                 },
@@ -11132,10 +11146,10 @@
                     "height": 928
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-24-6162ae2b-memory",
+                  "run": "gufo-2027-01-02-bfb658d4-memory",
                   "metrics": {
                     "peak_resident_bytes": {
-                      "value": 38757388288
+                      "value": 38853812224
                     }
                   }
                 },
@@ -11146,10 +11160,10 @@
                     "height": 1664
                   },
                   "status": "measured",
-                  "run": "gufo-2026-12-24-6162ae2b-memory",
+                  "run": "gufo-2027-01-02-bfb658d4-memory",
                   "metrics": {
                     "peak_resident_bytes": {
-                      "value": 38757388288
+                      "value": 38853828608
                     }
                   }
                 }
@@ -11167,7 +11181,7 @@
               "prompt": "{\"high_level_description\":\"A vintage travel poster of a white lighthouse on a rocky coast at dusk.\",\"style_description\":{\"aesthetics\":\"vintage travel poster, flat colours\",\"lighting\":\"warm dusk light\",\"medium\":\"illustration\",\"art_style\":\"screen print\",\"color_palette\":[\"#1D3557\",\"#F1FAEE\",\"#E63946\"]},\"compositional_deconstruction\":{\"background\":\"A deep blue evening sky over a calm sea.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[250,350,900,650],\"desc\":\"A white lighthouse with a red top on dark rocks.\"},{\"type\":\"text\",\"bbox\":[60,150,200,850],\"text\":\"NORTH CAPE\",\"desc\":\"The title in large cream capitals.\"}]}}",
               "seed": 42,
               "steps": 12,
-              "wall_s": 35.99364,
+              "wall_s": 35.432271,
               "url": "/benchmarks/extension-samples/ideogram46/ideogram-4.6-dev/image-default-1024x1024.webp"
             },
             {
@@ -11180,7 +11194,7 @@
               "prompt": "{\"high_level_description\":\"A vintage travel poster of a white lighthouse on a rocky coast at dusk.\",\"style_description\":{\"aesthetics\":\"vintage travel poster, flat colours\",\"lighting\":\"warm dusk light\",\"medium\":\"illustration\",\"art_style\":\"screen print\",\"color_palette\":[\"#1D3557\",\"#F1FAEE\",\"#E63946\"]},\"compositional_deconstruction\":{\"background\":\"A deep blue evening sky over a calm sea.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[250,350,900,650],\"desc\":\"A white lighthouse with a red top on dark rocks.\"},{\"type\":\"text\",\"bbox\":[60,150,200,850],\"text\":\"NORTH CAPE\",\"desc\":\"The title in large cream capitals.\"}]}}",
               "seed": 42,
               "steps": 12,
-              "wall_s": 72.500997,
+              "wall_s": 70.161439,
               "url": "/benchmarks/extension-samples/ideogram46/ideogram-4.6-dev/image-default-1344x1344.webp"
             },
             {
@@ -11193,7 +11207,7 @@
               "prompt": "{\"high_level_description\":\"A vintage travel poster of a white lighthouse on a rocky coast at dusk.\",\"style_description\":{\"aesthetics\":\"vintage travel poster, flat colours\",\"lighting\":\"warm dusk light\",\"medium\":\"illustration\",\"art_style\":\"screen print\",\"color_palette\":[\"#1D3557\",\"#F1FAEE\",\"#E63946\"]},\"compositional_deconstruction\":{\"background\":\"A deep blue evening sky over a calm sea.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[250,350,900,650],\"desc\":\"A white lighthouse with a red top on dark rocks.\"},{\"type\":\"text\",\"bbox\":[60,150,200,850],\"text\":\"NORTH CAPE\",\"desc\":\"The title in large cream capitals.\"}]}}",
               "seed": 42,
               "steps": 12,
-              "wall_s": 58.684216,
+              "wall_s": 56.777469,
               "url": "/benchmarks/extension-samples/ideogram46/ideogram-4.6-dev/image-default-1664x928.webp"
             },
             {
@@ -11206,7 +11220,7 @@
               "prompt": "{\"high_level_description\":\"A vintage travel poster of a white lighthouse on a rocky coast at dusk.\",\"style_description\":{\"aesthetics\":\"vintage travel poster, flat colours\",\"lighting\":\"warm dusk light\",\"medium\":\"illustration\",\"art_style\":\"screen print\",\"color_palette\":[\"#1D3557\",\"#F1FAEE\",\"#E63946\"]},\"compositional_deconstruction\":{\"background\":\"A deep blue evening sky over a calm sea.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[250,350,900,650],\"desc\":\"A white lighthouse with a red top on dark rocks.\"},{\"type\":\"text\",\"bbox\":[60,150,200,850],\"text\":\"NORTH CAPE\",\"desc\":\"The title in large cream capitals.\"}]}}",
               "seed": 42,
               "steps": 12,
-              "wall_s": 8.471309,
+              "wall_s": 8.303832,
               "url": "/benchmarks/extension-samples/ideogram46/ideogram-4.6-dev/image-default-512x512.webp"
             },
             {
@@ -11219,7 +11233,7 @@
               "prompt": "{\"high_level_description\":\"A vintage travel poster of a white lighthouse on a rocky coast at dusk.\",\"style_description\":{\"aesthetics\":\"vintage travel poster, flat colours\",\"lighting\":\"warm dusk light\",\"medium\":\"illustration\",\"art_style\":\"screen print\",\"color_palette\":[\"#1D3557\",\"#F1FAEE\",\"#E63946\"]},\"compositional_deconstruction\":{\"background\":\"A deep blue evening sky over a calm sea.\",\"elements\":[{\"type\":\"obj\",\"bbox\":[250,350,900,650],\"desc\":\"A white lighthouse with a red top on dark rocks.\"},{\"type\":\"text\",\"bbox\":[60,150,200,850],\"text\":\"NORTH CAPE\",\"desc\":\"The title in large cream capitals.\"}]}}",
               "seed": 42,
               "steps": 12,
-              "wall_s": 66.206631,
+              "wall_s": 56.89564,
               "url": "/benchmarks/extension-samples/ideogram46/ideogram-4.6-dev/image-default-928x1664.webp"
             }
           ],
@@ -54173,6 +54187,16 @@
       ],
       "releases": [
         {
+          "version": "0.2.1",
+          "revision": "cfb428c6243437959a7f7b6442c4423ed2bd6443",
+          "digest": "sha256:8c0acf091b6d16fda38cc599b9c09c28f004bd2cd71a8b2223f48f05728f6cac",
+          "apiVersion": ">= 0.3.76",
+          "platforms": [
+            "linux"
+          ],
+          "notes": "The code of 0.2.0, with benchmarks measured on Gufo 0.46.0 (API 0.3.154). The standard text suites are unsupported: the model takes one image and a fixed prompt, so image requests have their own suite. Known limit: a load from a cold page cache under heavy IO can hang; the README has the workaround."
+        },
+        {
           "version": "0.2.0",
           "revision": "8770ca921f5744f0486aec249f1b583ea9cb4efd",
           "digest": "sha256:717c6885aef3bab18e9d20d1bd029cbd8feaab6b1ffa7783f241faa03c251210",
@@ -54207,6 +54231,756 @@
         {
           "name": "--svg-loop-guard",
           "help": "on (default) or off: end a generation whose last 256 tokens repeat with a period of at most 8 tokens (checked every 16 tokens). It only stops; the reply then ends like any other, with finish_reason stop"
+        }
+      ],
+      "benchmarks": [
+        {
+          "release": "0.2.1",
+          "path": "docs/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "unlimited-svg",
+            "name": "Unlimited-SVG",
+            "category": "llm",
+            "summary": "Baidu Unlimited-SVG, a 3.3B image-to-SVG model (vision tower and a 12-layer MoE decoder), served from its original BF16 safetensors. One image in, SVG text out; it takes no text prompt.",
+            "platform": "Strix Halo",
+            "format": "BF16 safetensors",
+            "variants": {
+              "default": {
+                "label": "BF16 weights, FP32 activations"
+              }
+            },
+            "notes": [
+              "fp32 rows use the default --svg-precision fp32 (FP32 activations over the BF16 weights); bf16 rows use --svg-precision bf16, the model card's arithmetic.",
+              "The standard text suites are unsupported: the model has no text prompt."
+            ],
+            "max_context": 32768
+          },
+          "hosts": {
+            "cd4d3ceb80b045167b1fda7019580c81867f3cd378631d5cc156f3c76f67cc73": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "GCC 16.2.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 40,
+              "gpuDriver": "amdgpu",
+              "gpuName": "AMD Radeon 8060S Graphics",
+              "gpuPciId": "1002:1586",
+              "kernelRelease": "7.4.0",
+              "memoryTotalBytes": 134303985664,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            },
+            "llama.cpp": {
+              "name": "llama.cpp",
+              "role": "reference",
+              "homepage": "https://github.com/ggml-org/llama.cpp"
+            }
+          },
+          "runs": {
+            "gufo-2027-01-02-bfb658d4-loading": {
+              "engine": "gufo",
+              "version": "bfb658d4fc406042e2bac270613df935a41678f9",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2027-01-02",
+              "host": "cd4d3ceb80b045167b1fda7019580c81867f3cd378631d5cc156f3c76f67cc73",
+              "extension": {
+                "name": "unlimited_svg",
+                "version": "0.2.1",
+                "revision": "577900818e2362bf777ef72fd9ff62181c389d2b"
+              }
+            },
+            "gufo-2027-01-02-bfb658d4-image-requests": {
+              "engine": "gufo",
+              "version": "bfb658d4fc406042e2bac270613df935a41678f9",
+              "dirty": false,
+              "build": "nix-release",
+              "date": "2027-01-02",
+              "host": "cd4d3ceb80b045167b1fda7019580c81867f3cd378631d5cc156f3c76f67cc73",
+              "extension": {
+                "name": "unlimited_svg",
+                "version": "0.2.1",
+                "revision": "577900818e2362bf777ef72fd9ff62181c389d2b"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {
+                "context": 32768,
+                "concurrency": 1
+              },
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-02-bfb658d4-loading",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 6.512,
+                      "sd": 0.003,
+                      "n": 3
+                    }
+                  }
+                },
+                {
+                  "engine": "llama.cpp",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "unsupported",
+                  "reason": "llama.cpp does not run this model.",
+                  "declared": true
+                }
+              ],
+              "compare": "llama.cpp"
+            },
+            {
+              "id": "image-requests",
+              "title": "Image requests",
+              "description": "One image to a complete SVG, greedy, from the request to the last token. The images are the repository's synthetic fixtures.",
+              "fixed": {
+                "concurrency": 1
+              },
+              "axes": [
+                "workload",
+                "output_tokens"
+              ],
+              "metrics": [
+                "ttft_s",
+                "decode_tok_s",
+                "wall_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "diagram, 800x500, bf16",
+                    "output_tokens": 469
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "metrics": {
+                    "ttft_s": {
+                      "value": 2.162504,
+                      "sd": 0.001141,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "decode_tok_s": {
+                      "value": 116.904107,
+                      "sd": 0.008127,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "wall_s": {
+                      "value": 5.94677,
+                      "sd": 0.001056,
+                      "n": 3,
+                      "digits": 2
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "diagram, 800x500, fp32",
+                    "output_tokens": 481
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "metrics": {
+                    "ttft_s": {
+                      "value": 3.90545,
+                      "sd": 0.010247,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "decode_tok_s": {
+                      "value": 138.72044,
+                      "sd": 0.03464,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "wall_s": {
+                      "value": 7.182622,
+                      "sd": 0.010519,
+                      "n": 3,
+                      "digits": 2
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "transparent logo, 256x256, bf16",
+                    "output_tokens": 225
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "metrics": {
+                    "ttft_s": {
+                      "value": 2.167762,
+                      "sd": 0.002124,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "decode_tok_s": {
+                      "value": 117.59555,
+                      "sd": 0.039467,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "wall_s": {
+                      "value": 3.853721,
+                      "sd": 0.002314,
+                      "n": 3,
+                      "digits": 2
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "transparent logo, 256x256, fp32",
+                    "output_tokens": 225
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "metrics": {
+                    "ttft_s": {
+                      "value": 3.905122,
+                      "sd": 0.015098,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "decode_tok_s": {
+                      "value": 140.578565,
+                      "sd": 0.013048,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "wall_s": {
+                      "value": 5.315909,
+                      "sd": 0.014648,
+                      "n": 3,
+                      "digits": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "single-ar",
+              "title": "Single user, autoregressive",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "concurrency": 1,
+                "mode": "ar"
+              },
+              "axes": [
+                "depth"
+              ],
+              "metrics": [
+                "prefill_tok_s",
+                "decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 0
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "reason": "The model takes one image and a fixed 1,060-token prompt, never a text prompt: the server refuses this request with HTTP 400. Image requests are in the image-requests table."
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 4096
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "reason": "The model takes one image and a fixed 1,060-token prompt, never a text prompt: the server refuses this request with HTTP 400. Image requests are in the image-requests table."
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 8192
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "reason": "The model takes one image and a fixed 1,060-token prompt, never a text prompt: the server refuses this request with HTTP 400. Image requests are in the image-requests table."
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 16384
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "reason": "The model takes one image and a fixed 1,060-token prompt, never a text prompt: the server refuses this request with HTTP 400. Image requests are in the image-requests table."
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "depth": 28672
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "reason": "The model takes one image and a fixed 1,060-token prompt, never a text prompt: the server refuses this request with HTTP 400. Image requests are in the image-requests table."
+                }
+              ]
+            },
+            {
+              "id": "multi-ar",
+              "title": "Multiple users, autoregressive",
+              "fixed": {
+                "prompt_tokens": 2048,
+                "output_tokens": 128,
+                "context": 4096,
+                "mode": "ar"
+              },
+              "axes": [
+                "concurrency"
+              ],
+              "metrics": [
+                "aggregate_decode_tok_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 1
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "reason": "The model takes one image and a fixed 1,060-token prompt, never a text prompt: the server refuses this request with HTTP 400. Image requests are in the image-requests table."
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 2
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "reason": "The model takes one image and a fixed 1,060-token prompt, never a text prompt: the server refuses this request with HTTP 400. Image requests are in the image-requests table."
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 4
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "reason": "The model takes one image and a fixed 1,060-token prompt, never a text prompt: the server refuses this request with HTTP 400. Image requests are in the image-requests table."
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 6
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "reason": "The model takes one image and a fixed 1,060-token prompt, never a text prompt: the server refuses this request with HTTP 400. Image requests are in the image-requests table."
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "concurrency": 8
+                  },
+                  "status": "unsupported",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "reason": "The model takes one image and a fixed 1,060-token prompt, never a text prompt: the server refuses this request with HTTP 400. Image requests are in the image-requests table."
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory occupation",
+              "fixed": {
+                "context": 32768,
+                "mode": "ar",
+                "concurrency": 1
+              },
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_device_memory_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "diagram, 800x500, bf16"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 19242299392
+                    }
+                  }
+                },
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "diagram, 800x500, fp32"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-02-bfb658d4-image-requests",
+                  "metrics": {
+                    "peak_device_memory_bytes": {
+                      "value": 21194362880
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "prefill_tok_s": {
+                "label": "Prefill",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "New prompt tokens processed per second of server prefill time, for one request."
+              },
+              "decode_tok_s": {
+                "label": "Decode",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Generated tokens per second of server decode time, for one request."
+              },
+              "aggregate_decode_tok_s": {
+                "label": "Aggregate decode",
+                "unit": "tok/s",
+                "better": "higher",
+                "description": "Sum of the individual request decode rates of one concurrent group, averaged across measured groups."
+              },
+              "ttft_s": {
+                "label": "Time to first token",
+                "unit": "s",
+                "better": "lower",
+                "description": "Request start to the first generated token, client side."
+              },
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_device_memory_bytes": {
+                "label": "Peak device memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak device-global used memory (hipMemGetInfo total minus free) sampled every 250 ms during the workload."
+              },
+              "wall_s": {
+                "label": "Total",
+                "unit": "s",
+                "better": "lower",
+                "description": "Wall time of one complete request, client side."
+              }
+            },
+            "parameters": {
+              "depth": {
+                "label": "Depth",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Cached conversation context before the measured turn."
+              },
+              "prompt_tokens": {
+                "label": "Prompt tokens",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "New prompt tokens of the measured turn."
+              },
+              "output_tokens": {
+                "label": "Output tokens",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Generated tokens per request."
+              },
+              "context": {
+                "label": "Context capacity",
+                "unit": "tokens",
+                "type": "integer",
+                "description": "Context the server is started with."
+              },
+              "concurrency": {
+                "label": "Concurrent requests",
+                "type": "integer",
+                "description": "Requests in flight at once."
+              },
+              "mode": {
+                "label": "Decoding mode",
+                "type": "string",
+                "values": [
+                  "ar",
+                  "drafter"
+                ],
+                "description": "ar, or drafter: speculative decoding with the suite's drafter (`fixed.drafter`)."
+              },
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              }
+            },
+            "profiles": {
+              "llm": {
+                "label": "Text generation",
+                "required": [
+                  "single-ar",
+                  "multi-ar",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks single-user prefill and decode (pp2048/tg128) over the canonical depth grid, 0 to 1,048,576 tokens: every grid depth whose turn fits the model's `max_context` with its 0.5% depth tolerance free, plus the deepest 4,096-aligned depth that still fits. Also summed decode of 1 to 8 concurrent users, cold loading time and peak device memory, for AR and, when the model serves a drafter (`model.drafter`), the same with that drafter (`single-drafter`, `multi-drafter`; another drafter the model supports goes in `single-drafter-<drafter>`, outside the comparison), against llama.cpp. The headline is the prefill and decode curves over depth and decode at 8 users, with the drafter when the model serves one, as users run it. Re-measure when the model's kernels, scheduling or serving path change, and on a new reference build. Measured over HTTP on release binaries with tools/bench/model-bench.py. Memory is peak device-global HIP memory in use (`peak_device_memory_bytes`): one resident server process owns the model, and on unified memory device-global use is the footprint that competes with other processes.",
+                "drafter": [
+                  "single-drafter",
+                  "multi-drafter"
+                ],
+                "suites": {
+                  "single-ar": {
+                    "axes": [
+                      "depth"
+                    ],
+                    "metrics": [
+                      "prefill_tok_s",
+                      "decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "concurrency": 1,
+                      "mode": "ar"
+                    },
+                    "grid": {
+                      "depth": [
+                        0,
+                        4096,
+                        8192,
+                        16384,
+                        32768,
+                        65536,
+                        131072,
+                        262144,
+                        524288,
+                        1000000
+                      ]
+                    },
+                    "context_fit": {
+                      "axis": "depth",
+                      "limit": "max_context",
+                      "align": 4096
+                    }
+                  },
+                  "single-drafter": {
+                    "axes": [
+                      "depth",
+                      "workload"
+                    ],
+                    "metrics": [
+                      "prefill_tok_s",
+                      "decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "concurrency": 1,
+                      "mode": "drafter"
+                    },
+                    "grid": {
+                      "depth": [
+                        0,
+                        4096,
+                        8192,
+                        16384,
+                        32768,
+                        65536,
+                        131072,
+                        262144,
+                        524288,
+                        1000000
+                      ],
+                      "workload": [
+                        "mixed",
+                        "repetitive"
+                      ]
+                    },
+                    "context_fit": {
+                      "axis": "depth",
+                      "limit": "max_context",
+                      "align": 4096
+                    }
+                  },
+                  "multi-ar": {
+                    "axes": [
+                      "concurrency"
+                    ],
+                    "metrics": [
+                      "aggregate_decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "context": 4096,
+                      "mode": "ar"
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        6,
+                        8
+                      ]
+                    }
+                  },
+                  "multi-drafter": {
+                    "axes": [
+                      "concurrency",
+                      "workload",
+                      "mode"
+                    ],
+                    "metrics": [
+                      "aggregate_decode_tok_s"
+                    ],
+                    "fixed": {
+                      "prompt_tokens": 2048,
+                      "output_tokens": 128,
+                      "context": 4096
+                    },
+                    "grid": {
+                      "concurrency": [
+                        1,
+                        2,
+                        4,
+                        6,
+                        8
+                      ],
+                      "workload": [
+                        "mixed",
+                        "repetitive"
+                      ],
+                      "mode": [
+                        "ar",
+                        "drafter"
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "fixed": {
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_device_memory_bytes"
+                    ],
+                    "fixed": {
+                      "mode": "ar",
+                      "concurrency": 1
+                    },
+                    "grid": {
+                      "workload": [
+                        "pp2048 + tg128",
+                        "16K prefix, pp4096 + tg128"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-ar",
+                    "metric": "prefill_tok_s",
+                    "over": "depth",
+                    "label": "Prefill",
+                    "drafted": {
+                      "suite": "single-drafter",
+                      "params": {
+                        "workload": "mixed"
+                      }
+                    }
+                  },
+                  {
+                    "suite": "single-ar",
+                    "metric": "decode_tok_s",
+                    "over": "depth",
+                    "label": "Decode",
+                    "drafted": {
+                      "suite": "single-drafter",
+                      "params": {
+                        "workload": "mixed"
+                      }
+                    }
+                  },
+                  {
+                    "suite": "multi-ar",
+                    "metric": "aggregate_decode_tok_s",
+                    "params": {
+                      "concurrency": 8
+                    },
+                    "label": "Decode, 8 users",
+                    "drafted": {
+                      "suite": "multi-drafter",
+                      "params": {
+                        "concurrency": 8,
+                        "workload": "mixed",
+                        "mode": "drafter"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
         }
       ]
     },
