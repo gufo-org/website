@@ -1,7 +1,7 @@
 {
   "registry": {
     "repository": "gufo-org/gufo-extension",
-    "revision": "e102011b6706970bcf89f0bfc64a9eeb9a043a94"
+    "revision": "67ac363a8799366becaa2efa15f7f6ff7b3a0446"
   },
   "gufo": [
     {
@@ -6952,6 +6952,370 @@
                       "preset": "default"
                     },
                     "label": "One asset"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "heartmula",
+      "description": "HeartMuLa 3B song generation: style tags and lyrics to a 48 kHz stereo song on Strix Halo",
+      "homepage": "https://github.com/yelliver/heartmula-gufo-extension",
+      "source": "https://github.com/yelliver/heartmula-gufo-extension",
+      "baseModel": "HeartMuLa 3B",
+      "quantization": [
+        "BF16"
+      ],
+      "drafting": [],
+      "imageInput": false,
+      "classes": {
+        "heartmula-3b": "studio"
+      },
+      "labs": [
+        "HeartMuLa"
+      ],
+      "license": "Apache-2.0",
+      "maintainers": [
+        "@yelliver"
+      ],
+      "releases": [
+        {
+          "version": "0.1.0",
+          "revision": "61e88be65132dff382b8cd0749c15da78c4cda6c",
+          "digest": "sha256:cbeae2b07d18397c738d9800fb75da239dd4828d73f87463d2aacec81d0f8ff7",
+          "apiVersion": ">= 0.3.144",
+          "platforms": [
+            "windows"
+          ],
+          "notes": "Provider heartmula of the experimental audio_generation capability (gufo serve audio-generation, POST /v1/audio/music, gufo-org/gufo#1832): model ID heartmula-3b, options --model, --heartcodec-model and --heartmula-tokenizer. Declares prompt, lyrics, duration (at most 240 s), guidance (1 to 20), steps (1 to 100), seed, gufo.top_k and gufo.temperature; everything else returns 400. The weights are not bundled: gufo model install heartmula-3b fetches HeartMuLa/HeartMuLa-oss-3B-happy-new-year, HeartMuLa/HeartCodec-oss-20260123 and HeartMuLa/HeartMuLaGen from Hugging Face under Apache 2.0. The files store FP32; the language model runs with BF16 weights, packed to 12 bits without loss, and the codec in FP32, the precision of the official program. GPU-validated on Strix Halo (gfx1151, Windows): a 34 s song in 41.8 s, load 12.6 s, 13444 MiB; the same request and seed give the same audio."
+        }
+      ],
+      "providers": [
+        {
+          "id": "heartmula",
+          "capability": "audio",
+          "keys": [
+            "safetensors:heartmula",
+            "safetensors:HeartMuLa"
+          ],
+          "modelIds": [
+            "heartmula-3b"
+          ]
+        }
+      ],
+      "options": [
+        {
+          "name": "--heartcodec-model",
+          "help": "HeartCodec decoder directory (default: codec/ in the model, else HeartCodec-oss-20260123 or HeartCodec-oss beside it)"
+        },
+        {
+          "name": "--heartmula-tokenizer",
+          "help": "Directory with tokenizer.json and gen_config.json (default: tokenizer/ in the model, else HeartMuLaGen or the directory beside it)"
+        }
+      ],
+      "benchmarks": [
+        {
+          "release": "0.1.0",
+          "path": "docs/benchmarks.json",
+          "schema": "gufo-benchmarks/2",
+          "model": {
+            "id": "heartmula",
+            "name": "HeartMuLa",
+            "short": "HeartMuLa",
+            "category": "music",
+            "summary": "HeartMuLa song generation (semantic codec tokens, HeartCodec flow and waveform decode) from style tags and lyrics: stage times of one fixed song, loading and peak memory on gfx1151.",
+            "platform": "Strix Halo",
+            "format": "FP32 safetensors; the language model runs in BF16, the codec in FP32",
+            "variants": {
+              "default": {
+                "label": "BF16"
+              }
+            },
+            "class": "studio"
+          },
+          "hosts": {
+            "61bd6783d240a040fdf1d9d018ef0e4b48a0a53f735480bc2738ebc65a3f1578": {
+              "cppStandard": "C++20",
+              "cpuArchitecture": "x86_64",
+              "cpuLogicalCores": 32,
+              "cpuModel": "AMD RYZEN AI MAX+ 395 w/ Radeon 8060S",
+              "cpuPhysicalCores": 16,
+              "cxxCompiler": "Clang 24.0.0",
+              "gpuArchitecture": "gfx1151",
+              "gpuComputeUnits": 20,
+              "gpuDriver": "AMD display driver",
+              "gpuName": "AMD Radeon(TM) 8060S Graphics",
+              "gpuPciId": "unavailable",
+              "kernelRelease": "10.0.26300",
+              "memoryTotalBytes": 34014564352,
+              "memoryType": "LPDDR5X (Unified)",
+              "rocmVersion": "10.1.0",
+              "schemaVersion": "1.0.0",
+              "platform": "Strix Halo"
+            }
+          },
+          "engines": {
+            "gufo": {
+              "name": "Gufo",
+              "role": "subject"
+            }
+          },
+          "runs": {
+            "gufo-2027-01-02-7712b11-song": {
+              "engine": "gufo",
+              "version": "69aac66a943bd7b22bd56af07f8101290d754e1d",
+              "dirty": false,
+              "build": "heart",
+              "date": "2027-01-02",
+              "host": "61bd6783d240a040fdf1d9d018ef0e4b48a0a53f735480bc2738ebc65a3f1578",
+              "extension": {
+                "name": "heartmula",
+                "version": "0.1.0",
+                "revision": "7712b1108cee1041c425eb63afcb9263749b2697"
+              }
+            }
+          },
+          "suites": [
+            {
+              "id": "single-request",
+              "title": "One fixed song",
+              "fixed": {},
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "wall_s",
+                "prompt_encode_s",
+                "semantic_s",
+                "audio_decode_s",
+                "rtf",
+                "realtime_speed_x"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "seed 42, 36 prompt tokens, 34.32 s of audio"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-02-7712b11-song",
+                  "metrics": {
+                    "wall_s": {
+                      "value": 41.82,
+                      "sd": 0.02,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "prompt_encode_s": {
+                      "value": 0.28,
+                      "sd": 0.01,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "semantic_s": {
+                      "value": 21.76,
+                      "sd": 0.04,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "audio_decode_s": {
+                      "value": 19.7,
+                      "sd": 0.01,
+                      "n": 3,
+                      "digits": 2
+                    },
+                    "rtf": {
+                      "value": 1.219,
+                      "n": 3
+                    },
+                    "realtime_speed_x": {
+                      "value": 0.821,
+                      "n": 3
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "loading",
+              "title": "Loading time",
+              "fixed": {},
+              "axes": [
+                "model_variant"
+              ],
+              "metrics": [
+                "load_ready_s"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "model_variant": "default"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-02-7712b11-song",
+                  "metrics": {
+                    "load_ready_s": {
+                      "value": 12.6,
+                      "sd": 4.05,
+                      "n": 3,
+                      "digits": 2
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "id": "memory",
+              "title": "Memory occupation",
+              "fixed": {},
+              "axes": [
+                "workload"
+              ],
+              "metrics": [
+                "peak_resident_bytes"
+              ],
+              "results": [
+                {
+                  "engine": "gufo",
+                  "params": {
+                    "workload": "seed 42, 36 prompt tokens, 34.32 s of audio"
+                  },
+                  "status": "measured",
+                  "run": "gufo-2027-01-02-7712b11-song",
+                  "metrics": {
+                    "peak_resident_bytes": {
+                      "value": 14097055744,
+                      "n": 3
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "registry": {
+            "metrics": {
+              "load_ready_s": {
+                "label": "Ready",
+                "unit": "s",
+                "better": "lower",
+                "description": "Server launch to the first successful readiness probe, with the model files evicted from the page cache."
+              },
+              "peak_resident_bytes": {
+                "label": "Peak memory",
+                "unit": "B",
+                "display_unit": "GiB",
+                "better": "lower",
+                "description": "Peak resident memory of the server process, host and device."
+              },
+              "wall_s": {
+                "label": "Total",
+                "unit": "s",
+                "better": "lower",
+                "description": "Wall time of one complete request, client side."
+              },
+              "rtf": {
+                "label": "Real-time factor",
+                "unit": "x",
+                "better": "lower",
+                "description": "Wall seconds per second of audio, for one request."
+              },
+              "realtime_speed_x": {
+                "label": "Real-time speed",
+                "unit": "x",
+                "better": "higher",
+                "description": "Seconds of audio per wall second, summed over concurrent requests."
+              },
+              "semantic_s": {
+                "label": "Semantic",
+                "unit": "s",
+                "better": "lower",
+                "description": "Semantic (codec token) stage of one generation."
+              },
+              "audio_decode_s": {
+                "label": "Audio decode",
+                "unit": "s",
+                "better": "lower",
+                "description": "Codec or VAE decode of the generated audio."
+              },
+              "prompt_encode_s": {
+                "label": "Prompt",
+                "unit": "s",
+                "better": "lower",
+                "description": "Prompt and reference encoding stage of one generation."
+              }
+            },
+            "parameters": {
+              "workload": {
+                "label": "Workload",
+                "type": "string",
+                "description": "Named input or output shape, such as mixed or repetitive text."
+              },
+              "model_variant": {
+                "label": "Variant",
+                "type": "string",
+                "description": "A key of model.variants, for suites whose rows compare variants (a suite measuring one variant sets the suite's `variant` field instead)."
+              }
+            },
+            "profiles": {
+              "music": {
+                "label": "Music generation",
+                "required": [
+                  "single-request",
+                  "loading",
+                  "memory"
+                ],
+                "description": "Tracks per-stage times (plan, semantic, acoustic, audio decode) and total wall time of one fixed song, loading time and peak memory. Re-measure when any stage's kernels or the sampler change. Measured on release binaries with a fixed seed and score. Memory is the server's peak resident memory, host and device (`peak_resident_bytes`): a generator loads and releases components per phase and maps weights from files, so device-global use alone misses its footprint.",
+                "suites": {
+                  "single-request": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "wall_s"
+                    ],
+                    "grid": {
+                      "workload": [
+                        "examples/song.json with examples/score.abc"
+                      ]
+                    }
+                  },
+                  "loading": {
+                    "axes": [
+                      "model_variant"
+                    ],
+                    "metrics": [
+                      "load_ready_s"
+                    ],
+                    "grid": {
+                      "model_variant": "$variants"
+                    }
+                  },
+                  "memory": {
+                    "axes": [
+                      "workload"
+                    ],
+                    "metrics": [
+                      "peak_resident_bytes"
+                    ],
+                    "grid": {
+                      "workload": [
+                        "examples/song.json with examples/score.abc"
+                      ]
+                    }
+                  }
+                },
+                "highlights": [
+                  {
+                    "suite": "single-request",
+                    "metric": "wall_s",
+                    "params": {
+                      "workload": "examples/song.json with examples/score.abc"
+                    },
+                    "label": "One song"
                   }
                 ]
               }
